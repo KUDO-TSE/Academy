@@ -1213,3 +1213,20 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:760px){.hero-step{flex-direction:column;align-items:stretch;padding:var(--s-4)}.hero-step .btn{width:100%}.hs-title{font-size:17px}}
 /* Phones: Home's months are compact rows (name, weeks, progress, status); the full description is on desktop and My Courses */
 @media (max-width:760px){.mo-card .mo-recap,.mo-card .mo-open{display:none}.mo-card{padding:var(--s-3) var(--s-4)}}
+/* ---- Status bar (29 Nov 2026): the same component under every trainee page header. Where you are, what is done,
+   what is next, and one button back to it. Built from the design system's existing colours, borders and type. */
+.status-bar{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.6fr) auto;align-items:center;gap:var(--s-5);margin:calc(-1 * var(--s-4)) 0 var(--s-6);padding:var(--s-4) var(--s-5);background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-1)}
+.sb-cell{display:grid;gap:2px;min-width:0}
+.sb-cell+.sb-cell{padding-left:var(--s-5);border-left:1px solid var(--border-soft)}
+.sb-k{font-size:12.5px;font-weight:600;color:var(--ink-500)}
+.sb-cell b{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--kudo-navy);line-height:1.3}
+.sb-next b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sb-s{display:flex;align-items:center;gap:var(--s-2);font-size:13px;color:var(--ink-700)}
+.sb-s .chip{font-size:11.5px}
+.sb-bar{height:6px;border-radius:99px;background:var(--n-100);overflow:hidden;margin:3px 0 1px}
+.sb-bar i{display:block;height:100%;background:var(--primary-600);border-radius:inherit}
+.status-bar .sb-go{min-height:44px;white-space:nowrap}
+.status-bar .sb-go.primary{background:var(--kudo-amber);border-color:var(--kudo-amber);color:var(--n-900)}
+.page-head+.status-bar{margin-top:calc(-1 * var(--s-4))}
+@media (max-width:1000px){.status-bar{grid-template-columns:1fr 1fr}.sb-next{grid-column:1 / -1;padding-left:0 !important;border-left:0 !important}.status-bar .sb-go{grid-column:1 / -1}}
+@media (max-width:760px){.status-bar{gap:var(--s-3) var(--s-4);padding:var(--s-3) var(--s-4);margin-bottom:var(--s-5)}.sb-cell+.sb-cell{padding-left:var(--s-4)}.sb-next b{white-space:normal}}

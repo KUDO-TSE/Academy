@@ -85,6 +85,34 @@ function focusChoice() {
   return box;
 }
 
+// ------------------------------------------------------------------ Where you are: the same bar under every page header
+/** Answers four questions on every trainee page: where am I (week and month), how much have I done (steps and %),
+ *  what is next (course, step and time) and how do I get back to it (one button). */
+export function statusBar(data, { route = '' } = {}) {
+  const st = data?.state; if (!st || data.status === 'pending' || data.status === 'none') return null;
+  const mine = st.items.filter((i) => (i.owner || 'you') === 'you'), done = mine.filter((i) => i.done).length;
+  const pct = mine.length ? Math.round((done / mine.length) * 100) : 0;
+  const month = (data.phases || []).find((p) => st.week >= p.weeks[0] && st.week <= p.weeks[1]);
+  const due = mine.filter((i) => !i.done && i.week <= st.week).sort((a, b) => a.week - b.week);
+  const next = due[0] || mine.filter((i) => !i.done).sort((a, b) => a.week - b.week)[0] || null;
+  const pace = { on: ['green', 'On pace'], close: ['amber', 'Slightly behind'], behind: ['coral', 'Behind pace'] }[st.progress?.pace];
+  const started = !!next?.module && COURSE_KINDS.has(next.kind) && isStarted(st.items.filter((i) => i.module === next.module && COURSE_KINDS.has(i.kind)));
+  const href = next ? itemHref(next) : null;
+  const here = href && href.replace(/^#/, '') === route; // already on that course: the button scrolls to the step
+  const name = next ? (next.title.includes(': ') ? next.title.slice(next.title.indexOf(': ') + 2) : next.title) : '';
+  const me = document.body.dataset.me === '1' ? 'me-' : '';
+  const go = (e) => { if (!next) return; focusStep(next.kind); if (here) { e.preventDefault(); document.getElementById(`step-${next.kind}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+  return h('section', { class: 'status-bar', 'aria-label': 'Where you are in your training' },
+    h('div', { class: 'sb-cell' }, h('span', { class: 'sb-k' }, 'Where you are'), h('b', null, `Week ${st.week} of ${st.weeks}`), h('span', { class: 'sb-s' }, month ? month.name : '')),
+    h('div', { class: 'sb-cell sb-done' }, h('span', { class: 'sb-k' }, 'Completed'), h('b', null, `${done} of ${mine.length} steps`),
+      h('div', { class: 'sb-bar', role: 'img', 'aria-label': `${pct}% of your steps done` }, h('i', { style: `width:${pct}%` })),
+      h('span', { class: 'sb-s' }, `${pct}%`, pace ? h('span', { class: `chip ${pace[0]}` }, pace[1]) : null)),
+    next ? h('div', { class: 'sb-cell sb-next' }, h('span', { class: 'sb-k' }, started ? 'Pick up where you left off' : 'Next'), h('b', null, name),
+      h('span', { class: 'sb-s' }, [STEP_NAME[next.kind] || null, next.minutes ? `about ${next.minutes} min` : null].filter(Boolean).join(', ')))
+      : h('div', { class: 'sb-cell sb-next' }, h('span', { class: 'sb-k' }, 'Next'), h('b', null, 'Everything on your side is done for now')),
+    next && href ? h('a', { class: `btn ${started ? 'continue' : 'primary'} sb-go`, href: here ? '#' : `#${me}${href.replace(/^#/, '')}`, on: { click: go } }, here ? 'Go to this step' : courseLabel(started)) : null);
+}
+
 // ------------------------------------------------------------------ Home and My courses (one view, two parts)
 export function programmeView(data, { readOnly = false, banner = null, part = 'home' } = {}) {
   if (data.status === 'pending' || data.status === 'none') {
@@ -94,32 +122,15 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
   }
   const { plan, state: st, settings } = data;
   const paceChip = { on: ['green', 'On pace'], close: ['amber', 'Slightly behind pace'], behind: ['coral', 'Behind pace'] }[st.progress.pace];
-  // This week = what is due by now and not done yet, on the trainee's side, oldest first.
-  const thisWeek = st.items.filter((i) => !i.done && (i.owner || 'you') === 'you' && i.week <= st.week).sort((a, b) => a.week - b.week).slice(0, 6);
   // Your steps only (the KUDO Trainer's sessions are theirs to book): the same count as the 12-week map.
   const mySteps = st.items.filter((i) => (i.owner || 'you') === 'you'), myDone = mySteps.filter((i) => i.done).length;
 
-  const nextUp = thisWeek[0] || st.next[0] || null;
-
-  // ---- Home: a tiled dashboard built around what to do next. One step leads; everything else is context.
-  const nextHref = nextUp && !readOnly ? itemHref(nextUp) : null;
-  const nextStarted = !!nextUp?.module && COURSE_KINDS.has(nextUp.kind) && isStarted(st.items.filter((i) => i.module === nextUp.module && COURSE_KINDS.has(i.kind)));
+  // ---- Home: the page header, the status bar (where you are, what is done, what is next), then the program and levels.
   const home = [
-    h('div', { class: 'bento home-top' },
-      h('section', { class: 'hero span-12' },
-        h('div', { class: 'hero-main' },
-          h('div', { class: 'hero-kicker' }, metaRow([`Week ${st.week} of ${st.weeks}`, data.phases.find((p) => st.week >= p.weeks[0] && st.week <= p.weeks[1])?.short])),
-          h('h1', null, `Welcome back, ${first(data.user?.name) || 'there'}`),
-          h('p', { class: 'hero-goal' }, settings.goal || 'Your custom program to become a KUDO Champion.'),
-          data.message ? h('div', { class: 'hero-msg' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
-          // The next step is the main object of Home: the course in large type, the step and its time, then the button.
-          readOnly ? null : nextUp ? h('div', { class: 'hero-step' },
-            h('div', { class: 'hs-text' }, h('span', { class: 'hs-label' }, nextStarted ? 'Pick up where you left off' : 'Your next step'),
-              h('b', { class: 'hs-title' }, nextUp.title.includes(': ') ? nextUp.title.slice(nextUp.title.indexOf(': ') + 2) : nextUp.title),
-              h('span', { class: 'hs-meta' }, [STEP_NAME[nextUp.kind] || null, nextUp.minutes ? `about ${nextUp.minutes} min` : null].filter(Boolean).join(', '))),
-            h('a', { class: `btn lg ${nextStarted ? 'continue' : 'primary'}`, href: nextHref || '#training', on: { click: () => focusStep(nextUp.kind) } }, courseLabel(nextStarted)))
-            : h('p', { class: 'hero-next' }, 'Everything on your side is done for now.')))),
-    monthsCard({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, pace: paceChip, onOpen: readOnly ? () => {} : null, completion: true }),
+    // Home uses the same page header as every page; the status bar under it (added by the router) carries the next step.
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome back, ${first(data.user?.name) || 'there'}`), h('p', null, settings.goal || 'Your custom program to become a KUDO Champion.'))),
+    data.message ? h('div', { class: 'hero-msg card' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
+    monthsCard({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, pace: paceChip, onOpen: readOnly ? () => {} : null, completion: true, ring: false }),
     readinessLevelsCard({ progression: st.progression || [], start: st.readiness.start, now: st.readiness.now, levels: st.levels, startedOn: st.started_on, weeks: st.weeks }),
     data.shared?.length ? h('div', { class: 'card' }, h('h2', null, 'Notes from your KUDO Trainer sessions'), data.shared.map((n) => h('div', { class: 'note-box' }, h('b', null, n.title), h('div', null, n.text), h('div', { class: 'when' }, fmtDate(n.on))))) : null,
   ];

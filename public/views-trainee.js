@@ -200,7 +200,7 @@ function academyResults(startingPoint = null) {
     const table = h('section', { class: 'card ct-card' },
       // The average comes first, then the section it summarises: its title sits right above the course tiles.
       summary,
-      h('div', { class: 'ct-title' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'The ring is your course test (Prove it), where your first attempt counts. Underneath, every step with its score.')),
+      h('div', { class: 'ct-title' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'The ring is your course test, where your first attempt counts; underneath, every step.')),
       doneMods.length ? [legendRow, groups.map((g) => h('div', { class: `ct-group m${g.n}` }, h('div', { class: 'ct-gh' }, h('h3', null, g.name), h('span', { class: 'muted small' }, g.sub)), h('div', { class: 'ctiles' }, g.ms.map(tile))))]
         : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'No course completed yet.'), ' Each course shows here with its results once all its steps are done.'), h('a', { class: 'btn primary sm', href: `#${meOf()}training` }, 'Go to My Courses')),
       startingPoint);
@@ -259,9 +259,9 @@ function progressLive() {
       lineBox.replaceChildren(s.history.length ? lineChart(labels, [{ name: 'Level', color: '#2A7FB8', points: labels.map((x, i) => ({ x, y: pts[i] })) }], { targetY: s.target, targetColor: '#1E7A50' }) : h('p', { class: 'muted', style: 'margin:12px 0 0' }, `No test has moved your ${s.short} level yet. It is ${s.now}%, from your initial assessment.`));
     };
     pick.addEventListener('change', drawLine); drawLine();
-    const over = h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'One Module over time'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, 'Your initial assessment, then each test that moved it, in blue as on My Readiness. The dashed green line is your target.')), pick), lineBox);
+    const over = h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'One Module over time'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, 'One module, from your initial assessment through each test that moved it.')), pick), lineBox);
     const chart = h('div', { class: 'card lp-rules' }, h('h2', null, 'Modules over modules since your initial assessment'),
-      h('p', { class: 'sub' }, 'Hollow dot: your level at your initial assessment. Full dot: where your tests put you now, coloured by how close you are to your target, as on Home. The tick is your target.'),
+      h('p', { class: 'sub' }, 'Each module at your initial assessment and now, against your target.'),
       h('div', { class: 'lvl-key lvl-cols', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start-dot' }), 'Initial assessment'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'),
         [['ready', 'Target reached'], ['nearly', 'Nearly there'], ['developing', 'Developing'], ['gap', 'Far from target']].map(([k, t]) => h('span', null, h('i', { class: `k-b b-${k}` }), t))),
       progressDumbbell(rows),

@@ -220,7 +220,7 @@ export function levelsCard(levels) {
   const rows = [...levels].sort((a, b) => Number(b.focus) - Number(a.focus) || (a.now - a.target) - (b.now - b.target));
   return h('section', { class: 'card levels-card' },
     h('div', { class: 'lvl-head' },
-      h('div', null, h('h2', null, "My Knowledge's breakdown"), h('p', { class: 'sub' }, 'Where you started, where you are now and your target. Your focus modules come first. The colour shows how close you are to your target.')),
+      h('div', null, h('h2', null, "My Knowledge's breakdown"), h('p', { class: 'sub' }, 'Each module: where you started, where you are now and your target. Focus modules come first.')),
       h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
     h('div', { class: 'lvl-key lvl-cols', 'aria-hidden': 'true' }, [['ready', 'Target reached'], ['nearly', 'Nearly there'], ['developing', 'Developing'], ['gap', 'Far from target']].map(([k, t]) => h('span', null, h('i', { class: `k-b b-${k}` }), t))),
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
@@ -258,20 +258,21 @@ export function monthRecap(its, { levels = [], modules = [] } = {}) {
 }
 
 /** Home: three month cards. Each opens My courses on that month. */
-export function monthsCard({ items, week, phases, levels = [], modules = [], title = "My Quarter's Program", pace = null, onOpen = null, completion = false }) {
+export function monthsCard({ items, week, phases, levels = [], modules = [], title = "My Quarter's Program", pace = null, onOpen = null, completion = false, ring = true }) {
   const cur = monthOfWeek(phases, week);
   const all = items.filter(mine), allDone = all.filter((i) => i.done).length, allPct = all.length ? Math.round((allDone / all.length) * 100) : 0;
   // Home: the program's completion sits in the same card as the three months it sums up.
-  const done = completion ? h('div', { class: 'mo-done' },
+  // The completion ring; on Home the status bar above already shows the steps done and the pace (ring: false).
+  const done = completion && ring ? h('div', { class: 'mo-done' },
     h('span', { class: 'mo-done-k' }, "My Program's completion"),
     h('div', { class: 'ring big', style: `--p:${allPct}`, role: 'img', 'aria-label': `${allPct}% of your steps done` }, h('b', null, `${allPct}%`)),
     h('div', { class: 'mo-done-n' }, h('b', null, `${allDone} of ${all.length}`), h('span', null, 'steps done')),
     pace ? h('span', { class: `chip ${pace[0]}` }, pace[1]) : null) : null;
-  return h('section', { class: `card roadmap-card months ${completion ? 'with-done' : ''}` },
+  return h('section', { class: `card roadmap-card months ${completion && ring ? 'with-done' : ''}` },
     h('div', { class: 'wk-head' },
-      h('div', null, h('h2', null, title), h('p', { class: 'sub' }, completion ? `Week ${week} of 12, ${cur.name}. Click a month to open it in My Courses, week by week.` : `Week ${week} of 12, ${cur.name}. ${allDone} of ${all.length} steps done.`)),
+      h('div', null, h('h2', null, title), h('p', { class: 'sub' }, completion ? 'Click a month to open it in My Courses, week by week.' : `Week ${week} of 12, ${cur.name}. ${allDone} of ${all.length} steps done.`)),
       pace && !completion ? h('span', { class: `chip ${pace[0]}` }, pace[1]) : null),
-    h('div', { class: completion ? 'mo-wrap' : '' }, done, h('div', { class: 'mo-grid' }, phases.map((p) => {
+    h('div', { class: completion && ring ? 'mo-wrap' : '' }, done, h('div', { class: 'mo-grid' }, phases.map((p) => {
       const its = items.filter((i) => i.week >= p.weeks[0] && i.week <= p.weeks[1]), mi = its.filter(mine), d = mi.filter((i) => i.done).length;
       const pct = mi.length ? Math.round((d / mi.length) * 100) : 0;
       const state = p.n === cur.n ? 'now' : week > p.weeks[1] ? 'past' : 'next';

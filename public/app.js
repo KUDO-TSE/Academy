@@ -2,7 +2,7 @@ import { h, api, toast, modal, icon, initials, svg, quiet } from './ui.js';
 import { resultsView, progressView } from './views-trainee.js';
 import * as A from './views-admin.js';
 import * as P from './views-admin-programme.js';
-import { programmeView, moduleRoute, missedView } from './views-programme.js';
+import { programmeView, statusBar, moduleRoute, missedView } from './views-programme.js';
 import { surveyView, challengeView } from './assess-ui.js';
 import { boardView } from './views-board.js';
 import { sessionsView, sessionView } from './views-sessions.js';
@@ -171,7 +171,7 @@ async function route() {
   document.querySelectorAll('.nav a, .tabbar a').forEach((a) => { if (a.classList.contains('active')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   main.replaceChildren(h('div', { class: 'page muted' }, 'Loading…'));
   try {
-    let view;
+    let view, progData = null;
     if (isAdmin && !meMode) {
       if (r.startsWith('session-')) view = await sessionView(Number(r.slice(8)));
       else if (r.startsWith('release-')) view = await releaseView(Number(r.slice(8)));
@@ -183,7 +183,7 @@ async function route() {
     } else if (r === 'collection') {
       view = await collectionView();
     } else if (r === 'programme' || r === 'training' || isTraineeDyn(r)) {
-      const prog = await api('GET', '/api/me/programme');
+      const prog = await api('GET', '/api/me/programme'); progData = prog;
       const items = prog.state?.items || [];
       const rerender = () => route();
       if (r === 'programme' || r === 'training') view = programmeView(prog, { part: r === 'training' ? 'training' : 'home' });
@@ -195,6 +195,11 @@ async function route() {
     } else {
       const data = await api('GET', '/api/me');
       view = TRAINEE_ROUTES[r](data, { onChange: () => {} });
+    }
+    // Every trainee page: the same status bar right under the page header (where you are, what is done, what is next).
+    if ((!isAdmin || meMode) && !r.startsWith('sandbox-') && r !== 'survey') {
+      const head = view.querySelector?.('.page-head');
+      if (head) { const p = progData || await api('GET', '/api/me/programme').catch(() => null); const bar = p && statusBar(p, { route: r }); if (bar) head.after(bar); }
     }
     main.replaceChildren(view);
     // A new page (not a refresh of the same one): move keyboard and screen-reader focus to its title.

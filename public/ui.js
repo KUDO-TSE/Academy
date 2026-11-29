@@ -123,14 +123,11 @@ export function importsHead(active, desc, action = null) {
 
 /** An (i) that holds an explanation: shown on hover, focus or tap. Keeps sentences off the screen. */
 export function tipI(text) { return h('span', { class: 'tip-i', tabindex: 0, role: 'note', 'aria-label': text, 'data-tip': text }, 'i'); }
-/** Wordless pass: a card's descriptive sentence under its title moves into the (i) next to the title.
- *  Lines that carry numbers or status stay on screen; add class "keep" to keep any other line. */
+/** Wordless pass for figure tiles: a note that only explains moves into the (i) next to the tile's label. */
 export function quiet(root) {
-  const run = () => root.querySelectorAll(':is(h2, h3) + p.sub:not([data-q])').forEach((p) => {
-    p.dataset.q = '1'; const t = p.textContent.trim();
-    if (!t || /\d/.test(t) || p.classList.contains('keep')) return;
-    p.previousElementSibling.append(' ', tipI(t)); p.remove();
-  });
+  // Section headings keep their one-line explanation on screen (29 Nov 2026): every section reads the same way, with no
+  // explanation hidden behind an (i). Only figure-tile notes still fold into the (i).
+  const run = () => {};
   // Figure tiles: a note that is a baseline (has a number) or a status (no figure yet) stays; a note that only explains goes into the (i).
   const tiles = () => root.querySelectorAll('.kpi > .note:not([data-q]), .jm-fact > .jm-fs:not([data-q])').forEach((n) => {
     n.dataset.q = '1'; const t = n.textContent.trim(); const tile = n.parentElement;

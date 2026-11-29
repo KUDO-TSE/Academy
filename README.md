@@ -245,6 +245,12 @@ Before shipping any change, check what depends on it and update it in the same c
 - *Data and copy*: My Progress counts the trainee's own steps like Home (25 of 57, not 27 of 62); earned cards never say "Unclaimed"; "No test yet" instead of "Not yet"; the weekly challenge card is as tall as its content; KUDO News text at the Academy's size; a course's step counter says "planned steps done, plus N optional".
 - *Sandbox* (from the walkthrough): Recordings explains that the meeting is still live when it is; fixed start and end times look fixed; the replica uses one "today" (Thursday); the task brief stays compact; result marks are solid green ticks and red crosses.
 
+**Expert feedback: clear hierarchy and consistency (29 Nov 2026).** No new colours or styles; a consistent layout built from shared parts:
+- *Status bar* (`statusBar` in `public/views-programme.js`, added by the router under the page header of every trainee page; not in the full-screen sandbox or the survey): where you are (week and month), what is done (your steps, %, pace), what is next (the course, the step and its time) and one button back to it ("Continue the course" in amber when started; "Go to this step" when already on that course, which scrolls to it). It answers the four questions an expert listed: where am I, what next, how much is done, how do I get back to my lesson.
+- *One page layout*: Home now uses the same page header as every page (welcome and goal), followed by the status bar; the welcome card is gone, and the completion ring in My Quarter's Program is dropped on Home because the status bar shows the same figure.
+- *One section heading pattern*: every section shows its title and a visible one-line explanation; the old rule that folded explanations without numbers into an (i) is switched off for headings (figure-tile notes keep it), and long lines were shortened.
+- Guided tour (the status bar step) and KUDOG's page guide updated.
+
 **human-ui-design pass (29 Nov 2026)** (skill from github.com/Shin1122/Human-UI-Design-Skill). Hard gate and redesign pass on the trainee pages:
 - *No emoji or text characters as icons*: the sandbox web player uses the sandbox's own stop and speaker icons and a red live dot; the ticks in the lesson slides' mock screens are the app's check icon; "Booked" is plain text.
 - *Colour as meaning, not decoration*: flat tints replace the decorative gradients (Home welcome card and its glow, weekly challenge, Average score, executive summary, KUDOG's header); score rings, the next-step bar and KUDOG's stage keep theirs.
