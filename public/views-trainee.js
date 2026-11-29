@@ -99,7 +99,7 @@ export function progressView(data, live = null) {
     h('tbody', null, data.targets.map((t) => { const cur = lat?.map[t.scenario]?.pct ?? null; const met = cur != null && cur >= t.target_pct; return h('tr', null, h('td', null, h('b', null, label(data, t.scenario))), h('td', { class: 'num' }, pct(cur)), h('td', { class: 'num' }, pct(t.target_pct)), h('td', null, fmtDate(t.due_date)), h('td', null, cur == null ? h('span', { class: 'muted' }, 'None') : h('span', { class: `chip ${met ? 'green' : 'amber'}` }, met ? 'On target' : `${Math.round(t.target_pct - cur)} pts to go`))); })))) : h('div', { class: 'muted' }, 'Your personal targets will be set with your KUDO Trainer.'));
   draw();
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My progress'), h('p', null, showLive ? 'How your level in each scenario moves with every test you take, measured against where you started in October.' : 'How your results move at each checkpoint: Self Assessment and a fresh knowledge test every quarter.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My progress'), h('p', null, showLive ? 'How your level in each module moves with every test you take, measured against your initial assessment.' : 'How your results move at each checkpoint: Self Assessment and a fresh knowledge test every quarter.'))),
     showLive ? progressLive() : null,
     showLive ? h('div', { class: 'section-h' }, h('h2', null, 'Quarterly checkpoints'), h('p', null, 'Your Self Assessment and knowledge test, every three months. Each new test becomes your new starting point.')) : null,
     all.length ? h('div', { class: 'stack' }, h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h2', null, 'Program over Program'), sel), chartBox,
@@ -204,7 +204,36 @@ function academyResults(startingPoint = null) {
   return box;
 }
 
-/** My progress: how the tests move each level, against October. */
+/** Executive summary: the trainee's progress in plain English, written from their own figures. */
+function progressSummary(d) {
+  const sc = d.scenarios, name = (x) => (x.short.endsWith('.') ? x.label : x.short);
+  const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+  const { start, now, target } = d.overall, dv = now - start, tested = sc.filter((x) => x.tests);
+  const reached = sc.filter((x) => x.now >= x.target), down = sc.filter((x) => x.delta < 0).sort((a, b) => a.delta - b.delta);
+  const gains = tested.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 2);
+  const gaps = sc.filter((x) => x.now < x.target).sort((a, b) => (a.now - a.target) - (b.now - b.target)).slice(0, 2);
+  const pace = d.plan?.pace;
+  const verdict = !tested.length ? 'You are at the start: no test has moved your level yet.'
+    : dv >= 8 ? (pace === 'behind' ? 'Strong results, but you are behind on your plan.' : 'You are making strong progress.')
+    : dv > 0 ? (pace === 'behind' ? 'Steady progress, but you are behind on your plan.' : 'You are making steady progress.')
+    : dv === 0 ? 'Your level is holding steady.' : 'Your level has dipped a little since your initial assessment.';
+  const lines = [];
+  lines.push(`Your readiness is ${now}%${dv ? `, ${dv > 0 ? 'up' : 'down'} ${Math.abs(dv)} point${Math.abs(dv) === 1 ? '' : 's'} from ${start}% at your initial assessment` : ', the same as at your initial assessment'}${target ? (now >= target ? `, and above your ${target}% target.` : `. Your target is ${target}%.`) : '.'}`);
+  if (tested.length) lines.push(`Tests have moved your level in ${tested.length} of ${sc.length} modules so far${gains.length ? `, with your biggest gains in ${list(gains.map((x) => `${name(x)} (+${x.delta})`))}` : ''}.`);
+  else lines.push('Your level starts moving with the Prove it step of your first course.');
+  if (reached.length) lines.push(`You have reached your target in ${reached.length === sc.length ? 'every module' : `${reached.length} module${reached.length > 1 ? 's' : ''}${reached.length <= 3 ? `: ${list(reached.map(name))}` : ''}`}.`);
+  if (d.plan) lines.push(`On your plan, you are in week ${d.plan.week} of ${d.plan.weeks} with ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? 'on pace' : pace === 'close' ? 'slightly behind pace' : 'behind pace: catch up on this week\'s courses first'}.`);
+  const next = down.length ? `${list(down.slice(0, 2).map((x) => `${name(x)} (${x.delta} points)`))} went down: go back to the lesson, practise, then let the next test lift it.`
+    : gaps.length ? `${list(gaps.map((x) => `${name(x)} (${x.now}%, target ${x.target}%)`))}, the furthest from target.`
+    : 'Keep it up: every module is at or above its target.';
+  return h('div', { class: 'card ps-card' },
+    h('h2', null, 'Executive summary'),
+    h('p', { class: `ps-verdict ${!tested.length ? '' : dv > 0 && pace !== 'behind' ? 'good' : dv < 0 || pace === 'behind' ? 'warn' : ''}` }, verdict),
+    h('p', { class: 'ps-text' }, lines.join(' ')),
+    h('p', { class: 'ps-next' }, h('b', null, 'Next: '), next));
+}
+
+/** My progress: how the tests move each level, against the initial assessment. */
 function progressLive() {
   const box = h('div', { class: 'stack lp-live' }, loading('your progress'));
   loadLive().then((d) => {
@@ -213,10 +242,10 @@ function progressLive() {
     const counted = d.feed.length;
     const dOverall = d.overall.now - d.overall.start;
     const head = h('div', { class: 'jm-head' },
-      fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% in October, ${signed(dOverall)} points`, dOverall > 0 ? 'good' : dOverall < 0 ? 'late' : ''),
-      fact('Tests that moved a level', String(counted), counted ? `Across ${tested.length} scenario${tested.length > 1 ? 's' : ''}` : 'Take your first course to start'),
+      fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% at your initial assessment, ${signed(dOverall)} points`, dOverall > 0 ? 'good' : dOverall < 0 ? 'late' : ''),
+      fact('Tests that moved a level', String(counted), counted ? `Across ${tested.length} module${tested.length > 1 ? 's' : ''}` : 'Take your first course to start'),
       fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good' : ''),
-      fact('To watch', down && down.delta < 0 ? `${down.short} ${signed(down.delta)}` : 'Nothing went down', down && down.delta < 0 ? `${down.start}% → ${down.now}%: go back to the lesson, then practise` : 'No scenario is below October', down && down.delta < 0 ? 'late' : ''));
+      fact('To watch', down && down.delta < 0 ? `${down.short} ${signed(down.delta)}` : 'Nothing went down', down && down.delta < 0 ? `${down.start}% → ${down.now}%: go back to the lesson, then practise` : 'No module is below your initial assessment', down && down.delta < 0 ? 'late' : ''));
     const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
     // One Module over time: the initial assessment, then each test that moved it
     const pick = h('select', { style: 'width:auto', 'aria-label': 'Module' }, [...sc].sort((a, b) => b.tests - a.tests).map((s) => h('option', { value: s.key }, `${s.short}${s.tests ? ` (${s.tests} test${s.tests > 1 ? 's' : ''})` : ''}`)));
@@ -226,7 +255,7 @@ function progressLive() {
       const seen = {}; const lab = (dt) => { const k = new Date(dt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? `${k} (${seen[k]})` : k; };
       const labels = ['Start', ...s.history.map((x) => lab(x.at))];
       const pts = [s.start, ...s.history.map((x) => x.v)];
-      lineBox.replaceChildren(s.history.length ? lineChart(labels, [{ name: 'Level', color: COLORS.live, points: labels.map((x, i) => ({ x, y: pts[i] })) }], { targetY: s.target }) : h('p', { class: 'muted', style: 'margin:12px 0 0' }, `No test has moved your ${s.short} level yet. It is ${s.now}%, from October.`));
+      lineBox.replaceChildren(s.history.length ? lineChart(labels, [{ name: 'Level', color: COLORS.live, points: labels.map((x, i) => ({ x, y: pts[i] })) }], { targetY: s.target }) : h('p', { class: 'muted', style: 'margin:12px 0 0' }, `No test has moved your ${s.short} level yet. It is ${s.now}%, from your initial assessment.`));
     };
     pick.addEventListener('change', drawLine); drawLine();
     const over = h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'One Module over time'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, 'Your initial assessment, then each test that moved it. The dashed line is your target')), pick), lineBox);
@@ -234,7 +263,7 @@ function progressLive() {
       h('p', { class: 'sub' }, 'Hollow dot: your level at your initial assessment. Full dot: where your tests put you now. Green: up. Coral: down. The tick is your target'),
       progressDumbbell(rows),
       d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My courses')));
-    box.replaceChildren(...(d.feed.length ? [head, chart, over] : [head, chart]));
+    box.replaceChildren(...(d.feed.length ? [progressSummary(d), head, chart, over] : [progressSummary(d), head, chart]));
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;
 }

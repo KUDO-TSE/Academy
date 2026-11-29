@@ -109,7 +109,9 @@ export async function progressFor(uid) {
       ...subs.map((x) => ({ at: x.created_at, kind: 'explain', module: x.module_key, pct: x.rubric ? Math.round(explainScore(x.rubric) ?? 0) : null, reviewed: x.status === 'reviewed', record: x.counts !== false })),
     ].map((a) => ({ ...a, moduleTitle: MODULE_BY_KEY[a.module]?.title || a.module })).sort((a, b) => new Date(b.at) - new Date(a.at));
     const avg = (k) => Math.round(scen.reduce((t, s) => t + s[k], 0) / (scen.length || 1));
-    return { overall: { start: avg('start'), now: avg('now') }, scenarios: scen, modules, feed, attempts, pass: PASS };
+    // The plan's pace, for the executive summary on My progress.
+    const plan = p.state?.progress ? { week: p.state.week, weeks: p.state.weeks, done: p.state.progress.done, total: p.state.progress.total, pace: p.state.progress.pace } : null;
+    return { overall: { start: avg('start'), now: avg('now'), target: avg('target') }, scenarios: scen, modules, feed, attempts, pass: PASS, plan };
   }
 }
 

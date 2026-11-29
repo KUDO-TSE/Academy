@@ -1109,3 +1109,10 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 .rd-legend i{display:inline-block;width:18px;height:0;border-top:2.5px solid var(--kudo-blue)}
 .rd-legend i.l-target{border-top:1.5px dashed #1E7A50}
 .rd-legend i.l-path{border-top:2px dotted #1E7A50}
+
+/* My progress: executive summary, in plain English */
+.ps-card h2{margin:0 0 var(--s-2)}
+.ps-verdict{font-family:var(--font-head);font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0 0 var(--s-2);color:var(--ink-900)}
+.ps-verdict.good{color:#1E7A50}.ps-verdict.warn{color:#A9441F}
+.ps-text{margin:0;font-size:15px;line-height:1.6;color:var(--ink-700,#2D4256);max-width:78ch}
+.ps-next{margin:var(--s-3) 0 0;padding:var(--s-3) var(--s-4);border-radius:var(--radius-md);background:#F3F8FC;border:1px solid #DCEAF4;font-size:14.5px;line-height:1.5;max-width:78ch}
