@@ -161,14 +161,11 @@ export function readinessCard({ progression = [], start, now, target = null, sta
 
 // ------------------------------------------------------------------ Your level, scenario by scenario
 const LVL_NAME = { external: 'External Meeting Platform' };
-export function levelsCard(levels, now = null) {
+export function levelsCard(levels) {
   const rows = [...levels].sort((a, b) => Number(b.focus) - Number(a.focus) || (a.now - a.target) - (b.now - b.target));
   return h('section', { class: 'card levels-card' },
     h('div', { class: 'lvl-head' },
-      h('div', null, h('h2', null, "My Readiness in details"),
-h('p', { class: 'sub' }, 'Each module: where you started, where you are now and your target. Focus modules come first.'),
-        // The link back to the Now figure: the same tan figure, then what it is made of; a tan rail runs from it along every module.
-        now != null ? h('div', { class: 'lv-sum' }, h('span', { class: 'lvs-now' }, `${now}%`), h('span', null, `Now, the average of these ${levels.length} modules`)) : null),
+      h('div', null, h('h2', null, "My Readiness in details"), h('p', { class: 'sub' }, 'Your Now readiness, module by module: it is the average of these modules. Each module: where you started, where you are now and your target. Focus modules come first.')),
       h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
     // No colour legend: the bar's colour follows how close the module is to its target (lime reached, blue close, tan on the way, rose far).
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
@@ -242,7 +239,7 @@ export function readinessLevelsCard({ progression, start, now, levels, startedOn
   const tg = levels?.length ? Math.round(levels.reduce((a, l) => a + (l.target || 0), 0) / levels.length) : null;
   return h('section', { class: 'card rl-card' }, h('div', { class: 'rl-grid' },
     readinessCard({ progression, start, now, target: tg, startedOn, weeks, linked: levels?.length || 0 }),
-    levelsCard(levels, now)));
+    levelsCard(levels)));
 }
 
 /** A course is started once one of its steps is done: its button then reads Continue the course, in the amber "in progress" colour. */

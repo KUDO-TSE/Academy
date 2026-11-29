@@ -874,3 +874,19 @@ body.warm{
 /* My Readiness without the target line: the figures, the link to the detail, then what moved it, evenly spaced */
 body.warm .rd-link{margin:14px 0 4px}
 body.warm .rd-lh{margin-top:28px}
+/* The link from Now to the detail: no pill or rail; the handwritten note sits at the right edge of My Readiness and its
+   arrow reaches across the gap into My Readiness in details. */
+body.warm{
+  & .rl-card .levels-card .lvl-grid{padding:0;margin-top:18px}
+  & .rl-card .levels-card .lvl-grid::before,& .lvs-now::after{display:none}
+  & .rl-card .readiness-card{overflow:visible}
+  & .rl-card .rd-link{justify-content:flex-end;margin:16px -52px 4px 0;text-align:right;position:relative;z-index:1}
+  & .rl-card .rd-link::after{flex-basis:72px;height:20px;
+    -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 20'%3E%3Cpath d='M2 12c18-7 38-8 64-2M58 4c3 2.2 5.6 4.2 8 6.4-2.6 1.8-5.2 3.6-8.4 6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 20'%3E%3Cpath d='M2 12c18-7 38-8 64-2M58 4c3 2.2 5.6 4.2 8 6.4-2.6 1.8-5.2 3.6-8.4 6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+  @media (max-width:900px){
+    & .rl-card .rd-link{justify-content:flex-start;margin:14px 0 4px}
+    & .rl-card .rd-link::after{flex-basis:20px;height:34px;transform:rotate(90deg)}
+    & .rl-card .levels-card .lvl-key{padding-left:0}
+  }
+}
