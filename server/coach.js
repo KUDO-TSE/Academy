@@ -63,8 +63,8 @@ export async function coachContext(uid, now = new Date()) {
   const groups = (await q('SELECT title,topic,starts_at,minutes,link FROM group_sessions WHERE starts_at >= $1 ORDER BY starts_at LIMIT 5', [new Date(now.getTime() - 3600e3)])).rows;
   const cards = (await q('SELECT count(*)::int n FROM collectibles WHERE user_id=$1', [uid])).rows[0]?.n || 0;
   return {
-    today: now, name: (p.user?.name || '').split(' ')[0], status: p.status, goal: p.settings?.goal, message: p.message || null,
-    week: st?.week || null, weeks: st?.weeks || 12, start, progress: st?.progress || null, readiness: st?.readiness || null, trajectory: st?.trajectory || [],
+    today: now, name: (p.user?.name || '').match(/\(([^)]+)\)/)?.[1] || (p.user?.name || '').split(' ')[0], status: p.status, goal: p.settings?.goal, message: p.message || null,
+    week: st?.week || null, weeks: st?.weeks || 12, start, progress: st?.progress ? { ...st.progress, done: (st.items || []).filter((i) => (i.owner || 'you') === 'you' && i.done).length, total: (st.items || []).filter((i) => (i.owner || 'you') === 'you').length } : null, readiness: st?.readiness || null, trajectory: st?.trajectory || [],
     focus: (p.plan?.focus || []).map((s) => ({ scenario: s, reason: p.plan?.focusReasons?.[s] || null, level: st?.levels?.find((l) => l.scenario === s) || null })),
     levels: (st?.levels || []).map((l) => ({ scenario: l.scenario, label: l.short || l.label, now: l.now, start: l.baseline, target: l.target, band: l.band?.label, focus: !!l.focus })),
     items, sandbox, groups, cards,
@@ -95,11 +95,11 @@ const INTENTS = [
   { key: 'trainer', re: /\b(ask|message|contact|write to|tell|talk to|speak to|reach)\b.*\b(trainer|coach|jack|a human|a person|someone)\b|\b(remark|observation|feedback|complain)/i },
   { key: 'group', re: /\bgroup\b|team session|workshop|everyone together|all trainees/i },
   { key: 'session', re: /1[:\s-]?(on|to)?[:\s-]?1|one[- ]to[- ]one|\bsession|coaching|check-?in|kick-?off|mock (client )?call|meet (with )?(my )?(coach|trainer|jack)|\bmeeting with\b|book(ed)? .*(trainer|coach)/i },
-  { key: 'progress', re: /progress|progression|improv|evolv|from \w+ to \w+|between \w+ and \w+|since|how am i doing|how have i done|so far/i },
+  { key: 'weak', re: /weak|gap|strong|best|worst|ready on|my results?\b|how did i do|\bpass(ed)?\b.*\btests?\b|\btests?\b.*\bpass(ed)?\b/i },
+  { key: 'progress', re: /progress|progression|improv|evolv|since (october|the start|i started)|how am i doing|how have i done|so far/i },
   { key: 'score', re: /scor|evaluat|grade|graded|marked|pass mark|result of record|how .*(level|calculated|measured)|\btarget|band/i },
   { key: 'next', re: /what'?s next|what is next|next step|what (should|do|shall) i do|to ?do|this week|what now|\bdue\b|where do i start|continue/i },
   { key: 'focus', re: /focus|why (is|am|do)|why this|why these/i },
-  { key: 'weak', re: /weak|gap|strong|best|worst|ready on|results?\b|how did i do/i },
   { key: 'sandbox', re: /sandbox|exercise|replica|simulat/i },
   { key: 'cards', re: /card|collection|badge/i },
   { key: 'where', re: /where (can|do|is|are)|find|how do i (open|get|see)|navigate|which page/i },
@@ -119,7 +119,7 @@ export function builtInAnswer(question, c) {
     const due = mine.filter((i) => !i.done && i.week <= c.week).sort((a, b) => a.week - b.week);
     const list = (due.length ? due : mine.filter((i) => !i.done).sort((a, b) => a.week - b.week)).slice(0, 4);
     if (!list.length) return { intent, text: 'Everything on your side is done. Well done. Your KUDO Trainer has the last sessions.', links: [{ label: 'My Courses', href: '#training' }] };
-    list.forEach((i) => links.push({ label: i.title, href: hrefFor(i) }));
+    list.forEach((i) => links.push({ label: i.title.replace(/^Check: /, 'Prove it: '), href: hrefFor(i), step: i.kind }));
     return { intent, links, text: `You are in week ${c.week} of ${c.weeks}. ${due.length ? `Due now (${due.length} step${due.length > 1 ? 's' : ''}):` : 'You are ahead of your plan. Next up:'}\n${bullets(list.map((i) => `${i.title} · about ${i.minutes} min${i.week < c.week ? ` (from week ${i.week})` : ''}`))}${trainer[0] ? `\n\nNext with your KUDO Trainer: ${trainer[0].title}, planned in week ${trainer[0].week} (${range(trainer[0])}).` : ''}` };
   }
 
@@ -142,7 +142,7 @@ export function builtInAnswer(question, c) {
     const r = c.readiness;
     if (!win) {
       const changes = c.feed.slice(0, 4);
-      return { intent, links: [{ label: 'My Progress', href: '#progress' }], text: `Your readiness across the 12 scenarios: ${r ? `${r.start}% when you started, ${r.now}% now, and your plan takes you to ${r.end}%.` : 'not available yet.'}${c.progress ? ` You have done ${c.progress.done} of ${c.progress.total} steps.` : ''}${changes.length ? `\n\nLatest changes to your level:\n${bullets(changes.map((f) => `${niceShort(f.at)}, ${f.what}: ${f.scenario} ${f.from}% → ${f.to}%`))}` : '\n\nYour level has not moved yet: only tests move it (course tests, decision walkthroughs, explain-it recordings).'}` };
+      return { intent, links: [{ label: 'My Progress', href: '#progress' }], text: `Your readiness across the 12 modules: ${r ? `${r.start}% when you started, ${r.now}% now${c.levels.length ? `, against a target of ${Math.round(c.levels.reduce((a, l) => a + l.target, 0) / c.levels.length)}%` : ''}.` : 'not available yet.'}${c.progress ? ` You have done ${c.progress.done} of ${c.progress.total} steps.` : ''}${changes.length ? `\n\nLatest changes to your level:\n${bullets(changes.map((f) => `${niceShort(f.at)}, ${f.what}: ${f.scenario} ${f.from}% → ${f.to}%`))}` : '\n\nYour level has not moved yet: only tests move it (course tests, decision walkthroughs, explain-it recordings).'}` };
     }
     const inWin = (d) => new Date(d) >= win.from && new Date(d) <= win.to;
     if (c.start && win.to < c.start) return { intent, links: [{ label: 'My Results', href: '#results' }], text: `Your program started on ${nice(c.start)}, so there is no Academy activity for ${win.label}. Your starting point comes from your initial assessment (Self Assessment and live knowledge test), on My Results.` };
@@ -170,7 +170,10 @@ export function builtInAnswer(question, c) {
     if (!c.levels.length) return { intent, links: [{ label: 'My Results', href: '#results' }], text: 'Your levels appear once your plan is approved. Meanwhile, your initial assessment results are on My Results.' };
     const sorted = [...c.levels].sort((a, b) => (a.now - a.target) - (b.now - b.target));
     const ready = c.levels.filter((l) => l.now >= l.target);
-    return { intent, links: [{ label: 'My Results', href: '#results' }, { label: 'My Progress', href: '#progress' }], text: `Biggest gaps to your target:\n${bullets(sorted.slice(0, 3).map((l) => `${l.label}: ${l.now}% (target ${l.target}%, ${l.band})`))}${ready.length ? `\n\nAt target: ${ready.map((l) => l.label.replace(/\.$/, '')).join(', ')}.` : ''}${c.attempts.filter((a) => a.record).length ? `\n\nTests of record so far: ${c.attempts.filter((a) => a.record).length}.` : ''}` };
+    // Course tests so far: the first attempt of each is the result of record (pass mark 80%).
+    const tests = c.attempts.filter((x) => x.kind === 'check' && x.record), passedN = tests.filter((x) => x.pct >= PASS * 100).length;
+    const testLine = tests.length ? `Course tests: ${passedN} of ${tests.length} passed (pass mark ${Math.round(PASS * 100)}%).\n\n` : 'You have not taken a course test yet: the first one is the Prove it step of your first course.\n\n';
+    return { intent, links: [{ label: 'My Results', href: '#results' }, { label: 'My Progress', href: '#progress' }], text: `${testLine}Biggest gaps to your target:\n${bullets(sorted.slice(0, 3).map((l) => `${l.label}: ${l.now}% (target ${l.target}%, ${l.band})`))}${ready.length ? `\n\nAt target: ${ready.map((l) => l.label.replace(/\.$/, '')).join(', ')}.` : ''}${c.attempts.filter((a) => a.record).length ? `\n\nTests of record so far: ${c.attempts.filter((a) => a.record).length}.` : ''}` };
   }
 
   if (intent === 'sandbox') {

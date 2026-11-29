@@ -261,7 +261,10 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     if (pl.length && pl.every((k) => itemOf(k).done)) { if (advanceFrom !== 'check') finishModule(false); return; }
     if (advanceFrom !== 'check') setTimeout(() => revealNew(), 1400); // a card earned by this step (after a check: once the answers are read)
     const nx = nextOpen();
-    if (nx && advanceFrom !== 'check') { toast(`${STEP_NAME[advanceFrom]}: done. Next, step ${num(nx)}: ${STEP_NAME[nx]}.`); setTimeout(() => goTo(nx), 600); }
+    // Steps whose feedback shows on the spot (Decide, Explain it, Prove it) stay in place so the trainee can read it;
+    // the others move on to the next step.
+    const stay = ['check', 'scenario', 'explain'].includes(advanceFrom);
+    if (nx && advanceFrom !== 'check') { toast(`${STEP_NAME[advanceFrom]}: done. Next, step ${num(nx)}: ${STEP_NAME[nx]}.`); if (!stay) setTimeout(() => goTo(nx), 600); }
   };
   const stepDone = (k) => (o) => { refresh({ advanceFrom: k }); if (!o?.silent) onDone?.({ silent: true }); };
 

@@ -43,7 +43,8 @@ function rich(text) {
 const plain = (text) => String(text).replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
 
 export function coachWidget({ name = '' } = {}) {
-  const first = String(name).split(/[\s(]/)[0] || '';
+  // Same first name as the page greeting: a test account's name in brackets ("Test Trainee (Halfway)" is Halfway).
+  const first = String(name).match(/\(([^)]+)\)/)?.[1] || String(name).split(/[\s(]/)[0] || '';
   const history = [];
   let open = false, busy = false, started = false, wide = false;
 
@@ -104,7 +105,9 @@ export function coachWidget({ name = '' } = {}) {
   function row(role, content, { links = [], text = '' } = {}) {
     const bubble = h('div', { class: 'kg-bubble' }, ...content);
     const tools = role === 'coach' ? h('div', { class: 'kg-tools' }, h('time', null, timeOf()), text ? h('button', { type: 'button', class: 'kg-copy', 'aria-label': 'Copy the answer', on: { click: async (e) => { try { await navigator.clipboard.writeText(plain(text)); e.currentTarget.classList.add('done'); e.currentTarget.lastChild.textContent = 'Copied'; } catch { /* clipboard off */ } } } }, ic('copy'), h('span', null, 'Copy')) : null) : h('div', { class: 'kg-tools' }, h('time', null, timeOf()));
-    const linkRow = links.length ? h('div', { class: 'kg-links' }, links.map((l) => h('a', { href: l.href, class: 'kg-link', ...(l.href.startsWith('https') ? { target: '_blank', rel: 'noopener' } : {}), on: { click: (e) => { if (l.href === '#ask-trainer') { e.preventDefault(); toTrainer(l.prefill || ''); return; } if (l.href.startsWith('#') && window.innerWidth < 760) toggle(false); } } }, l.label))) : null;
+    const linkRow = links.length ? h('div', { class: 'kg-links' }, links.map((l) => h('a', { href: l.href, class: 'kg-link', ...(l.href.startsWith('https') ? { target: '_blank', rel: 'noopener' } : {}), on: { click: (e) => { if (l.href === '#ask-trainer') { e.preventDefault(); toTrainer(l.prefill || ''); return; } if (l.href.startsWith('#')) { // open the named step of the course (the course page scrolls to it), and get out of the way
+        if (['lesson', 'practice', 'scenario', 'explain', 'check'].includes(l.step)) { try { sessionStorage.setItem('academy.focusStep', l.step); } catch { /* not kept */ } }
+        toggle(false); } } } }, l.label))) : null;
     const r = h('div', { class: `kg-row ${role}` }, role === 'coach' ? avatar() : null, h('div', { class: 'kg-col' }, bubble, linkRow, tools));
     log.append(r); return { r, bubble, linkRow };
   }

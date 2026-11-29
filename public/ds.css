@@ -1182,3 +1182,7 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 .training-top>.challenge{align-self:start}
 .ctile{border-left-width:1px}
 .ctile.m1,.ctile.m2,.ctile.m3,.ctile.m0{border-left-color:var(--border)}
+/* KUDOG on touch screens: no keyboard shortcut hint */
+@media (hover:none) and (pointer:coarse){.kg-hint>span:first-child{visibility:hidden}}
+.ex-sent{margin:8px 0 0;padding:10px 14px;border-left:3px solid var(--n-300);background:var(--n-50);border-radius:0 8px 8px 0;white-space:pre-wrap;color:var(--ink-700);font-size:14px}
+.quiz-note{margin:0 0 var(--s-3);padding:8px 12px;border-radius:var(--radius-md);background:#FFF8E5;color:#7A5A00;font-size:13.5px;font-weight:600}

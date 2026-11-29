@@ -64,11 +64,12 @@ export async function programmeFor(userId, { useDraft = false } = {}) {
   return { ...base, status: row.status, version: row.version, ...reword({ plan: row.data, state: liveState(u, row, ctx) }) };
 }
 
-// Plans saved before 29 Nov 2026 say "October" for the initial assessment: show today's wording without touching them.
-const REWORD = [['you missed in October', 'you missed in your initial assessment'], ['on the October test', 'on your initial assessment test'], ['Same format as October', 'Same format as your initial assessment']];
+// Plans saved before 29 Nov 2026 say "October" for the initial assessment and "Check:" for the Prove it step: show
+// today's wording without touching them.
+const REWORD = [['"title":"Check: ', '"title":"Prove it: '], ['you missed in October', 'you missed in your initial assessment'], ['on the October test', 'on your initial assessment test'], ['Same format as October', 'Same format as your initial assessment']];
 function reword(o) {
   let t = JSON.stringify(o);
-  if (!t.includes('October')) return o;
+  if (!t.includes('October') && !t.includes('"title":"Check: ')) return o;
   for (const [a, b] of REWORD) t = t.split(a).join(b);
   return JSON.parse(t);
 }

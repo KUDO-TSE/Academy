@@ -8,6 +8,12 @@ const pctOf = (a, b) => Math.round((a / b) * 100);
 export function checkForm(items, { url, itemKey, onResult, submitLabel = 'Check my answers', certainty = true } = {}) {
   const state = items.map((x) => ({ id: x.id, k: x.k, v: x.t === 'multi' ? [] : x.t === 'order' ? [...x.steps] : x.t === 'match' ? x.lefts.map(() => '') : null, c: null }));
   const box = h('form', { class: 'quiz', novalidate: true });
+  // A course test draws a new set of questions each time the page opens: say so, and warn before leaving with answers
+  // in progress.
+  const isTest = /\/modules\/[^/]+\/attempt$/.test(url || '');
+  let dirty = false, sent = false;
+  const guard = (e) => { if (dirty && !sent && box.isConnected) { e.preventDefault(); e.returnValue = ''; } else if (!box.isConnected) window.removeEventListener('beforeunload', guard); };
+  if (isTest) { box.addEventListener('change', () => { dirty = true; }); box.addEventListener('click', (e) => { if (e.target.closest('.ord-btns')) dirty = true; }); window.addEventListener('beforeunload', guard); }
   const renderItem = (x, i) => {
     const st = state[i];
     const head = h('legend', null, `${i + 1}. ${x.q}`);
@@ -26,7 +32,7 @@ export function checkForm(items, { url, itemKey, onResult, submitLabel = 'Check 
     const cert = x.t === 'mcq' && certainty ? h('div', { class: 'cert' }, h('span', { class: 'muted small' }, 'How sure are you?'), CERT.map(([c, l]) => h('label', { class: 'cert-pill' }, h('input', { type: 'radio', name: `c${i}`, on: { change: () => { st.c = c; } } }), h('span', null, l)))) : null;
     return h('fieldset', { class: 'qq' }, head, tag ? h('div', { class: 'muted small', style: 'margin:-2px 0 6px' }, tag) : null, body, cert);
   };
-  box.append(...items.map(renderItem),
+  box.append(isTest ? h('p', { class: 'quiz-note' }, 'Answer in one go: leaving or reloading the page gives you a new set of questions.') : '', ...items.map(renderItem),
     certainty && items.some((x) => x.t === 'mcq') ? h('p', { class: 'muted small' }, 'Being honest about how sure you are pays: a certain wrong answer costs more than a guess, and lucky guesses only count half towards your level.') : null,
     h('button', { class: 'btn primary', type: 'submit' }, submitLabel));
   box.addEventListener('submit', async (e) => {
@@ -37,6 +43,7 @@ export function checkForm(items, { url, itemKey, onResult, submitLabel = 'Check 
       if (x.t === 'mcq' && certainty && st.c == null) return toast(`Say how sure you are on question ${i + 1}.`, true);
       if (x.t === 'match' && st.v.some((v) => !v)) return toast(`Match every line in question ${i + 1}.`, true);
     }
+    sent = true;
     try { onResult(await api('POST', url, { answers: state.map((s) => ({ id: s.id, k: s.k, v: s.v, c: s.c ?? 2 })), item_key: itemKey || null }), items); }
     catch (err) { toast(err.message, true); }
   });
@@ -129,12 +136,15 @@ export function explainCard(moduleKey, ex, submissions, rubric, { onDone, kind =
     } catch (e) { resultArea.replaceChildren(h('div', { class: 'muted' }, e.message)); }
   };
   const last = submissions[0];
-  if (last) { if (last.status === 'processing') poll(last.id); else if (last.status === 'submitted') resultArea.append(h('div', { class: 'muted small' }, `Sent ${fmtDate(last.created_at)}, waiting for your KUDO Trainer's review.`)); else showResult(last); }
+  // Sent and waiting for a person: say so, and keep what was sent visible.
+  const waiting = (when, sent) => [h('div', { class: 'ok' }, `Sent ${when}. Your KUDO Trainer reviews it; their feedback will appear here.`),
+    sent ? h('blockquote', { class: 'ex-sent' }, sent) : null].filter(Boolean);
+  if (last) { if (last.status === 'processing') poll(last.id); else if (last.status === 'submitted') resultArea.append(...waiting(fmtDate(last.created_at), last.text_answer || (last.has_audio ? 'Your recording' : ''))); else showResult(last); }
 
   let rec = null, chunks = [], blob = null, startedAt = 0, timer = null, secs = 0;
   const time = h('span', { class: 'rec-time' }, '0:00');
   const player = h('audio', { controls: true, hidden: true });
-  const recBtn = h('button', { class: 'btn primary', type: 'button' }, last ? 'Record a new one' : 'Start recording');
+  const recBtn = h('button', { class: 'btn primary', type: 'button' }, last ? (last.has_audio ? 'Record a new one' : 'Record it instead') : 'Start recording');
   const writeFirst = type !== 'speak';
   const text = h('textarea', { rows: writeFirst ? 9 : 4, 'aria-label': type === 'write' ? 'Your written answer' : 'Your answer', placeholder: type === 'write' ? 'Write it here, as you would send it.' : type === 'steps' ? 'Describe what you did, step by step, in order.' : 'Or write it, as you would say it to the client.' });
   const send = h('button', { class: 'btn', type: 'button' }, 'Send for review');
@@ -160,15 +170,16 @@ export function explainCard(moduleKey, ex, submissions, rubric, { onDone, kind =
       if (blob) { body.audio = await toBase64(blob); body.mime = blob.type; body.seconds = secs; }
       send.disabled = true;
       const r = await api('POST', `/api/me/explain/${moduleKey}`, body);
+      const sentText = body.text || (body.audio ? 'Your recording' : '');
       blob = null; player.hidden = true; text.value = ''; time.textContent = '0:00';
-      if (r.status === 'processing') poll(r.id); else resultArea.replaceChildren(h('div', { class: 'ok' }, 'Sent to your KUDO Trainer for review'));
+      if (r.status === 'processing') poll(r.id); else { resultArea.replaceChildren(...waiting('just now', sentText)); onDone?.({ silent: true }); }
     } catch (e) { toast(e.message, true); } finally { send.disabled = false; }
   });
   const hint = { speak: 'Talk as you would on a call, up to 3 minutes.', write: 'Write it as you would really send it.', steps: 'Do it in a test account first, then describe exactly what you did.' }[type];
   const recRow = h('div', { class: 'row' }, recBtn, time);
   if (writeFirst) { recBtn.textContent = 'Or record it instead'; recBtn.className = 'btn'; send.className = 'btn primary'; }
   box.append(h('div', { class: 'explain-prompt' }, ex.prompt),
-    h('p', { class: 'muted small' }, `${hint} The system reviews it within a minute: key points covered, clarity, and whether you said when to hand over. ${submissions.length ? 'Your first submission is your recorded result; new ones are practice.' : 'Your first submission is the result we keep, so take your time. After that, try again as often as you like to practise.'}`),
+    h('p', { class: 'muted small' }, `${hint} It is reviewed on the key points covered, clarity, and whether you said when to hand over: usually automatically within a minute, otherwise by your KUDO Trainer. ${submissions.length ? 'Your first submission is your recorded result; new ones are practice.' : 'Your first submission is the result we keep, so take your time. After that, try again as often as you like to practise.'}`),
     ...(writeFirst ? [text, recRow, player] : [recRow, player, text]), h('div', { style: 'margin-top:8px' }, send), h('div', { style: 'margin-top:12px' }, resultArea));
   return box;
 }
