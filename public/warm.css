@@ -890,3 +890,20 @@ body.warm{
     & .rl-card .levels-card .lvl-key{padding-left:0}
   }
 }
+
+/* From the Now figure, a hand-drawn arrow across the gap to the handwritten heading of the detail */
+body.warm{
+  & .rd-link{display:none}
+  & .rl-card .rd-figs{justify-content:space-between}
+  & .lv-hand-wrap{position:relative}
+  & .lv-hand{font-family:var(--hand) !important;font-size:26px !important;font-weight:600 !important;color:var(--coat-ink) !important;letter-spacing:0 !important;line-height:1.1;margin:2px 0 0}
+  & .lv-arrow{display:none}
+  & .rl-card .lv-arrow{display:block;position:absolute;left:-52px;top:8px;width:56px;height:92px;color:var(--coat);overflow:visible;pointer-events:none}
+  @media (max-width:900px){
+    & .rl-card .lv-arrow{display:none}
+    & .rl-card .lv-hand::before{content:"↓ ";font-family:var(--round);font-weight:900}
+  }
+}
+body.warm .rl-card .lv-arrow{left:-40px}
+body.warm .rl-card .lv-hand{padding-left:22px}
+@media (max-width:900px){body.warm .rl-card .lv-hand{padding-left:0}}

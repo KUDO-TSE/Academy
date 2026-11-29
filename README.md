@@ -338,3 +338,6 @@ Every trainee page uses the same sizes (tokens at the top of the last block of `
 
 ### Names and the readiness link (29 Nov 2026)
 "My Quarter's Program" is now "My Learning program" everywhere (its "?" reads: Your tailored program, designed by your KUDO Trainer based on your initial assessment). "My Knowledge's breakdown" is now "My Readiness in details": under the Now figure a handwritten note points to it ("the average of my 12 modules, in details"), the note sits at the right edge of My Readiness and its arrow reaches across the gap into the detail; the detail's "?" says it is the Now readiness, module by module.
+
+### Now -> the detail (30 Nov 2026)
+On Home, a hand-drawn tan arrow leaves the Now readiness figure and curves across the gap onto the detail's handwritten heading, "the average of my 12 modules, in details", which replaces the title My Readiness in details (kept as the heading's accessible name; its "?" explains it). On phones the two blocks stack and the heading starts with an arrow pointing down.

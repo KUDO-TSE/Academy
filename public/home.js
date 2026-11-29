@@ -147,8 +147,6 @@ export function readinessCard({ progression = [], start, now, target = null, sta
     h('div', { class: 'rd-figs' },
       h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${start}%`), h('small', null, compact ? 'Self Assessment and test' : 'Self Assessment and knowledge test')),
       h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${now}%`), h('small', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, diff ? `${diff > 0 ? '+' : ''}${diff} points` : 'No change yet'))),
-    // Next to My Readiness in details, a note under the figure points to it: the modules it is the average of.
-    linked ? h('p', { class: 'rd-link', 'aria-hidden': 'true' }, `the average of my ${linked} modules, in details`) : null,
     // Under the figures: what moved the readiness lately (the target sits in My Readiness in details, as flags).
     recent.length ? h('h3', { class: 'rd-lh' }, 'What moved it lately') : null,
     recent.length ? h('ul', { class: 'rd-list' }, recent.map((p) => {
@@ -165,7 +163,11 @@ export function levelsCard(levels) {
   const rows = [...levels].sort((a, b) => Number(b.focus) - Number(a.focus) || (a.now - a.target) - (b.now - b.target));
   return h('section', { class: 'card levels-card' },
     h('div', { class: 'lvl-head' },
-      h('div', null, h('h2', null, "My Readiness in details"), h('p', { class: 'sub' }, 'Your Now readiness, module by module: it is the average of these modules. Each module: where you started, where you are now and your target. Focus modules come first.')),
+      // The detail opens with a handwritten heading; on Home an arrow drawn from the Now figure lands on it.
+      h('div', { class: 'lv-hand-wrap' },
+        svg('<svg class="lv-arrow" viewBox="0 0 64 104" aria-hidden="true"><path d="M4 92c14 2 26-6 33-22 6-14 9-34 18-52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M45 22c3-5 6-9 10-13 1.6 5 2.6 10 3.2 15.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'),
+        h('h2', { class: 'lv-hand', 'aria-label': `My Readiness in details: the average of my ${levels.length} modules` }, `the average of my ${levels.length} modules, in details`),
+        h('p', { class: 'sub' }, 'Your Now readiness, module by module: it is the average of these modules. Each module: where you started, where you are now and your target. Focus modules come first.')),
       h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
     // No colour legend: the bar's colour follows how close the module is to its target (lime reached, blue close, tan on the way, rose far).
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
