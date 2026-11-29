@@ -165,7 +165,7 @@ export function levelsCard(levels) {
     h('div', { class: 'lvl-head' },
       // The detail opens with a handwritten heading; on Home an arrow drawn from the Now figure lands on it.
       h('div', { class: 'lv-hand-wrap' },
-        svg('<svg class="lv-arrow" viewBox="0 0 64 104" aria-hidden="true"><path d="M4 92c14 2 26-6 33-22 6-14 9-34 18-52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M45 22c3-5 6-9 10-13 1.6 5 2.6 10 3.2 15.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'),
+        svg('<svg class="lv-arrow" viewBox="0 0 60 96" aria-hidden="true"><path d="M3 88C13 88 20 84 20 70V36C20 21 28 13 47 13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M45 6.5c3 2.3 5.6 4.3 8 6.6-2.6 1.8-5.2 3.6-8.2 5.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'),
         h('h2', { class: 'lv-hand', 'aria-label': `My Readiness in details: the average of my ${levels.length} modules` }, `the average of my ${levels.length} modules, in details`),
         h('p', { class: 'sub' }, 'Your Now readiness, module by module: it is the average of these modules. Each module: where you started, where you are now and your target. Focus modules come first.')),
       h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
