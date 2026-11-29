@@ -178,3 +178,17 @@ export function kudogQuips(host, { bark } = {}) {
   }
   return { next, clear, busy: () => showing };
 }
+
+// ---- KUDOG cheers the trainee on, wherever they are. cheer(kind) picks a line and a mood; coach.js shows them:
+// in the panel when it is open, otherwise as a handwritten bubble by the Ask KUDOG button while he hops.
+const CHEERS = {
+  step: { mood: 'happy', say: ['Paw-some, one more step done!', 'Good human! On to the next one.', 'Woof! Look at you go.', 'That is the spirit!', 'Tail wagging at full speed!'] },
+  pass: { mood: 'excited', say: ['You passed! I knew you could.', 'Nailed it! Who is a good trainee?', 'Woof woof! That is a pass!', 'Top dog move!'] },
+  below: { mood: 'concerned', say: ['So close! Let us sniff out what you missed.', 'Not this time, and that is fine. Retry when you are ready.', 'I believe in you. Review, then try again.'] },
+  card: { mood: 'excited', say: ['A new card for your collection!', 'Shiny! A new card!'] },
+};
+export function cheer(kind, extra = null) {
+  const c = CHEERS[kind]; if (!c) return;
+  const say = extra || c.say[Math.floor(Math.random() * c.say.length)];
+  window.dispatchEvent(new CustomEvent('kudog', { detail: { mood: c.mood, say } }));
+}

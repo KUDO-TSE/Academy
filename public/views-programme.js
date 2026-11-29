@@ -5,6 +5,7 @@ import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
 import { recapBanner, revealRecap } from './recap.js';
 import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, challengeCard } from './assess-ui.js';
+import { cheer } from './kudog.js';
 
 
 // ------------------------------------------------------------------ shared bits
@@ -103,9 +104,16 @@ export function statusBar(data, { route = '' } = {}) {
   const me = document.body.dataset.me === '1' ? 'me-' : '';
   const go = (e) => { if (!next) return; focusStep(next.kind); if (here) { e.preventDefault(); document.getElementById(`step-${next.kind}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
   // KUDOG coaches from the status bar: one handwritten line, from the trainee's own pace.
-  const coachLine = !next ? 'All done for now. Good job!' : { on: 'Right on pace. Keep it up!', close: 'One step today and you are back on pace.', behind: "Let's catch up together, one step at a time." }[st.progress?.pace] || 'Here is your next step.';
+  // A different line each day (the same all day, so it does not jump between pages), and his face to match:
+  // happy on pace, kind and encouraging when behind, proud when everything is done.
+  const LINES = { on: ['Right on pace. Keep it up!', 'Look at you go! Right on pace.', 'On pace and on fire. Woof!', 'Steady paws, right on pace.'],
+    close: ['One step today and you are back on pace.', 'Almost on pace. Fetch one step today?', 'A little push and we are right on track.'],
+    behind: ["Let's catch up together, one step at a time.", 'No stress. One step today, I will cheer you on.', 'Every step counts. Shall we do one now?'],
+    done: ['All done for now. Good job!', 'Everything done. Time for a treat!'] };
+  const pick = (a) => a[Math.floor(Date.now() / 864e5) % a.length];
+  const coachLine = pick(!next ? LINES.done : LINES[st.progress?.pace] || ['Here is your next step.']);
   return h('section', { class: 'status-bar', 'aria-label': 'Where you are in your training' },
-    h('div', { class: 'sb-coach', 'aria-hidden': 'true' }, h('img', { src: '/kudog-sit.webp', alt: '' }), h('span', null, coachLine)),
+    h('div', { class: 'sb-coach', 'aria-hidden': 'true' }, h('img', { src: !next ? '/kudog-face-proud.webp' : st.progress?.pace === 'on' ? '/kudog-face.webp' : '/kudog-face-encourage.webp', alt: '' }), h('span', null, coachLine)),
     h('div', { class: 'sb-cell' }, h('span', { class: 'sb-k' }, 'Where you are'), h('b', null, `Week ${st.week} of ${st.weeks}`), h('span', { class: 'sb-s' }, month ? month.name : '')),
     h('div', { class: 'sb-cell sb-done' }, h('span', { class: 'sb-k' }, 'Completed'), h('b', null, `${done} of ${mine.length} steps`),
       h('div', { class: 'sb-bar', role: 'img', 'aria-label': `${pct}% of your steps done` }, h('i', { style: `width:${pct}%` })),
@@ -282,6 +290,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     // Steps whose feedback shows on the spot (Decide, Explain it, Prove it) stay in place so the trainee can read it;
     // the others move on to the next step.
     const stay = ['check', 'scenario', 'explain'].includes(advanceFrom);
+    if (advanceFrom !== 'check') cheer('step');
     if (nx && advanceFrom !== 'check') { toast(`${STEP_NAME[advanceFrom]}: done. Next, step ${num(nx)}: ${STEP_NAME[nx]}.`); if (!stay) setTimeout(() => goTo(nx), 600); }
   };
   const stepDone = (k) => (o) => { refresh({ advanceFrom: k }); if (!o?.silent) onDone?.({ silent: true }); };

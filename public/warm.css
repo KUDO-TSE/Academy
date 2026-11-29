@@ -96,7 +96,7 @@ body.warm{
   /* ---------- the status bar: KUDOG with a handwritten note, then where you are and what is next ---------- */
   & .status-bar{grid-template-columns:auto minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr) auto;background:var(--coat-tint);border:0;box-shadow:none;border-radius:var(--radius-xl);padding:14px 24px 14px 14px;gap:22px;position:relative}
   & .sb-coach{display:grid;grid-template-columns:76px;justify-items:center;align-self:stretch;position:relative}
-  & .sb-coach img{width:84px;height:84px;object-fit:cover;object-position:50% 12%;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff}
+  & .sb-coach img{width:84px;height:84px;object-fit:cover;object-position:50% 30%;border-radius:50%;background:var(--coat-tint);box-shadow:0 0 0 3px #fff}
   & .sb-coach span{position:absolute;left:84px;top:-34px;width:max-content;max-width:300px;font-family:var(--hand);font-size:22px;line-height:1.1;color:var(--coat-ink);font-weight:600;transform:rotate(-2deg)}
   & .status-bar{margin-top:30px}
   & .status-bar .sb-k{color:var(--coat-ink);font-weight:700;font-size:13.5px}
@@ -592,3 +592,12 @@ body.warm{
   & .db-row.sel .db-hit{fill:var(--coat-tint)}
   & .db-row:hover .db-chev,& .db-row.sel .db-chev{stroke:var(--coat-ink)}
 }
+
+/* KUDOG's cheer: a handwritten bubble by the Ask KUDOG button, after a step, a test or a new card */
+body.warm .kg-cheer{position:fixed;right:24px;bottom:84px;z-index:calc(var(--z-coach,60) + 1);max-width:260px;padding:10px 16px;border-radius:18px 18px 4px 18px;background:var(--paper);box-shadow:var(--shadow-2),0 0 0 1px var(--line);font-family:var(--hand);font-size:23px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
+body.warm .kg-cheer.in{animation:kgCheer .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes kgCheer{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+@media (max-width:760px){body.warm .has-tabbar .kg-cheer,body.warm .kg-cheer{right:14px;bottom:140px}}
+@media (prefers-reduced-motion:reduce){body.warm .kg-cheer.in{animation:none}}
+/* KUDOG's speech bubbles in his panel: warm paper and ink, not the old navy */
+body.warm .kq{border-color:var(--line-2);color:var(--ink);font-family:var(--round);box-shadow:var(--shadow-2)}

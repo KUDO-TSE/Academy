@@ -55,7 +55,7 @@ export function coachWidget({ name = '' } = {}) {
   let dogReady = null;
   const loadDog = () => dogReady || (dogReady = (async () => {
     let d;
-    try { const mod = await import('/kudog3d.bundle.js'); d = mod.createKudog3D({ label: 'KUDOG, your virtual coach. Click to pet him.', onPet }); await d.ready; }
+    try { const mod = await import('/kudog3d.bundle.js'); d = mod.createKudog3D({ label: 'KUDOG, your virtual coach. Click to pet him.', onPet, closeUp: 'portrait' }); await d.ready; }
     catch { d = kudog2D({ size: 160, label: 'Pet KUDOG', onPet }); d.el.classList.add('kg-2d'); }
     dog.el.replaceWith(d.el); dog = d; if (open) { dog.start(); dog.mood(busy ? 'thinking' : 'happy'); }
   })());
@@ -205,14 +205,23 @@ export function coachWidget({ name = '' } = {}) {
   const fab = h('button', { class: 'kg-fab co-fab', type: 'button', 'aria-label': 'Ask KUDOG, your virtual coach', on: { click: () => { toggle(); if (unread) view('trainer'); } } }, h('span', { class: 'co-dot' }), kudogFace(), h('span', null, 'Ask KUDOG'));
   fab.addEventListener('animationend', () => fab.classList.remove('kd-hop'));
   // Other pages cheer KUDOG on (a new card, a brag): he reacts in the panel, or hops on the button when it is closed.
-  window.addEventListener('kudog', (e) => { if (open) dog.mood(e.detail); else { fab.classList.remove('kd-hop'); void fab.offsetWidth; fab.classList.add('kd-hop'); } });
+  // A cheer carries a mood and, often, a line: a handwritten bubble by the button for a few seconds.
+  const cheerBubble = h('div', { class: 'kg-cheer', role: 'status', 'aria-live': 'polite', hidden: true });
+  let cheerTimer = 0;
+  window.addEventListener('kudog', (e) => {
+    const d = typeof e.detail === 'string' ? { mood: e.detail } : e.detail || {};
+    if (open) { dog.mood(d.mood || 'happy'); return; }
+    fab.classList.remove('kd-hop'); void fab.offsetWidth; fab.classList.add('kd-hop');
+    if (d.say) { cheerBubble.textContent = d.say; cheerBubble.hidden = false; cheerBubble.classList.remove('in'); void cheerBubble.offsetWidth; cheerBubble.classList.add('in');
+      clearTimeout(cheerTimer); cheerTimer = setTimeout(() => { cheerBubble.hidden = true; }, 4200); }
+  });
   function toggle(v = !open) {
-    open = v; panel.hidden = !open; fab.hidden = open;
+    open = v; panel.hidden = !open; fab.hidden = open; if (open) cheerBubble.hidden = true;
     if (open) { if (!started) rollJoke(); loadDog(); dog.start(); awake(); dog.mood('happy'); quipLoop(3200); setTimeout(() => (panel.dataset.view === 'trainer' ? msg : input).focus(), 60); }
     else { dog.stop(); clearTimeout(napTimer); clearTimeout(quipTimer); quips.clear(); }
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) toggle(false); });
-  const root = h('div', { class: 'kg co' }, panel, fab);
+  const root = h('div', { class: 'kg co' }, panel, cheerBubble, fab);
   // A click or tap anywhere outside the panel minimises it. Checked on pointerdown, with the event's path, so a
   // button inside the panel that redraws itself still counts as inside.
   document.addEventListener('pointerdown', (e) => { if (open && !e.composedPath().includes(root)) toggle(false); });

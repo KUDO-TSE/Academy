@@ -1,4 +1,5 @@
 import { h, api, toast, fmtDate, mark } from './ui.js';
+import { cheer } from './kudog.js';
 
 const CERT = [[1, 'Guessing'], [2, 'Fairly sure'], [3, 'Certain']];
 const pctOf = (a, b) => Math.round((a / b) * 100);
@@ -44,7 +45,11 @@ export function checkForm(items, { url, itemKey, onResult, submitLabel = 'Check 
       if (x.t === 'match' && st.v.some((v) => !v)) return toast(`Match every line in question ${i + 1}.`, true);
     }
     sent = true;
-    try { onResult(await api('POST', url, { answers: state.map((s) => ({ id: s.id, k: s.k, v: s.v, c: s.c ?? 2 })), item_key: itemKey || null }), items); }
+    try {
+      const res = await api('POST', url, { answers: state.map((s) => ({ id: s.id, k: s.k, v: s.v, c: s.c ?? 2 })), item_key: itemKey || null });
+      if (res && typeof res.passed === 'boolean') cheer(res.passed ? 'pass' : 'below');
+      onResult(res, items);
+    }
     catch (err) { toast(err.message, true); }
   });
   return box;

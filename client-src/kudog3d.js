@@ -4,14 +4,17 @@
 // leather collar with KUDOG engraved on a gold name plate, attached to his head and neck bones so they follow every move.
 // Bundled with esbuild into public/kudog3d.bundle.js (npm run build:kudog); the model is public/kudog/kudog.glb.
 //
+// Face: a cartoon face in the spirit of animated films (big glossy eyes that follow the pointer, eyelids, eyebrows, a
+// smiling mouth that opens and pants with the tongue out, blush), with expressions blended per mood and per routine.
+//
 // Motion: the model's own animation clips (idle, look around, sniff, eat, walk, gallop, jump, shake) are blended with
 // cross-fades, and poses the clips do not have are layered on the skeleton: sit, lie down and scratch (found by a search
 // over the leg angles so the paws rest on the ground), plus tail wags, ear expressions, blinks, barks and the head
 // following the pointer. A behaviour engine plays dog routines when he is left alone and answers the app's moods.
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, SphereGeometry, CapsuleGeometry, TorusGeometry, CylinderGeometry,
-  CircleGeometry, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, AmbientLight, AnimationMixer, LoopOnce, LoopRepeat,
-  CanvasTexture, SRGBColorSpace, Matrix4, DoubleSide, RepeatWrapping, BufferGeometry, Float32BufferAttribute, BoxGeometry, PlaneGeometry, Raycaster, Vector2, Vector3, Quaternion, Sprite, SpriteMaterial, ACESFilmicToneMapping, Color,
+  CircleGeometry, TubeGeometry, CatmullRomCurve3, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, AmbientLight, AnimationMixer, LoopOnce, LoopRepeat,
+  CanvasTexture, SRGBColorSpace, Matrix4, DoubleSide, RepeatWrapping, BufferGeometry, Float32BufferAttribute, BoxGeometry, PlaneGeometry, Raycaster, Vector2, Vector3, Quaternion, Sprite, SpriteMaterial, ACESFilmicToneMapping,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -74,38 +77,52 @@ POSES.scratch = { ...POSES.sit, 'BackShoulderL.z': -0.2, 'BackLegL.x': -1.9, 'Ba
 POSES.listen = { ...POSES.sit, 'Head.y': -0.32, 'Head.x': -0.3 };
 POSES.think = { ...POSES.sit, 'Head.y': 0.3, 'Head.x': -0.15 };
 POSES.sad = { ...POSES.lay, 'Neck1.x': -0.1, 'Head.x': -0.2 };
+POSES.tiltL = { ...POSES.sit, 'Head.z': 0.42, 'Head.x': -0.35, ...both('Ear1', 'x', -0.25) };
+POSES.tiltR = { ...POSES.sit, 'Head.z': -0.38, 'Head.x': -0.35 };
+POSES.proud = { ...POSES.sit, 'Neck1.x': -0.1, 'Head.x': -0.25, 'Back.x': -0.92 };
+// Play bow: chest down on the front legs, rump up, the classic "let's play!".
+POSES.bow = { dy: -0.2, 'Back.x': 0.24, 'Neck1.x': 0.1, 'Neck2.x': 0, 'Head.x': -0.2, ...both('FrontUpperLeg', 'x', -0.75), ...both('FrontLowerLeg', 'x', 0.25), ...both('BackUpperLeg', 'x', 0.1) };
 POSES.sleep = { ...POSES.lay, 'Neck1.x': -0.45, 'Neck2.x': -0.2, 'Head.x': -0.25, 'Head.z': 0.25, 'Head.y': 0.15, ...both('Ear1', 'x', 0.6) };
 
 // ---- routines: steps of { clip, pose, dur, move, fx, speed }
 const R = {
-  look: [{ clip: 'Idle_2', pose: 'stand', dur: 3.33 }],
-  sniff: [{ clip: 'Idle_2_HeadLow', pose: 'stand', dur: 4 }],
-  dig: [{ clip: 'Eating', pose: 'stand', dur: 5.3 }],
+  look: [{ clip: 'Idle_2', pose: 'stand', dur: 3.33, expr: 'curious' }],
+  sniff: [{ clip: 'Idle_2_HeadLow', pose: 'stand', dur: 4, expr: 'curious' }],
+  dig: [{ clip: 'Eating', pose: 'stand', dur: 5.3, expr: 'happy' }],
   sit: [{ clip: 'Idle', pose: 'sit', dur: 7 }],
-  sitLook: [{ clip: 'Idle_2', pose: 'sit', dur: 6.6 }],
-  scratch: [{ clip: 'Idle', pose: 'sit', dur: 1.2 }, { clip: 'Idle', pose: 'scratch', dur: 2.4, fx: 'scratch' }, { clip: 'Idle', pose: 'sit', dur: 2.5 }],
-  bark: [{ clip: 'Idle', pose: 'stand', dur: 0.6 }, { clip: 'Idle', pose: 'stand', dur: 1.7, fx: 'bark' }, { clip: 'Idle', pose: 'stand', dur: 1.5 }],
-  shake: [{ clip: 'Idle_HitReact1', pose: 'stand', dur: 0.67 }, { clip: 'Idle_HitReact2', pose: 'stand', dur: 0.67 }, { clip: 'Idle', pose: 'stand', dur: 1 }],
-  circleLay: [{ clip: 'Walk', pose: 'stand', dur: 6.4, move: 'circle' }, { clip: 'Idle', pose: 'stand', dur: 0.6 }, { clip: 'Idle', pose: 'lay', dur: 8 }, { clip: 'Idle', pose: 'sit', dur: 3 }],
+  sitLook: [{ clip: 'Idle_2', pose: 'sit', dur: 6.6, expr: 'curious' }],
+  scratch: [{ clip: 'Idle', pose: 'sit', dur: 1.2 }, { clip: 'Idle', pose: 'scratch', dur: 2.4, fx: 'scratch', expr: 'loved' }, { clip: 'Idle', pose: 'sit', dur: 2.5 }],
+  bark: [{ clip: 'Idle', pose: 'stand', dur: 0.6 }, { clip: 'Idle', pose: 'stand', dur: 1.7, fx: 'bark' }, { clip: 'Idle', pose: 'stand', dur: 1.5, expr: 'happy' }],
+  shake: [{ clip: 'Idle_HitReact1', pose: 'stand', dur: 0.67 }, { clip: 'Idle_HitReact2', pose: 'stand', dur: 0.67 }, { clip: 'Idle', pose: 'stand', dur: 1, expr: 'happy' }],
+  circleLay: [{ clip: 'Walk', pose: 'stand', dur: 6.4, move: 'circle', expr: 'happy' }, { clip: 'Idle', pose: 'stand', dur: 0.6 }, { clip: 'Idle', pose: 'lay', dur: 8, expr: 'drowsy' }, { clip: 'Idle', pose: 'sit', dur: 3 }],
+  // Playful ones, like a cartoon dog with energy to spare: a curious head tilt, a play bow with a bark, zoomies, a happy hop.
+  tilt: [{ clip: 'Idle', pose: 'tiltL', dur: 1.6, expr: 'curious', fx: 'wagSoft' }, { clip: 'Idle', pose: 'tiltR', dur: 1.4, expr: 'curious', fx: 'wagSoft' }, { clip: 'Idle', pose: 'sit', dur: 2 }],
+  bow: [{ clip: 'Idle', pose: 'bow', dur: 1.2, expr: 'excited', fx: 'wagFast' }, { clip: 'Idle', pose: 'bow', dur: 1.4, fx: 'bark' }, { clip: 'Jump_ToIdle', pose: 'stand', dur: 1.33, expr: 'happy', fx: 'wagFast' }],
+  zoomies: [{ clip: 'Gallop', pose: 'stand', dur: 2.6, move: 'circleFast', fx: 'wagFast', expr: 'excited' }, { clip: 'Idle', pose: 'stand', dur: 1.2, expr: 'happy', fx: 'wagFast' }],
+  hop: [{ clip: 'Jump_ToIdle', pose: 'stand', dur: 1.33, fx: 'wagFast', expr: 'excited' }, { clip: 'Idle', pose: 'sit', dur: 2, expr: 'happy', fx: 'wagFast' }],
 };
-const IDLE = ['sitLook', 'scratch', 'bark', 'sniff', 'dig', 'circleLay', 'look', 'shake', 'sit'];
+const IDLE = ['sitLook', 'tilt', 'scratch', 'bow', 'bark', 'sniff', 'hop', 'dig', 'circleLay', 'look', 'zoomies', 'shake', 'sit'];
 const MOODS = {
   idle: null,
-  listening: [{ clip: 'Idle', pose: 'listen', dur: 99, fx: 'wagSoft' }],
-  thinking: [{ clip: 'Idle', pose: 'think', dur: 2.5 }, { clip: 'Idle', pose: 'scratch', dur: 1.8, fx: 'scratch' }, { clip: 'Idle', pose: 'think', dur: 99 }],
+  listening: [{ clip: 'Idle', pose: 'listen', dur: 99, fx: 'wagSoft', expr: 'curious' }],
+  thinking: [{ clip: 'Idle', pose: 'think', dur: 2.5, expr: 'thinking' }, { clip: 'Idle', pose: 'scratch', dur: 1.8, fx: 'scratch', expr: 'thinking' }, { clip: 'Idle', pose: 'think', dur: 99, expr: 'thinking' }],
   // Barking for the speech bubbles: the bubble says Woof!, so no Woof! sprite here (fx 'yap' = the same head snaps).
-  bark: [{ clip: 'Idle', pose: 'stand', dur: 0.3 }, { clip: 'Idle', pose: 'stand', dur: 1.7, fx: 'yap' }, { clip: 'Idle', pose: 'stand', dur: 1.2 }, { clip: 'Idle', pose: 'sit', dur: 2, fx: 'wagSoft' }],
-  happy: [{ clip: 'Jump_ToIdle', pose: 'stand', dur: 1.33, fx: 'wagFast' }, { clip: 'Idle', pose: 'stand', dur: 2, fx: 'wagFast' }, { clip: 'Idle', pose: 'sit', dur: 2 }],
-  excited: [{ clip: 'Gallop', pose: 'stand', dur: 2.6, move: 'circleFast', fx: 'wagFast' }, { clip: 'Gallop_Jump', pose: 'stand', dur: 0.93 }, { clip: 'Idle', pose: 'stand', dur: 1.7, fx: 'bark' }, { clip: 'Idle', pose: 'sit', dur: 2 }],
-  concerned: [{ clip: 'Idle', pose: 'sad', dur: 7, fx: 'earsDown' }, { clip: 'Idle', pose: 'sit', dur: 2 }],
-  sleepy: [{ clip: 'Idle', pose: 'lay', dur: 1.5 }, { clip: 'Idle', pose: 'sleep', dur: 99, fx: 'sleep', speed: 0.35 }],
+  bark: [{ clip: 'Idle', pose: 'stand', dur: 0.3 }, { clip: 'Idle', pose: 'stand', dur: 1.7, fx: 'yap' }, { clip: 'Idle', pose: 'stand', dur: 1.2, expr: 'happy' }, { clip: 'Idle', pose: 'sit', dur: 2, fx: 'wagSoft', expr: 'happy' }],
+  happy: [{ clip: 'Jump_ToIdle', pose: 'stand', dur: 1.33, fx: 'wagFast', expr: 'excited' }, { clip: 'Idle', pose: 'stand', dur: 2, fx: 'wagFast', expr: 'happy' }, { clip: 'Idle', pose: 'sit', dur: 99, fx: 'wagSoft', expr: 'happy' }],
+  excited: [{ clip: 'Gallop', pose: 'stand', dur: 2.6, move: 'circleFast', fx: 'wagFast', expr: 'excited' }, { clip: 'Gallop_Jump', pose: 'stand', dur: 0.93, expr: 'excited' }, { clip: 'Idle', pose: 'stand', dur: 1.7, fx: 'bark' }, { clip: 'Idle', pose: 'sit', dur: 3, fx: 'wagFast', expr: 'proud' }],
+  // Below the mark he cheers the trainee on: a kind look, a nod, a soft wag. Never lying down sad.
+  concerned: [{ clip: 'Idle', pose: 'tiltL', dur: 1.8, expr: 'encourage', fx: 'wagSoft' }, { clip: 'Idle', pose: 'sit', dur: 1.6, expr: 'encourage', fx: 'nod' }, { clip: 'Idle', pose: 'sit', dur: 99, expr: 'encourage', fx: 'wagSoft' }],
+  sleepy: [{ clip: 'Idle', pose: 'lay', dur: 1.5, expr: 'drowsy' }, { clip: 'Idle', pose: 'sleep', dur: 99, fx: 'sleep', speed: 0.35 }],
+  tilt: [{ clip: 'Idle', pose: 'tiltL', dur: 1.6, expr: 'curious', fx: 'wagSoft' }, { clip: 'Idle', pose: 'tiltR', dur: 99, expr: 'curious', fx: 'wagSoft' }],
+  cheer: [{ clip: 'Jump_ToIdle', pose: 'stand', dur: 1.33, fx: 'wagFast', expr: 'excited' }, { clip: 'Idle', pose: 'bow', dur: 1.2, fx: 'bark' }, { clip: 'Idle', pose: 'sit', dur: 99, fx: 'wagFast', expr: 'proud' }],
+  proud: [{ clip: 'Idle', pose: 'proud', dur: 99, fx: 'wagFast', expr: 'proud' }],
 };
 
 /**
  * Create KUDOG. Returns at once { el, ready, mood, state, start, stop, dispose, hold }; `ready` resolves when the model
  * is on screen. Throws when WebGL is not available (the caller keeps the 2D puppet).
  */
-export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, face = -0.35 } = {}) {
+export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, face = 0.25 } = {}) {
   const el = document.createElement('div'); el.className = 'kd3';
   el.setAttribute('role', 'img'); el.setAttribute('aria-label', label);
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -126,8 +143,57 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
   const root = new Group(); scene.add(root);
   const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  let model = null, mixer = null, curAction = null, fur = null;
-  const bones = {}, actions = {}, eyeMats = [];
+  let model = null, mixer = null, curAction = null;
+  const bones = {}, actions = {}, faceParts = { eyes: [] };
+  // ---- Expressions: each a set of face values, blended smoothly. lidU/lidL 0 open .. 1 closed; brow -1 low .. 1 high,
+  // tilt >0 inner ends up (worried, kind), ask: one brow higher; open 0..1 mouth; tongue 0..1; gaze x/y; pant: tongue-out breathing.
+  const EXPR = {
+    neutral: { lidU: 0.12, lidL: 0, brow: 0, tilt: 0, ask: 0, open: 0.1, tongue: 0, blush: 0, gx: 0, gy: 0 },
+    happy: { lidU: 0, lidL: 0.32, brow: 0.6, tilt: 0.1, ask: 0, open: 0.85, tongue: 1, blush: 0.55, gx: 0, gy: 0, pant: 1 },
+    excited: { lidU: 0, lidL: 0.15, brow: 1, tilt: 0, ask: 0, open: 1, tongue: 1, blush: 0.6, gx: 0, gy: 0.05, pant: 1.6 },
+    curious: { lidU: 0.02, lidL: 0, brow: 0.55, tilt: 0.15, ask: 0.6, open: 0.25, tongue: 0, blush: 0, gx: 0, gy: 0 },
+    thinking: { lidU: 0.18, lidL: 0.05, brow: 0.35, tilt: -0.1, ask: 0.8, open: 0, tongue: 0, blush: 0, gx: 0.45, gy: 0.45 },
+    encourage: { lidU: 0.1, lidL: 0.34, brow: 0.3, tilt: 0.45, ask: 0, open: 0.45, tongue: 0, blush: 0.2, gx: 0, gy: 0 },
+    proud: { lidU: 0.3, lidL: 0.35, brow: 0.7, tilt: 0.2, ask: 0, open: 0.6, tongue: 0.6, blush: 0.7, gx: 0, gy: 0.1, pant: 0.6 },
+    bark: { lidU: 0, lidL: 0.05, brow: 0.9, tilt: -0.2, ask: 0, open: 1, tongue: 0.3, blush: 0, gx: 0, gy: 0 },
+    drowsy: { lidU: 0.36, lidL: 0.4, brow: -0.3, tilt: 0.2, ask: 0, open: 0.05, tongue: 0, blush: 0, gx: 0, gy: -0.2 },
+    asleep: { lidU: 0.43, lidL: 0.5, brow: -0.4, tilt: 0.2, ask: 0, open: 0, tongue: 0, blush: 0, gx: 0, gy: 0 },
+    loved: { lidU: 0.3, lidL: 0.5, brow: 0.8, tilt: 0.3, ask: 0, open: 0.7, tongue: 0.8, blush: 1, gx: 0, gy: 0, pant: 0.4 },
+  };
+  const MOOD_EXPR = { idle: 'neutral', listening: 'curious', thinking: 'thinking', bark: 'bark', happy: 'happy', excited: 'excited', concerned: 'encourage', sleepy: 'drowsy', tilt: 'curious', cheer: 'excited', proud: 'proud', held: 'neutral' };
+  const fv = { ...EXPR.neutral, pant: 0 };
+  function updateFace(dt) {
+    if (!faceParts.eyes.length) return;
+    let name = step?.expr || MOOD_EXPR[mood] || 'neutral';
+    if (step?.fx === 'sleep') name = stepT > 2.4 ? 'asleep' : 'drowsy';
+    if ((step?.fx === 'bark' || step?.fx === 'yap') && (stepT % 0.55) / 0.55 < 0.4) name = 'bark';
+    if (t - petAt < 1.4) name = 'loved';
+    const tg = { pant: 0, ...EXPR[name] };
+    const k = dt ? 1 - Math.exp(-9 * dt) : 1;
+    for (const key2 of Object.keys(tg)) fv[key2] += (tg[key2] - fv[key2]) * k;
+    // Blink: both upper lids close for a moment (not while asleep).
+    let lidU = fv.lidU;
+    if (blinkT >= 0) lidU = Math.max(lidU, Math.sin(Math.min(1, blinkT / 0.14) * Math.PI));
+    const pant = fv.pant && !reduce ? Math.sin(t * 9) * 0.5 + 0.5 : 0;
+    for (const e of faceParts.eyes) {
+      // The look follows the pointer (in the eyes more than the head), plus the expression's own gaze.
+      const gx = look.x * 0.7 + fv.gx, gy = look.y * 0.5 + fv.gy;
+      e.look.rotation.set(-gy * 0.45, gx * 0.5, 0);
+      e.up.rotation.x = -1.15 + lidU * (1.15 + Math.PI / 2 - 0.02);
+      e.lo.rotation.x = 1.15 - fv.lidL * 2.35;
+      const ask = fv.ask * (e.sg > 0 ? 1 : -0.4);
+      e.brow.position.y = e.browY + fv.brow * 0.05 + ask * 0.04;
+      e.brow.rotation.z = e.sg * (fv.tilt * 0.35 - ask * 0.12);
+    }
+    const p = faceParts;
+    const open = Math.min(1, fv.open + fv.pant * pant * 0.12);
+    p.hole.scale.y = Math.max(0.001, open * 0.95);
+    p.tongue.visible = fv.tongue > 0.05 && open > 0.25;
+    p.tongue.scale.set(fv.tongue, Math.max(0.01, fv.tongue * (0.7 + open * 0.5 + pant * 0.15)), 0.45);
+    p.tongue.position.y = -0.04 - open * 0.07 - fv.tongue * 0.02;
+    p.blushM.opacity = fv.blush * 0.5;
+  }
+
   const woof = new Sprite(new SpriteMaterial({ map: wordTexture('Woof!'), transparent: true, opacity: 0, depthWrite: false })); woof.scale.set(1.3, 0.65, 1); scene.add(woof);
   const zz = new Sprite(new SpriteMaterial({ map: zTexture(), transparent: true, opacity: 0, depthWrite: false })); zz.scale.set(0.45, 0.45, 1); scene.add(zz);
 
@@ -136,7 +202,7 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
   const cur = {};
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   const pos = { x: 0, z: 0, yaw: face };
-  const FACE = face; // he stands at three-quarters to the camera
+  const FACE = face; // he faces the trainee, turned a little to three-quarters
 
   const ONCE = new Set(['Jump_ToIdle', 'Gallop_Jump', 'Idle_HitReact1', 'Idle_HitReact2']);
   function fade(name, speed = 1) {
@@ -162,7 +228,10 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     const w = Math.max(1, el.clientWidth), hh = Math.max(1, el.clientHeight);
     renderer.setSize(w, hh, false); camera.aspect = w / hh;
     close = closeUp ?? Math.min(w, hh) < 90; const mid = !close && Math.min(w, hh) < 200;
-    if (close) { camera.position.set(2.6, 2.75, 5.6); camera.lookAt(0.05, 2.25, 1.5); }
+    if (closeUp === 'head') { camera.position.set(0.35, 2.85, 4.6); camera.lookAt(0, 2.62, 2.1); }
+    // Portrait (KUDOG's panel): head and chest, close enough to read his face.
+    else if (closeUp === 'portrait') { camera.position.set(1.7, 3.1, 6.2); camera.lookAt(0.05, 2.15, 1.3); }
+    else if (close) { camera.position.set(2.6, 2.75, 5.6); camera.lookAt(0.05, 2.25, 1.5); }
     else if (mid) { camera.position.set(6.8, 3.4, 9.6); camera.lookAt(0, 1.45, 0.2); }
     else { camera.position.set(8.2, 4.2, 11.8); camera.lookAt(-0.4, 1.35, 0.3); }
     camera.updateProjectionMatrix(); if (!running && model) frame(0);
@@ -188,8 +257,6 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
         const name = o.material.name, col = COAT[name] ?? 0xcccccc;
         const mat = new MeshStandardMaterial({ color: col, roughness: name.startsWith('Eyes') ? 0.25 : 0.82, metalness: 0 });
         mat.name = name; o.material = mat;
-        if (name === 'Main') fur = mat;
-        if (name.startsWith('Eyes')) eyeMats.push({ mat, col: new Color(col) });
       }
     });
     model.updateMatrixWorld(true);
@@ -268,6 +335,62 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     const loop = new Mesh(new TorusGeometry(0.05, 0.011, 8, 20), gold); loop.scale.set(1.1, 0.85, 1); dRing.add(loop);
     collar.add(dRing);
     put('Neck1', collar);
+    // ---- KUDOG's cartoon face, in the spirit of animated films: big glossy eyes with catchlights that follow the
+    // trainee, eyelids for blinks, squints and sleep, eyebrows that carry the mood, and a mouth that smiles, opens and
+    // pants with his tongue out. Built at the rest pose in world space (he faces +z), then attached to the Head bone.
+    // The model's own small eyes are hidden. Landmarks measured on the model: eyes ~(±0.22, 2.71, 2.08), nose tip
+    // ~(0, 2.59, 2.49), muzzle front z 2.42 at y 2.44, chin y 2.32.
+    function buildFace() {
+      model.traverse((o) => { if (o.isMesh && o.material.name.startsWith('Eyes')) o.visible = false; });
+      const furM = new MeshStandardMaterial({ color: COAT.Main, roughness: 0.82 });
+      const dark = new MeshStandardMaterial({ color: 0x3a2014, roughness: 0.6 });
+      const sclera = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.18 });
+      const iris = new MeshStandardMaterial({ color: 0x5a3216, roughness: 0.25 });
+      const pupil = new MeshStandardMaterial({ color: 0x120a06, roughness: 0.15 });
+      const shine = new MeshBasicMaterial({ color: 0xffffff });
+      const mouthM = new MeshStandardMaterial({ color: 0x4a1610, roughness: 0.7, side: DoubleSide });
+      const tongueM = new MeshStandardMaterial({ color: 0xf07c86, roughness: 0.45 });
+      const blushM = new MeshBasicMaterial({ color: 0xff8a7a, transparent: true, opacity: 0, depthWrite: false });
+      const RE = 0.122;
+      const faceG = new Group();
+      for (const sg of [1, -1]) {
+        const E = new Vector3(sg * 0.2, 2.745, 2.105), D = new Vector3(sg * 0.3, 0.06, 1).normalize();
+        const frame2 = new Group(); frame2.position.copy(E); frame2.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), D); faceG.add(frame2);
+        frame2.add(new Mesh(new SphereGeometry(RE, 32, 24), sclera));
+        // The look: iris, pupil and two catchlights turn together inside the eye.
+        const look2 = new Group(); frame2.add(look2);
+        const ir = new Mesh(new SphereGeometry(RE * 0.64, 28, 20), iris); ir.scale.set(1, 1.05, 0.42); ir.position.z = RE * 0.76; look2.add(ir);
+        const pu = new Mesh(new SphereGeometry(RE * 0.4, 24, 16), pupil); pu.scale.set(1, 1.08, 0.42); pu.position.z = RE * 0.86; look2.add(pu);
+        const s1 = new Mesh(new SphereGeometry(RE * 0.14, 14, 10), shine); s1.scale.z = 0.5; s1.position.set(RE * 0.24 * sg, RE * 0.27, RE * 0.97); look2.add(s1);
+        const s2 = new Mesh(new SphereGeometry(RE * 0.07, 10, 8), shine); s2.scale.z = 0.5; s2.position.set(-RE * 0.2 * sg, -RE * 0.22, RE * 0.99); look2.add(s2);
+        // Eyelids: fur-coloured half shells that swing over the eye, each with a dark lash line on its edge.
+        const lid = (top) => { const g2 = new Group();
+          const shell = new Mesh(new SphereGeometry(RE * 1.12, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), furM); if (!top) shell.rotation.x = Math.PI; g2.add(shell);
+          const lash = new Mesh(new TorusGeometry(RE * 1.12, 0.012, 8, 32, Math.PI), dark); lash.rotation.x = Math.PI / 2; if (!top) lash.rotation.z = Math.PI; g2.add(lash);
+          frame2.add(g2); return g2; };
+        const up = lid(true), lo = lid(false);
+        // Eyebrow: a soft curved stroke above the eye, on the fur.
+        const brow = new Group(); brow.position.copy(E).add(new Vector3(sg * -0.01, 0.165, -0.02)).addScaledVector(D, 0.035); brow.quaternion.copy(frame2.quaternion);
+        const stroke = new Mesh(new TorusGeometry(0.11, 0.024, 10, 24, 1.5), dark); stroke.rotation.z = Math.PI / 2 - 0.75; stroke.position.y = -0.09; brow.add(stroke);
+        faceG.add(brow);
+        // Blush on the cheek, for the happiest moments.
+        const blush = new Mesh(new CircleGeometry(0.06, 24), blushM); blush.position.copy(E).add(new Vector3(sg * 0.07, -0.15, 0.08)); blush.lookAt(blush.position.clone().add(new Vector3(sg * 0.55, -0.1, 1))); faceG.add(blush);
+        faceParts.eyes.push({ sg, look: look2, up, lo, brow, browY: brow.position.y });
+      }
+      // Mouth: a smile line under the nose; when he opens it, a dark mouth with his tongue appears under the smile.
+      // A cartoon dog's smile: two soft arcs from under the nose, curling up at the corners (a wide 'w').
+      const smilePts = []; for (let i = 0; i <= 32; i++) { const u = i / 32 * 2 - 1, a = Math.abs(u); smilePts.push(new Vector3(u * 0.17, 2.452 - 0.032 * Math.sin(Math.PI * Math.min(1, a * 1.15)) + 0.03 * a ** 3, 2.457 - 0.085 * u * u)); }
+      const smile = new Mesh(new TubeGeometry(new CatmullRomCurve3(smilePts), 64, 0.012, 8, false), dark); faceG.add(smile);
+      const philtrum = new Mesh(new CapsuleGeometry(0.011, 0.04, 4, 8), dark); philtrum.position.set(0, 2.475, 2.445); faceG.add(philtrum);
+      const mouth = new Group(); mouth.position.set(0, 2.445, 2.43); mouth.lookAt(new Vector3(0, 2.445 - 0.55, 2.43 + 1)); faceG.add(mouth);
+      const hole = new Mesh(new CircleGeometry(0.15, 32, Math.PI, Math.PI), mouthM); hole.scale.set(1, 0.001, 1); mouth.add(hole);
+      const tongue = new Mesh(new CapsuleGeometry(0.06, 0.09, 6, 14), tongueM); tongue.scale.set(1, 1, 0.45); tongue.position.set(0, -0.06, 0.012); mouth.add(tongue);
+      Object.assign(faceParts, { smile, hole, tongue, blushM });
+      put('Head', faceG);
+    }
+    buildFace();
+    // Cartoon proportions: a slightly bigger head (the headset and the face grow with it).
+    bones.Head.scale.setScalar(1.14);
     mixer = new AnimationMixer(model);
     for (const c of g.animations) actions[c.name] = mixer.clipAction(c);
     if (mood === 'held' && step) fade(step.clip, step.speed || 1); else next();
@@ -293,6 +416,10 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     // Asleep: slow, deep breathing through the chest.
     if (fx === 'sleep' && !reduce) { const br = Math.sin(t * 1.5); add('Back.x', br * 0.025); add('Neck1.x', br * 0.02); }
     if (fx === 'earsDown') { add('Ear1L.x', 0.8); add('Ear1R.x', 0.8); }
+    // A reassuring nod.
+    if (fx === 'nod' && !reduce) add('Head.x', Math.sin(stepT * 7) * 0.18);
+    // Big wags make the whole rump wiggle, the way happy cartoon dogs do.
+    if (fx === 'wagFast' && !reduce) { add('Back.y', Math.sin(t * 13) * 0.06); add('Torso3.z', Math.sin(t * 13) * 0.05); }
     // Ears: soft and floppy, with a twitch now and then.
     const tw = Math.max(0, Math.sin(t * 0.9)) ** 30;
     add('Ear1L.z', 0.55 + tw * 0.25); add('Ear1R.z', -0.55); add('Ear2L.z', 0.45); add('Ear2R.z', -0.45);
@@ -321,11 +448,10 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     applied = [];
     if (mixer) mixer.update(reduce ? 0 : dt);
     applyLayer(dt);
-    // Blink by giving the eyes the coat colour for a moment; closed while asleep.
+    // Blink timing (the eyelids themselves move in updateFace).
     if (blinkT < 0 && t > blinkAt) blinkT = 0;
-    let shut = step?.fx === 'sleep' && stepT > 2.4;
-    if (blinkT >= 0) { blinkT += dt; shut = true; if (blinkT > 0.13) { blinkT = -1; blinkAt = t + 2.5 + Math.random() * 3.5; } }
-    for (const e of eyeMats) e.mat.color.copy(shut ? fur.color : e.col);
+    if (blinkT >= 0) { blinkT += dt; if (blinkT > 0.14) { blinkT = -1; blinkAt = t + 2.5 + Math.random() * 3.5; } }
+    updateFace(dt);
     // "Woof!" while barking and "z" while asleep, above his head.
     const head = bones.Head?.getWorldPosition(new Vector3());
     if (head) {

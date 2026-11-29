@@ -315,3 +315,12 @@ Applied to My Quarter's Program, My Courses (month tabs, weeks, course rows, tra
 
 ### Card descriptions behind a "?"
 On the trainee side, a card's one-line description moves into a "?" next to its title (`helpQ` in `ui.js`, run by `quiet()`): hover to peek, click to keep it open, Escape or a click elsewhere closes it; the bubble stays inside the window. Descriptions with a link or a button stay on screen. My Knowledge's breakdown shows only the module, its level now and its change, with no colour legend (the bar's colour is self-telling). Modules over modules says "Click a module to see it test by test", each row has an arrow and a hover band, and the selected row stays highlighted.
+
+## KUDOG, a cartoon companion
+- Face (client-src/kudog3d.js, `buildFace` and `EXPR`): big glossy eyes with catchlights that follow the pointer, eyelids (blinks, happy squints, sleepy and closed eyes), eyebrows, a "w" smile that opens with the tongue out and panting, blush. The model's own small eyes are hidden, and his head is a little bigger for cartoon proportions.
+- Expressions: hello, happy, excited, curious, thinking, encouraging, proud, petted (loved), drowsy, napping. Every mood and idle routine picks one; barking, sleeping and petting override.
+- Playful routines when left alone: head tilts, a play bow with a bark, zoomies, happy hops, plus the old ones with matching faces. Below the mark he no longer lies down sad: he tilts his head, nods and wags, with an encouraging face.
+- He faces the trainee (three-quarters), and his panel frames him in portrait so his face reads.
+- Cheers across the journey (`cheer()` in kudog.js): a step done, a test passed or below the mark, a new card. With the panel closed, a handwritten bubble appears by the Ask KUDOG button while he hops.
+- The status bar shows his face to match the pace: happy on pace, encouraging when behind, proud when everything is done (kudog-face.webp, kudog-face-encourage.webp, kudog-face-proud.webp, rendered from the model; kudog-sit.webp re-rendered too).
+- Check any expression in isolation: /kd-test.html?p=stand&c=head&f=0&e=happy (p = pose, c=head close-up, e = expression).
