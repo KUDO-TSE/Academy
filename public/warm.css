@@ -410,10 +410,151 @@ body.warm{
   & .levels-card .lvl-nums,& .levels-card .lvl-top{line-height:1.3}
   & .levels-card .lvl-name b{font-size:15px;font-weight:800}
   & .levels-card .lvl-name span{font-size:12.5px}
-  & .levels-card .lvl-track{height:6px;margin-top:6px}
-  & .levels-card .lvl-start{top:-2px;width:8px;height:8px;margin-left:-4px;box-shadow:0 0 0 1.5px var(--ink-3)}
-  & .levels-card .lvl-tgt{top:-9px;bottom:-3px;width:10px;-webkit-mask-size:10px 100%;mask-size:10px 100%}
-  & .levels-card .lvl-tgt::after{-webkit-mask-size:10px 100%;mask-size:10px 100%}
+  & :is(.levels-card,.focus-card) .lvl-track{height:6px;margin-top:6px}
+  & :is(.levels-card,.focus-card) .lvl-start{top:-2px;width:8px;height:8px;margin-left:-4px;box-shadow:0 0 0 1.5px var(--ink-3)}
+  & :is(.levels-card,.focus-card) .lvl-tgt{top:-9px;bottom:-3px;width:10px;-webkit-mask-size:10px 100%;mask-size:10px 100%}
+  & :is(.levels-card,.focus-card) .lvl-tgt::after{-webkit-mask-size:10px 100%;mask-size:10px 100%}
   & .levels-card .lvl-nums{font-size:12.5px}
   & .levels-card .lvl-nums b{font-size:15px;font-weight:800}
+}
+
+/* =====================================================================================================
+   One card system for every trainee page (the consistency pass)
+   1. Cards: white, rounded, a hairline edge. Inside a card, groups sit on a soft warm fill, never in another bordered box.
+   2. Colour carries meaning only (months blue / tan / lime, level bands, tan = do it now, lime = done, rose = below),
+      shown as a dot, a thin bar or a pill; never as a thick border or a coloured side stripe.
+   3. Bars: thin and rounded on the warm track. 4. Figures: Nunito, ink or their meaning colour. 5. Chips and buttons: pills.
+   ===================================================================================================== */
+body.warm{
+  --primary-50:#FCFAF7; --hF2F6FB:#FCFAF7; --hF4F9FD:#FCFAF7; --hFCFDFE:#FCFAF7; --hFBFCFD:#FCFAF7; --hF2D98A:#F6DCC0; --hBFD6E8:#F6DCC0;
+  --set-journey-1:#B8682A; --set-journey-2:#E8913F; --set-modules-1:#2B4F78; --set-modules-2:#6F9FD8; --set-topics-1:#2F6E6A; --set-topics-2:#5FA39C;
+  --set-hands-1:#4A7314; --set-hands-2:#7DB327; --set-craft-1:#A3463B; --set-craft-2:#E07A6E; --set-habit-1:#A9790F; --set-habit-2:#E3B23C;
+
+  /* Home, My Quarter's Program: soft tiles; the month's colour is a dot and its bar; the current month on the warm fill */
+  & .mo-card{background:#FCFAF7;border:0;box-shadow:none;border-radius:var(--radius-lg)}
+  & .mo-card:hover{box-shadow:0 0 0 1px var(--line-2)}
+  & .mo-card.is-now{background:var(--coat-tint);box-shadow:none}
+  & .mo-name{display:inline-flex;align-items:center;gap:9px;color:var(--ink) !important;font-weight:900}
+  & .mo-name::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--mo-ac)}
+  & .mo-weeks{color:var(--ink-3);font-weight:700}
+  & .mo-recap{color:var(--ink-2)}
+  & .mo-bar{height:6px;background:#F1EBE4}
+  & .mo-card.is-now .mo-bar{background:#F6DCC0}
+  & .mo-status{font-weight:700}
+  & .mo-status.now{color:var(--coat-ink) !important;font-weight:800}
+  & .mo-open{color:var(--ink-2) !important;font-weight:800}
+
+  /* My Courses: month tabs as pills over one soft panel; weeks as white sheets; course rows on the warm fill */
+  & .mp-tabs{gap:10px}
+  & .mp-tab{border:0;border-radius:var(--radius-md);background:#FCFAF7;box-shadow:0 0 0 1px var(--line)}
+  & .mp-tab b{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:900}
+  & .mp-tab b::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--mo-ac)}
+  & .mp-tab:hover{background:#FCFAF7;transform:none;box-shadow:0 0 0 1px var(--line-2)}
+  & .mp-tab.is-sel{background:var(--paper);box-shadow:0 0 0 2px var(--ink)}
+  & .mp-tab.is-now span{color:var(--coat-ink);font-weight:800}
+  & .mp-body{background:#FCFAF7;border:0;border-radius:var(--radius-lg);margin-top:12px}
+  & .mp-body::before{background:var(--line-2)}
+  & .mp-week{border:0;box-shadow:0 0 0 1px var(--line);border-radius:var(--radius-lg)}
+  & .mp-week:hover{transform:none;box-shadow:0 0 0 1px var(--line-2)}
+  & .mp-week.is-now{box-shadow:0 0 0 2px var(--coat)}
+  & .mp-week.is-now .mp-wh{background:var(--coat-tint);border-bottom:0}
+  & .mp-week.is-done{background:var(--paper)}
+  & .mp-node{color:var(--ink-2)}
+  & .mp-week.is-now .mp-node{color:#2A1A0A;box-shadow:0 0 0 5px var(--coat-tint)}
+  & .mp-week.is-done .mp-node{background:var(--leaf);border-color:var(--leaf)}
+  & .cl-course{border:0;background:#FCFAF7;border-radius:var(--radius-md)}
+  & .cl-course:hover{background:#F8F4EF}
+  & .cl-course.is-started{background:var(--coat-tint)}
+  & .cl-course.is-done{background:#FCFAF7}
+  & .cl-title{font-family:var(--round);font-weight:800;font-size:15px}
+  & .cl-title a{color:var(--ink)} & .cl-title a:hover{color:var(--coat-ink)}
+  & .cl-bar{height:6px;background:#F1EBE4}
+  & .cl-s.on .cl-bar{background:var(--leaf)} & .cl-s.on.below .cl-bar{background:var(--rose)}
+  & .cl-s.next .cl-bar{background:repeating-linear-gradient(90deg,var(--coat) 0 6px,#F6DCC0 6px 10px)}
+  & .cl-s.on .cl-l{color:var(--leaf-ink)} & .cl-s.next .cl-l{color:var(--coat-ink)}
+  & .cl-course.is-started .cl-meta{color:var(--coat-ink)}
+  & .tip{background:#FCFAF7;border-radius:var(--radius-md)}
+
+  /* Course pages: no side stripes on the step cards; the status chip says it */
+  & .step-card{border-left-width:0 !important}
+  & .step-card::before{display:none}
+  & .step-card.is-next{box-shadow:var(--shadow-1),0 0 0 2px var(--coat)}
+  & .sbx-entry{background:#FCFAF7;border:0;border-radius:var(--radius-md)}
+  & .st-quote{color:var(--ink);background:var(--coat-tint);border-radius:var(--radius-md)}
+  & .chip.mchip{background:var(--n-50);color:var(--ink-2)}
+  & .chip.blue{background:var(--sky-tint);color:var(--primary-600)}
+  & .practice-note.rec{color:var(--ink-2)}
+  /* segmented controls (Slides / One page, filters): one pill group */
+  & .seg,& .st-switch{background:var(--n-50);border:0;border-radius:999px;padding:4px;gap:4px}
+  & .seg button,& .st-switch button{border:0;border-radius:999px;font-weight:800;background:transparent;color:var(--ink-3)}
+  & .seg button[aria-pressed="true"],& .seg button.on,& .st-switch button.on{background:var(--paper);color:var(--ink);box-shadow:var(--shadow-1),0 0 0 1px var(--line)}
+
+  /* Collection: progress bars in the warm colours */
+  & .coll-sum .bar i,& .cs-bar i,& .coll-head .bar i{background:var(--coat)}
+
+  /* Activities: figures in ink, the weekly bars in tan */
+  & .ac-facts .jm-fact b{color:var(--ink)}
+  & .ac-bar{fill:#F6DCC0} & .ac-bar.now{fill:var(--coat)}
+  & .ac-ax{font-family:var(--round)}
+
+  /* KUDO News: releases as soft rows, the kind of change as a pill colour, no side stripes */
+  & .nr-kind li{border-left:0 !important;background:#FCFAF7;border-radius:var(--radius-md)}
+  & .news-rel a.is-on,& a.is-on{background:var(--coat-tint);color:var(--coat-ink)}
+}
+body.warm{
+  /* sessions with the KUDO Trainer: the same soft row as a course, a small blue mark for "with a person" */
+  & .wk-trainer li{background:#FCFAF7;border:0;border-radius:var(--radius-md)}
+  & .wk-trainer .wk-ti{background:var(--sky-tint);color:var(--sky)}
+  & .wk-trainer b{font-weight:800}
+  & .mp-tab.is-sel{box-shadow:0 0 0 2px var(--ink-3)}
+}
+body.warm{
+  /* course page: the step tracker as a soft sheet, the "next" notes without a frame */
+  & .mtrack{border:0;box-shadow:var(--shadow-1),0 0 0 1px var(--line);border-radius:999px;padding:8px 10px 8px 22px}
+  & .step-next{border:0;border-radius:var(--radius-md)}
+  & .rc-banner,& .recap-banner{border:0;background:var(--leaf-tint);border-radius:var(--radius-lg)}
+}
+body.warm{
+  /* KUDO News: the releases as a soft list of pills; the open one on the warm fill */
+  & .news-index ol{border-left:0;gap:4px}
+  & .news-index a{border-left:0;margin-left:0;border-radius:var(--radius-md);color:var(--ink);font-weight:800}
+  & .news-index a:hover{background:#FCFAF7}
+  & .news-index a.is-on{background:var(--coat-tint);color:var(--coat-ink)}
+  & .news-index a .chip{background:#fff;color:var(--coat-ink)}
+  & .news-rel.latest{border-top:0}
+}
+body.warm{
+  /* KUDOG's panel in his own colours: warm stage, soft suggestion tiles, pill tabs and composer, the user's bubbles in ink */
+  & .kg-panel{border-radius:var(--radius-xl);font-family:var(--round)}
+  & .kg-head{background:var(--paper)}
+  & .kg-id b{font-family:var(--round);font-weight:900;color:var(--ink)}
+  & .kg-tabs{background:var(--n-50);border-radius:999px}
+  & .kg-tabs button{border-radius:999px;font-weight:800}
+  & .kg-tabs button[aria-selected="true"]{color:var(--ink);box-shadow:var(--shadow-1),0 0 0 1px var(--line)}
+  & .kg-stage{background:radial-gradient(circle at 50% 62%,#FDE7CF 0%,var(--coat-tint) 55%,rgba(255,255,255,0) 72%)}
+  & .kg-welcome h2,& .kg-welcome h3{font-family:var(--round);font-weight:900}
+  & .kg-sugg button{border:0;background:#FCFAF7;font-weight:700;color:var(--ink-2)}
+  & .kg-sugg button:hover{background:var(--coat-tint)}
+  & .kg-sugg-i{background:var(--coat-tint);color:var(--coat-ink)}
+  & .kg-composer{border-top-color:var(--line)}
+  & .kg-box{border:2px solid var(--line-2);border-radius:999px}
+  & .kg-box:focus-within{border-color:var(--coat);box-shadow:0 0 0 4px var(--coat-tint)}
+  & .kg-row.me .kg-bubble{background:var(--ink)}
+  & .kg-bubble a{color:var(--coat-ink)}
+}
+body.warm{
+  --hF1F5F9:#F8F4EF; --hE3EFF8:var(--coat-tint);
+  & .kg-send{border-radius:50%;background:var(--coat);color:#2A1A0A}
+  & .kg-send:hover:not(:disabled){background:var(--coat-hi)}
+  & .kg-send:disabled{background:#F1EBE4;color:#fff}
+  /* the "Ask KUDOG" button: ink, like every primary button */
+  & .co-fab{background:var(--ink);font-family:var(--round);font-weight:900}
+  & .co-fab:hover{background:#000}
+}
+body.warm .kg-box textarea{border:0 !important;border-radius:0;box-shadow:none;padding-left:0}
+body.warm{
+  /* guided tour: the dimmed page in warm ink, the spotlight ringed in tan, the card like every card */
+  & .tour-spot{box-shadow:0 0 0 9999px rgba(46,42,39,.55),0 0 0 3px var(--coat);border-radius:16px}
+  & .tour-pop{border-radius:var(--radius-xl);box-shadow:0 18px 48px rgba(46,42,39,.25);font-family:var(--round)}
+  & .tour-pop h3{color:var(--ink);font-weight:900}
 }

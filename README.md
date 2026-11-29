@@ -304,3 +304,11 @@ The trainee interface now has its own look, in `public/warm.css` (scoped to `bod
 - Home: My Readiness in words (start, now, target, points to go, what moved it); My Knowledge's breakdown keeps its bars, lighter, with a start circle and a target flag.
 - My Progress: Modules over modules keeps its chart in the same style; One Module over time is a zoom on one of its rows (click a row or use the menu): the module's start, now and target, then each test as the same track, before and after.
 - The sandbox's replica of the KUDO product keeps the product's own look.
+
+### Consistency pass: one card system
+Every trainee card follows the same rules (written at the top of the last block of `warm.css`):
+- Cards are white, rounded, with a hairline edge; anything grouped inside sits on a soft warm fill, never in another bordered box.
+- Colour only carries meaning (months blue / tan / lime, level bands, tan = do it now, lime = done, rose = below), shown as a dot, a thin bar or a pill; no thick borders, no coloured side stripes.
+- Thin rounded bars on the warm track; level bars (Home, focus areas, My Progress) all carry the start circle and the target flag.
+- Figures in Nunito, ink or their meaning colour; chips, tabs, segmented controls and buttons are pills; handwriting is KUDOG's only.
+Applied to My Quarter's Program, My Courses (month tabs, weeks, course rows, trainer sessions), course pages (step cards, tracker, sandbox, notes), Collection (card faces per set), Activities, KUDO News, KUDOG's panel and the guided tour.

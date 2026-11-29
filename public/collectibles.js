@@ -3,7 +3,8 @@
 import { h, api, svg } from './ui.js';
 import { kudogPuppet, kudogSays } from './kudog.js';
 
-const SET = { Journey: ['var(--primary-600)', 'var(--primary)'], Scenarios: ['var(--primary)', 'var(--teal)'], Topics: ['var(--c-24566b)', 'var(--c-3e8fa8)'], 'Hands-on': ['var(--c-1f6b4e)', 'var(--c-38a06f)'], Craft: ['var(--c-b8492a)', 'var(--coral)'], Habit: ['var(--c-b8860b)', 'var(--amber)'] };
+// Each set's colours; a theme can re-point them (--set-<name>-1 / -2), the admin side keeps these.
+const SET = { Journey: ['var(--set-journey-1,var(--primary-600))', 'var(--set-journey-2,var(--primary))'], Scenarios: ['var(--set-modules-1,var(--primary))', 'var(--set-modules-2,var(--teal))'], Topics: ['var(--set-topics-1,var(--c-24566b))', 'var(--set-topics-2,var(--c-3e8fa8))'], 'Hands-on': ['var(--set-hands-1,var(--c-1f6b4e))', 'var(--set-hands-2,var(--c-38a06f))'], Craft: ['var(--set-craft-1,var(--c-b8492a))', 'var(--set-craft-2,var(--coral))'], Habit: ['var(--set-habit-1,var(--c-b8860b))', 'var(--set-habit-2,var(--amber))'] };
 // Display names: the Scenarios set holds one card per module, as on My progress.
 const SET_NAME = { Scenarios: 'Modules' };
 const TIER = { bronze: ['var(--c-c07a45)', 'Bronze'], silver: ['var(--c-b9c4cb)', 'Silver'], gold: ['var(--c-f2c94c)', 'Gold'] };
