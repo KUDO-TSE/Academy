@@ -33,14 +33,14 @@ export function pairedBars(rows, { showSelf = true, showLive = true } = {}) {
 
 /** Line chart over rounds. series = [{name,color,points:[{x:label,y:number|null}]}], optional targets [{y,label}] */
 export function lineChart(labels, series, { targetY = null } = {}) {
-  const sm = small(); const w = sm ? 360 : 640, h = sm ? 240 : 260, l = 36, r = 16, t = 14, b = 48;
+  const sm = small(); const w = sm ? 360 : 640, h = sm ? 240 : 260, l = 48, r = 34, t = 18, b = 48; // room for the first and last point labels
   const iw = w - l - r, ih = h - t - b;
   const x = (i) => l + (labels.length === 1 ? iw / 2 : (i / (labels.length - 1)) * iw);
   const y = (v) => t + ih - (v / 100) * ih;
   let g = '';
   [0, 25, 50, 75, 100].forEach((v) => { g += `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="${COLORS.grid}"/><text x="${l - 8}" y="${y(v) + 4}" font-size="11" fill="${COLORS.ink}" text-anchor="end">${v}</text>`; });
   labels.forEach((lb, i) => { g += `<text x="${x(i)}" y="${h - 22}" font-size="11" font-weight="600" fill="var(--ink-900)" text-anchor="middle">${esc(lb.length > 16 ? lb.slice(0, 15) + '…' : lb)}</text>`; });
-  if (targetY != null) g += `<line x1="${l}" x2="${w - r}" y1="${y(targetY)}" y2="${y(targetY)}" stroke="${COLORS.target}" stroke-dasharray="5 4"/><text x="${w - r}" y="${y(targetY) - 5}" font-size="11" font-weight="600" fill="${COLORS.target}" text-anchor="end">Target ${targetY}%</text>`;
+  if (targetY != null) g += `<line x1="${l}" x2="${w - r}" y1="${y(targetY)}" y2="${y(targetY)}" stroke="${COLORS.target}" stroke-dasharray="5 4"/><text x="${l + 4}" y="${y(targetY) - 5}" font-size="11" font-weight="600" fill="${COLORS.target}" text-anchor="start">Target ${targetY}%</text>`;
   series.forEach((s) => {
     const pts = s.points.map((p, i) => (p.y == null ? null : [x(i), y(p.y), p.y]));
     const path = pts.filter(Boolean).map((p, i) => `${i ? 'L' : 'M'}${p[0]},${p[1]}`).join(' ');

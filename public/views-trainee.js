@@ -218,29 +218,22 @@ function progressLive() {
       fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good' : ''),
       fact('To watch', down && down.delta < 0 ? `${down.short} ${signed(down.delta)}` : 'Nothing went down', down && down.delta < 0 ? `${down.start}% → ${down.now}%: go back to the lesson, then practise` : 'No scenario is below October', down && down.delta < 0 ? 'late' : ''));
     const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
-    // One scenario over time: October, then each test that moved it
-    const pick = h('select', { style: 'width:auto', 'aria-label': 'Scenario' }, [...sc].sort((a, b) => b.tests - a.tests).map((s) => h('option', { value: s.key }, `${s.short}${s.tests ? ` (${s.tests} test${s.tests > 1 ? 's' : ''})` : ''}`)));
+    // One Module over time: the initial assessment, then each test that moved it
+    const pick = h('select', { style: 'width:auto', 'aria-label': 'Module' }, [...sc].sort((a, b) => b.tests - a.tests).map((s) => h('option', { value: s.key }, `${s.short}${s.tests ? ` (${s.tests} test${s.tests > 1 ? 's' : ''})` : ''}`)));
     const lineBox = h('div');
     const drawLine = () => {
       const s = sc.find((x) => x.key === pick.value);
       const seen = {}; const lab = (dt) => { const k = new Date(dt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? `${k} (${seen[k]})` : k; };
-      const labels = ['October', ...s.history.map((x) => lab(x.at))];
+      const labels = ['Start', ...s.history.map((x) => lab(x.at))];
       const pts = [s.start, ...s.history.map((x) => x.v)];
       lineBox.replaceChildren(s.history.length ? lineChart(labels, [{ name: 'Level', color: COLORS.live, points: labels.map((x, i) => ({ x, y: pts[i] })) }], { targetY: s.target }) : h('p', { class: 'muted', style: 'margin:12px 0 0' }, `No test has moved your ${s.short} level yet. It is ${s.now}%, from October.`));
     };
     pick.addEventListener('change', drawLine); drawLine();
-    const over = h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'One scenario over time'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, 'October, then each test that moved it. The dashed line is your target')), pick), lineBox);
-    const rules = h('div', { class: 'lp-rules-in' },
-      h('div', { class: 'grid g2' },
-        h('div', { class: 'lp-col yes' }, h('b', { class: 'lp-yes' }, 'Moves your level'), h('ul', null, h('li', null, 'Your first attempt at each course test (Prove it)'), h('li', null, 'Your first decision walkthrough in each course'), h('li', null, 'Your first explain-it recording. If your KUDO Trainer reviews it, their score replaces the automatic one'), h('li', null, 'The baseline check'), h('li', null, 'The quarterly knowledge test, which resets your starting point'))),
-        h('div', { class: 'lp-col no' }, h('b', { class: 'lp-no' }, 'Does not move it'), h('ul', null, h('li', null, 'Reading the lesson and watching the videos'), h('li', null, 'Practice tasks and sandbox exercises (feedback only)'), h('li', null, 'Retakes, the weekly challenge and spaced reviews'), h('li', null, 'Marking a step as done')))),
-      h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'Each test pulls your level most of the way towards its score: a good result lifts it, a poor one lowers it. Only your first attempt counts, so work through the course and take the test when you feel ready.'));
-    // One card: each level against the initial assessment, then what moves a level and what does not.
+    const over = h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'One Module over time'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, 'Your initial assessment, then each test that moved it. The dashed line is your target')), pick), lineBox);
     const chart = h('div', { class: 'card lp-rules' }, h('h2', null, 'Modules over modules since your initial assessment'),
       h('p', { class: 'sub' }, 'Hollow dot: your level at your initial assessment. Full dot: where your tests put you now. Green: up. Coral: down. The tick is your target'),
       progressDumbbell(rows),
-      d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My courses')),
-      h('div', { class: 'lp-how open' }, h('h3', null, 'What moves a level, and what does not'), rules));
+      d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My courses')));
     box.replaceChildren(...(d.feed.length ? [head, chart, over] : [head, chart]));
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;
