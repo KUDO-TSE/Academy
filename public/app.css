@@ -706,7 +706,7 @@ select.rl-add{width:auto;height:26px;padding:0 8px;font-size:12px;border-radius:
 select.rl-add{max-width:180px}
 
 /* ---------- My results: live progress ---------- */
-.lp-live .jm-head{margin:0}
+.lp-live .jm-head{margin-bottom:0}
 
 
 

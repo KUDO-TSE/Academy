@@ -1230,3 +1230,11 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 .page-head+.status-bar{margin-top:calc(-1 * var(--s-4))}
 @media (max-width:1000px){.status-bar{grid-template-columns:1fr 1fr}.sb-next{grid-column:1 / -1;padding-left:0 !important;border-left:0 !important}.status-bar .sb-go{grid-column:1 / -1}}
 @media (max-width:760px){.status-bar{gap:var(--s-3) var(--s-4);padding:var(--s-3) var(--s-4);margin-bottom:var(--s-5)}.sb-cell+.sb-cell{padding-left:var(--s-4)}.sb-next b{white-space:normal}}
+
+/* My Progress: the summary and the two figures are separate cards with the normal gap between them.
+   The summary's colour is a straight inner bar (no curved thick border), the figures keep their top bars, clipped by the card's corners. */
+.lp-live > .jm-head{margin-top:var(--s-5)}
+.ps-card{position:relative;overflow:hidden;border-left:1px solid var(--border);padding-left:calc(var(--s-6) + 4px)}
+.ps-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--kudo-blue)}
+.ps-card.ps-good::before{background:#2E9E6B}
+.ps-card.ps-warn::before{background:#E2AE2C}
