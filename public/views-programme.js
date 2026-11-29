@@ -125,15 +125,18 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
     readOnly ? null : h('div', { class: 'group-line' }, groupNext()),
     h('div', { class: `training-top ${readOnly ? 'solo' : ''}` },
         h('section', { class: 'card focus-card' }, h('h2', null, 'Your three focus areas'), h('p', { class: 'sub keep' }, plan.focusPinned ? 'Chosen with your KUDO Trainer' : 'Picked from your results, your clients and the team priorities'),
-          plan.focus.length ? plan.focus.map((s2) => { const l = st.levels.find((x) => x.scenario === s2); const pct = Math.min(100, Math.round((l.now / Math.max(1, l.target)) * 100));
-            return h('div', { class: 'focus-why' }, h('div', { class: 'row spread' }, h('b', null, l.label, ' ', tipI(`Because ${plan.focusReasons[s2]}.`)), h('span', { class: 'small muted' }, `${l.now}% of ${l.target}%`)), h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` }))); })
+          plan.focus.length ? plan.focus.map((s2) => { const l = st.levels.find((x) => x.scenario === s2);
+            // The same level bar as My Knowledge's breakdown on Home: coloured by how close the level is to its target.
+            return h('div', { class: 'focus-why' }, h('div', { class: 'row spread' }, h('b', null, l.label, ' ', tipI(`Because ${plan.focusReasons[s2]}.`)), h('span', { class: 'small muted' }, `${l.now}% of ${l.target}%`)),
+              h('div', { class: `lvl-track b-${l.band?.key || 'none'}`, role: 'img', 'aria-label': `${l.label}: ${l.now}% now, started at ${l.baseline}%, target ${l.target}%` },
+                h('i', { class: 'lvl-fill', style: `width:${l.now}%` }), l.baseline != null ? h('i', { class: 'lvl-start', style: `left:${l.baseline}%` }) : null, h('i', { class: 'lvl-tgt', style: `left:${l.target}%` }))); })
             : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
           plan.tip ? h('div', { class: 'tip' }, h('b', null, 'How you like to learn: '), plan.tip) : null,
           readOnly ? null : focusChoice()),
       readOnly ? null : challengeCard()),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
   ];
-  const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses'), h('p', null, `Week ${st.week} of ${st.weeks}, ${myDone} of ${mySteps.length} steps done`)));
+  const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses'), h('p', null, `What to do, week by week. You are in week ${st.week} of ${st.weeks}, with ${myDone} of ${mySteps.length} steps done.`)));
 
   if (part === 'training') return h('div', { class: 'page prog training stack' }, banner, trainingHead, ...training);
   if (part === 'all') return h('div', { class: 'page prog stack' }, banner, ...home, h('h2', { class: 'sec-h' }, 'Courses'), ...training);
@@ -219,7 +222,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     if (admin || baseline) return;
     const pl = planned(), done = pl.filter((k) => itemOf(k).done).length, nx = nextOpen();
     tracker.replaceChildren(
-      h('div', { class: 'mtrack-sum' }, pl.length ? (done === pl.length ? h('b', null, 'Course complete') : h('span', null, h('b', null, `${done} of ${pl.length}`), ' steps done')) : h('span', { class: 'muted' }, 'Not in your plan: every step is optional')),
+      h('div', { class: 'mtrack-sum' }, pl.length ? (done === pl.length ? h('b', null, 'Course complete') : h('span', null, h('b', null, `${done} of ${pl.length}`), ` planned steps done${kinds.length > pl.length ? `, plus ${kinds.length - pl.length} optional` : ''}`)) : h('span', { class: 'muted' }, 'Not in your plan: every step is optional')),
       h('ol', { class: 'mtrack-steps' }, kinds.map((k) => { const st = stateOf(k);
         return h('li', null, h('button', { type: 'button', class: `mtrack-step ${st}`, 'aria-current': st === 'next' ? 'step' : null, on: { click: () => goTo(k) } },
           h('span', { class: 'mtrack-dot', 'aria-hidden': 'true' }, st === 'done' || st === 'extra' ? check() : String(num(k))),

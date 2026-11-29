@@ -12,7 +12,8 @@ const fact = (k, v, sub, cls = '') => h('div', { class: `jm-fact ${cls}` }, h('s
 
 function weekBars(weeks) {
   const sm = matchMedia('(max-width: 640px)').matches;
-  const W = sm ? 360 : 640, H = sm ? 170 : 150, P = { l: 34, r: 8, t: 14, b: 26 }, max = Math.max(30, ...weeks.map((w) => w.minutes));
+  // The drawing is about as wide as it shows on screen, so its labels stay near 12px.
+  const W = sm ? 340 : 960, H = sm ? 170 : 200, P = { l: 36, r: 8, t: 14, b: 26 }, max = Math.max(30, ...weeks.map((w) => w.minutes));
   const top = max > 120 ? Math.ceil(max / 120) * 120 : Math.ceil(max / 30) * 30, bw = (W - P.l - P.r) / weeks.length;
   const y = (v) => P.t + (1 - v / top) * (H - P.t - P.b);
   const grid = [0, top / 2, top].map((v) => `<line x1="${P.l}" x2="${W - P.r}" y1="${y(v)}" y2="${y(v)}" class="ac-grid"/><text x="${P.l - 6}" y="${y(v) + 4}" text-anchor="end" class="ac-ax">${v >= 60 ? `${Math.round(v / 60)}h` : `${v}m`}</text>`).join('');
@@ -63,6 +64,6 @@ export function activityPanel(load, { admin = false } = {}) {
 /** The trainee page. */
 export function activityView() {
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Activities'), h('p', null, 'Everything done on your account: when you connected and for how long, and every course step, test, recording, sandbox exercise and card. Your KUDO Trainer sees the same log.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Activities'), h('p', null, 'Everything done on your account, day by day. Your KUDO Trainer sees the same log.'))),
     activityPanel(() => api('GET', '/api/me/activity')));
 }

@@ -11,7 +11,7 @@ const anchor = (r) => `rel-${r.id}`;
 export function newsView() {
   const body = h('div', { class: 'news-body' }, h('div', { class: 'card muted' }, 'Loading the news…'));
   const page = h('div', { class: 'page news-page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'KUDO News'), h('p', null, 'What changed in KUDO, release by release: a short summary to use with clients, then every change in detail.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'KUDO News'), h('p', null, 'What changed in KUDO, release by release, with a summary to use with clients.'))),
     body);
   api('GET', '/api/me/news').then(({ releases }) => {
     if (!releases.length) { body.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'No release yet'), 'When a KUDO release is added to the Academy, its summary and changes appear here.')); return; }

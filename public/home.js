@@ -312,7 +312,11 @@ const SICON = {
 };
 const STATE_TXT = { done: 'Done', started: 'In progress', todo: 'Not started' };
 export function courseList(its, { hrefFor = () => null, onStep = () => {}, strong = false } = {}) {
-  return h('ul', { class: 'cl-list' }, courseGroups(its).map((g) => {
+  // One main action per week: the course in progress (amber Continue), otherwise the first one to do. The others keep
+  // an outline button.
+  const groups = courseGroups(its), open = groups.filter((g) => g.items.some((i) => !i.done));
+  const lead = open.find((g) => isStarted(g.items)) || open[0];
+  return h('ul', { class: 'cl-list' }, groups.map((g) => {
     const left = g.items.filter((i) => !i.done), done = !left.length, nextIt = left[0] || g.items[0], href = hrefFor(nextIt);
     const state = done ? 'done' : isStarted(g.items) ? 'started' : 'todo';
     const isCourse = !!g.items[0].module && COURSE_KINDS.has(g.items[0].kind);
@@ -329,7 +333,7 @@ export function courseList(its, { hrefFor = () => null, onStep = () => {}, stron
             h('span', { class: 'cl-l' }, STEP[i.kind] || KIND[i.kind] || 'Step', i.recorded != null ? h('b', { class: 'cl-sc' }, ` ${i.recorded}%`) : null, h('span', { class: 'sr' }, i.done ? ', done' : i === nextIt ? ', next' : ', to do')));
         })) : null,
         meta ? h('div', { class: 'cl-meta' }, meta) : null),
-      h('div', { class: 'cl-act' }, done ? h('span', { class: 'chip green' }, 'Done') : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong }) : null));
+      h('div', { class: 'cl-act' }, done ? h('span', { class: 'chip green' }, 'Done') : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : null));
   }));
 }
 

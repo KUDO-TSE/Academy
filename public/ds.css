@@ -784,7 +784,7 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 .ct-ring{position:relative;flex:0 0 56px;width:56px;height:56px;display:grid;place-items:center;color:var(--n-150)}
 .ct-ring svg{position:absolute;inset:0}
 .ct-ring b{position:relative;font-family:var(--font-head);font-size:17px;font-weight:700;color:var(--ink-900);font-variant-numeric:tabular-nums}
-.ct-ring b small{font-size:10px;font-weight:600;color:var(--ink-500);margin-left:1px}
+.ct-ring b small{font-size:11px;font-weight:600;color:var(--ink-500);margin-left:1px}
 .ct-ring.pass{color:var(--green)}.ct-ring.below{color:var(--kudo-amber)}.ct-ring.todo b{color:var(--ink-400)}
 .ct-t b{display:block;font-family:var(--font-head);font-weight:650;font-size:14.5px;line-height:1.35}
 .ct-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
@@ -861,8 +861,8 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
   .mp-body{padding:var(--s-3)}
   .mp-body>.mp-week{margin-left:30px}
   .mp-body::before{left:calc(var(--s-3) + 11px)}
-  .mp-node{left:-36px;width:24px;height:24px;font-size:10.5px}
-  .mp-week.is-now .mp-node{left:-39px;width:30px;height:30px;font-size:9.5px}
+  .mp-node{left:-36px;width:26px;height:26px;font-size:11px}
+  .mp-week.is-now .mp-node{left:-40px;width:32px;height:32px;font-size:11px}
   .mp-week{padding:var(--s-3) var(--s-4)}
   .mp-week.is-now .mp-wh{margin:calc(-1 * var(--s-3)) calc(-1 * var(--s-4)) var(--s-3);padding:var(--s-3) var(--s-4)}
   .cl-course{grid-template-columns:24px minmax(0,1fr)}
@@ -872,7 +872,7 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media (max-width:640px){
   .cl-course{gap:var(--s-2) var(--s-3);padding:var(--s-3)}
   .cl-track{gap:3px}
-  .cl-l{white-space:normal;overflow:visible;font-size:10.5px;line-height:1.25}
+  .cl-l{white-space:normal;overflow:visible;font-size:11.5px;line-height:1.3}
   .cl-sc{display:block}
   .mp-week{padding:var(--s-3)}
   .mp-week.is-now .mp-wh{margin:calc(-1 * var(--s-3)) calc(-1 * var(--s-3)) var(--s-3);padding:var(--s-3)}
@@ -881,7 +881,7 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* ---- My Activities ---- */
 .ac-chart{width:100%;height:auto;margin-top:var(--s-3)}
 .ac-grid{stroke:var(--border-soft);stroke-width:1}
-.ac-ax{font-size:10.5px;fill:var(--ink-500)}
+.ac-ax{font-size:12px;fill:var(--ink-500)}
 .ac-bar{fill:#9CC8E6}.ac-bar.now{fill:var(--primary-600)}
 .ac-bar:hover{fill:var(--kudo-blue)}
 .ac-head{align-items:flex-end;gap:var(--s-4);flex-wrap:wrap;margin-bottom:var(--s-2)}
@@ -1081,7 +1081,7 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 .kq-main{top:-6px;left:56%;width:148px}
 .kq-main::after{content:"";position:absolute;left:14px;bottom:-7px;width:11px;height:11px;background:#fff;border:1.5px solid #163A5C;border-top:0;border-left:0;transform:rotate(45deg)}
 .kq-lang{width:max-content;max-width:140px;white-space:nowrap;padding:4px 9px;font-size:12px;background:#F4FAE6;border-color:#6F9E14}
-.kq-lang b{display:block;font-size:10.5px;font-weight:600;color:#4B6B0E}
+.kq-lang b{display:block;font-size:11px;font-weight:600;color:#4B6B0E}
 .kq-l0{top:30%;left:-30%}.kq-l1{top:52%;left:-36%}.kq-l2{top:44%;left:88%}.kq-l3{top:66%;left:84%}.kq-l4{top:78%;left:-24%}
 @keyframes kq-in{from{opacity:0;transform:translateY(6px) scale(.85)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.kq{animation:none}}
@@ -1149,3 +1149,36 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 .seg button{display:inline-flex;align-items:center;white-space:nowrap}
 .ac-head .seg{flex-wrap:wrap;max-width:100%}
 @media (max-width:640px){.ac-head .seg{display:flex;width:100%}.ac-head .seg button{flex:1 1 auto;padding:0 var(--s-3)}}
+
+/* ---- Space before lines (oil-ui pass, 29 Nov 2026). A frame marks a whole clickable card or a panel; blocks inside a
+   framed card are told apart by spacing and a light fill, not by another border. The raised week cards stay as they are. */
+.rd-fig{border:0}
+.cl-course{border-color:transparent;background:#F6F9FB}
+.cl-course.is-started{border-color:transparent;background:#FFF8E5}
+.cl-course.is-done{background:#F3F6F8}
+.ct-step{border-color:transparent}
+.ct-summary{border:0}
+.csn{border-color:transparent}
+.csn:hover{background:#EAF1F6}
+/* My Results per course: the course tiles are the frames; the section around them is not boxed again */
+.card.ct-card{background:transparent;border:0;box-shadow:none;padding:0}
+.card.ct-card>h2,.card.ct-card>.sub,.card.ct-card>p{padding-inline:2px}
+/* Phones: KUDOG's button is a round avatar above the tab bar, and pages keep room under their last row so it never
+   covers content. Course steps show one label (the next step) instead of colliding; the green check says "done". */
+@media (max-width:760px){
+  .co-fab.kg-fab{padding:4px;gap:0;border-radius:50%;width:52px;height:52px;justify-content:center}
+  .co-fab.kg-fab>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .co-fab.kg-fab .kd-face{width:44px;height:44px}
+  .has-tabbar main,.has-tabbar #main{padding-bottom:140px}
+  .cl-s:not(.next) .cl-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .cl-s.next .cl-l{white-space:nowrap;overflow:visible}
+  .cl-course.is-done .cl-act{display:none}
+}
+.focus-why .lvl-track{margin-top:8px}
+/* KUDO News reads at the same size as the rest of the Academy; the lead sentence a step up */
+.nr-sum p{font-size:15.5px}
+.nr-sum p:first-child{font-size:16px;font-weight:600}
+/* The weekly challenge card is as tall as its content; course tiles show the month once (band and pill), not on the edge too */
+.training-top>.challenge{align-self:start}
+.ctile{border-left-width:1px}
+.ctile.m1,.ctile.m2,.ctile.m3,.ctile.m0{border-left-color:var(--border)}

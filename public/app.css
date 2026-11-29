@@ -129,7 +129,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--primary);outline:none
 .sidebar{width:244px;flex:0 0 auto;background:var(--bg-panel);border-right:1px solid var(--border-soft);display:flex;flex-direction:column;padding:20px 14px}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 18px}
 .brand img{width:74px}
-.brand .tag{font-size:10px;font-weight:600;color:var(--primary);background:var(--primary-100);padding:3px 8px;border-radius:999px;}
+.brand .tag{font-size:11px;font-weight:600;color:var(--primary);background:var(--primary-100);padding:3px 8px;border-radius:999px;}
 .nav{list-style:none;margin:0;padding:0;flex:1;overflow:auto}
 .nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--radius-md);font-weight:600;color:var(--ink-700);position:relative;margin-bottom:2px}
 .nav a:hover{background:var(--bg-app);text-decoration:none}
@@ -1397,3 +1397,10 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .wx-x{background:var(--mock-c2272f);color:var(--white);border:0;border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer}
 .wx-endmenu{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);background:var(--white);color:var(--mock-111111);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 24px var(--black);z-index:2}
 @media (max-width:700px){.gm-bar{grid-template-columns:1fr}.gm-body{grid-template-columns:1fr;padding-left:14px}.gm-when{padding-left:14px}.gm-left,.wx-nav{display:none}.gm-pre{flex-direction:column}.gm-stage,.wx-stage{flex-direction:column}.gm-panel,.wx-panel{width:auto}.wx-info{grid-template-columns:1fr}}
+
+/* Sandbox: fixed fields look fixed; the task brief stays compact; result marks are solid and easy to read */
+.k-in.fake.k-fixed{background:var(--mock-eeeeee,#eee);border-style:dashed;color:var(--mock-555555,#555);cursor:default}
+.sbx-task{max-height:150px;overflow:auto}
+.sbx-checks .mk{width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;flex:none}
+.sbx-checks .mk svg{width:13px;height:13px}
+.sbx-checks .mk.ok{background:#2E9E6B;color:#fff}.sbx-checks .mk.no{background:#C44D2A;color:#fff}

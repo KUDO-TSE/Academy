@@ -98,7 +98,7 @@ export async function collectionView() {
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ['earned', 'Earned'], ['todo', 'To earn']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === filter), on: { click: (e) => { filter = k; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); draw(); } } }, l)));
   draw();
   const page = h('div', { class: 'page coll-page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection'), h('p', null, 'Cards you earn at real milestones of your Quarter\'s Program. They are yours to keep: none can be lost, and nobody else sees your collection unless you brag about a card.')), seg),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection'), h('p', null, 'Cards you earn at milestones of your program. Yours to keep: only you see them, unless you share one.')), seg),
     h('section', { class: 'card coll-head' },
       h('div', { class: 'coll-top' }, h('div', { class: 'coll-count' }, h('b', null, d.earned), h('span', null, ` of ${d.total} collected`)), h('div', { class: 'bar', style: 'flex:1' }, h('i', { style: `width:${pct}%` }))),
       h('div', { class: 'coll-sets-nav' }, bySet.map(({ st, cs, got }) => h('button', { type: 'button', class: 'csn', on: { click: () => document.getElementById(`set-${st.replace(/\W/g, '')}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } },
@@ -209,10 +209,12 @@ function bragModal(c, brag, from) {
 /** How rare a card is across the team: anonymous share of real trainees who hold it. */
 export function rarityLine(c) {
   const r = c.rarity; if (!r) return null;
-  const tag = h('span', { class: `rar-tag rar-${r.label.toLowerCase()}` }, r.label);
+  // An earned card is never "Unclaimed": test accounts are not counted, so their own cards can show 0 holders.
+  const lab = c.earned && r.n === 0 ? 'Rare' : r.label;
+  const tag = h('span', { class: `rar-tag rar-${lab.toLowerCase()}` }, lab);
   let text;
   if (c.earned) {
-    if (r.n === 0) text = 'No trainee has this one yet.';
+    if (r.n === 0) text = 'You are among the first to earn it.';
     else if (r.n === 1) text = 'You are the first trainee to earn it. Good job!';
     else if (r.pct <= 35) text = `Only ${r.pct}% of trainees have this one. Good job!`;
     else text = `${r.pct}% of trainees have this one. Welcome to the club.`;
