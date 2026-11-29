@@ -909,3 +909,5 @@ body.warm .rl-card .lv-hand{padding-left:22px}
 @media (max-width:900px){body.warm .rl-card .lv-hand{padding-left:0}}
 /* the S-shaped arrow: out of the Now figure, up through the gap, then right onto the heading, above the tiles */
 body.warm .rl-card .lv-arrow{left:-42px;top:6px;width:60px;height:96px}
+/* the arrow drawn with the same pen as the handwritten heading */
+body.warm .rl-card .lv-arrow{color:var(--coat-ink);opacity:.9}
