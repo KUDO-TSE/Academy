@@ -64,10 +64,12 @@ export function coachWidget({ name = '' } = {}) {
   // ---- Coach tab
   // The welcome: who KUDOG is, what he is for, then a dog joke, a new one each time the panel opens.
   const welcomeText = () => 'Ask me anything about the KUDO Academy, I\'m here to support you.';
-  const welcomeSub = h('p', null, welcomeText());
+
   const JOKES = ['What are we dogging about today?', 'Let\'s Dog n Roll!', 'Paws for a second: what can I fetch for you?', 'I\'m all ears. Literally.', 'Sit. Stay. Ask away.', 'Ready when you are. My tail already is.', 'No question is too ruff for me.', 'Let\'s get this pawty started!', 'Treats are optional. Questions are welcome.', 'Fetching answers is my favourite game.'];
   let lastJoke = -1;
-  const joke = h('p', { class: 'kg-joke' });
+  const joke = h('span');
+  // The joke is simply the next line of the same paragraph.
+  const welcomeSub = h('p', null, welcomeText(), h('br'), joke);
   const rollJoke = () => { let i; do i = Math.floor(Math.random() * JOKES.length); while (i === lastJoke); lastJoke = i; joke.textContent = JOKES[i]; };
   rollJoke();
   const stage = h('div', { class: 'kg-stage' }, dog.el);
@@ -76,7 +78,7 @@ export function coachWidget({ name = '' } = {}) {
   let quipTimer = 0;
   const quipLoop = (ms) => { clearTimeout(quipTimer); quipTimer = setTimeout(() => { if (open && !started && !busy) quips.next(); quipLoop(30000); }, ms); };
   const welcome = h('div', { class: 'kg-welcome' }, stage,
-    h('h2', null, first ? `Hi ${first}, I'm KUDOG, your virtual coach.` : 'Hi, I\'m KUDOG, your virtual coach.'), welcomeSub, joke,
+    h('h2', null, first ? `Hi ${first}, I'm KUDOG, your virtual coach.` : 'Hi, I\'m KUDOG, your virtual coach.'), welcomeSub,
     h('div', { class: 'kg-sugg' }, SUGGEST.map(([k, q]) => h('button', { type: 'button', on: { click: () => send(q) } }, h('span', { class: 'kg-sugg-i' }, icon(k)), h('span', null, q)))));
   const log = h('div', { class: 'kg-log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversation with KUDOG' });
   const scroller = h('div', { class: 'kg-scroll' }, welcome, log);
