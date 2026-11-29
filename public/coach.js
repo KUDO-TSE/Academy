@@ -209,5 +209,9 @@ export function coachWidget({ name = '' } = {}) {
     else { dog.stop(); clearTimeout(napTimer); clearTimeout(quipTimer); quips.clear(); }
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) toggle(false); });
-  return h('div', { class: 'kg co' }, panel, fab);
+  const root = h('div', { class: 'kg co' }, panel, fab);
+  // A click or tap anywhere outside the panel minimises it. Checked on pointerdown, with the event's path, so a
+  // button inside the panel that redraws itself still counts as inside.
+  document.addEventListener('pointerdown', (e) => { if (open && !e.composedPath().includes(root)) toggle(false); });
+  return root;
 }
