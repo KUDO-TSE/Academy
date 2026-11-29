@@ -4,7 +4,7 @@
   --border:#DEE3E6; --border-soft:#EEF1F2; --primary:#1B5C84; --primary-600:#11374F; --primary-100:#E3F0F9;
   --teal:#48A1D8; --teal-100:#C8E2F3; --coral:#DB6539; --coral-100:#F7D7B4; --amber:#F8C63F; --amber-100:#FDEEC3;
   --danger:#A8401F; --danger-100:#FCE1E2; --green:#276A3B; --green-100:#E4EFE5; --coral-ink:#9A3F18; --coral-strong:#B84A20;
-  --radius-xl:20px; --radius-lg:14px; --radius-md:10px; --ease:cubic-bezier(0.22,1,0.36,1); --shadow-1:0 1px 2px rgba(35,31,32,.04),0 4px 16px rgba(35,31,32,.05);
+  --radius-xl:20px; --radius-lg:14px; --radius-md:10px; --ease:cubic-bezier(.2,.8,.2,1); --shadow-1:0 1px 2px rgba(35,31,32,.04),0 4px 16px rgba(35,31,32,.05);
   --font-body:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; --font-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   /* app shades */
   --black:#000000; --c-041420:#041420; --c-142846:#142846; --c-1d1d1f:#1D1D1F; --c-1f2530:#1F2530; --c-2b3238:#2B3238; --c-3c4043:#3C4043;

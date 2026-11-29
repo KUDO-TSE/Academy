@@ -1238,3 +1238,13 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 .ps-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--kudo-blue)}
 .ps-card.ps-good::before{background:#2E9E6B}
 .ps-card.ps-warn::before{background:#E2AE2C}
+
+/* humanize-ui pass: one radius per level and short, single-curve motion.
+   Panels (cards, the status bar, figure strips) use --radius-xl; tiles inside a card use --radius-md.
+   Micro-transitions stay within 150-220 ms; the collectible card flip and KUDOG's own bounce stay as the two expressive moments. */
+.status-bar,.jm-head{border-radius:var(--radius-xl)}
+.mo-card,.st-quote{border-radius:var(--radius-md)}
+.step-card{transition:border-color var(--t-med) var(--ease),box-shadow var(--t-med) var(--ease)}
+.bar i{transition:width var(--t-med) var(--ease)}
+.kg-head-av{transition:width var(--t-med) var(--ease),margin var(--t-med) var(--ease)}
+.kg-note{transition:max-height var(--t-fast) var(--ease)}

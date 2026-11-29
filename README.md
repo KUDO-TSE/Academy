@@ -287,3 +287,10 @@ Before shipping any change, check what depends on it and update it in the same c
 **KUDOG with Claude** (`server/knowledge.js`, `claudeAnswer` in `server/coach.js`). With `ANTHROPIC_API_KEY` set, KUDOG answers anything: the trainee's programme and scores (from their own data), KUDO itself (from the Academy's lessons: sections, hand-over rules, stories, key points, worked examples, check questions and the KUDO Trainer's published FAQ, the most relevant passages picked per question) and work help around it (explaining to a client, a short email). KUDO facts come only from those passages; otherwise he says he is not sure and offers the KUDO Trainer. His last line carries his mood and the hand-off, which the page turns into his reaction and an "Ask your KUDO Trainer" link. If Claude does not answer, the built-in answer is used. At start-up the log says "KUDOG AI: ready (model)" or why not. `COACH_MODEL` overrides the model.
 
 **Test trainees start fresh**: only the October results, plan starting the day they are created, exactly like a real first connection. Test trainees created earlier with pretend progress were reset once at start-up.
+
+## humanize-ui pass
+Audit of the trainee interface with the humanize-ui skill, measured in the browser on every trainee page:
+- One easing curve everywhere (`--ease`, the app.css copy aligned with ds.css).
+- No micro-transition over 220 ms: step cards, progress bars and KUDOG's header avatar shortened. The collectible card flip and KUDOG's bounce stay as the two deliberate expressive moments.
+- Three radius levels: panels (cards, status bar, figure strips) 16 px, tiles inside a card 10 px, rows 8 px.
+- No visible decorative gradients, no emoji used as icons, one elevation step.
