@@ -218,10 +218,12 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     close = closeUp ?? Math.min(w, hh) < 90; const mid = !close && Math.min(w, hh) < 200;
     if (closeUp === 'head') { camera.position.set(0.35, 2.85, 4.6); camera.lookAt(0, 2.62, 2.1); }
     // Portrait (KUDOG's panel): head and chest, close enough to read his face.
-    else if (closeUp === 'portrait') { camera.position.set(1.7, 3.1, 6.2); camera.lookAt(0.05, 2.15, 1.3); }
+    else if (closeUp === 'portrait') { camera.position.set(2.4, 3.3, 8.6); camera.lookAt(0.05, 1.75, 0.9); }
     else if (close) { camera.position.set(2.6, 2.75, 5.6); camera.lookAt(0.05, 2.25, 1.5); }
     else if (mid) { camera.position.set(6.8, 3.4, 9.6); camera.lookAt(0, 1.45, 0.2); }
     else { camera.position.set(8.2, 4.2, 11.8); camera.lookAt(-0.4, 1.35, 0.3); }
+    // Close framings keep him in place (no walks), so a smaller contact shadow that stays inside the picture.
+    if (close) shadow.scale.set(0.85, 1.15, 1); else shadow.scale.set(1, 1.7, 1);
     camera.updateProjectionMatrix(); if (!running && model) frame(0);
   };
   const ro = new ResizeObserver(resize); ro.observe(el);

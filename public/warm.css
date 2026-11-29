@@ -675,3 +675,28 @@ body.warm{
   & .db-row:hover .db-chev,& .db-row.sel .db-chev{stroke:var(--ink)}
   & .db-hint{background:var(--focus-bg);color:var(--ink-2)} & .db-hint::before{background:var(--ink-2)}
 }
+
+/* KUDOG's stage, roomier: the whole dog in every pose (standing, sitting, lying, asleep), the text below him */
+body.warm .kg-stage,body.warm .kg-panel.is-wide .kg-stage{height:470px}
+body.warm .kg-stage::before{top:96px;width:340px;height:340px;margin-left:-170px}
+body.warm .kg-stage .kd3,body.warm .kg-stage .kg-2d,body.warm .kg-stage .kg-dog-wait{top:62px;width:360px;height:400px;margin-left:-180px;-webkit-mask-image:none;mask-image:none}
+body.warm .kq-l0,body.warm .kq-l1,body.warm .kq-l4{right:calc(50% + 175px)}
+body.warm .kq-l2,body.warm .kq-l3{left:calc(50% + 175px)}
+body.warm .kq-l0{top:130px} body.warm .kq-l1{top:220px} body.warm .kq-l4{top:310px}
+body.warm .kq-l2{top:160px} body.warm .kq-l3{top:260px}
+/* the welcome: the first line on one line where it fits */
+body.warm .kg-w1{white-space:nowrap}
+@media (max-width:640px){
+  body.warm .kg-stage,body.warm .kg-panel.is-wide .kg-stage{height:380px}
+  body.warm .kg-stage::before{top:90px;width:230px;height:230px;margin-left:-115px}
+  body.warm .kg-stage .kd3,body.warm .kg-stage .kg-2d,body.warm .kg-stage .kg-dog-wait{top:62px;width:220px;height:310px;margin-left:-110px}
+  body.warm .kq-l0,body.warm .kq-l1,body.warm .kq-l4{right:calc(50% + 100px)}
+  body.warm .kq-l2,body.warm .kq-l3{left:calc(50% + 100px)}
+  body.warm .kq-lang{max-width:calc(50% - 104px);white-space:normal;font-size:11.5px;padding:4px 7px}
+  body.warm .kq-l0{top:100px} body.warm .kq-l1{top:180px} body.warm .kq-l4{top:260px}
+  body.warm .kq-l2{top:130px} body.warm .kq-l3{top:215px}
+  body.warm .kg-w1{white-space:normal}
+}
+body.warm .kg-welcome p{max-width:none}
+@media (max-width:640px){body.warm .kg-panel.is-wide .kg-sugg{grid-template-columns:1fr 1fr}}
+@media (max-width:400px){body.warm .kg-panel.is-wide .kg-sugg{grid-template-columns:1fr}}

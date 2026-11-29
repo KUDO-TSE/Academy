@@ -70,7 +70,7 @@ export function coachWidget({ name = '' } = {}) {
   let lastJoke = -1;
   const joke = h('span');
   // The joke is simply the next line of the same paragraph.
-  const welcomeSub = h('p', null, welcomeText(), h('br'), joke);
+  const welcomeSub = h('p', null, h('span', { class: 'kg-w1' }, welcomeText()), h('br'), joke);
   const rollJoke = () => { let i; do i = Math.floor(Math.random() * JOKES.length); while (i === lastJoke); lastJoke = i; joke.textContent = JOKES[i]; };
   rollJoke();
   const stage = h('div', { class: 'kg-stage' }, dog.el);
