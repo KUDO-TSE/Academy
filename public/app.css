@@ -1404,3 +1404,5 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .sbx-checks .mk{width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;flex:none}
 .sbx-checks .mk svg{width:13px;height:13px}
 .sbx-checks .mk.ok{background:#2E9E6B;color:#fff}.sbx-checks .mk.no{background:#C44D2A;color:#fff}
+.ws-ctrl{display:inline-flex;align-items:center;gap:8px}.ws-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E5484D}
+.st-yes{display:inline-flex;color:#2E9E6B}.st-yes svg{width:16px;height:16px}

@@ -98,7 +98,7 @@ export function coachWidget({ name = '' } = {}) {
   const count = h('span', { class: 'kg-count' });
   const follow = h('div', { class: 'kg-follow', hidden: true });
   const composer = h('form', { class: 'kg-composer', on: { submit: (e) => { e.preventDefault(); send(input.value); } } },
-    follow, h('div', { class: 'kg-box' }, input, sendBtn), h('div', { class: 'kg-hint' }, h('span', null, 'Enter to send, Shift and Enter for a new line'), count));
+    follow, h('div', { class: 'kg-box' }, input, sendBtn), h('div', { class: 'kg-hint' }, h('span'), count));
 
   const asked = new Set();
   const avatar = () => h('span', { class: 'kg-av', 'aria-hidden': 'true' }, kudogFace());

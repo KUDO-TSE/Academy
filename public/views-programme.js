@@ -112,9 +112,13 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
           h('h1', null, `Welcome back, ${first(data.user?.name) || 'there'}`),
           h('p', { class: 'hero-goal' }, settings.goal || 'Your custom program to become a KUDO Champion.'),
           data.message ? h('div', { class: 'hero-msg' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
-          readOnly ? null : h('div', { class: 'hero-cta' },
-            nextUp ? h('a', { class: `btn lg ${nextStarted ? 'continue' : 'primary'}`, href: nextHref || '#training', on: { click: () => focusStep(nextUp.kind) } }, courseLabel(nextStarted)) : null,
-            h('span', { class: 'hero-next' }, nextUp ? nextUp.title : 'Everything on your side is done for now.'))))),
+          // The next step is the main object of Home: the course in large type, the step and its time, then the button.
+          readOnly ? null : nextUp ? h('div', { class: 'hero-step' },
+            h('div', { class: 'hs-text' }, h('span', { class: 'hs-label' }, nextStarted ? 'Pick up where you left off' : 'Your next step'),
+              h('b', { class: 'hs-title' }, nextUp.title.includes(': ') ? nextUp.title.slice(nextUp.title.indexOf(': ') + 2) : nextUp.title),
+              h('span', { class: 'hs-meta' }, [STEP_NAME[nextUp.kind] || null, nextUp.minutes ? `about ${nextUp.minutes} min` : null].filter(Boolean).join(', '))),
+            h('a', { class: `btn lg ${nextStarted ? 'continue' : 'primary'}`, href: nextHref || '#training', on: { click: () => focusStep(nextUp.kind) } }, courseLabel(nextStarted)))
+            : h('p', { class: 'hero-next' }, 'Everything on your side is done for now.')))),
     monthsCard({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, pace: paceChip, onOpen: readOnly ? () => {} : null, completion: true }),
     readinessLevelsCard({ progression: st.progression || [], start: st.readiness.start, now: st.readiness.now, levels: st.levels, startedOn: st.started_on, weeks: st.weeks }),
     data.shared?.length ? h('div', { class: 'card' }, h('h2', null, 'Notes from your KUDO Trainer sessions'), data.shared.map((n) => h('div', { class: 'note-box' }, h('b', null, n.title), h('div', null, n.text), h('div', { class: 'when' }, fmtDate(n.on))))) : null,

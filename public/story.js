@@ -17,7 +17,8 @@ function mockView(mk) {
       if (it.t === 'check') return h('div', { class: cls }, h('span', { class: 'st-box' }, icon('check')), it.label);
       if (it.t === 'path') return h('div', { class: cls }, it.label);
       if (it.t === 'note') return h('div', { class: cls }, it.label);
-      return h('div', { class: cls }, h('b', null, it.label), it.value ? h('span', null, it.value) : null);
+      // A tick in the mock screens is the app's check icon, not a text character.
+      return h('div', { class: cls }, h('b', null, it.label), it.value ? h('span', it.value === '✓' ? { class: 'st-yes', role: 'img', 'aria-label': 'Yes' } : null, it.value === '✓' ? icon('check') : it.value) : null);
     })));
 }
 
