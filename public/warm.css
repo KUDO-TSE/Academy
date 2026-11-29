@@ -716,3 +716,69 @@ body.warm{
   & .db-row:hover .db-chev,& .db-row.sel .db-chev{stroke:var(--coat-ink)}
   & .db-hint{background:var(--coat-tint);color:var(--coat-ink)} & .db-hint::before{background:var(--coat-ink)}
 }
+
+/* =====================================================================================================
+   Home is the reference (29 Nov). Every page follows its rules:
+   - Tiles inside a card: cream (#FCFAF7), no border; the highlighted one (now, selected, focus) on the tan tint, never an outline.
+   - Level rows: name + level + change on one line, a thin bar with start circle and tan flag under it, rows on tiles.
+   - Tan for "in progress / do it now", the bars' own colours only inside the bars.
+   ===================================================================================================== */
+body.warm{
+  --started-ring:var(--coat); --started-fill:#F4B56B;
+  /* My Courses, focus areas: Home's knowledge rows */
+  & .focus-card .focus-why{display:grid;gap:4px;margin:0 -10px 6px;padding:12px 12px 10px;border:0;border-radius:var(--radius-md)}
+  & .focus-card .lvl-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  & .focus-card .lvl-name{font-weight:800;font-size:15px}
+  & .focus-card .lvl-nums{display:inline-flex;gap:8px;align-items:baseline;font-size:12.5px}
+  & .focus-card .lvl-nums b{font-size:15px;font-weight:900;color:var(--ink)}
+  & .focus-card .lvl-nums .up{color:var(--leaf-ink);font-weight:800}
+  & .focus-card .lvl-track{margin-top:6px}
+  & .fw-why{font-size:13px;color:var(--ink-3);line-height:1.45;margin-top:4px}
+  & .focus-card h2+.focus-why,& .focus-card .help-wrap+.focus-why{margin-top:14px}
+  /* My Courses, month tabs: Home's month tiles */
+  & .mp-tab{background:#FCFAF7;box-shadow:none;border:0;border-radius:var(--radius-lg);padding:16px 18px}
+  & .mp-tab:hover{background:#F8F4EF;box-shadow:none}
+  & .mp-tab.is-sel{background:var(--coat-tint);box-shadow:none}
+  & .mp-tab b{font-size:17px}
+  & .mp-tab b::before{background:var(--coat)}
+  & .mp-tab .bar,& .mp-tab .mp-bar{height:6px;background:#F1EBE4}
+  & .mp-tab.is-sel .bar,& .mp-tab.is-sel .mp-bar{background:#F6DCC0}
+  /* weeks: the current one highlighted by the tan tint (like the current month on Home), no orange frame */
+  & .mp-week.is-now{box-shadow:0 0 0 1px var(--line);background:var(--paper)}
+  & .mp-week.is-now .mp-wh{background:var(--coat-tint)}
+  & .mp-week.is-now .cl-course.is-started{background:var(--coat-tint)}
+  & .mp-here{border-color:#F6DCC0;color:var(--coat-ink);background:#fff}
+}
+body.warm .mp-tab:not(.is-sel) .mo-bar>i{background:#E9C9A4}
+body.warm{
+  /* My Results: course tiles and starting-point tiles inside one card each, on cream, like Home */
+  & .lg-card .ct-title{margin-bottom:18px}
+  & .lg-card .lg-row{background:#FCFAF7;box-shadow:none}
+  & .lg-card .lg-row:hover{background:#F8F4EF}
+  & .lg-card .lg-row.below{background:var(--rose-tint)}
+  & .lg-card .lg-gh::before{background:var(--coat)}
+  & .lg-card .key-cap{background:#fff}
+  & .sp-section{background:var(--paper);border-radius:var(--radius-xl);box-shadow:var(--shadow-1),0 0 0 1px var(--line);padding:28px;border-top:0 !important;margin-top:32px}
+  & .sp-section .sp-tile{background:#FCFAF7;box-shadow:none;border:0}
+  & .sp-self .sp-bar i,& .sp-bar i{background:#E9C9A4}
+}
+body.warm{
+  /* the "on the way" violet belongs to the level bars only (set through --band-developing); elsewhere amber stays tan */
+  --hE2AE2C:#E8913F;
+  /* My Collection: each set in its own card, like the cards on Home */
+  & .coll-set{background:var(--paper);border-radius:var(--radius-xl);box-shadow:var(--shadow-1),0 0 0 1px var(--line);padding:24px 28px}
+  & .coll-sets>.coll-set+.coll-set{margin-top:24px}
+  & .coll-set-h .chip.grey{background:var(--coat-tint);color:var(--coat-ink);border:0}
+  & .csn{background:#FCFAF7}
+  & .csn .bar i{background:var(--coat)}
+  /* My Activities: activity kinds in identity-friendly tones, away from the level bars' colours */
+  & .g-course{--g:#E8913F;--gt:#8A4A12;--gb:#FDF0E2}
+  & .g-test{--g:#2E2A27;--gt:#2E2A27;--gb:#F1EEEA}
+  & .g-sandbox{--g:#5FA39C;--gt:#2F6E6A;--gb:#E6F2F0}
+  & .g-card{--g:#E3B23C;--gt:#7A5608;--gb:#FBF1D6}
+  & .g-visit{--g:#B5AAA0;--gt:#6E655D;--gb:#F4F0EC}
+  & .g-all{--g:var(--ink);--gt:var(--ink)}
+}
+/* month cards in the collection: one identity for the three months, as on Home (no colour per month) */
+body.warm{--mt-1:#FDF6EE;--mt-2:#FBE4CC}
+body.warm .coll-card.m1 svg rect:first-of-type,body.warm .coll-card.m2 svg rect:first-of-type,body.warm .coll-card.m3 svg rect:first-of-type{stroke:var(--coat)}

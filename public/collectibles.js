@@ -57,7 +57,8 @@ const G = {
 
 /** One card as SVG. Earned cards are in colour; locked cards are grey, with a lock. */
 export function cardArt(c, { earned = c.earned, size = 168 } = {}) {
-  const MT = { 'phase-1': ['#F1F8FD', '#DCEEFA'], 'phase-2': ['#FFF9EC', '#FBEBC4'], 'phase-3': ['#EFF8F3', '#D3EEDF'] };
+  // Locked month cards: one face for all three months (a theme can re-point it with --mt-1 / --mt-2).
+  const MT = { 'phase-1': ['var(--mt-1,#F1F8FD)', 'var(--mt-2,#DCEEFA)'], 'phase-2': ['var(--mt-1,#FFF9EC)', 'var(--mt-2,#FBEBC4)'], 'phase-3': ['var(--mt-1,#EFF8F3)', 'var(--mt-2,#D3EEDF)'] };
   const [c1, c2] = earned ? SET[c.set] : MT[c.key] || ['var(--n-50)', 'var(--n-150)'];
   const fg = earned ? 'var(--white)' : 'var(--n-400)', fgt = earned ? 'var(--white)' : 'var(--n-500)';
   const [ring] = earned ? TIER[c.tier] : ['var(--border)'];

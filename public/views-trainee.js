@@ -63,15 +63,15 @@ export function resultsView(data, live = null) {
   const lo = live?.map.overall;
   const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) :
 h(inCard ? 'section' : 'div', { class: inCard ? 'sp-section' : 'card sp-card' }, inCard ? h('h2', null, 'My Starting Point: Self Assessment and Test Results') : h('h2', null, 'Self rating and test, module by module'), inCard ? h('p', { class: 'sub keep' }, live ? `Self Assessment and ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}. These stay as your baseline record.` : 'Self Assessment and live test, your baseline record.') : null,
-        h('p', { class: 'sub keep' }, `The ${inCard ? 'figure' : 'ring'} is your knowledge test score. The bar under it is your Self Assessment (your 1 to 5 answers as a percentage). The label compares the two.`),
-        h('div', { class: 'ct-legend' }, h('span', null, h('i', { class: 'pass' }), '80% or more'), h('span', null, h('i', { class: 'below' }), 'Below 80%'), h('span', null, h('i', { class: 'self' }), 'Self rating')),
+        h('p', { class: 'sub keep' }, `The ${inCard ? 'figure' : 'ring'} is your knowledge test score. The bar under it is your Self Assessment (your 1 to 5 answers as a percentage). The label compares the two.${inCard ? ' Under-rated: you scored at least 8 points above your rating. Over-confident: you scored at least 5 points below it.' : ''}`),
+        inCard ? null : h('div', { class: 'ct-legend' }, h('span', null, h('i', { class: 'pass' }), '80% or more'), h('span', null, h('i', { class: 'below' }), 'Below 80%'), h('span', null, h('i', { class: 'self' }), 'Self rating')),
         h('div', { class: 'sp-grid' }, rows.map((r) => { const rd = reading(r.self, r.live), cls = r.live == null ? 'todo' : r.live >= 80 ? 'pass' : 'below';
           return h('div', { class: `sp-tile ${rd ? `rd-${rd.cls}` : ''}` },
             h('div', { class: 'ct-head' }, scoreRing(r.live == null ? null : Math.round(r.live), cls, { label: r.live == null ? `${r.label}: no test score` : `${r.label}: test ${Math.round(r.live)}%` }),
               h('div', { class: 'ct-t' }, h('b', null, r.label), h('div', { class: 'ct-sub' }, r.c?.total ? h('span', { class: 'muted small' }, `${r.c.correct} of ${r.c.total} correct`) : null, rd ? h('span', { class: `chip ${rd.cls}` }, rd.label) : null))),
             h('div', { class: 'sp-self' }, h('span', null, 'Self rating'), h('span', { class: 'sp-bar' }, h('i', { style: `width:${r.self ?? 0}%` })), h('b', null, pct(r.self))));
         })),
-        h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'Under-rated: you scored at least 8 points above your rating. Over-confident: you scored at least 5 points below it.')));
+        inCard ? null : h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'Under-rated: you scored at least 8 points above your rating. Over-confident: you scored at least 5 points below it.')));
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'), h('p', null, showLive ? 'Your score in every completed course, and your starting point.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
     showLive ? academyResults(spCard(true)) : null,
@@ -203,9 +203,11 @@ function academyResults(startingPoint = null) {
         strip));
     const table = h('section', { class: 'ledger' },
       summary,
-      h('div', { class: 'ct-title' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep' }, 'The figure is your course test, where your first attempt counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
-      doneMods.length ? groups.map((g) => h('div', { class: `lg-group m${g.n}` }, h('div', { class: 'lg-gh' }, h('h3', null, g.name), h('span', null, g.sub)), h('ol', { class: 'lg-rows' }, g.ms.map(tile))))
-        : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'No course completed yet.'), ' Each course shows here with its results once all its steps are done.'), h('a', { class: 'btn primary sm', href: `#${meOf()}training` }, 'Go to My Courses')),
+      // One card with the courses as tiles inside, month by month (as the months on Home).
+      h('section', { class: 'card lg-card' },
+        h('div', { class: 'ct-title' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep' }, 'The figure is your course test, where your first attempt counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
+        doneMods.length ? groups.map((g) => h('div', { class: `lg-group m${g.n}` }, h('div', { class: 'lg-gh' }, h('h3', null, g.name), h('span', null, g.sub)), h('ol', { class: 'lg-rows' }, g.ms.map(tile))))
+          : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'No course completed yet.'), ' Each course shows here with its results once all its steps are done.'), h('a', { class: 'btn primary sm', href: `#${meOf()}training` }, 'Go to My Courses'))),
       startingPoint);
     box.replaceChildren(table);
   }).catch((e) => box.replaceChildren(failed(e)));

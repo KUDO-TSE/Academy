@@ -255,7 +255,7 @@ function courseBtn(g, { href, onClick, strong, size = 'sm' }) {
  * in order as a small track (done, next, to do, with scores), what is next and roughly how long it takes, and one button. */
 const SICON = {
   done: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="11" fill="var(--band-ready,#2E9E6B)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  started: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="var(--band-developing,#E2AE2C)" stroke-width="2"/><path d="M12 2a10 10 0 0 1 0 20z" fill="var(--band-developing-2,#F8C63F)"/></svg>',
+  started: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="var(--started-ring,var(--band-developing,#E2AE2C))" stroke-width="2"/><path d="M12 2a10 10 0 0 1 0 20z" fill="var(--started-fill,var(--band-developing-2,#F8C63F))"/></svg>',
   todo: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="var(--band-todo,#A9B6C1)" stroke-width="2" stroke-dasharray="3 3"/></svg>',
 };
 const STATE_TXT = { done: 'Done', started: 'In progress', todo: 'Not started' };
@@ -323,5 +323,5 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   };
   draw();
   if (focus) setTimeout(() => { const row = body.querySelector(`[data-mod="${CSS.escape(focus)}"]`); if (!row) return; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('ct-flash'); setTimeout(() => row.classList.remove('ct-flash'), 3400); }, 350);
-  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, "My Quarter's Program, month by month"), h('p', { class: 'muted small' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
+  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, "My Quarter's Program, month by month"), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
 }

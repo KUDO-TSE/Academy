@@ -153,9 +153,11 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
         h('section', { class: 'card focus-card' }, h('h2', null, 'Your three focus areas'), h('p', { class: 'sub keep' }, plan.focusPinned ? 'Chosen with your KUDO Trainer' : 'Picked from your results, your clients and the team priorities'),
           plan.focus.length ? plan.focus.map((s2) => { const l = st.levels.find((x) => x.scenario === s2);
             // The same level bar as My Knowledge's breakdown on Home: coloured by how close the level is to its target.
-            return h('div', { class: 'focus-why' }, h('div', { class: 'row spread' }, h('b', null, l.label, ' ', tipI(`Because ${plan.focusReasons[s2]}.`)), h('span', { class: 'small muted' }, `${l.now}% of ${l.target}%`)),
+            // Same row as My Knowledge's breakdown on Home: name and level on one line, the bar under it, why it is a focus below.
+            const dv = l.baseline != null ? l.now - l.baseline : 0;
+            return h('div', { class: 'focus-why lvl-row focus' }, h('div', { class: 'lvl-top' }, h('b', { class: 'lvl-name' }, l.short || l.label), h('span', { class: 'lvl-nums' }, h('b', null, `${l.now}%`), dv ? h('span', { class: dv > 0 ? 'up' : 'down' }, `${dv > 0 ? '+' : ''}${dv}`) : null)),
               h('div', { class: `lvl-track b-${l.band?.key || 'none'}`, role: 'img', 'aria-label': `${l.label}: ${l.now}% now, started at ${l.baseline}%, target ${l.target}%` },
-                h('i', { class: 'lvl-fill', style: `width:${l.now}%` }), l.baseline != null ? h('i', { class: 'lvl-start', style: `left:${l.baseline}%` }) : null, h('i', { class: 'lvl-tgt', style: `left:${l.target}%` }))); })
+                h('i', { class: 'lvl-fill', style: `width:${l.now}%` }), l.baseline != null ? h('i', { class: 'lvl-start', style: `left:${l.baseline}%` }) : null, h('i', { class: 'lvl-tgt', style: `left:${l.target}%` })), h('span', { class: 'fw-why' }, `Because ${plan.focusReasons[s2]}.`)); })
             : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
           plan.tip ? h('div', { class: 'tip' }, h('b', null, 'How you like to learn: '), plan.tip) : null,
           readOnly ? null : focusChoice()),
