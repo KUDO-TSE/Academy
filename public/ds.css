@@ -767,8 +767,8 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 .btn.continue:hover{background:#F2B92A;border-color:#C99A1F;color:var(--kudo-navy);text-decoration:none}
 .btn.continue:focus-visible{outline:2px solid var(--kudo-navy);outline-offset:2px}
 
-/* My progress: one "What moved my level" card (feed or next step, then the rules) */
-.lp-moved .empty-note{margin-top:var(--s-3)}
+/* My progress: the "Modules over modules" card ends with what moves a level, and what does not */
+.lp-rules .empty-note{margin-top:var(--s-3)}
 .lp-how{margin-top:var(--s-5);padding-top:var(--s-4);border-top:1px solid var(--border-soft)}
 .lp-how>h3,.lp-how>summary{font-size:15px;font-weight:700;color:var(--ink-900);margin:0 0 var(--s-3)}
 .lp-how>summary{cursor:pointer;margin:0}
