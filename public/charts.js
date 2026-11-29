@@ -28,11 +28,11 @@ export function pairedBars(rows, { showSelf = true, showLive = true } = {}) {
       else g += `<rect x="${labelW}" y="${by}" width="${Math.max(2, (v / 100) * barW)}" height="${bh}" rx="4" fill="${col}"/><text x="${labelW + (v / 100) * barW + 6}" y="${by + bh - 2}" font-size="11" font-weight="600" fill="var(--ink-900)">${Math.round(v)}%</text>`;
     });
   });
-  return svg(`<svg class="chart" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Scores by scenario">${g}</svg>`);
+  return svg(`<svg class="chart" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Scores by module">${g}</svg>`);
 }
 
 /** Line chart over rounds. series = [{name,color,points:[{x:label,y:number|null}]}], optional targets [{y,label}] */
-export function lineChart(labels, series, { targetY = null } = {}) {
+export function lineChart(labels, series, { targetY = null, targetColor = COLORS.target } = {}) {
   const sm = small(); const w = sm ? 360 : 640, h = sm ? 240 : 260, l = 48, r = 34, t = 18, b = 48; // room for the first and last point labels
   const iw = w - l - r, ih = h - t - b;
   const x = (i) => l + (labels.length === 1 ? iw / 2 : (i / (labels.length - 1)) * iw);
@@ -40,7 +40,7 @@ export function lineChart(labels, series, { targetY = null } = {}) {
   let g = '';
   [0, 25, 50, 75, 100].forEach((v) => { g += `<line x1="${l}" x2="${w - r}" y1="${y(v)}" y2="${y(v)}" stroke="${COLORS.grid}"/><text x="${l - 8}" y="${y(v) + 4}" font-size="11" fill="${COLORS.ink}" text-anchor="end">${v}</text>`; });
   labels.forEach((lb, i) => { g += `<text x="${x(i)}" y="${h - 22}" font-size="11" font-weight="600" fill="var(--ink-900)" text-anchor="middle">${esc(lb.length > 16 ? lb.slice(0, 15) + '…' : lb)}</text>`; });
-  if (targetY != null) g += `<line x1="${l}" x2="${w - r}" y1="${y(targetY)}" y2="${y(targetY)}" stroke="${COLORS.target}" stroke-dasharray="5 4"/><text x="${l + 4}" y="${y(targetY) - 5}" font-size="11" font-weight="600" fill="${COLORS.target}" text-anchor="start">Target ${targetY}%</text>`;
+  if (targetY != null) g += `<line x1="${l}" x2="${w - r}" y1="${y(targetY)}" y2="${y(targetY)}" stroke="${targetColor}" stroke-dasharray="5 4"/><text x="${l + 4}" y="${y(targetY) - 5}" font-size="11" font-weight="600" fill="${targetColor}" text-anchor="start">Target ${targetY}%</text>`;
   series.forEach((s) => {
     const pts = s.points.map((p, i) => (p.y == null ? null : [x(i), y(p.y), p.y]));
     const path = pts.filter(Boolean).map((p, i) => `${i ? 'L' : 'M'}${p[0]},${p[1]}`).join(' ');
@@ -84,9 +84,10 @@ export function donut(pct, { size = 64, label = null } = {}) {
 
 
 /**
- * Progress since October, one row per scenario: a hollow dot where you started, a filled dot where your tests put you
+ * Progress since the initial assessment, one row per module: a hollow dot where you started, a filled dot where your tests put you
  * now, the line between them green (up) or coral (down), your target as a tick, and the change on the right.
  */
+const BAND = { ready: '#2E9E6B', nearly: '#48A1D8', developing: '#E2AE2C', gap: 'var(--kudo-coral)' };
 export function progressDumbbell(rows) {
   const sm = small(); const rowH = sm ? 34 : 36, labelW = sm ? 96 : 150, w = sm ? 360 : 640, deltaW = sm ? 44 : 56, barW = w - labelW - deltaW - 12, top = 6;
   const H = top + rows.length * rowH + 18;
@@ -95,16 +96,17 @@ export function progressDumbbell(rows) {
   [0, 25, 50, 75, 100].forEach((t) => { g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - 18}" stroke="${COLORS.grid}"/><text x="${x(t)}" y="${H - 4}" font-size="11" fill="${COLORS.ink}" text-anchor="middle">${t}</text>`; });
   rows.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2, d = r.now - r.start;
-    const col = d > 0 ? P.green : d < 0 ? P.coral : P.faint;
-    g += `<g><title>${esc(r.label)}: ${r.start}% in October, ${r.now}% now${r.tests ? ` after ${r.tests} test${r.tests > 1 ? 's' : ''}` : ', no test yet'}</title>`;
+    // Same colours as My Knowledge's breakdown on Home: the level against its target.
+    const col = BAND[r.band] || P.deep;
+    g += `<g><title>${esc(r.label)}: ${r.start}% at your initial assessment, ${r.now}% now${r.tests ? ` after ${r.tests} test${r.tests > 1 ? 's' : ''}` : ', no test yet'}</title>`;
     g += `<text x="${labelW - 10}" y="${y + 4}" font-size="${sm ? 11.5 : 12.5}" font-weight="${r.focus ? 600 : 500}" fill="${r.focus ? P.deep : 'var(--ink-900)'}" text-anchor="end">${esc(r.label)}</text>`;
     g += `<line x1="${labelW}" x2="${labelW + barW}" y1="${y}" y2="${y}" stroke="${P.grid}" stroke-width="6" stroke-linecap="round"/>`;
-    if (r.target != null) g += `<line x1="${x(r.target)}" x2="${x(r.target)}" y1="${y - 9}" y2="${y + 9}" stroke="${P.coral}" stroke-width="2" opacity=".55"/>`;
-    if (d !== 0) g += `<line x1="${x(r.start)}" x2="${x(r.now)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`;
+    if (d !== 0) g += `<line x1="${x(r.start)}" x2="${x(r.now)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`;
+    if (r.target != null) g += `<line x1="${x(r.target)}" x2="${x(r.target)}" y1="${y - 9}" y2="${y + 9}" stroke="var(--kudo-navy)" stroke-width="2.5" stroke-linecap="round"/>`;
     g += `<circle cx="${x(r.start)}" cy="${y}" r="5.5" fill="var(--white)" stroke="${P.faint}" stroke-width="2"/>`;
-    g += `<circle cx="${x(r.now)}" cy="${y}" r="7" fill="${d === 0 ? P.deep : col}" stroke="var(--white)" stroke-width="2"/>`;
+    g += `<circle cx="${x(r.now)}" cy="${y}" r="7" fill="${col}" stroke="var(--white)" stroke-width="2"/>`;
     const txt = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : (r.tests ? '±0' : 'Not yet');
     g += `<text x="${w - 4}" y="${y + 4}" font-size="13" font-weight="600" fill="${d > 0 ? P.green : d < 0 ? 'var(--c-b44e28)' : P.muted}" text-anchor="end">${txt}</text></g>`;
   });
-  return svg(`<svg class="chart" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Change in each scenario since October">${g}</svg>`);
+  return svg(`<svg class="chart" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Change in each module since your initial assessment">${g}</svg>`);
 }

@@ -203,7 +203,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   const block = (phase, fn, extra = {}) => { cur = { phase, items: [], ...extra }; fn(); if (cur.items.length) blocks.push(cur); cur = null; };
   const reasonFor = (s) => {
     const L = levels.per[s], p = priBy[s]; const bits = [];
-    if (L.live != null) bits.push(`you scored ${L.live}% on the October test`); else bits.push(`your current estimate is ${L.est}%`);
+    if (L.live != null) bits.push(`you scored ${L.live}% on your initial assessment test`); else bits.push(`your current estimate is ${L.est}%`);
     const mq = missedBy(s); if (mq.length) bits.push(`you missed ${mq.length} question${mq.length > 1 ? 's' : ''} on it`);
     bits.push(...(p?.why || []));
     return bits.join(', ');
@@ -229,7 +229,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   const coreReady = ['ai', 'hi', 'platform'].every((s) => levels.per[s].est >= tgt(s));
   block(1, () => moduleItems('foundations', { phase: 1, full: !coreReady }));
   if (!focus.includes('platform')) block(1, () => moduleItems('platform', { phase: 1, full: levels.per.platform.est < tgt('platform'), s: 'platform' }));
-  if (missed.length) block(1, () => add({ key: 'missed', kind: 'missed', phase: 1, title: `Revisit the ${missed.length} question${missed.length > 1 ? 's' : ''} you missed in October`, why: 'Answer each one out loud before revealing the answer: retrieval makes it stick.', minutes: 20, mandatory: true }));
+  if (missed.length) block(1, () => add({ key: 'missed', kind: 'missed', phase: 1, title: `Revisit the ${missed.length} question${missed.length > 1 ? 's' : ''} you missed in your initial assessment`, why: 'Answer each one out loud before revealing the answer: retrieval makes it stick.', minutes: 20, mandatory: true }));
 
   // Your priority scenarios: the focus scenarios, each an all-in-one course, with its coaching session
   const coachMax = pref === '1:1 Coaching' ? 2 : 1;
@@ -292,8 +292,8 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   quick.forEach((x) => moduleItems(x.mk, { phase: 3, week: 12, full: false, s: x.s }));
   const lead = focus[0];
   add({ key: 'mock', kind: 'one_to_one', phase: 3, week: 11, title: `Mock client call with your KUDO Trainer${lead ? `: ${short(lead)}` : ''}`, why: 'Your KUDO Trainer plays the client. You set up the scenario, answer the hard questions and say when you would hand over.', owner: 'jack', minutes: 30, mandatory: true });
-  add({ key: 'survey', kind: 'survey', phase: 3, week: 12, title: 'Tell us how the programme worked for you', why: 'Ten questions. Your answers shape the next round of the Academy.', minutes: 5 });
-  add({ key: 'retest', kind: 'milestone', phase: 3, week: 12, title: 'Retest: the January knowledge test', why: 'Same format as October, so your progress is measured like for like.', owner: 'jack', minutes: 45, mandatory: true });
+  add({ key: 'survey', kind: 'survey', phase: 3, week: 12, title: 'Tell us how the program worked for you', why: 'Ten questions. Your answers shape the next round of the Academy.', minutes: 5 });
+  add({ key: 'retest', kind: 'milestone', phase: 3, week: 12, title: 'Retest: the January knowledge test', why: 'Same format as your initial assessment, so your progress is measured like for like.', owner: 'jack', minutes: 45, mandatory: true });
   const phases = PHASES;
 
   const skip = new Set(Array.isArray(ov.skip) ? ov.skip : []);
@@ -310,7 +310,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
     projected, targets,
     items: kept, skipped: items.filter((i) => skip.has(i.key)).map((i) => ({ key: i.key, title: i.title })),
     rationale: [
-      levels.hasPerScenarioTest ? 'Levels start from the October knowledge test, blended with the Self Assessment.' : 'No per-scenario test result: levels are estimated, and a baseline check is added in week 1.',
+      levels.hasPerScenarioTest ? 'Levels start from the initial knowledge test, blended with the Self Assessment.' : 'No per-scenario test result: levels are estimated, and a baseline check is added in week 1.',
       focusPinned ? 'Focus scenarios were chosen by your KUDO Trainer.' : `Focus: the ${focus.length} scenarios with the highest personal priority (gap to ${target}%, team priority, client demand, stated struggle, over-confidence).`,
       pref ? `Learning preference "${pref}" shapes the order and format.` : 'No learning preference recorded.',
     ],

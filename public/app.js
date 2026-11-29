@@ -18,9 +18,9 @@ import { activityView } from './views-activity.js';
 const root = document.getElementById('app');
 let me = null;
 
-const NAV_TRAINEE = [['programme', 'Home', 'home'], ['training', 'My courses', 'plan'], ['results', 'My results', 'chart'], ['progress', 'My progress', 'trend'], ['collection', 'My collection', 'star'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
-const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My courses', 'plan'], ['me-results', 'My results', 'chart'], ['me-progress', 'My progress', 'trend'], ['me-collection', 'My collection', 'star'], ['me-activity', 'My Activities', 'log']];
-const NAV_ADMIN = [['board', 'My board', 'board'], ['overview', 'Overview', 'home'], ['team', 'Team', 'team'], ['priorities', 'Priorities', 'target'], ['programme', 'Programme', 'plan'], ['reviews', 'Reviews', 'inbox'], ['feedback', 'Feedback', 'msg'], ['curriculum', 'Curriculum', 'book'], ['news', 'KUDO News', 'news'], ['try', 'Try as a trainee', 'user'], ['SEP', 'Admin'], ['imports', 'Imports', 'upload'], ['users', 'Users & access', 'key'], ['audit', 'Activity log', 'log'], ['logic', 'Logic notes', 'info']];
+const NAV_TRAINEE = [['programme', 'Home', 'home'], ['training', 'My Courses', 'plan'], ['results', 'My Results', 'chart'], ['progress', 'My Progress', 'trend'], ['collection', 'My Collection', 'star'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
+const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-collection', 'My Collection', 'star'], ['me-activity', 'My Activities', 'log']];
+const NAV_ADMIN = [['board', 'My board', 'board'], ['overview', 'Overview', 'home'], ['team', 'Team', 'team'], ['priorities', 'Priorities', 'target'], ['programme', 'Program', 'plan'], ['reviews', 'Reviews', 'inbox'], ['feedback', 'Feedback', 'msg'], ['curriculum', 'Curriculum', 'book'], ['news', 'KUDO News', 'news'], ['try', 'Try as a trainee', 'user'], ['SEP', 'Admin'], ['imports', 'Imports', 'upload'], ['users', 'Users & access', 'key'], ['audit', 'Activity log', 'log'], ['logic', 'Logic notes', 'info']];
 
 async function boot() {
   try { me = (await api('GET', '/api/auth/me')).user; } catch { me = null; }
@@ -84,7 +84,7 @@ function loginScreen() {
   } } },
   h('label', { class: 'f' }, h('span', { class: 'l' }, 'Email'), email), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Password'), h('span', { class: 'pw-wrap' }, pw, show)), err, btn);
   return h('div', { class: 'login' }, brandHero('Become the person clients trust with KUDO', 'Your own 12-week plan: learn each scenario, practise it on real client situations and prove it with your KUDO Trainer.'),
-    h('div', { class: 'login-panel' }, h('div', { class: 'login-card' }, h('h2', null, 'Sign in'), h('p', { class: 'lead' }, 'Use your KUDO email to open your programme'), form,
+    h('div', { class: 'login-panel' }, h('div', { class: 'login-card' }, h('h2', null, 'Sign in'), h('p', { class: 'lead' }, 'Use your KUDO email to open your program'), form,
       h('p', { class: 'login-help' }, h('b', null, 'First time here? '), 'Use the password you were given. You will choose your own right after.')),
       h('div', { class: 'login-foot' }, 'KUDO Academy, internal training for KUDO teams')));
 }

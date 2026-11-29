@@ -80,7 +80,7 @@ export async function personView(id) {
   const body = h('div');
   const reload = () => { location.hash = `person-${id}`; window.dispatchEvent(new HashChangeEvent('hashchange')); };
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
-  const TAB = [['programme', 'Programme'], ['inputs', 'Inputs & 1:1s'], ['results', 'Results'], ['activity', 'Activity'], ['coaching', 'Notes'], ['profile', 'Profile & access']];
+  const TAB = [['programme', 'Program'], ['inputs', 'Inputs & 1:1s'], ['results', 'Results'], ['activity', 'Activity'], ['coaching', 'Notes'], ['profile', 'Profile & access']];
   const draw = () => {
     tabs.replaceChildren(...TAB.map(([k, l]) => h('button', { role: 'tab', class: tab === k ? 'on' : '', 'aria-selected': String(tab === k), on: { click: () => { tab = k; draw(); } } }, l)));
     const reloadTab = () => { sessionStorage.setItem('personTab', tab); reload(); };

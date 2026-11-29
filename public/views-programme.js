@@ -43,7 +43,7 @@ function videoBlock(m, admin) {
 // Warm-up before a recorded check: the formats on neutral content, marked in the browser, never stored.
 function warmUp() {
   const items = [
-    { t: 'mcq', q: 'How long is the Academy programme?', o: ['6 weeks', '12 weeks', '6 months', 'One year'], a: 1, why: 'Twelve weeks, in three months of four weeks' },
+    { t: 'mcq', q: 'How long is the Academy program?', o: ['6 weeks', '12 weeks', '6 months', 'One year'], a: 1, why: 'Twelve weeks, in three months of four weeks' },
     { t: 'multi', q: 'Which of these are in every course?', pick: 2, o: ['Learn', 'Practise', 'A holiday week', 'An exam board'], a: [0, 1], why: 'Every course is all-in-one: learn, practise, decide, explain and check' },
     { t: 'order', q: 'Put the steps of a course in order', steps: ['Learn', 'Practise', 'Explain it', 'Check'], why: 'Learn it, practise it, explain it, then prove it with the check' },
   ];
@@ -89,8 +89,8 @@ function focusChoice() {
 export function programmeView(data, { readOnly = false, banner = null, part = 'home' } = {}) {
   if (data.status === 'pending' || data.status === 'none') {
     return h('div', { class: 'page' }, banner,
-      h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first(data.user?.name)}`), h('p', null, 'Your personal Academy programme'))),
-      h('div', { class: 'card empty' }, h('b', null, 'Your programme is being finalised'), 'Your KUDO Trainer is reviewing the plan built from your October results. It will appear here as soon as it is approved. Meanwhile, your results are under My results.'));
+      h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first(data.user?.name)}`), h('p', null, 'Your personal Academy program'))),
+      h('div', { class: 'card empty' }, h('b', null, 'Your program is being finalised'), 'Your KUDO Trainer is reviewing the plan built from your initial assessment results. It will appear here as soon as it is approved. Meanwhile, your results are under My Results.'));
   }
   const { plan, state: st, settings } = data;
   const paceChip = { on: ['green', 'On pace'], close: ['amber', 'Slightly behind pace'], behind: ['coral', 'Behind pace'] }[st.progress.pace];
@@ -110,7 +110,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
         h('div', { class: 'hero-main' },
           h('div', { class: 'hero-kicker' }, metaRow([`Week ${st.week} of ${st.weeks}`, data.phases.find((p) => st.week >= p.weeks[0] && st.week <= p.weeks[1])?.short])),
           h('h1', null, `Welcome back, ${first(data.user?.name) || 'there'}`),
-          h('p', { class: 'hero-goal' }, settings.goal || 'Your custom programme to become a KUDO Champion.'),
+          h('p', { class: 'hero-goal' }, settings.goal || 'Your custom program to become a KUDO Champion.'),
           data.message ? h('div', { class: 'hero-msg' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
           readOnly ? null : h('div', { class: 'hero-cta' },
             nextUp ? h('a', { class: `btn lg ${nextStarted ? 'continue' : 'primary'}`, href: nextHref || '#training', on: { click: () => focusStep(nextUp.kind) } }, courseLabel(nextStarted)) : null,
@@ -127,13 +127,13 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
         h('section', { class: 'card focus-card' }, h('h2', null, 'Your three focus areas'), h('p', { class: 'sub keep' }, plan.focusPinned ? 'Chosen with your KUDO Trainer' : 'Picked from your results, your clients and the team priorities'),
           plan.focus.length ? plan.focus.map((s2) => { const l = st.levels.find((x) => x.scenario === s2); const pct = Math.min(100, Math.round((l.now / Math.max(1, l.target)) * 100));
             return h('div', { class: 'focus-why' }, h('div', { class: 'row spread' }, h('b', null, l.label, ' ', tipI(`Because ${plan.focusReasons[s2]}.`)), h('span', { class: 'small muted' }, `${l.now}% of ${l.target}%`)), h('div', { class: 'bar' }, h('i', { style: `width:${pct}%` }))); })
-            : h('div', { class: 'muted' }, 'You are already at target on every scenario: your plan keeps it sharp and proves it.'),
+            : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
           plan.tip ? h('div', { class: 'tip' }, h('b', null, 'How you like to learn: '), plan.tip) : null,
           readOnly ? null : focusChoice()),
       readOnly ? null : challengeCard()),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
   ];
-  const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My courses'), h('p', null, `Week ${st.week} of ${st.weeks}, ${myDone} of ${mySteps.length} steps done`)));
+  const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses'), h('p', null, `Week ${st.week} of ${st.weeks}, ${myDone} of ${mySteps.length} steps done`)));
 
   if (part === 'training') return h('div', { class: 'page prog training stack' }, banner, trainingHead, ...training);
   if (part === 'all') return h('div', { class: 'page prog stack' }, banner, ...home, h('h2', { class: 'sec-h' }, 'Courses'), ...training);
@@ -282,7 +282,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       // Land on the result, not wherever the long form left the page.
       steps.check?.card ? goTo('check', { flash: false }) : quizBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (!baseline && !m.feedbackGiven && !admin) fbBox.replaceChildren(feedbackCard(m.key));
-      if (baseline || admin) { foot.append(h('a', { class: 'btn primary', href: '#training' }, 'Back to My courses')); return; }
+      if (baseline || admin) { foot.append(h('a', { class: 'btn primary', href: '#training' }, 'Back to My Courses')); return; }
       await refresh({ advanceFrom: 'check' });
       const pl = planned(), nx = nextOpen();
       if (pl.length && pl.every((k) => itemOf(k).done)) {
@@ -295,7 +295,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
         const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => revealNew(), 800); } });
         setTimeout(() => io.observe(foot), 1500); // after the scroll to the result has settled
       }
-      if (!nx && !(pl.length && pl.every((k) => itemOf(k).done))) foot.append(h('a', { class: 'btn', href: '#training' }, 'Back to My courses'));
+      if (!nx && !(pl.length && pl.every((k) => itemOf(k).done))) foot.append(h('a', { class: 'btn', href: '#training' }, 'Back to My Courses'));
     } }));
   };
   if (admin) {
@@ -343,17 +343,17 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
             : SANDBOX_FOR[m.key] ? h('div', null, sandboxBlock(m.key), h('details', { class: 'sbx-old' }, h('summary', null, 'Or describe what you did in a test account'), explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type })))
             : explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }),
           m.practice?.length ? h('details', { style: 'margin-top:12px' }, h('summary', null, 'More ways to practise (optional)'), h('ol', { class: 'obj' }, m.practice.map((p) => h('li', null, p)))) : null, nextBar('practice')) : null;
-  const checkCard = stepCard('check', 'check-card', baseline ? h('div', { class: 'step-head' }, h('h2', null, 'Baseline: one question per scenario')) : stepHead('check', 'Prove it', null),
+  const checkCard = stepCard('check', 'check-card', baseline ? h('div', { class: 'step-head' }, h('h2', null, 'Baseline: one question per module')) : stepHead('check', 'Prove it', null),
       last && !baseline ? h('span', { class: 'chip blue' }, `Recorded score ${Math.round((last.correct / last.total) * 100)}%, ${fmtDate(last.created_at)}`) : null,
       h('p', { class: 'sub' }, baseline ? 'No pass mark: answer honestly, it aims your plan at the right gaps.' : last ? 'Your recorded score is from your first attempt. Retakes are for practice: a new mix of questions each time, and they do not change your score.' : `Your first attempt is the score we keep, so take your time (aim for ${Math.round((m.pass || 0.8) * 100)}%). After that, retake it as often as you like to practise.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
 
   const page = h('div', { class: 'page lesson' },
-    h('a', { href: admin ? '#curriculum' : '#training', class: 'muted back-link' }, admin ? 'Back to Curriculum' : 'Back to My courses'),
+    h('a', { href: admin ? '#curriculum' : '#training', class: 'muted back-link' }, admin ? 'Back to Curriculum' : 'Back to My Courses'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null,
       firstWk && !admin ? h('span', { class: `chip mchip m${firstWk.phase || Math.ceil(firstWk.week / 4)}` }, `Month ${firstWk.phase || Math.ceil(firstWk.week / 4)}, week ${firstWk.week}`) : null,
       h('h1', null, m.title), h('p', null, m.summary),
       h('div', { class: 'lesson-meta' }, metaRow([m.depth ? `${DEPTH_LABEL[m.depth]} depth` : null, m.minutes ? `about ${m.minutes} min` : null, m.delivery && m.delivery !== 'both' ? (m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation') : null]),
-        m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this scenario: Set up (you do it yourself), Hand over (you prepare it and pass it on), Know (you can explain it).')) : null),
+        m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this module: Set up (you do it yourself), Hand over (you prepare it and pass it on), Know (you can explain it).')) : null),
       why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Spaced review: ' : 'Why it is in your plan: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
@@ -386,8 +386,8 @@ export async function moduleRoute(key, { planItems = [], rerender }) {
 export async function missedView({ readOnly = false, rerender, planItems = [] }) {
   const list = await api('GET', '/api/me/missed');
   const it = planItems.find((i) => i.key === 'missed');
-  return h('div', { class: 'page lesson' }, h('a', { href: '#training', class: 'muted' }, 'Back to My courses'),
-    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'The questions you missed in October'), h('p', null, 'Say your answer out loud first, then reveal. Retrieval is what makes it stick.'))),
+  return h('div', { class: 'page lesson' }, h('a', { href: '#training', class: 'muted' }, 'Back to My Courses'),
+    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'The questions you missed in your initial assessment'), h('p', null, 'Say your answer out loud first, then reveal. Retrieval is what makes it stick.'))),
     h('div', { class: 'card' }, list.length ? list.map((x) => { const a = h('div', { class: 'a', hidden: true }, 'Answer: ', x.answer || 'None'); return h('div', { class: 'q-item' }, h('b', null, `Q${x.qnum}. ${x.question}`), h('div', null, h('button', { class: 'btn sm', style: 'margin-top:6px', on: { click: (e) => { a.hidden = false; e.target.remove(); } } }, 'Reveal answer')), a); }) : h('div', { class: 'ok' }, 'No missed questions on record.'),
       it && !readOnly ? h('div', { style: 'margin-top:14px' }, it.done ? h('span', { class: 'chip green' }, 'Done') : h('button', { class: 'btn primary', on: { click: async () => { await api('POST', '/api/me/items/missed/done', {}); toast('Ticked off'); rerender(); } } }, 'I have gone through them all')) : null));
 }

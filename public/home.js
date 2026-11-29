@@ -46,7 +46,7 @@ export function weeksCard({ items, week, weeks = 12, phases, levels = [], module
   const phaseOf = (w) => phases.find((p) => w >= p.weeks[0] && w <= p.weeks[1]);
   const theme = (w) => {
     const main = yours(w).filter((i) => i.kind !== 'review'), pool = main.length ? main : yours(w);
-    const names = [...new Set(pool.map((i) => shortOf(i.scenario) || (i.kind === 'missed' ? 'Your October questions' : i.kind === 'survey' ? 'Your feedback' : i.kind === 'baseline' ? 'Baseline' : modTitle(i.module))).filter(Boolean).map((n) => n.split(':')[0].trim()))];
+    const names = [...new Set(pool.map((i) => shortOf(i.scenario) || (i.kind === 'missed' ? 'Questions to review' : i.kind === 'survey' ? 'Your feedback' : i.kind === 'baseline' ? 'Baseline' : modTitle(i.module))).filter(Boolean).map((n) => n.split(':')[0].trim()))];
     if (!names.length) return jacks(w).length ? event(jacks(w)[0], shortOf).label : 'Catch-up week';
     return names.length > 3 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
   };
@@ -189,7 +189,7 @@ export function readinessCard({ progression = [], start, now, target = null, sta
     goal != null && !reached ? h('span', null, h('i', { class: 'l-path' }), 'Path to target') : null);
   const recent = pts.slice(1).reverse().slice(0, compact ? 1 : 3);
   return h('section', { class: `card readiness-card ${compact ? 'compact' : ''} ${cls}` },
-    h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, 'The average of your scenario levels over the quarter. It moves each time a test result changes one.'))),
+    h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, 'The average of your module levels over the quarter. It moves each time a test result changes one.'))),
     h('div', { class: 'rd-figs' },
       h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${start}%`), h('small', null, compact ? 'Self Assessment and test' : 'Self Assessment and knowledge test')),
       h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${now}%`), h('small', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, diff ? `${diff > 0 ? '+' : ''}${diff} points` : 'No change yet'))),
@@ -220,7 +220,7 @@ export function levelsCard(levels) {
   const rows = [...levels].sort((a, b) => Number(b.focus) - Number(a.focus) || (a.now - a.target) - (b.now - b.target));
   return h('section', { class: 'card levels-card' },
     h('div', { class: 'lvl-head' },
-      h('div', null, h('h2', null, "My Knowledge's breakdown"), h('p', { class: 'sub' }, 'Where you started, where you are now and your target. Your focus scenarios come first. The colour shows how close you are to your target.')),
+      h('div', null, h('h2', null, "My Knowledge's breakdown"), h('p', { class: 'sub' }, 'Where you started, where you are now and your target. Your focus modules come first. The colour shows how close you are to your target.')),
       h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
     h('div', { class: 'lvl-key lvl-cols', 'aria-hidden': 'true' }, [['ready', 'Target reached'], ['nearly', 'Nearly there'], ['developing', 'Developing'], ['gap', 'Far from target']].map(([k, t]) => h('span', null, h('i', { class: `k-b b-${k}` }), t))),
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
@@ -269,7 +269,7 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
     pace ? h('span', { class: `chip ${pace[0]}` }, pace[1]) : null) : null;
   return h('section', { class: `card roadmap-card months ${completion ? 'with-done' : ''}` },
     h('div', { class: 'wk-head' },
-      h('div', null, h('h2', null, title), h('p', { class: 'sub' }, completion ? `Week ${week} of 12, ${cur.name}. Click a month to open it in My courses, week by week.` : `Week ${week} of 12, ${cur.name}. ${allDone} of ${all.length} steps done.`)),
+      h('div', null, h('h2', null, title), h('p', { class: 'sub' }, completion ? `Week ${week} of 12, ${cur.name}. Click a month to open it in My Courses, week by week.` : `Week ${week} of 12, ${cur.name}. ${allDone} of ${all.length} steps done.`)),
       pace && !completion ? h('span', { class: `chip ${pace[0]}` }, pace[1]) : null),
     h('div', { class: completion ? 'mo-wrap' : '' }, done, h('div', { class: 'mo-grid' }, phases.map((p) => {
       const its = items.filter((i) => i.week >= p.weeks[0] && i.week <= p.weeks[1]), mi = its.filter(mine), d = mi.filter((i) => i.done).length;
@@ -277,7 +277,7 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
       const state = p.n === cur.n ? 'now' : week > p.weeks[1] ? 'past' : 'next';
       const status = state === 'now' ? `You are here: week ${week}` : state === 'past' ? (d === mi.length ? 'Done' : `${mi.length - d} step${mi.length - d > 1 ? 's' : ''} to catch up`) : `Starts week ${p.weeks[0]}`;
       const open = () => { try { sessionStorage.setItem('academy.month', String(p.n)); } catch { /* storage off */ } if (onOpen) onOpen(p.n); else location.hash = '#training'; };
-      return h('button', { type: 'button', class: `mo-card m${p.n} is-${state}`, on: { click: open }, 'aria-label': `${p.name}, weeks ${p.weeks[0]} to ${p.weeks[1]}. ${status}. Open in My courses` },
+      return h('button', { type: 'button', class: `mo-card m${p.n} is-${state}`, on: { click: open }, 'aria-label': `${p.name}, weeks ${p.weeks[0]} to ${p.weeks[1]}. ${status}. Open in My Courses` },
         h('div', { class: 'mo-top' }, h('span', { class: 'mo-name' }, p.name), h('span', { class: 'mo-weeks' }, `Weeks ${p.weeks[0]} to ${p.weeks[1]}`)),
         h('p', { class: 'mo-recap' }, monthRecap(its, { levels, modules })),
         h('div', { class: 'mo-foot' },

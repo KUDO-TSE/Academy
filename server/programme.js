@@ -61,7 +61,16 @@ export async function programmeFor(userId, { useDraft = false } = {}) {
   const shared = (ctx.inputs.get(userId) || []).filter((i) => i.shared_summary).map((i) => ({ title: i.title, on: i.happened_on, text: i.shared_summary })).reverse();
   const base = { user: { name: u.name, team: u.team, region: u.region }, settings: ctx.settings, phases: PHASES, modules: moduleMeta(), depth: DEPTH, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
   if (!row) return { ...base, status: 'pending' };
-  return { ...base, status: row.status, version: row.version, plan: row.data, state: liveState(u, row, ctx) };
+  return { ...base, status: row.status, version: row.version, ...reword({ plan: row.data, state: liveState(u, row, ctx) }) };
+}
+
+// Plans saved before 29 Nov 2026 say "October" for the initial assessment: show today's wording without touching them.
+const REWORD = [['you missed in October', 'you missed in your initial assessment'], ['on the October test', 'on your initial assessment test'], ['Same format as October', 'Same format as your initial assessment']];
+function reword(o) {
+  let t = JSON.stringify(o);
+  if (!t.includes('October')) return o;
+  for (const [a, b] of REWORD) t = t.split(a).join(b);
+  return JSON.parse(t);
 }
 
 // ------------------------------------------------------------------ trainee routes
@@ -85,7 +94,7 @@ export async function progressFor(uid) {
     }
     const at = (await q("SELECT module_key,kind,correct::float AS correct,total,knowledge::float AS knowledge,counts,created_at FROM quiz_attempts WHERE user_id=$1 AND kind IN ('check','scenario') ORDER BY created_at", [uid])).rows;
     const pctOf = (a) => (a.total ? Math.round((a.correct / a.total) * 100) : null);
-    const scen = levels.map((l) => ({ key: l.scenario, label: l.label, short: l.short, start: l.baseline, now: l.now, delta: l.now - l.baseline, target: l.target,
+    const scen = levels.map((l) => ({ key: l.scenario, label: l.label, short: l.short, start: l.baseline, now: l.now, delta: l.now - l.baseline, target: l.target, band: l.band?.key || null, focus: !!l.focus,
       tests: (l.history || []).filter((h) => h.score != null).length, history: (l.history || []).filter((h) => h.score != null) }));
     const effects = scen.flatMap((s) => s.history.map((h) => ({ ...h, scenario: s.key, short: s.short })));
     const modules = MODULES.map((m) => {

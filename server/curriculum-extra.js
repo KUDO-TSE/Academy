@@ -238,7 +238,7 @@ export const SURVEY = [
   { key: 'understand', type: 'scale5', q: 'How well do you understand the scenarios your role covers?' },
   { key: 'confident', type: 'scale5', q: 'How confident are you applying them with a client?' },
   { key: 'applied', type: 'choice', q: 'Have you used what you learned with a client yet?', o: ['Yes, several times', 'Yes, once', 'Not yet, but I will in the next month', 'Not yet, no opportunity'] },
-  { key: 'impact', type: 'scale5', q: 'How much has the programme improved how you work with clients?' },
+  { key: 'impact', type: 'scale5', q: 'How much has the program improved how you work with clients?' },
   { key: 'jack', type: 'scale5', q: 'How useful were your KUDO Trainer sessions?' },
   { key: 'barrier', type: 'text', q: 'What gets in the way of applying what you learned?' },
   { key: 'nps', type: 'nps', q: 'How likely are you to recommend the Academy to a colleague? (0 to 10)' },

@@ -357,7 +357,7 @@ export function sandboxView(key, { onExit } = {}) {
       h('img', { src: '/kudo-logo-navy.png', alt: 'KUDO', class: 'k-login-logo' }),
       h('div', { class: 'k-seg' }, h('span', { class: 'on' }, 'Log In'), h('span', null, 'Join a Meeting')),
       h('h3', null, 'Log into your KUDO account'),
-      h('input', { type: 'email', value: 'client-demo@kudoway.com', readonly: true }), h('input', { type: 'password', value: '••••••••••', readonly: true }),
+      h('input', { type: 'email', value: 'client-demo@kudoway.com', readonly: true, 'aria-label': 'Email' }), h('input', { type: 'password', value: '••••••••••', readonly: true, 'aria-label': 'Password' }),
       h('label', { class: 'k-check' }, h('input', { type: 'checkbox' }), ' Remember me'),
       h('button', { class: 'k-yellow', type: 'button', on: { click: () => { go('home', 'Log in'); toastK('Logged in successfully.'); } } }, 'Log In'),
       h('p', { class: 'k-mini' }, 'Sandbox account: the Client role, filled in for you')));

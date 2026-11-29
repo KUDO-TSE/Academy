@@ -38,7 +38,7 @@ export const CATALOG = [
   { key: 'sbx-all', set: 'Hands-on', tier: 'gold', title: 'Sandbox master', earn: `Pass every sandbox exercise in the Academy: the ${SANDBOX_N} live today and each new one as it is added. This card stays yours only while you have passed them all.`, glyph: 'grid', live: true },
   // Craft: work done well
   { key: 'sharp', set: 'Craft', tier: 'silver', title: 'Sharp', earn: 'Pass 5 course tests on your first attempt.', glyph: 'pencil' },
-  { key: 'climber', set: 'Craft', tier: 'silver', title: 'Climber', earn: 'Raise one scenario 15 points or more above your October level through Academy tests.', glyph: 'trend' },
+  { key: 'climber', set: 'Craft', tier: 'silver', title: 'Climber', earn: 'Raise one module 15 points or more above your initial assessment level through Academy tests.', glyph: 'trend' },
   { key: 'best-calls', set: 'Craft', tier: 'silver', title: 'Best calls', earn: 'Make the best call at every step of a decision walkthrough.', glyph: 'compass' },
   { key: 'clear-voice', set: 'Craft', tier: 'silver', title: 'Clear voice', earn: 'Get a Solid result on a recorded or written explanation.', glyph: 'mic' },
   { key: 'self-aware', set: 'Craft', tier: 'silver', title: 'Self-aware', earn: 'Score 80% or more on a course test with your certainty well judged.', glyph: 'target' },

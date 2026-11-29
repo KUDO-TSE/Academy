@@ -211,12 +211,15 @@ export async function challengeView() {
   const facts = h('div', { class: 'ch-facts' }, h('span', { class: 'chip grey' }, '4 questions'), h('span', { class: 'chip grey' }, '2 minutes'), h('span', { class: 'chip grey' }, 'Never changes your score'));
   const streak = h('div', { class: 'streak', title: 'Weeks with a challenge done. It never resets: a busy week costs nothing.' }, h('b', null, c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : c.weeksActive), h('span', null, c.weeksSoFar ? 'weeks active so far' : 'weeks active'));
   const body = h('div', { class: 'ch-page-body' });
-  if (c.doneThisWeek) body.append(h('div', { class: 'ok' }, 'Done for this week. A new challenge opens on Monday. Meanwhile, go through the questions to review below.'));
+  // Only point to the questions to review when there are some (results question by question, at least one missed).
+  const lastLive = data?.rounds.filter((r) => r.kind === 'live' && data.scores.some((x) => x.round_id === r.id)).at(-1);
+  const toReview = lastLive ? data.questions.filter((q) => q.round_id === lastLive.id && !q.correct).length : 0;
+  if (c.doneThisWeek) body.append(h('div', { class: 'ok' }, `Done for this week. A new challenge opens on Monday.${toReview ? ' Meanwhile, go through the questions to review below.' : ''}`));
   else body.append(checkForm(c.items, { url: '/api/me/challenge', onResult: (r, items) => { body.replaceChildren(resultView({ ...r, passed: true, counts: false }, items, { baseline: true }), h('div', { class: 'ok', style: 'margin-top:8px' }, 'Done for this week. A new challenge opens on Monday.')); body.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
   const challenge = h('section', { class: 'card challenge ch-page' },
     h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'This week\'s questions'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'Four mixed questions from what you have already studied. Mixing topics is what makes it stick.')), streak),
     facts, body);
-  return h('div', { class: 'page lesson' }, h('a', { href: `#${me}training`, class: 'muted back-link' }, 'Back to My courses'),
+  return h('div', { class: 'page lesson' }, h('a', { href: `#${me}training`, class: 'muted back-link' }, 'Back to My Courses'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'Weekly challenge'), h('p', null, 'A short weekly workout, then the questions from your initial assessment to go through again.'))),
     h('div', { class: 'stack' }, challenge, data ? questionsToReview(data) : null));
 }
@@ -248,10 +251,10 @@ export async function surveyView() {
     if (x.type === 'scale5') return h('div', { class: 'fb-scale' }, [1, 2, 3, 4, 5].map((n) => h('label', null, h('input', { type: 'radio', name: x.key, on: { change: () => { answers[x.key] = n; } } }), h('span', null, n))));
     if (x.type === 'nps') return h('div', { class: 'fb-scale nps' }, [...Array(11).keys()].map((n) => h('label', null, h('input', { type: 'radio', name: x.key, on: { change: () => { answers[x.key] = n; } } }), h('span', null, n))));
     if (x.type === 'choice') return h('div', null, x.o.map((o) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: x.key, on: { change: () => { answers[x.key] = o; } } }), h('span', null, o))));
-    return h('textarea', { rows: 2, on: { input: (e) => { answers[x.key] = e.target.value; } } });
+    return h('textarea', { rows: 2, 'aria-label': x.q, on: { input: (e) => { answers[x.key] = e.target.value; } } });
   };
   return h('div', { class: 'page lesson' }, h('a', { href: '#programme', class: 'muted' }, 'Back to Home'),
-    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'How did the programme work for you?'), h('p', null, s.done ? 'You have already answered. You can update your answers.' : 'Ten questions, about five minutes. Ratings are 1 (not at all) to 5 (completely).'))),
+    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'How did the program work for you?'), h('p', null, s.done ? 'You have already answered. You can update your answers.' : 'Ten questions, about five minutes. Ratings are 1 (not at all) to 5 (completely).'))),
     h('div', { class: 'card' }, s.questions.map((x, i) => h('div', { class: 'qq' }, h('b', null, `${i + 1}. ${x.q}`), h('div', { style: 'margin-top:6px' }, q(x)))),
       h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/me/survey', { answers }); toast('Thank you'); location.hash = `${document.body.dataset.me ? 'me-' : ''}programme`; } catch (e) { toast(e.message, true); } } } }, 'Send my answers')));
 }

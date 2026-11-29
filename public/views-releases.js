@@ -130,7 +130,7 @@ export async function releaseView(id) {
       h('p', { class: 'rl-body' }, it.body), mods,
       it.status === 'skipped' ? null : h('div', { class: 'rl-acts' },
         h('div', { class: 'rl-sub' }, 'Proposed changes'),
-        tick(a.whatsnew, h('span', null, h('b', null, 'Publish in What\'s new. '), h('span', { class: 'muted' }, it.modules.length ? `Trainees see it on their programme and at the top of the ${it.modules.map(modTitle).join(', ')} lesson${it.modules.length > 1 ? 's' : ''}` : 'Trainees see it on their programme'))),
+        tick(a.whatsnew, h('span', null, h('b', null, 'Publish in What\'s new. '), h('span', { class: 'muted' }, it.modules.length ? `Trainees see it on their program and at the top of the ${it.modules.map(modTitle).join(', ')} lesson${it.modules.length > 1 ? 's' : ''}` : 'Trainees see it on their program'))),
         tick(a.faq, h('span', null, h('b', null, 'Add a lesson FAQ entry')), [field('Lesson', faqMod), field('Question', faqQ), field('Answer', faqA)]),
         flags.length ? h('div', { class: 'rl-sub', style: 'margin-top:14px' }, `What the Academy says today (${flags.length})`) : h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'Nothing in the lessons or questions contradicts this change.'),
         ...flags));

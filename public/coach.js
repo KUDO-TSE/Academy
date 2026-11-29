@@ -10,7 +10,7 @@ import { h, api, icon } from './ui.js';
 import { kudog2D, kudogFace, kudogQuips } from './kudog.js';
 
 const SUGGEST = [
-  ['plan', 'What\'s next in my programme?'], ['user', 'When is my next 1:1 with my KUDO Trainer?'], ['team', 'When is the next group session, and what is the topic?'],
+  ['plan', 'What\'s next in my program?'], ['user', 'When is my next 1:1 with my KUDO Trainer?'], ['team', 'When is the next group session, and what is the topic?'],
   ['chart', 'How is my score evaluated?'], ['trend', 'How have I progressed this month?'], ['target', 'Where are my biggest gaps?'],
 ];
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -45,8 +45,7 @@ const plain = (text) => String(text).replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[
 export function coachWidget({ name = '' } = {}) {
   const first = String(name).split(/[\s(]/)[0] || '';
   const history = [];
-  let open = false, busy = false, ai = false, started = false, wide = false;
-  api('GET', '/api/me/coach').then((r) => { ai = !!r.ai; welcomeSub.textContent = welcomeText(); }).catch(() => {});
+  let open = false, busy = false, started = false, wide = false;
 
   // ---- KUDOG himself: the 3D model when it loads, the 2D puppet otherwise.
   let pets = [];
@@ -63,15 +62,21 @@ export function coachWidget({ name = '' } = {}) {
   const awake = () => { clearTimeout(napTimer); if (dog.state() === 'sleepy') dog.mood('idle'); napTimer = setTimeout(() => { if (open && !busy) dog.mood('sleepy'); }, 75000); };
 
   // ---- Coach tab
-  const welcomeText = () => `I know your programme, your results and your sessions. ${ai ? 'Ask me anything about the Academy and your training.' : 'Pick a question or type your own.'} For anything else, write to your KUDO Trainer.`;
+  // The welcome: who KUDOG is, what he is for, then a dog joke, a new one each time the panel opens.
+  const welcomeText = () => 'Ask me anything about the KUDO Academy, I\'m here to support you.';
   const welcomeSub = h('p', null, welcomeText());
+  const JOKES = ['What are we dogging about today?', 'Let\'s Dog n Roll!', 'Paws for a second: what can I fetch for you?', 'I\'m all ears. Literally.', 'Sit. Stay. Ask away.', 'Ready when you are. My tail already is.', 'No question is too ruff for me.', 'Let\'s get this pawty started!', 'Treats are optional. Questions are welcome.', 'Fetching answers is my favourite game.'];
+  let lastJoke = -1;
+  const joke = h('p', { class: 'kg-joke' });
+  const rollJoke = () => { let i; do i = Math.floor(Math.random() * JOKES.length); while (i === lastJoke); lastJoke = i; joke.textContent = JOKES[i]; };
+  rollJoke();
   const stage = h('div', { class: 'kg-stage' }, dog.el);
   // Now and then, while the welcome screen shows, KUDOG cracks a joke in a bubble (petting him asks for the next one).
   const quips = kudogQuips(stage, { bark: () => dog.mood('bark') });
   let quipTimer = 0;
   const quipLoop = (ms) => { clearTimeout(quipTimer); quipTimer = setTimeout(() => { if (open && !started && !busy) quips.next(); quipLoop(30000); }, ms); };
   const welcome = h('div', { class: 'kg-welcome' }, stage,
-    h('h2', null, first ? `Hi ${first}, I'm KUDOG` : 'Hi, I\'m KUDOG'), welcomeSub,
+    h('h2', null, first ? `Hi ${first}, I'm KUDOG, your virtual coach.` : 'Hi, I\'m KUDOG, your virtual coach.'), welcomeSub, joke,
     h('div', { class: 'kg-sugg' }, SUGGEST.map(([k, q]) => h('button', { type: 'button', on: { click: () => send(q) } }, h('span', { class: 'kg-sugg-i' }, icon(k)), h('span', null, q)))));
   const log = h('div', { class: 'kg-log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversation with KUDOG' });
   const scroller = h('div', { class: 'kg-scroll' }, welcome, log);
@@ -83,7 +88,7 @@ export function coachWidget({ name = '' } = {}) {
   scroller.addEventListener('scroll', () => { downBtn.hidden = nearBottom(); });
   ['wheel', 'touchmove', 'keydown'].forEach((ev) => scroller.addEventListener(ev, () => setTimeout(() => { pinned = nearBottom(); }, 60), { passive: true }));
 
-  const input = h('textarea', { rows: 1, placeholder: 'Ask KUDOG anything about your programme', maxlength: 500, 'aria-label': 'Your question',
+  const input = h('textarea', { rows: 1, placeholder: 'Ask KUDOG anything about your program', maxlength: 500, 'aria-label': 'Your question',
     on: { keydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); } }, input: () => { grow(input); awake(); sendBtn.disabled = !input.value.trim() || busy; count.textContent = input.value.length > 400 ? `${input.value.length} / 500` : ''; if (!busy) dog.mood(input.value.trim() ? 'listening' : 'idle'); }, focus: () => awake(), blur: () => { if (!busy && dog.state() === 'listening' && !input.value.trim()) dog.mood('idle'); } } });
   const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = `${Math.min(140, ta.scrollHeight)}px`; ta.style.overflowY = ta.scrollHeight > 140 ? 'auto' : 'hidden'; };
   const sendBtn = h('button', { type: 'submit', class: 'kg-send', disabled: true, 'aria-label': 'Send' }, ic('send'));
@@ -183,7 +188,7 @@ export function coachWidget({ name = '' } = {}) {
   const wideBtn = h('button', { type: 'button', class: 'kg-ibtn', 'aria-label': 'Larger window', title: 'Larger window', on: { click: () => { wide = !wide; panel.classList.toggle('is-wide', wide); wideBtn.replaceChildren(ic(wide ? 'shrink' : 'expand')); wideBtn.setAttribute('aria-label', wide ? 'Smaller window' : 'Larger window'); wideBtn.title = wideBtn.getAttribute('aria-label'); } } }, ic('expand'));
   const panel = h('section', { class: 'kg-panel', hidden: true, role: 'dialog', 'aria-label': 'KUDOG, your virtual coach', 'data-view': 'coach', on: { pointermove: () => awake() } },
     h('header', { class: 'kg-head' }, headAv,
-      h('div', { class: 'kg-id' }, h('b', null, 'KUDOG'), h('span', { class: 'kg-status' }, h('i', { 'aria-hidden': 'true' }), 'Online, knows your programme')),
+      h('div', { class: 'kg-id' }, h('b', null, 'KUDOG'), h('span', { class: 'kg-status' }, h('i', { 'aria-hidden': 'true' }), 'Online, knows your program')),
       h('div', { class: 'kg-actions' },
         h('button', { type: 'button', class: 'kg-ibtn', 'aria-label': 'New conversation', title: 'New conversation', on: { click: () => { view('coach'); newChat(); } } }, ic('fresh')),
         wideBtn,
@@ -198,7 +203,7 @@ export function coachWidget({ name = '' } = {}) {
   window.addEventListener('kudog', (e) => { if (open) dog.mood(e.detail); else { fab.classList.remove('kd-hop'); void fab.offsetWidth; fab.classList.add('kd-hop'); } });
   function toggle(v = !open) {
     open = v; panel.hidden = !open; fab.hidden = open;
-    if (open) { loadDog(); dog.start(); awake(); dog.mood('happy'); quipLoop(3200); setTimeout(() => (panel.dataset.view === 'trainer' ? msg : input).focus(), 60); }
+    if (open) { if (!started) rollJoke(); loadDog(); dog.start(); awake(); dog.mood('happy'); quipLoop(3200); setTimeout(() => (panel.dataset.view === 'trainer' ? msg : input).focus(), 60); }
     else { dog.stop(); clearTimeout(napTimer); clearTimeout(quipTimer); quips.clear(); }
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) toggle(false); });

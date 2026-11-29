@@ -21,22 +21,22 @@ export const KNOWLEDGE = `
 PAGES
 - Home: the Welcome card with Take the course for your next step, My Program\'s completion (steps done and pace), My Readiness (a chart across the quarter: your starting point from the Self Assessment and test, a point on each test result's date, your target as a dashed green line and a dotted path to it by the end of the quarter), My Quarter\'s Program (four sections of three weeks; select a week to see its all-in-one courses, each with a Take the course button) and My Knowledge's breakdown (your level per scenario: start, now, target).
 - Every button that opens a step of a course says "Take the course". A course is a module.
-- My courses: where you work. This week's steps first (with the weekly challenge), why your three focus areas, review practice, then your plan week by week. "Coming up with your KUDO Trainer" lists your next sessions.
+- My Courses: where you work. This week's steps first (with the weekly challenge), why your three focus areas, review practice, then your plan week by week. "Coming up with your KUDO Trainer" lists your next sessions.
 - Each course has up to five numbered steps: Learn (the lesson as a short story on slides, or One page), Practise (the sandbox, a replica of the KUDO screens and of the client's tools, or a written or recorded task), Decide (a decision walkthrough), Explain it (record or write it for the client), and Prove it (the scored course test, last). A tracker at the top of the course page shows each step: green is done, blue is up next; a click jumps to the step. After each step the page points to the next one; when the last step of the plan is done, KUDOG opens the module recap by himself, then the trainee moves on to the next module.
-- My results: every test, the sandbox exercises, untaken modules folded away.
-- My progress: an executive summary in plain English (how you are doing, your readiness against your initial assessment and target, your pace on the plan), then how each test moved your level, module by module, against your initial assessment.
-- My collection: your cards.
+- My Results: every test, the sandbox exercises, untaken modules folded away.
+- My Progress: an executive summary in plain English (how you are doing, your readiness against your initial assessment and target, your pace on the plan), then how each test moved your level, module by module, against your initial assessment.
+- My Collection: your cards.
 - Guided tour (menu): the walk-through, any time.
 
 THE PROGRAMME
-- 12 weeks, self-paced within each week, in three months of four weeks (Month 1: weeks 1-4, Month 2: 5-8, Month 3: 9-12). Courses come in teaching order: kick-off, baseline, foundations and the platform, then your priority scenarios, then every other scenario and topic; week 11 has the mock client call with your KUDO Trainer and week 12 the final reviews, quick checks and the retest. Every course is all-in-one: learn, practise, decide, explain and check, in the same week. On Home, each month card opens My courses on that month, week by week.
+- 12 weeks, self-paced within each week, in three months of four weeks (Month 1: weeks 1-4, Month 2: 5-8, Month 3: 9-12). Courses come in teaching order: kick-off, baseline, foundations and the platform, then your priority scenarios, then every other scenario and topic; week 11 has the mock client call with your KUDO Trainer and week 12 the final reviews, quick checks and the retest. Every course is all-in-one: learn, practise, decide, explain and check, in the same week. On Home, each month card opens My Courses on that month, week by week.
 - Three focus areas are picked from your results, your clients and the team priorities. You can ask to swap the third one; your KUDO Trainer approves the change.
 - Sessions with your KUDO Trainer (kick-off, coaching 1:1 on your biggest gap, mid-point check-in, mock client call) are planned for a given week. Your KUDO Trainer books the exact time with you in that week. If several kick-offs or check-ins fall due together, your KUDO Trainer may run one group session instead.
 - Group sessions, when your KUDO Trainer schedules them, appear with their date, time and topic.
 
 HOW YOU ARE SCORED
 - Course test (Prove it, the last step of each course): mixed formats; the pass mark is 80%. Your first attempt is your result of record; retakes are practice and never change it. You also say how sure you are of each answer.
-- Your level per scenario is an estimate that starts from the October Self Assessment and live knowledge test, and moves only with tests: the first attempt of each course test, decision walkthrough and explain-it recording (a review by your KUDO Trainer replaces the automatic score). Lessons, practice and retakes never move it. Small moves within the estimate's range do not change your plan.
+- Your level per module (scenario) is an estimate that starts from the initial assessment (Self Assessment and live knowledge test), and moves only with tests: the first attempt of each course test, decision walkthrough and explain-it recording (a review by your KUDO Trainer replaces the automatic score). Lessons, practice and retakes never move it. Small moves within the estimate's range do not change your plan.
 - Targets depend on what your role needs on that scenario: Set up 80%, Hand over 70%, Know 60%. Bands: Ready (at target), Nearly there (within 10 points), Developing (50 or more), Gap (below 50).
 - Explain-it recordings and written practice are reviewed automatically within a minute (key points covered, clarity, whether you said when to hand over); your KUDO Trainer spot-checks some, and you can ask for a human review.
 - Sandbox exercises: outcome 70%, path 20% (detours, mistakes, hints), time 10%; exercises that start with a client call score outcome 45%, client call 20%, solution 15%, path 10%, time 10%. Pass mark 80%; your first run is your result of record. Sandbox runs do not move your level for now.
@@ -110,7 +110,7 @@ export function builtInAnswer(question, c) {
   const intent = INTENTS.find((x) => has(t, x.re))?.key || 'help';
   const links = [];
   if (c.status !== 'approved' && ['next', 'session', 'focus', 'progress'].includes(intent)) {
-    return { intent, text: 'Your programme is being finalised: your KUDO Trainer is reviewing the plan built from your results. Once it is approved, I can tell you what is next, when your sessions are and how you are progressing. Meanwhile, your results are under My results.', links: [{ label: 'My results', href: '#results' }] };
+    return { intent, text: 'Your program is being finalised: your KUDO Trainer is reviewing the plan built from your results. Once it is approved, I can tell you what is next, when your sessions are and how you are progressing. Meanwhile, your results are under My Results.', links: [{ label: 'My Results', href: '#results' }] };
   }
   const mine = c.items.filter((i) => i.owner === 'you');
   const trainer = c.items.filter((i) => i.owner !== 'you' && !i.done).sort((a, b) => a.week - b.week);
@@ -118,23 +118,23 @@ export function builtInAnswer(question, c) {
   if (intent === 'next') {
     const due = mine.filter((i) => !i.done && i.week <= c.week).sort((a, b) => a.week - b.week);
     const list = (due.length ? due : mine.filter((i) => !i.done).sort((a, b) => a.week - b.week)).slice(0, 4);
-    if (!list.length) return { intent, text: 'Everything on your side is done. Well done. Your KUDO Trainer has the last sessions.', links: [{ label: 'My courses', href: '#training' }] };
+    if (!list.length) return { intent, text: 'Everything on your side is done. Well done. Your KUDO Trainer has the last sessions.', links: [{ label: 'My Courses', href: '#training' }] };
     list.forEach((i) => links.push({ label: i.title, href: hrefFor(i) }));
     return { intent, links, text: `You are in week ${c.week} of ${c.weeks}. ${due.length ? `Due now (${due.length} step${due.length > 1 ? 's' : ''}):` : 'You are ahead of your plan. Next up:'}\n${bullets(list.map((i) => `${i.title} · about ${i.minutes} min${i.week < c.week ? ` (from week ${i.week})` : ''}`))}${trainer[0] ? `\n\nNext with your KUDO Trainer: ${trainer[0].title}, planned in week ${trainer[0].week} (${range(trainer[0])}).` : ''}` };
   }
 
   if (intent === 'group') {
-    if (!c.groups.length) return { intent, text: 'No group session is scheduled yet. When your KUDO Trainer schedules one, it appears here and on My courses with its date, time and topic. If several kick-offs or check-ins fall due together, your KUDO Trainer may run one group session instead of separate ones.', links: [{ label: 'My courses', href: '#training' }] };
+    if (!c.groups.length) return { intent, text: 'No group session is scheduled yet. When your KUDO Trainer schedules one, it appears here and on My Courses with its date, time and topic. If several kick-offs or check-ins fall due together, your KUDO Trainer may run one group session instead of separate ones.', links: [{ label: 'My Courses', href: '#training' }] };
     const g = c.groups[0];
     if (g.link) links.push({ label: 'Join link', href: g.link });
     return { intent, links, text: `The next group session is "${g.title}" on ${nice(g.starts_at)} at ${new Date(g.starts_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' })} (Brussels time), ${g.minutes} minutes.${g.topic ? `\nTopic: ${g.topic}` : ''}${c.groups.length > 1 ? `\n\nAfter that:\n${bullets(c.groups.slice(1).map((x) => `${niceShort(x.starts_at)}: ${x.title}`))}` : ''}` };
   }
 
   if (intent === 'session') {
-    if (!trainer.length) return { intent, text: 'All your sessions with your KUDO Trainer are done or none are left in your plan.', links: [{ label: 'My courses', href: '#training' }] };
+    if (!trainer.length) return { intent, text: 'All your sessions with your KUDO Trainer are done or none are left in your plan.', links: [{ label: 'My Courses', href: '#training' }] };
     const n = trainer[0];
-    links.push({ label: 'My courses', href: '#training' });
-    return { intent, links, text: `Your next session is "${n.title}", planned in week ${n.week} (${range(n)}).${n.why ? ` ${n.why}` : ''}\n\nHow it is scheduled: your plan sets the week, and your KUDO Trainer books the exact time with you during that week. You find it on My courses, under "Coming up with your KUDO Trainer", and on Home in your 12 weeks.${trainer.length > 1 ? `\n\nAfter that:\n${bullets(trainer.slice(1, 4).map((x) => `${x.title}: week ${x.week} (${range(x)})`))}` : ''}${c.groups.length ? `\n\nThere is also a group session on ${niceShort(c.groups[0].starts_at)}: ${c.groups[0].title}.` : ''}` };
+    links.push({ label: 'My Courses', href: '#training' });
+    return { intent, links, text: `Your next session is "${n.title}", planned in week ${n.week} (${range(n)}).${n.why ? ` ${n.why}` : ''}\n\nHow it is scheduled: your plan sets the week, and your KUDO Trainer books the exact time with you during that week. You find it on My Courses, under "Coming up with your KUDO Trainer", and on Home in your 12 weeks.${trainer.length > 1 ? `\n\nAfter that:\n${bullets(trainer.slice(1, 4).map((x) => `${x.title}: week ${x.week} (${range(x)})`))}` : ''}${c.groups.length ? `\n\nThere is also a group session on ${niceShort(c.groups[0].starts_at)}: ${c.groups[0].title}.` : ''}` };
   }
 
   if (intent === 'progress') {
@@ -142,52 +142,52 @@ export function builtInAnswer(question, c) {
     const r = c.readiness;
     if (!win) {
       const changes = c.feed.slice(0, 4);
-      return { intent, links: [{ label: 'My progress', href: '#progress' }], text: `Your readiness across the 12 scenarios: ${r ? `${r.start}% when you started, ${r.now}% now, and your plan takes you to ${r.end}%.` : 'not available yet.'}${c.progress ? ` You have done ${c.progress.done} of ${c.progress.total} steps.` : ''}${changes.length ? `\n\nLatest changes to your level:\n${bullets(changes.map((f) => `${niceShort(f.at)}, ${f.what}: ${f.scenario} ${f.from}% → ${f.to}%`))}` : '\n\nYour level has not moved yet: only tests move it (course tests, decision walkthroughs, explain-it recordings).'}` };
+      return { intent, links: [{ label: 'My Progress', href: '#progress' }], text: `Your readiness across the 12 scenarios: ${r ? `${r.start}% when you started, ${r.now}% now, and your plan takes you to ${r.end}%.` : 'not available yet.'}${c.progress ? ` You have done ${c.progress.done} of ${c.progress.total} steps.` : ''}${changes.length ? `\n\nLatest changes to your level:\n${bullets(changes.map((f) => `${niceShort(f.at)}, ${f.what}: ${f.scenario} ${f.from}% → ${f.to}%`))}` : '\n\nYour level has not moved yet: only tests move it (course tests, decision walkthroughs, explain-it recordings).'}` };
     }
     const inWin = (d) => new Date(d) >= win.from && new Date(d) <= win.to;
-    if (c.start && win.to < c.start) return { intent, links: [{ label: 'My results', href: '#results' }], text: `Your programme started on ${nice(c.start)}, so there is no Academy activity for ${win.label}. Your starting point comes from the October Self Assessment and live knowledge test, on My results.` };
+    if (c.start && win.to < c.start) return { intent, links: [{ label: 'My Results', href: '#results' }], text: `Your program started on ${nice(c.start)}, so there is no Academy activity for ${win.label}. Your starting point comes from your initial assessment (Self Assessment and live knowledge test), on My Results.` };
     const ch = c.feed.filter((f) => inWin(f.at)), tests = c.attempts.filter((a) => inWin(a.at) && a.record), runs = c.sandbox.filter((s) => inWin(s.created_at) && s.record);
     const atDate = (d) => { if (!c.start) return null; const w = Math.max(0, Math.floor((new Date(d) - c.start) / (7 * 864e5)) + 1); const pts = c.trajectory.filter((x) => x.week <= w); return pts.length ? pts.at(-1).v : null; };
     const a = atDate(win.from < c.start ? c.start : win.from), b = atDate(win.to > c.today ? c.today : win.to);
-    if (!ch.length && !tests.length && !runs.length) return { intent, links: [{ label: 'My progress', href: '#progress' }], text: `No tests or level changes for ${win.label}${c.start && win.from < c.start ? ` (your programme started on ${nice(c.start)})` : ''}. ${r ? `Overall readiness is ${r.now}% now (${r.start}% at the start).` : ''}` };
-    links.push({ label: 'My progress', href: '#progress' });
+    if (!ch.length && !tests.length && !runs.length) return { intent, links: [{ label: 'My Progress', href: '#progress' }], text: `No tests or level changes for ${win.label}${c.start && win.from < c.start ? ` (your programme started on ${nice(c.start)})` : ''}. ${r ? `Overall readiness is ${r.now}% now (${r.start}% at the start).` : ''}` };
+    links.push({ label: 'My Progress', href: '#progress' });
     return { intent, links, text: `Your progress for ${win.label}:${a != null && b != null ? `\n- Readiness: ${a}% → ${b}%` : ''}${tests.length ? `\n- Tests taken: ${tests.length}${tests.filter((x) => x.pct != null).length ? `, average ${Math.round(tests.filter((x) => x.pct != null).reduce((s, x) => s + x.pct, 0) / tests.filter((x) => x.pct != null).length)}%` : ''}` : ''}${runs.length ? `\n- Sandbox exercises: ${runs.length}, average ${Math.round(runs.reduce((s, x) => s + x.score, 0) / runs.length)}%` : ''}${ch.length ? `\n\nWhat moved your level:\n${bullets(ch.map((f) => `${niceShort(f.at)}, ${f.what}: ${f.scenario} ${f.from}% → ${f.to}%`))}` : ''}` };
   }
 
   if (intent === 'score') {
     const f = c.focus.map((x) => x.level).filter(Boolean);
-    return { intent, links: [{ label: 'My progress', href: '#progress' }, { label: 'My results', href: '#results' }], text: `Course tests: the pass mark is ${Math.round(PASS * 100)}%, and your first attempt is your result of record; retakes are practice.\n\nYour level per scenario starts from the October assessment and moves only with tests: the first attempt of each course test, decision walkthrough and explain-it recording (a review by your KUDO Trainer replaces the automatic score). Lessons, practice, retakes, the weekly challenge and spaced reviews never change it.\n\nTargets depend on what your role needs: Set up 80%, Hand over 70%, Know 60%.${f.length ? ` For your focus areas: ${f.map((l) => `${l.short} ${l.now}% (target ${l.target}%)`).join(', ')}.` : ''}\n\nSandbox exercises score outcome, path and time (plus the client call and your choice when there is one); 80% passes, first run counts. They do not move your level for now.` };
+    return { intent, links: [{ label: 'My Progress', href: '#progress' }, { label: 'My Results', href: '#results' }], text: `Course tests: the pass mark is ${Math.round(PASS * 100)}%, and your first attempt is your result of record; retakes are practice.\n\nYour level per module starts from your initial assessment and moves only with tests: the first attempt of each course test, decision walkthrough and explain-it recording (a review by your KUDO Trainer replaces the automatic score). Lessons, practice, retakes, the weekly challenge and spaced reviews never change it.\n\nTargets depend on what your role needs: Set up 80%, Hand over 70%, Know 60%.${f.length ? ` For your focus areas: ${f.map((l) => `${l.short} ${l.now}% (target ${l.target}%)`).join(', ')}.` : ''}\n\nSandbox exercises score outcome, path and time (plus the client call and your choice when there is one); 80% passes, first run counts. They do not move your level for now.` };
   }
 
   if (intent === 'focus') {
-    if (!c.focus.length) return { intent, text: 'You are already at target on every scenario: your plan keeps it sharp and proves it.', links: [{ label: 'My courses', href: '#training' }] };
+    if (!c.focus.length) return { intent, text: 'You are already at target on every scenario: your plan keeps it sharp and proves it.', links: [{ label: 'My Courses', href: '#training' }] };
     const named = c.focus.find((x) => x.level && t.includes(String(x.level.short || '').toLowerCase().replace(/\.$/, '')));
-    if (named) return { intent, links: [{ label: 'My courses', href: '#training' }], text: `${named.level.label} is a focus area${named.reason ? ` because ${named.reason}` : ''}. You are at ${named.level.now}%, and your target is ${named.level.target}%.` };
-    return { intent, links: [{ label: 'My courses', href: '#training' }], text: `Your three focus areas:\n${bullets(c.focus.map((x) => `${x.level?.label || x.scenario}: ${x.level ? `${x.level.now}% → target ${x.level.target}%` : ''}${x.reason ? `, because ${x.reason}` : ''}`))}\n\nYou can ask to swap the third one on My courses; your KUDO Trainer approves the change.` };
+    if (named) return { intent, links: [{ label: 'My Courses', href: '#training' }], text: `${named.level.label} is a focus area${named.reason ? ` because ${named.reason}` : ''}. You are at ${named.level.now}%, and your target is ${named.level.target}%.` };
+    return { intent, links: [{ label: 'My Courses', href: '#training' }], text: `Your three focus areas:\n${bullets(c.focus.map((x) => `${x.level?.label || x.scenario}: ${x.level ? `${x.level.now}% → target ${x.level.target}%` : ''}${x.reason ? `, because ${x.reason}` : ''}`))}\n\nYou can ask to swap the third one on My Courses; your KUDO Trainer approves the change.` };
   }
 
   if (intent === 'weak') {
-    if (!c.levels.length) return { intent, links: [{ label: 'My results', href: '#results' }], text: 'Your levels appear once your plan is approved. Meanwhile, your October results are on My results.' };
+    if (!c.levels.length) return { intent, links: [{ label: 'My Results', href: '#results' }], text: 'Your levels appear once your plan is approved. Meanwhile, your initial assessment results are on My Results.' };
     const sorted = [...c.levels].sort((a, b) => (a.now - a.target) - (b.now - b.target));
     const ready = c.levels.filter((l) => l.now >= l.target);
-    return { intent, links: [{ label: 'My results', href: '#results' }, { label: 'My progress', href: '#progress' }], text: `Biggest gaps to your target:\n${bullets(sorted.slice(0, 3).map((l) => `${l.label}: ${l.now}% (target ${l.target}%, ${l.band})`))}${ready.length ? `\n\nAt target: ${ready.map((l) => l.label.replace(/\.$/, '')).join(', ')}.` : ''}${c.attempts.filter((a) => a.record).length ? `\n\nTests of record so far: ${c.attempts.filter((a) => a.record).length}.` : ''}` };
+    return { intent, links: [{ label: 'My Results', href: '#results' }, { label: 'My Progress', href: '#progress' }], text: `Biggest gaps to your target:\n${bullets(sorted.slice(0, 3).map((l) => `${l.label}: ${l.now}% (target ${l.target}%, ${l.band})`))}${ready.length ? `\n\nAt target: ${ready.map((l) => l.label.replace(/\.$/, '')).join(', ')}.` : ''}${c.attempts.filter((a) => a.record).length ? `\n\nTests of record so far: ${c.attempts.filter((a) => a.record).length}.` : ''}` };
   }
 
   if (intent === 'sandbox') {
     const passed = new Set(c.sandbox.filter((s) => s.record && s.score >= 80).map((s) => s.scenario));
     const all = Object.keys(SANDBOX);
-    return { intent, links: [{ label: 'My results', href: '#results' }], text: `Sandbox exercises are hands-on tasks on a replica of the KUDO screens and of the client's own tools, inside the lessons (Step 2). You have passed ${passed.size} of ${all.length}.${all.filter((k) => !passed.has(k)).length ? `\n\nStill to pass: ${all.filter((k) => !passed.has(k)).map((k) => MODULE_BY_KEY[SANDBOX[k]]?.title || k).join('; ')}.` : ''}\n\nScoring: outcome, path and time (plus the client call and your choice when there is one). 80% passes; your first run counts.` };
+    return { intent, links: [{ label: 'My Results', href: '#results' }], text: `Sandbox exercises are hands-on tasks on a replica of the KUDO screens and of the client's own tools, inside the lessons (Step 2). You have passed ${passed.size} of ${all.length}.${all.filter((k) => !passed.has(k)).length ? `\n\nStill to pass: ${all.filter((k) => !passed.has(k)).map((k) => MODULE_BY_KEY[SANDBOX[k]]?.title || k).join('; ')}.` : ''}\n\nScoring: outcome, path and time (plus the client call and your choice when there is one). 80% passes; your first run counts.` };
   }
 
-  if (intent === 'cards') return { intent, links: [{ label: 'My collection', href: '#collection' }], text: `You have ${c.cards} card${c.cards === 1 ? '' : 's'}. First step comes at your first connection; the others are earned by work in the Academy, for example reaching your target on a scenario after a lesson or test on it, or passing sandbox exercises.` };
+  if (intent === 'cards') return { intent, links: [{ label: 'My Collection', href: '#collection' }], text: `You have ${c.cards} card${c.cards === 1 ? '' : 's'}. First step comes at your first connection; the others are earned by work in the Academy, for example reaching your target on a scenario after a lesson or test on it, or passing sandbox exercises.` };
 
   if (intent === 'where') {
-    return { intent, links: [{ label: 'Home', href: '#programme' }, { label: 'My courses', href: '#training' }, { label: 'My results', href: '#results' }, { label: 'My progress', href: '#progress' }], text: 'Where things are:\n- Home: My Program\'s completion, My Readiness, My Quarter\'s Program and My Knowledge\'s breakdown, with "Take the course" for the next step.\n- My courses: this week\'s steps, the weekly challenge, your focus areas, your plan week by week, and your next sessions with your KUDO Trainer.\n- Each lesson: Step 1 Learn (slides), Step 2 Practise (sandbox or task), Step 3 Prove it (the check).\n- My results: every test and sandbox exercise.\n- My progress: how each test moved your level.\n- My collection: your cards.\n- KUDO News: every KUDO release with a short summary. The Guided tour is in the menu.' };
+    return { intent, links: [{ label: 'Home', href: '#programme' }, { label: 'My Courses', href: '#training' }, { label: 'My Results', href: '#results' }, { label: 'My Progress', href: '#progress' }], text: 'Where things are:\n- Home: My Program\'s completion, My Readiness, My Quarter\'s Program and My Knowledge\'s breakdown, with "Take the course" for the next step.\n- My Courses: this week\'s steps, the weekly challenge, your focus areas, your plan week by week, and your next sessions with your KUDO Trainer.\n- Each lesson: Step 1 Learn (slides), Step 2 Practise (sandbox or task), Step 3 Prove it (the check).\n- My Results: every test and sandbox exercise.\n- My Progress: how each test moved your level.\n- My Collection: your cards.\n- KUDO News: every KUDO release with a short summary. The Guided tour is in the menu.' };
   }
 
   if (intent === 'trainer') return { intent, links: [], text: 'Use the "Your KUDO Trainer" tab at the top of this panel: choose Question, Remark or Observation, write it and send. It lands on your KUDO Trainer\'s board, and their reply comes back here.' };
 
-  return { intent: 'help', links: [], text: 'I cannot answer that from your programme and results. I can help with what is next, your sessions, your progress and how the Academy works, or you can send the question to your KUDO Trainer.' };
+  return { intent: 'help', links: [], text: 'I cannot answer that from your program and results. I can help with what is next, your sessions, your progress and how the Academy works, or you can send the question to your KUDO Trainer.' };
 }
 
 // ------------------------------------------------------------------ free-form with Claude (optional)
@@ -201,9 +201,9 @@ const fmtCtx = (c) => JSON.stringify({
   group_sessions: c.groups.map((g) => ({ title: g.title, topic: g.topic, starts_at: new Date(g.starts_at).toISOString(), minutes: g.minutes, link: g.link })), cards: c.cards,
 });
 
-const SYSTEM = (c, passages) => `You are KUDOG, the virtual coach of the KUDO Academy: a friendly dog with a headset (a light touch of dog humour now and then is welcome, never at the expense of a clear answer). The KUDO Academy is a 12-week training programme for KUDO's client-facing staff. You speak to ${c.name || 'the trainee'}.
+const SYSTEM = (c, passages) => `You are KUDOG, the virtual coach of the KUDO Academy: a friendly dog with a headset (a light touch of dog humour now and then is welcome, never at the expense of a clear answer). The KUDO Academy is a 12-week training program for KUDO's client-facing staff. You speak to ${c.name || 'the trainee'}.
 
-What you can help with: anything about their programme, scores, sessions and the Academy (from THE TRAINEE'S DATA and HOW THE ACADEMY WORKS); KUDO itself, its features, set-ups, client scenarios and when to hand over (from KUDO KNOWLEDGE); and work help around it, such as how to explain something to a client, a short email to a client, or how to prepare a call.
+What you can help with: anything about their program, scores, sessions and the Academy (from THE TRAINEE'S DATA and HOW THE ACADEMY WORKS); KUDO itself, its features, set-ups, client scenarios and when to hand over (from KUDO KNOWLEDGE); and work help around it, such as how to explain something to a client, a short email to a client, or how to prepare a call.
 Rules:
 - KUDO facts (features, steps, limits, numbers, prices, names of settings) come ONLY from KUDO KNOWLEDGE. If it is not there, say plainly that you are not sure and that their KUDO Trainer can confirm; never guess a KUDO fact.
 - Their dates, scores and plan come ONLY from THE TRAINEE'S DATA.

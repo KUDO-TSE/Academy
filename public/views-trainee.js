@@ -33,7 +33,7 @@ export function homeView(data, ctx = {}) {
       kpi('Next due', open[0]?.due_date ? fmtDate(open[0].due_date) : 'None', open[0] ? open[0].title : 'Nothing scheduled', true),
     ),
     h('div', { class: 'grid g-8-4', style: 'margin-top:16px' },
-      h('div', { class: 'card' }, h('h2', null, 'Self rating vs knowledge test'), h('p', { class: 'sub' }, 'How you rated yourself next to what you scored, by scenario'),
+      h('div', { class: 'card' }, h('h2', null, 'Self rating vs knowledge test'), h('p', { class: 'sub' }, 'How you rated yourself next to what you scored, by module'),
         legend(), self || live ? pairedBars(rows.filter((r) => r.self != null || r.live != null).map((r) => ({ ...r, label: r.short }))) : h('div', { class: 'empty' }, 'Your results will appear here once they are loaded.')),
       h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h2', null, 'Where to focus'), h('p', { class: 'sub' }, 'Your three lowest test areas'),
@@ -62,7 +62,7 @@ export function resultsView(data, live = null) {
   const rows = data.scenarios.map((s) => ({ key: s.key, label: s.label, short: s.short, self: self?.map[s.key]?.pct ?? null, live: live?.map[s.key]?.pct ?? null, c: live?.map[s.key] }));
   const lo = live?.map.overall;
   const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) :
-h(inCard ? 'section' : 'div', { class: inCard ? 'sp-section' : 'card sp-card' }, inCard ? h('h2', null, 'My Starting Point: Self-assessment and Test Results') : h('h2', null, 'Self rating and test, scenario by scenario'), inCard ? h('p', { class: 'sub keep' }, live ? `Self Assessment and ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}. These stay as your baseline record.` : 'Self Assessment and live test, your baseline record.') : null,
+h(inCard ? 'section' : 'div', { class: inCard ? 'sp-section' : 'card sp-card' }, inCard ? h('h2', null, 'My Starting Point: Self Assessment and Test Results') : h('h2', null, 'Self rating and test, module by module'), inCard ? h('p', { class: 'sub keep' }, live ? `Self Assessment and ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}. These stay as your baseline record.` : 'Self Assessment and live test, your baseline record.') : null,
         h('p', { class: 'sub keep' }, 'The ring is your knowledge test score. The bar under it is your Self Assessment (your 1 to 5 answers as a percentage). The label compares the two.'),
         h('div', { class: 'ct-legend' }, h('span', null, h('i', { class: 'pass' }), '80% or more'), h('span', null, h('i', { class: 'below' }), 'Below 80%'), h('span', null, h('i', { class: 'self' }), 'Self rating')),
         h('div', { class: 'sp-grid' }, rows.map((r) => { const rd = reading(r.self, r.live), cls = r.live == null ? 'todo' : r.live >= 80 ? 'pass' : 'below';
@@ -73,7 +73,7 @@ h(inCard ? 'section' : 'div', { class: inCard ? 'sp-section' : 'card sp-card' },
         })),
         h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'Under-rated: you scored at least 8 points above your rating. Over-confident: you scored at least 5 points below it.')));
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My results'), h('p', null, showLive ? 'Your completed courses with every score, then your starting point: your Self Assessment and knowledge test. How results move your level is on My progress; every attempt, with its date and time, is on My Activities.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'), h('p', null, showLive ? 'Your completed courses with every score, then your starting point: your Self Assessment and knowledge test. How results move your level is on My Progress; every attempt, with its date and time, is on My Activities.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
     showLive ? academyResults(spCard(true)) : null,
     showLive ? null : spCard(false));
 }
@@ -103,7 +103,7 @@ export function progressView(data, live = null) {
     h('tbody', null, data.targets.map((t) => { const cur = lat?.map[t.scenario]?.pct ?? null; const met = cur != null && cur >= t.target_pct; return h('tr', null, h('td', null, h('b', null, label(data, t.scenario))), h('td', { class: 'num' }, pct(cur)), h('td', { class: 'num' }, pct(t.target_pct)), h('td', null, fmtDate(t.due_date)), h('td', null, cur == null ? h('span', { class: 'muted' }, 'None') : h('span', { class: `chip ${met ? 'green' : 'amber'}` }, met ? 'On target' : `${Math.round(t.target_pct - cur)} pts to go`))); })))) : h('div', { class: 'muted' }, 'Your personal targets will be set with your KUDO Trainer.'));
   draw();
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My progress'), h('p', null, showLive ? 'How your level in each module moves with every test you take, measured against your initial assessment.' : 'How your results move at each checkpoint: Self Assessment and a fresh knowledge test every quarter.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Progress'), h('p', null, showLive ? 'How your level in each module moves with every test you take, measured against your initial assessment.' : 'How your results move at each checkpoint: Self Assessment and a fresh knowledge test every quarter.'))),
     showLive ? progressLive() : null,
     showLive && showCheckpoints ? h('div', { class: 'section-h' }, h('h2', null, 'Quarterly checkpoints'), h('p', null, 'Your Self Assessment and knowledge test, every three months. Each new test becomes your new starting point.')) : null,
     !showCheckpoints ? null : all.length ? h('div', { class: 'stack' }, h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h2', null, 'Program over Program'), sel), chartBox,
@@ -120,7 +120,7 @@ export function planView(data, { readOnly = false, onChange } = {}) {
       items.length ? items.map((p) => planItem(data, p, { readOnly, onChange })) : h('div', { class: 'muted small' }, 'Nothing planned yet.'));
   };
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My courses'), h('p', null, 'Your next three months, built around your results and the scenarios your clients bring you.')),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses'), h('p', null, 'Your next three months, built around your results and the scenarios your clients bring you.')),
       total ? h('div', { class: 'row' }, h('div', { class: 'ring', style: `--p:${p100}`, role: 'img', 'aria-label': `${p100}% complete` }, h('b', null, `${p100}%`)), h('div', { class: 'muted' }, `${done} of ${total} done`)) : null),
     total ? h('div', { class: 'grid g3' }, [1, 2, 3].map(col)) : empty('Your plan is on its way', 'Your Academy team is preparing a plan customised to your results. It will appear here.'));
 }
@@ -198,10 +198,10 @@ function academyResults(startingPoint = null) {
           h('div', null, h('b', null, `${doneMods.length}`, h('small', null, ` of ${inPlanN}`)), h('span', null, 'courses taken')),
           h('div', null, h('b', null, scored.length ? `${passedN}` : '–', scored.length ? h('small', null, ` of ${scored.length}`) : null), h('span', null, 'passed')))));
     const table = h('section', { class: 'card ct-card' },
-      h('div', null, h('h2', null, 'My results per course'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'Your completed courses. The ring is the course test (Prove it): your first attempt is the result of record. Underneath, every step with its score; Practise shows the sandbox exercise when the course has one. Courses in progress are on My courses.')),
+      h('div', null, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'Your completed courses. The ring is the course test (Prove it): your first attempt is the result of record. Underneath, every step with its score; Practise shows the sandbox exercise when the course has one. Courses in progress are on My Courses.')),
       summary,
       doneMods.length ? [legendRow, groups.map((g) => h('div', { class: `ct-group m${g.n}` }, h('div', { class: 'ct-gh' }, h('h3', null, g.name), h('span', { class: 'muted small' }, g.sub)), h('div', { class: 'ctiles' }, g.ms.map(tile))))]
-        : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'No course completed yet.'), ' Each course shows here with its results once all its steps are done.'), h('a', { class: 'btn primary sm', href: `#${meOf()}training` }, 'Go to My courses')),
+        : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'No course completed yet.'), ' Each course shows here with its results once all its steps are done.'), h('a', { class: 'btn primary sm', href: `#${meOf()}training` }, 'Go to My Courses')),
       startingPoint);
     box.replaceChildren(table);
   }).catch((e) => box.replaceChildren(failed(e)));
@@ -216,20 +216,24 @@ function progressSummary(d) {
   const reached = sc.filter((x) => x.now >= x.target);
   const gains = tested.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 2);
   const pace = d.plan?.pace;
+  const tone = !tested.length ? 'start' : dv > 0 && pace !== 'behind' ? 'good' : dv < 0 || pace === 'behind' ? 'warn' : 'flat';
   const verdict = !tested.length ? 'You are at the start: no test has moved your level yet.'
     : dv >= 8 ? (pace === 'behind' ? 'Strong results, but you are behind on your plan.' : 'You are making strong progress.')
     : dv > 0 ? (pace === 'behind' ? 'Steady progress, but you are behind on your plan.' : 'You are making steady progress.')
     : dv === 0 ? 'Your level is holding steady.' : 'Your level has dipped a little since your initial assessment.';
+  // Key figures in the colours used across the Academy: readiness blue, gains and targets reached green, drops coral,
+  // pace green (on pace) or amber (behind). Written as {colour|text} and turned into coloured spans below.
   const lines = [];
-  lines.push(`Your readiness is ${now}%${dv ? `, ${dv > 0 ? 'up' : 'down'} ${Math.abs(dv)} point${Math.abs(dv) === 1 ? '' : 's'} from ${start}% at your initial assessment` : ', the same as at your initial assessment'}${target ? (now >= target ? `, and above your ${target}% target.` : `. Your target is ${target}%.`) : '.'}`);
-  if (tested.length) lines.push(`Tests have moved your level in ${tested.length} of ${sc.length} modules so far${gains.length ? `, with your biggest gains in ${list(gains.map((x) => `${name(x)} (+${x.delta})`))}` : ''}.`);
+  lines.push(`Your readiness is {b|${now}%}${dv ? `, ${dv > 0 ? `{g|up ${dv} point${dv === 1 ? '' : 's'}}` : `{r|down ${-dv} point${dv === -1 ? '' : 's'}}`} from ${start}% at your initial assessment` : ', the same as at your initial assessment'}${target ? (now >= target ? `, and {g|above your ${target}% target}.` : `. Your target is {n|${target}%}.`) : '.'}`);
+  if (tested.length) lines.push(`Tests have moved your level in ${tested.length} of ${sc.length} modules so far${gains.length ? `, with your biggest gains in ${list(gains.map((x) => `{g|${name(x)} +${x.delta}}`))}` : ''}.`);
   else lines.push('Your level starts moving with the Prove it step of your first course.');
-  if (reached.length) lines.push(`You have reached your target in ${reached.length === sc.length ? 'every module' : `${reached.length} module${reached.length > 1 ? 's' : ''}${reached.length <= 3 ? `: ${list(reached.map(name))}` : ''}`}.`);
-  if (d.plan) lines.push(`On your plan, you are in week ${d.plan.week} of ${d.plan.weeks} with ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? 'on pace' : pace === 'close' ? 'slightly behind pace' : 'behind pace: catch up on this week\'s courses first'}.`);
-  return h('div', { class: 'card ps-card' },
+  if (reached.length) lines.push(`You have reached your target in {g|${reached.length === sc.length ? 'every module' : `${reached.length} module${reached.length > 1 ? 's' : ''}`}}${reached.length <= 3 && reached.length < sc.length ? `: ${list(reached.map(name))}` : ''}.`);
+  if (d.plan) lines.push(`On your plan, you are in week ${d.plan.week} of ${d.plan.weeks} with ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? '{g|on pace}' : pace === 'close' ? '{a|slightly behind pace}' : '{a|behind pace}: catch up on this week\'s courses first'}.`);
+  const rich = (t) => t.split(/(\{[bgran]\|[^}]*\})/).map((x) => { const m = x.match(/^\{([bgran])\|([^}]*)\}$/); return m ? h('b', { class: `ps-${m[1]}` }, m[2]) : x; });
+  return h('div', { class: `card ps-card ps-${tone}` },
     h('h2', null, 'Executive summary'),
-    h('p', { class: `ps-verdict ${!tested.length ? '' : dv > 0 && pace !== 'behind' ? 'good' : dv < 0 || pace === 'behind' ? 'warn' : ''}` }, verdict),
-    h('p', { class: 'ps-text' }, lines.join(' ')));
+    h('p', { class: 'ps-verdict' }, verdict),
+    h('p', { class: 'ps-text' }, rich(lines.join(' '))));
 }
 
 /** My progress: how the tests move each level, against the initial assessment. */
@@ -240,8 +244,8 @@ function progressLive() {
     const up = [...tested].sort((a, b) => b.delta - a.delta)[0];
     const dOverall = d.overall.now - d.overall.start;
     const head = h('div', { class: 'jm-head two' },
-      fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% at your initial assessment, ${signed(dOverall)} points`, dOverall > 0 ? 'good' : dOverall < 0 ? 'late' : ''),
-      fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good' : ''));
+      fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% at your initial assessment, ${signed(dOverall)} points`, 'tone-ready'),
+      fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good tone-gain' : 'tone-gain'));
     const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
     // One Module over time: the initial assessment, then each test that moved it
     const pick = h('select', { style: 'width:auto', 'aria-label': 'Module' }, [...sc].sort((a, b) => b.tests - a.tests).map((s) => h('option', { value: s.key }, `${s.short}${s.tests ? ` (${s.tests} test${s.tests > 1 ? 's' : ''})` : ''}`)));
@@ -251,14 +255,16 @@ function progressLive() {
       const seen = {}; const lab = (dt) => { const k = new Date(dt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? `${k} (${seen[k]})` : k; };
       const labels = ['Start', ...s.history.map((x) => lab(x.at))];
       const pts = [s.start, ...s.history.map((x) => x.v)];
-      lineBox.replaceChildren(s.history.length ? lineChart(labels, [{ name: 'Level', color: COLORS.live, points: labels.map((x, i) => ({ x, y: pts[i] })) }], { targetY: s.target }) : h('p', { class: 'muted', style: 'margin:12px 0 0' }, `No test has moved your ${s.short} level yet. It is ${s.now}%, from your initial assessment.`));
+      lineBox.replaceChildren(s.history.length ? lineChart(labels, [{ name: 'Level', color: '#2A7FB8', points: labels.map((x, i) => ({ x, y: pts[i] })) }], { targetY: s.target, targetColor: '#1E7A50' }) : h('p', { class: 'muted', style: 'margin:12px 0 0' }, `No test has moved your ${s.short} level yet. It is ${s.now}%, from your initial assessment.`));
     };
     pick.addEventListener('change', drawLine); drawLine();
-    const over = h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'One Module over time'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, 'Your initial assessment, then each test that moved it. The dashed line is your target')), pick), lineBox);
+    const over = h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'One Module over time'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, 'Your initial assessment, then each test that moved it, in blue as on My Readiness. The dashed green line is your target.')), pick), lineBox);
     const chart = h('div', { class: 'card lp-rules' }, h('h2', null, 'Modules over modules since your initial assessment'),
-      h('p', { class: 'sub' }, 'Hollow dot: your level at your initial assessment. Full dot: where your tests put you now. Green: up. Coral: down. The tick is your target'),
+      h('p', { class: 'sub' }, 'Hollow dot: your level at your initial assessment. Full dot: where your tests put you now, coloured by how close you are to your target, as on Home. The tick is your target.'),
+      h('div', { class: 'lvl-key lvl-cols', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start-dot' }), 'Initial assessment'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'),
+        [['ready', 'Target reached'], ['nearly', 'Nearly there'], ['developing', 'Developing'], ['gap', 'Far from target']].map(([k, t]) => h('span', null, h('i', { class: `k-b b-${k}` }), t))),
       progressDumbbell(rows),
-      d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My courses')));
+      d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
     box.replaceChildren(...(d.feed.length ? [progressSummary(d), head, chart, over] : [progressSummary(d), head, chart]));
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;

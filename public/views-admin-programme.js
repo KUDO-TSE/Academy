@@ -20,13 +20,13 @@ export async function programmeOverview() {
   const jackItems = d.rows.flatMap((r) => r.jackNext.map((t) => ({ who: r.name, id: r.id, t })));
   const awaiting = d.rows.reduce((a, r) => a + r.awaiting, 0);
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Programme'), h('p', null, 'Every trainee\'s plan is built automatically from their results and your inputs. You approve each plan, and any later change, before the trainee sees it.')),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Program'), h('p', null, 'Every trainee\'s plan is built automatically from their results and your inputs. You approve each plan, and any later change, before the trainee sees it.')),
       h('button', { class: 'btn primary', disabled: !drafts, on: { click: async () => { if (!confirmBox(`Approve ${drafts} plan${drafts > 1 ? 's' : ''}?`)) return; const r = await api('POST', '/api/admin/programme/approve-all'); toast(`${r.approved} plans approved`); location.reload(); } } }, drafts ? `Approve all ${drafts} waiting` : 'All plans approved')),
     h('div', { class: 'grid g3' },
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Waiting for your approval'), h('div', { class: 'value' }, drafts), h('div', { class: 'note' }, 'New plans or changes')),
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Practice to sign off'), h('div', { class: 'value' }, awaiting), h('div', { class: 'note' }, 'Focus practice tasks marked done')),
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Your next sessions'), h('div', { class: 'value' }, jackItems.length), h('div', { class: 'note' }, 'Kick-offs, coaching, check-ins, mock calls'))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Programme goal'), h('p', { class: 'sub' }, 'Shown at the top of every trainee\'s page. The target is the readiness score on Set up scenarios; Hand over scenarios use 10 points less.'),
+    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Program goal'), h('p', { class: 'sub' }, 'Shown at the top of every trainee\'s page. The target is the readiness score on Set up scenarios; Hand over scenarios use 10 points less.'),
       h('div', { class: 'row', style: 'align-items:flex-end;gap:12px;flex-wrap:wrap' }, h('label', { class: 'f', style: 'flex:1;min-width:280px;margin:0' }, h('span', { class: 'l' }, 'Goal'), goal), h('label', { class: 'f', style: 'margin:0' }, h('span', { class: 'l' }, 'Target %'), target),
         h('button', { class: 'btn', on: { click: async () => { try { await api('PUT', '/api/admin/programme/settings', { goal: goal.value, target: Number(target.value) }); toast('Saved. Plans recalculated.'); } catch (e) { toast(e.message, true); } } } }, 'Save'))),
     groupSessionsCard(),
@@ -57,7 +57,7 @@ function groupSessionsCard() {
       h('button', { class: 'btn sm', on: { click: async () => { if (!confirmBox(`Remove "${x.title}"?`)) return; await api('DELETE', `/api/admin/group-sessions/${x.id}`); load(); } } }, 'Remove')))) : h('div', { class: 'muted small', style: 'padding:6px 0' }, 'None scheduled.'));
   };
   load().catch(() => {});
-  return h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Group sessions'), h('p', { class: 'sub keep' }, 'Trainees see the next one on My courses, and the virtual coach answers from this list.'), list,
+  return h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Group sessions'), h('p', { class: 'sub keep' }, 'Trainees see the next one on My Courses, and the virtual coach answers from this list.'), list,
     h('div', { class: 'form-row gs-form' },
       h('label', { class: 'f', style: 'margin:0' }, h('span', { class: 'l' }, 'Title'), f.title), h('label', { class: 'f', style: 'margin:0' }, h('span', { class: 'l' }, 'Date and time'), f.when),
       h('label', { class: 'f', style: 'margin:0' }, h('span', { class: 'l' }, 'Minutes'), f.minutes), h('label', { class: 'f', style: 'margin:0' }, h('span', { class: 'l' }, 'Topic'), f.topic),
@@ -74,7 +74,7 @@ export function tabProgramme(personId, reload) {
     const cur = d.draft || d.approved;
     const ov = d.overrides || {};
     const focusSel = [0, 1, 2].map((i) => h('select', { 'aria-label': `Focus ${i + 1}` }, h('option', { value: '' }, i ? 'None' : 'Automatic'), META.scenarios.map((s) => h('option', { value: s.key, selected: (ov.focus || [])[i] === s.key }, s.label))));
-    const msg = h('textarea', { rows: 2, maxlength: 1000, placeholder: 'A personal line shown at the top of their programme (optional)' }, ov.message || '');
+    const msg = h('textarea', { rows: 2, maxlength: 1000, placeholder: 'A personal line shown at the top of their program (optional)' }, ov.message || '');
     const skip = new Set(ov.skip || []);
     const saveOv = async () => {
       try { await api('PUT', `/api/admin/trainees/${personId}/programme/overrides`, { focus: focusSel.map((s) => s.value).filter(Boolean), skip: [...skip], message: msg.value.trim() || null }); toast('Saved. The plan is rebuilt as a draft if it changed.'); reload(); }
@@ -116,7 +116,7 @@ export function tabProgramme(personId, reload) {
               it.kind === 'milestone' && !it.done ? h('button', { class: 'btn sm', on: { click: async () => { await api('POST', `/api/admin/trainees/${personId}/items/${it.key}/done`, {}); toast('Marked done'); reload(); } } }, 'Mark done') : null))))))) : null,
       d.attempts.length ? h('div', { class: 'card' }, h('h2', null, 'Checks taken'), d.attempts.slice(0, 20).map((a) => h('div', { class: 'row spread', style: 'padding:6px 0;border-top:1px solid var(--border-soft)' }, h('span', null, a.module_key === 'baseline' ? 'Baseline check' : d.modules.find((m) => m.key === a.module_key)?.title || a.module_key, a.item_key?.startsWith('review') ? ' (review)' : '', a.kind === 'scenario' ? ' (walkthrough)' : '', a.counts === false ? h('span', { class: 'chip grey', style: 'margin-left:6px' }, 'Practice') : h('span', { class: 'chip blue', style: 'margin-left:6px' }, 'Recorded')), h('span', null, h('b', null, `${a.correct}/${a.total}`), h('span', { class: 'muted small sep-l' }, `${fmtDate(a.created_at)}`))))) : null,
     ].filter(Boolean));
-  })().catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Could not load the programme'), e.message)));
+  })().catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Could not load the program'), e.message)));
   return box;
 }
 
@@ -149,7 +149,7 @@ export function tabInputs(personId, reload) {
       try {
         const signals = Object.entries(sel).filter(([, s]) => s.value).map(([scenario, s]) => ({ scenario, rating: s.value }));
         const r = await api('POST', `/api/admin/trainees/${personId}/inputs`, { kind: kind.value, happened_on: date.value, title: title.value, link: link.value.trim() || null, body: body.value, signals, item_key: item.value || null, shared_summary: shared.value.trim() || null });
-        toast(r.planChanged ? 'Saved. The plan changed: approve it on the Programme tab.' : 'Saved. Levels updated.'); reload();
+        toast(r.planChanged ? 'Saved. The plan changed: approve it on the Program tab.' : 'Saved. Levels updated.'); reload();
       } catch (e) { toast(e.message, true); }
     };
     box.replaceChildren(...[
@@ -209,7 +209,7 @@ export async function reviewsView() {
       h('div', { class: 'explain-prompt' }, x.prompt),
       x.has_audio ? h('audio', { controls: true, preload: 'none', src: `/api/admin/submissions/${x.id}/audio`, style: 'width:100%;margin:8px 0' }) : null,
       x.transcript ? h('details', { open: true }, h('summary', null, 'Transcript'), h('div', { class: 'pre' }, x.transcript)) : x.text_answer ? h('div', { class: 'pre' }, x.text_answer) : null,
-      x.auto?.rubric ? h('div', { class: 'auto-box' }, h('b', null, `Automatic review: ${x.auto.rating} (${x.auto.avg}/3)`), h('div', { class: 'small' }, x.auto.note), x.auto.flags?.length ? h('div', { class: 'small', style: 'color:var(--danger)' }, `Flags: ${x.auto.flags.join('; ')}`) : null, h('div', { class: 'muted small' }, `Pace ${x.auto.metrics?.wpm ?? 'unknown'} words/min, ${x.auto.metrics?.fillers ?? 0} filler words`)) : null,
+      x.auto?.rubric ? h('div', { class: 'auto-box' }, h('b', null, `Automatic review: ${x.auto.rating}${x.auto.avg != null ? ` (${x.auto.avg}/3)` : ''}`), h('div', { class: 'small' }, x.auto.note), x.auto.flags?.length ? h('div', { class: 'small', style: 'color:var(--danger)' }, `Flags: ${x.auto.flags.join('; ')}`) : null, h('div', { class: 'muted small' }, `Pace ${x.auto.metrics?.wpm ?? 'unknown'} words/min, ${x.auto.metrics?.fillers ?? 0} filler words`)) : null,
       x.human_requested ? h('div', { class: 'chip coral' }, 'The trainee asked for your view') : null,
       h('div', { class: 'kp' }, h('div', { class: 'kp-h' }, h('b', null, 'Key points'), x.auto?.points ? h('span', { class: 'kp-legend' }, h('span', { class: 'kp-ic kp-ok' }), 'covered', h('span', { class: 'kp-ic kp-unsure' }, '?'), 'unsure', h('span', { class: 'kp-ic kp-miss' }, ''), 'not heard', h('span', { class: 'muted' }, '(automatic check)')) : null),
         h('ul', { class: 'kp-list' }, x.points.map((p, i) => { const a = x.auto?.points?.[i]; const k = a ? (a.covered ? 'ok' : a.unsure ? 'unsure' : 'miss') : 'none'; return h('li', null, h('span', { class: `kp-ic kp-${k}`, role: k === 'none' ? null : 'img', 'aria-hidden': k === 'none' ? 'true' : null, 'aria-label': { ok: 'Covered', unsure: 'Unsure', miss: 'Not heard', none: '' }[k] || null }, k === 'unsure' ? '?' : ''), h('span', null, p)); }))),
@@ -217,7 +217,7 @@ export async function reviewsView() {
       comment,
       h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: async () => {
         const rubric = Object.fromEntries(Object.entries(sel).map(([k, s]) => [k, Number(s.value)]));
-        try { const r = await api('POST', `/api/admin/submissions/${x.id}/review`, { rubric, comment: comment.value.trim() || null }); toast(`Saved: counts as ${r.rating}${r.planChanged ? '. The plan changed: approve it on the Programme tab.' : '.'}`); location.reload(); } catch (e) { toast(e.message, true); }
+        try { const r = await api('POST', `/api/admin/submissions/${x.id}/review`, { rubric, comment: comment.value.trim() || null }); toast(`Saved: counts as ${r.rating}${r.planChanged ? '. The plan changed: approve it on the Program tab.' : '.'}`); location.reload(); } catch (e) { toast(e.message, true); }
       } } }, x.status === 'reviewed' ? 'Update review' : x.status === 'auto' ? 'Confirm or change the scores' : 'Save review'));
   };
   return h('div', { class: 'page' },

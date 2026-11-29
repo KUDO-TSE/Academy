@@ -4,6 +4,8 @@ import { h, api, svg } from './ui.js';
 import { kudogPuppet, kudogSays } from './kudog.js';
 
 const SET = { Journey: ['var(--primary-600)', 'var(--primary)'], Scenarios: ['var(--primary)', 'var(--teal)'], Topics: ['var(--c-24566b)', 'var(--c-3e8fa8)'], 'Hands-on': ['var(--c-1f6b4e)', 'var(--c-38a06f)'], Craft: ['var(--c-b8492a)', 'var(--coral)'], Habit: ['var(--c-b8860b)', 'var(--amber)'] };
+// Display names: the Scenarios set holds one card per module, as on My progress.
+const SET_NAME = { Scenarios: 'Modules' };
 const TIER = { bronze: ['var(--c-c07a45)', 'Bronze'], silver: ['var(--c-b9c4cb)', 'Silver'], gold: ['var(--c-f2c94c)', 'Gold'] };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -77,11 +79,11 @@ export function cardArt(c, { earned = c.earned, size = 168 } = {}) {
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
-/** The "My collection" page. */
+/** The "My Collection" page. */
 export async function collectionView() {
   const d = await api('GET', '/api/me/collectibles');
   const sets = ['Journey', 'Scenarios', 'Topics', 'Hands-on', 'Craft', 'Habit'];
-  const intro = { Journey: 'Milestones of your Quarter\'s Program, one per month. "First step" is yours from your first connection; every other card is earned by working in the Academy.', Scenarios: 'One card per client scenario. Your level combines your October results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast and flawless.', Craft: 'Work done well: tests, decisions, explanations, honest judgement, progress.', Habit: 'Steady practice over your Quarter\'s Program.' };
+  const intro = { Journey: 'Milestones of your Quarter\'s Program, one per month. "First step" is yours from your first connection; every other card is earned by working in the Academy.', Scenarios: 'One card per module. Your level combines your initial assessment results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast and flawless.', Craft: 'Work done well: tests, decisions, explanations, honest judgement, progress.', Habit: 'Steady practice over your Quarter\'s Program.' };
   const pct = Math.round((d.earned / d.total) * 100);
   const bySet = sets.map((st) => { const cs = d.cards.filter((c) => c.set === st); return { st, cs, got: cs.filter((c) => c.earned).length }; });
   let filter = 'all';
@@ -89,18 +91,18 @@ export async function collectionView() {
   const draw = () => grid.replaceChildren(...bySet.map(({ st, cs, got }) => {
     const shown = cs.filter((c) => filter === 'all' || (filter === 'earned' ? c.earned : !c.earned));
     if (!shown.length) return null;
-    return h('section', { class: 'coll-set', id: `set-${st.replace(/\W/g, '')}` }, h('div', { class: 'coll-set-h' }, h('h2', null, st), h('span', { class: 'chip grey' }, `${got} of ${cs.length}`)), h('p', { class: 'sub keep' }, intro[st]),
+    return h('section', { class: 'coll-set', id: `set-${st.replace(/\W/g, '')}` }, h('div', { class: 'coll-set-h' }, h('h2', null, SET_NAME[st] || st), h('span', { class: 'chip grey' }, `${got} of ${cs.length}`)), h('p', { class: 'sub keep' }, intro[st]),
       h('div', { class: 'coll-grid' }, shown.map((c) => h('div', { class: `coll-card ${c.earned ? 'earned' : 'locked'}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, tabindex: 0, 'data-set': c.set },
         cardArt(c), h('div', { class: 'coll-meta' }, c.earned ? [h('span', { class: 'muted small' }, `Earned ${fmt(c.earned_at)}`, c.live ? ', kept while every new exercise is passed' : ''), rarityLine(c), d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'link-btn brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.bragged ? h('span', { class: 'muted small' }, ' Bragged.') : null] : [h('span', { class: 'small' }, h('b', null, 'How to earn: '), c.earn, c.progress ? h('div', { class: 'muted small' }, c.progress) : null), rarityLine(c)])))));
   }).filter(Boolean));
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ['earned', 'Earned'], ['todo', 'To earn']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === filter), on: { click: (e) => { filter = k; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); draw(); } } }, l)));
   draw();
   const page = h('div', { class: 'page coll-page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My collection'), h('p', null, 'Cards you earn at real milestones of your Quarter\'s Program. They are yours to keep: none can be lost, and nobody else sees your collection unless you brag about a card.')), seg),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection'), h('p', null, 'Cards you earn at real milestones of your Quarter\'s Program. They are yours to keep: none can be lost, and nobody else sees your collection unless you brag about a card.')), seg),
     h('section', { class: 'card coll-head' },
       h('div', { class: 'coll-top' }, h('div', { class: 'coll-count' }, h('b', null, d.earned), h('span', null, ` of ${d.total} collected`)), h('div', { class: 'bar', style: 'flex:1' }, h('i', { style: `width:${pct}%` }))),
       h('div', { class: 'coll-sets-nav' }, bySet.map(({ st, cs, got }) => h('button', { type: 'button', class: 'csn', on: { click: () => document.getElementById(`set-${st.replace(/\W/g, '')}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } },
-        h('span', null, st), h('b', null, `${got}/${cs.length}`), h('span', { class: 'bar' }, h('i', { style: `width:${cs.length ? Math.round((got / cs.length) * 100) : 0}%` })))))),
+        h('span', null, SET_NAME[st] || st), h('b', null, `${got}/${cs.length}`), h('span', { class: 'bar' }, h('i', { style: `width:${cs.length ? Math.round((got / cs.length) * 100) : 0}%` })))))),
     grid);
   if (d.cards.some((c) => c.isNew)) api('POST', '/api/me/collectibles/seen').catch(() => {});
   return page;
@@ -152,7 +154,7 @@ export async function revealNew() {
         h('h2', null, c.title), h('p', { class: 'muted' }, h('b', null, 'Earned for: '), c.earn), rarityLine(c),
         h('div', { class: 'row', style: 'justify-content:center;gap:8px;margin-top:8px' },
           i < fresh.length - 1 ? h('button', { class: 'btn primary', on: { click: () => { i++; show(); } } }, 'Next card') : h('button', { class: 'btn primary', on: { click: close } }, 'Keep going'),
-          h('a', { class: 'btn', href: '#collection', on: { click: close } }, 'My collection')),
+          h('a', { class: 'btn', href: '#collection', on: { click: close } }, 'My Collection')),
         d.brag?.on && !c.bragged ? bragPanel(c, d.brag) : '');
       requestAnimationFrame(() => setTimeout(() => flip.classList.add('on'), 120));
     };
