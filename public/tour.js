@@ -68,7 +68,7 @@ export function startTour(steps, { go, onEnd } = {}) {
   const layer = h('div', { class: 'tour-layer' }, shade, spot, pop);
   document.body.append(layer);
   // KUDOG walks the trainee through: he sits in the card and reacts to each step.
-  const dog = kudogPuppet({ size: 76, label: 'Pet KUDOG' }); dog.start();
+  const dog = kudogPuppet({ size: 110, label: 'Pet KUDOG' }); dog.start();
 
   const close = (completed) => {
     if (closed) return; closed = true; active = null;
@@ -85,7 +85,7 @@ export function startTour(steps, { go, onEnd } = {}) {
     shade.hidden = true; spot.hidden = false; pop.classList.remove('center');
     const r = target.getBoundingClientRect(), pad = 8;
     Object.assign(spot.style, { transform: `translate(${r.left - pad}px, ${r.top - pad}px)`, width: `${r.width + pad * 2}px`, height: `${r.height + pad * 2}px` });
-    const pw = Math.min(440, window.innerWidth - 24), ph = pop.offsetHeight || 220, vw = window.innerWidth, vh = window.innerHeight;
+    const pw = Math.min(580, window.innerWidth - 24), ph = pop.offsetHeight || 220, vw = window.innerWidth, vh = window.innerHeight;
     if (vw <= 600) { // phones: the card sits at the bottom (or top, if the highlight is low on the screen)
       const low = r.top + r.height / 2 > vh / 2;
       pop.style.cssText = `left:12px;right:12px;width:auto;${low ? 'top:12px' : 'bottom:12px'}`; return;

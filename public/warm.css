@@ -782,3 +782,28 @@ body.warm{
 /* month cards in the collection: one identity for the three months, as on Home (no colour per month) */
 body.warm{--mt-1:#FDF6EE;--mt-2:#FBE4CC}
 body.warm .coll-card.m1 svg rect:first-of-type,body.warm .coll-card.m2 svg rect:first-of-type,body.warm .coll-card.m3 svg rect:first-of-type{stroke:var(--coat)}
+
+/* Guided tour: a window sized for reading, with KUDOG big enough to see */
+body.warm .tour-pop{width:min(560px,calc(100vw - 32px));padding:22px 26px 20px;font-family:var(--round)}
+body.warm .tour-pop.center{width:min(720px,calc(100% - 32px));padding:28px 34px 24px}
+body.warm .tour-kd{display:flex;align-items:center;gap:20px;margin:8px 0 16px}
+body.warm .tour-kd .kd-live{flex:0 0 auto}
+body.warm .tour-pop.center .tour-kd .kd-live{width:200px !important;height:200px !important}
+body.warm .tour-pop .tour-kd .kd-live{width:140px !important;height:140px !important}
+body.warm .tour-pop .tour-kd .kd-bubble h3,body.warm .tour-pop h3{font-size:22px;font-weight:900;color:var(--ink);margin:0 0 8px}
+body.warm .tour-pop.center .tour-kd .kd-bubble h3{font-size:28px}
+body.warm .tour-pop p,body.warm .tour-kd .kd-bubble p{font-size:16.5px;line-height:1.6;color:var(--ink-2)}
+body.warm .tour-count{font-size:13px;font-weight:800;color:var(--coat-ink)}
+body.warm .tour-skip{font-size:14.5px}
+body.warm .tour-dots i{width:9px;height:9px}
+body.warm .tour-dots i.on{background:var(--coat);width:22px}
+body.warm .tour-dots i.past{background:var(--coat-tint);outline-color:var(--coat)}
+body.warm .tour-actions .btn{min-height:46px;font-size:16px}
+@media (max-width:640px){
+  body.warm .tour-kd{flex-direction:column;align-items:flex-start;gap:8px}
+  body.warm .tour-pop.center .tour-kd .kd-live{width:150px !important;height:150px !important}
+  body.warm .tour-pop.center .tour-kd .kd-bubble h3{font-size:23px}
+  body.warm .tour-pop p,body.warm .tour-kd .kd-bubble p{font-size:15.5px}
+}
+body.warm .tour-pop:not(.center) .tour-kd .kd-live{width:150px !important;height:150px !important}
+body.warm .tour-pop:not(.center) .tour-kd .kd-bubble h3{font-size:22px}
