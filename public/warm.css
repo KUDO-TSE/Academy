@@ -807,3 +807,49 @@ body.warm .tour-actions .btn{min-height:46px;font-size:16px}
 }
 body.warm .tour-pop:not(.center) .tour-kd .kd-live{width:150px !important;height:150px !important}
 body.warm .tour-pop:not(.center) .tour-kd .kd-bubble h3{font-size:22px}
+
+/* =====================================================================================================
+   One type scale for every trainee page (29 Nov)
+   Titles: page 40/900 · card 22/800 · group heading 17/800
+   Text:   lead 17 · body 16 · secondary 14 · label / meta / chip 13 (never smaller)
+   Buttons: 15/800, small 14/800
+   Figures: page headline 48/900 · key figure 32/900 · in-row figure 24/900 · inline 16/900
+   ===================================================================================================== */
+body.warm{
+  --t-h1:40px; --t-h2:22px; --t-h3:17px; --t-lead:17px; --t-body:16px; --t-2:14px; --t-cap:13px;
+  --t-fig-xl:48px; --t-fig-l:32px; --t-fig-m:24px;
+
+  /* titles */
+  & main h1,& .page-head h1{font-size:var(--t-h1);font-weight:900}
+  & main h2,& .card h2,& .ct-title h2,& .sp-section h2{font-size:var(--t-h2);font-weight:800;letter-spacing:-.01em}
+  & main h3,& .lg-gh h3,& .rd-lh,& .zm-h,& .lv-group h3,& .mo-name,& .mp-tab b,& .mp-wh h3,& .mp-wh b,& .coll-set-h h2{font-size:var(--t-h3);font-weight:800}
+  & .coll-set-h h2{font-size:var(--t-h2)}
+  & .ps-card h2{font-size:var(--t-h2)}
+
+  /* text */
+  & .page-head p{font-size:var(--t-lead)}
+  & .ps-verdict,& .sheet-lead,& .cl-sum,& .rd-goal,& .st-h,& .zm-name b{font-size:var(--t-lead)}
+  & .ps-verdict,& .st-h{font-weight:800}
+  & .card p,& .card li,& .ps-text,& .ac-row,& .nr-kind li,& .news-rel p,& .sbx-req,& .st-say,& .why-line,& .help-pop,& .lesson-body p{font-size:var(--t-body)}
+  & .mo-recap,& .mp-recap,& .nr-date,& .zm-say,& .lg-meta,& .lg-state,& .lv-what,& .fw-why,& .tip,& .rd-list li span,& .zm-tl span,& .zm-tv,& .lvl-nums,& .lg-gh span,& .news-index a span:not(.chip){font-size:var(--t-2)}
+  & .mo-status,& .mo-weeks,& .mo-open,& .mo-meta,& .jm-fk,& .jm-fs,& .key-l,& .lg-score span,& .sheet-k,& .ss-scale,& .ac-detail,& .ac-time,& .cl-meta,& .cl-l,& .cl-sc,& .mp-wsub,& .mp-node,& .st-count,& .practice-note,& .mtrack-l,& .rd-d,& .quiz-note,& .small,& .muted.small,& .ni-h,& .k-link,& .rd-fig span,& .rd-fig small,& .zm-figs span,& .sp-self span,& .lvl-key,& .db-hint,& .rd-list li b,& .tour-count{font-size:var(--t-cap)}
+  & .chip,& .ac-type,& .zm-band,& .st-tag,& .mp-here,& .rar-tag,& .lv-n{font-size:12.5px;font-weight:800}
+
+  /* buttons */
+  & main .btn,& .btn{font-size:15px;font-weight:800}
+  & main .btn.sm,& .btn.sm{font-size:14px}
+  & .btn.continue,& .status-bar .sb-go{font-weight:800}
+
+  /* figures */
+  & .sheet-fig b,& .rd-fig.now b,& .jm-head.two .jm-fact.tone-ready b{font-size:var(--t-fig-xl);font-weight:900;letter-spacing:-.03em;line-height:1}
+  & .rd-fig:not(.now) b,& .jm-fact b,& .lg-score b,& .ct-ring b,& .coll-count b{font-size:var(--t-fig-l);font-weight:900;letter-spacing:-.02em}
+  & .zm-figs b{font-size:var(--t-fig-m)}
+  & .lvl-nums b,& .lv-now,& .pg-move b,& .mh-list b{font-size:16px}
+}
+body.warm{
+  /* the last off-scale bits: changes, sub-lines, filters, activity names, certainty pills */
+  & .lvl-nums .up,& .lvl-nums .down,& .sp-self b,& .csn b,& .mp-tab span,& .streak span,& .nr-mods span,& .meta-row span,& .cert-pill span{font-size:var(--t-cap)}
+  & .seg button,& .st-switch button,& .csn span{font-size:14px}
+  & .ac-what,& .ac-what b,& .ac-what a{font-size:var(--t-2)}
+}
+@media (max-width:640px){body.warm{--t-h1:34px;--t-fig-xl:44px}}

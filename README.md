@@ -332,3 +332,6 @@ On the trainee side, a card's one-line description moves into a "?" next to its 
 
 ### Home as the reference for every page (29 Nov 2026)
 Every section is a white card; things inside it are cream tiles without borders; the highlighted one (now, selected, focus) sits on the tan tint, never an outline. Applied to My Courses (focus areas as Home's knowledge rows, month tabs as Home's month tiles, current week tinted), My Results (course tiles and starting point inside cards, no colour legend, explanations behind the "?"), My Collection (each set in a card, the month cards in one identity), My Activities (activity kinds in tan, ink, teal, honey and grey, away from the level bars' colours).
+
+### One type scale (29 Nov 2026)
+Every trainee page uses the same sizes (tokens at the top of the last block of `warm.css`): page title 40 (34 on phones), card title 22, group heading 17; lead text 17, body 16, secondary 14, labels / metadata 13 (nothing smaller; chips 12.5 bold); buttons 15 and 14; figures 48 for a page's headline figure, 32 for key figures, 24 in rows, 16 inline.
