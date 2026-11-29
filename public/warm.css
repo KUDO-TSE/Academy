@@ -700,3 +700,19 @@ body.warm .kg-w1{white-space:nowrap}
 body.warm .kg-welcome p{max-width:none}
 @media (max-width:640px){body.warm .kg-panel.is-wide .kg-sugg{grid-template-columns:1fr 1fr}}
 @media (max-width:400px){body.warm .kg-panel.is-wide .kg-sugg{grid-template-columns:1fr}}
+
+/* Correction (29 Nov): only the bars' own colours stay out of the identity tones (violet for "on the way").
+   Everything around them keeps the Academy's cream: focus rows, tracks, target flags, the selected row, the hint, the zoom card. */
+body.warm{
+  --db-track:#F1EBE4; --db-flag:#E8913F; --lvl-track:#F1EBE4; --focus-bg:var(--coat-tint);
+  & .lvl-tgt::after,& .zm-flag::after{background:var(--coat)}
+  & .lvl-key i.k-tgt{background:var(--coat)}
+  & .levels-card .lvl-row:hover{background:#FCFAF7}
+  & .lvl-row.focus{background:var(--coat-tint)}
+  & .zm-top{background:#FCFAF7;box-shadow:0 0 0 1px var(--line)}
+  & .db-row.sel .db-hit{fill:var(--coat-tint)} & .db-row:hover .db-hit{fill:#FCFAF7}
+  & .db-row.sel line:first-of-type{stroke:#F6DCC0}
+  & .db-row.sel text:first-of-type{fill:var(--coat-ink)}
+  & .db-row:hover .db-chev,& .db-row.sel .db-chev{stroke:var(--coat-ink)}
+  & .db-hint{background:var(--coat-tint);color:var(--coat-ink)} & .db-hint::before{background:var(--coat-ink)}
+}
