@@ -84,6 +84,10 @@ export function progressView(data, live = null) {
   const all = [...sRounds, ...lRounds].sort((a, b) => a.sort - b.sort || a.id - b.id);
   const sel = h('select', { style: 'width:auto', 'aria-label': 'Scenario' }, h('option', { value: 'overall' }, 'Overall'), data.scenarios.map((s) => h('option', { value: s.key }, s.label)));
   const chartBox = h('div'), tgtBox = h('div');
+  // Quarterly checkpoints need two cycles to compare: during the first one there is nothing to put against the
+  // initial assessment, so the section stays hidden on the live page.
+  const cycles = new Set(all.map((r) => r.label.replace(/ (Self Assessment|Knowledge Test)$/i, ''))).size;
+  const showCheckpoints = !showLive || cycles > 1;
   const draw = () => {
     const k = sel.value;
     const labels = [...new Set(all.map((r) => r.label.replace(/ (Self Assessment|Knowledge Test)$/i, '')))];
@@ -101,8 +105,8 @@ export function progressView(data, live = null) {
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My progress'), h('p', null, showLive ? 'How your level in each module moves with every test you take, measured against your initial assessment.' : 'How your results move at each checkpoint: Self Assessment and a fresh knowledge test every quarter.'))),
     showLive ? progressLive() : null,
-    showLive ? h('div', { class: 'section-h' }, h('h2', null, 'Quarterly checkpoints'), h('p', null, 'Your Self Assessment and knowledge test, every three months. Each new test becomes your new starting point.')) : null,
-    all.length ? h('div', { class: 'stack' }, h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h2', null, 'Program over Program'), sel), chartBox,
+    showLive && showCheckpoints ? h('div', { class: 'section-h' }, h('h2', null, 'Quarterly checkpoints'), h('p', null, 'Your Self Assessment and knowledge test, every three months. Each new test becomes your new starting point.')) : null,
+    !showCheckpoints ? null : all.length ? h('div', { class: 'stack' }, h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h2', null, 'Program over Program'), sel), chartBox,
       all.length < 3 ? h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'More points will appear after the next quarterly checkpoint.') : null),
       data.targets.length || !showLive ? h('div', { class: 'card' }, h('h2', null, 'My targets'), h('p', { class: 'sub' }, 'Set with your KUDO Trainer. Latest uses your most recent test, or Self Assessment if no test yet.'), tgtBox) : null) : empty('Nothing to chart yet', 'Your progress appears after your first results are loaded.'));
 }
@@ -209,9 +213,8 @@ function progressSummary(d) {
   const sc = d.scenarios, name = (x) => (x.short.endsWith('.') ? x.label : x.short);
   const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
   const { start, now, target } = d.overall, dv = now - start, tested = sc.filter((x) => x.tests);
-  const reached = sc.filter((x) => x.now >= x.target), down = sc.filter((x) => x.delta < 0).sort((a, b) => a.delta - b.delta);
+  const reached = sc.filter((x) => x.now >= x.target);
   const gains = tested.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 2);
-  const gaps = sc.filter((x) => x.now < x.target).sort((a, b) => (a.now - a.target) - (b.now - b.target)).slice(0, 2);
   const pace = d.plan?.pace;
   const verdict = !tested.length ? 'You are at the start: no test has moved your level yet.'
     : dv >= 8 ? (pace === 'behind' ? 'Strong results, but you are behind on your plan.' : 'You are making strong progress.')
@@ -223,14 +226,10 @@ function progressSummary(d) {
   else lines.push('Your level starts moving with the Prove it step of your first course.');
   if (reached.length) lines.push(`You have reached your target in ${reached.length === sc.length ? 'every module' : `${reached.length} module${reached.length > 1 ? 's' : ''}${reached.length <= 3 ? `: ${list(reached.map(name))}` : ''}`}.`);
   if (d.plan) lines.push(`On your plan, you are in week ${d.plan.week} of ${d.plan.weeks} with ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? 'on pace' : pace === 'close' ? 'slightly behind pace' : 'behind pace: catch up on this week\'s courses first'}.`);
-  const next = down.length ? `${list(down.slice(0, 2).map((x) => `${name(x)} (${x.delta} points)`))} went down: go back to the lesson, practise, then let the next test lift it.`
-    : gaps.length ? `${list(gaps.map((x) => `${name(x)} (${x.now}%, target ${x.target}%)`))}, the furthest from target.`
-    : 'Keep it up: every module is at or above its target.';
   return h('div', { class: 'card ps-card' },
     h('h2', null, 'Executive summary'),
     h('p', { class: `ps-verdict ${!tested.length ? '' : dv > 0 && pace !== 'behind' ? 'good' : dv < 0 || pace === 'behind' ? 'warn' : ''}` }, verdict),
-    h('p', { class: 'ps-text' }, lines.join(' ')),
-    h('p', { class: 'ps-next' }, h('b', null, 'Next: '), next));
+    h('p', { class: 'ps-text' }, lines.join(' ')));
 }
 
 /** My progress: how the tests move each level, against the initial assessment. */

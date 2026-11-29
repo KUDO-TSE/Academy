@@ -24,7 +24,7 @@ PAGES
 - My courses: where you work. This week's steps first (with the weekly challenge), why your three focus areas, review practice, then your plan week by week. "Coming up with your KUDO Trainer" lists your next sessions.
 - Each course has up to five numbered steps: Learn (the lesson as a short story on slides, or One page), Practise (the sandbox, a replica of the KUDO screens and of the client's tools, or a written or recorded task), Decide (a decision walkthrough), Explain it (record or write it for the client), and Prove it (the scored course test, last). A tracker at the top of the course page shows each step: green is done, blue is up next; a click jumps to the step. After each step the page points to the next one; when the last step of the plan is done, KUDOG opens the module recap by himself, then the trainee moves on to the next module.
 - My results: every test, the sandbox exercises, untaken modules folded away.
-- My progress: an executive summary in plain English (how you are doing, your readiness against your initial assessment and target, your pace on the plan, what to focus on next), then how each test moved your level, module by module, against your initial assessment.
+- My progress: an executive summary in plain English (how you are doing, your readiness against your initial assessment and target, your pace on the plan), then how each test moved your level, module by module, against your initial assessment.
 - My collection: your cards.
 - Guided tour (menu): the walk-through, any time.
 
