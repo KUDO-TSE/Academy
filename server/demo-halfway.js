@@ -1,4 +1,4 @@
-// A test trainee halfway through the Quarter's Program (week 6 of 12), so the Academy team can see what a trainee
+// A test trainee halfway through the Learning program (week 6 of 12), so the Academy team can see what a trainee
 // looks like mid-way: courses done in Month 1 and early Month 2, course tests of record (one below the pass mark,
 // then retaken), decision walkthroughs, explain-it recordings, practice signed off, sandbox runs, weekly challenges
 // and the cards that follow from them. Fictional data on an is_demo account: never counted in team figures.

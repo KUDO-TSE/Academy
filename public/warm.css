@@ -853,3 +853,21 @@ body.warm{
   & .ac-what,& .ac-what b,& .ac-what a{font-size:var(--t-2)}
 }
 @media (max-width:640px){body.warm{--t-h1:34px;--t-fig-xl:44px}}
+
+/* My Readiness -> My Readiness in details: the Now figure points to the detail, the detail starts from the same figure,
+   and a tan rail runs from that figure along every module, so the breakdown reads as "made of" the Now score. */
+body.warm{
+  & .rd-link{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-family:var(--hand);font-size:21px;font-weight:600;color:var(--coat-ink);line-height:1.1}
+  & .rd-link::after{content:"";flex:0 0 46px;height:16px;background:var(--coat);
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 16'%3E%3Cpath d='M2 9c10-4 22-4 40-1M35 3c2.6 1.8 4.6 3.4 6.6 5.2-2.2 1.5-4.4 3-7 5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain;
+            mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 16'%3E%3Cpath d='M2 9c10-4 22-4 40-1M35 3c2.6 1.8 4.6 3.4 6.6 5.2-2.2 1.5-4.4 3-7 5' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/contain}
+  & .lv-sum{display:flex;align-items:center;gap:12px;margin:12px 0 0}
+  & .lvs-now{display:inline-grid;place-items:center;min-width:76px;height:44px;padding:0 12px;border-radius:999px;background:var(--coat-tint);box-shadow:0 0 0 2px var(--coat);color:var(--coat-ink);font-weight:900;font-size:22px;letter-spacing:-.02em;position:relative;z-index:1}
+  & .lv-sum span:last-child{font-size:var(--t-2);font-weight:700;color:var(--ink-2)}
+  & .rl-card .levels-card .lvl-grid{position:relative;margin-top:0;padding:14px 0 0 26px}
+  & .rl-card .levels-card .lvl-grid::before{content:"";position:absolute;left:9px;top:0;bottom:22px;width:3px;border-radius:3px;background:linear-gradient(var(--coat),#F6DCC0)}
+  & .lvs-now::after{content:"";position:absolute;left:9px;top:100%;width:3px;height:30px;background:var(--coat);border-radius:3px}
+  & .lv-sum{margin:14px 0 0}
+  @media (max-width:900px){& .rd-link::after{flex-basis:16px;height:30px;transform:rotate(90deg)}}
+}
+@media (max-width:800px){body.warm .rl-card .levels-card .lvl-key{padding-left:26px}}

@@ -97,7 +97,7 @@ export function progressDumbbell(rows, { open = false } = {}) {
   [0, 25, 50, 75, 100].forEach((t) => { g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top}" y2="${H - 18}" stroke="${COLORS.grid}"/><text x="${x(t)}" y="${H - 4}" font-size="${sm ? 13 : 11}" fill="${COLORS.ink}" text-anchor="middle">${t}</text>`; });
   rows.forEach((r, i) => {
     const y = top + i * rowH + rowH / 2, d = r.now - r.start;
-    // Same colours as My Knowledge's breakdown on Home: the level against its target.
+    // Same colours as My Readiness in details on Home: the level against its target.
     const col = BAND[r.band] || P.deep;
     g += `<g class="db-row" data-k="${esc(r.key || '')}">${open ? `<rect x="0" y="${y - rowH / 2 + 1}" width="${w}" height="${rowH - 2}" rx="10" class="db-hit"/>` : ''}<title>${esc(r.label)}: ${r.start}% at your initial assessment, ${r.now}% now${r.tests ? ` after ${r.tests} test${r.tests > 1 ? 's' : ''}` : ', no test yet'}</title>`;
     g += `<text x="${labelW - 10}" y="${y + 4}" font-size="${sm ? 13.5 : 12.5}" font-weight="${r.focus ? 600 : 500}" fill="${r.focus ? P.deep : 'var(--ink-900)'}" text-anchor="end">${esc(r.label)}</text>`;

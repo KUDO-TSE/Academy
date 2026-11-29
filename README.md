@@ -335,3 +335,6 @@ Every section is a white card; things inside it are cream tiles without borders;
 
 ### One type scale (29 Nov 2026)
 Every trainee page uses the same sizes (tokens at the top of the last block of `warm.css`): page title 40 (34 on phones), card title 22, group heading 17; lead text 17, body 16, secondary 14, labels / metadata 13 (nothing smaller; chips 12.5 bold); buttons 15 and 14; figures 48 for a page's headline figure, 32 for key figures, 24 in rows, 16 inline.
+
+### Names and the readiness link (29 Nov 2026)
+"My Quarter's Program" is now "My Learning program" everywhere (its "?" reads: Your tailored program, designed by your KUDO Trainer based on your initial assessment). "My Knowledge's breakdown" is now "My Readiness in details": under the Now figure a handwritten note points to it ("the average of my 12 modules, in details"), the detail opens with the same figure in a tan pill ("Now, the average of these 12 modules") and a tan rail runs from that pill along every module.

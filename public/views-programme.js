@@ -152,8 +152,8 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
     h('div', { class: `training-top ${readOnly ? 'solo' : ''}` },
         h('section', { class: 'card focus-card' }, h('h2', null, 'Your three focus areas'), h('p', { class: 'sub keep' }, plan.focusPinned ? 'Chosen with your KUDO Trainer' : 'Picked from your results, your clients and the team priorities'),
           plan.focus.length ? plan.focus.map((s2) => { const l = st.levels.find((x) => x.scenario === s2);
-            // The same level bar as My Knowledge's breakdown on Home: coloured by how close the level is to its target.
-            // Same row as My Knowledge's breakdown on Home: name and level on one line, the bar under it, why it is a focus below.
+            // The same level bar as My Readiness in details on Home: coloured by how close the level is to its target.
+            // Same row as My Readiness in details on Home: name and level on one line, the bar under it, why it is a focus below.
             const dv = l.baseline != null ? l.now - l.baseline : 0;
             return h('div', { class: 'focus-why lvl-row focus' }, h('div', { class: 'lvl-top' }, h('b', { class: 'lvl-name' }, l.short || l.label), h('span', { class: 'lvl-nums' }, h('b', null, `${l.now}%`), dv ? h('span', { class: dv > 0 ? 'up' : 'down' }, `${dv > 0 ? '+' : ''}${dv}`) : null)),
               h('div', { class: `lvl-track b-${l.band?.key || 'none'}`, role: 'img', 'aria-label': `${l.label}: ${l.now}% now, started at ${l.baseline}%, target ${l.target}%` },
@@ -211,7 +211,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   // The reason this course is in the plan. Step-by-step instructions (practise, decide, explain, prove it) already sit in their step cards.
   const HOWTO = new Set(['practice', 'scenario', 'explain']);
   const why = mine.find((i) => i.why && i.kind === 'lesson')?.why || mine.find((i) => i.why && !HOWTO.has(i.kind) && !/^Your first attempt/.test(i.why))?.why;
-  // When the course sits in the Quarter's Program: the month colour of Home and My courses.
+  // When the course sits in the Learning program: the month colour of Home and My courses.
   const firstWk = mine.filter((i) => i.week).sort((x, y) => x.week - y.week)[0];
   const reviewKey = m.reviewKey || null;
   const itemOf = (kind) => mineOf().find((i) => i.kind === kind);

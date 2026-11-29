@@ -1,4 +1,4 @@
-// Trainee Home: My Quarter's Program (the programme, week by week, course by course), My Readiness (from the starting
+// Trainee Home: My Learning program (the programme, week by week, course by course), My Readiness (from the starting
 // steps), Your readiness (from the starting point, test by test) and Your level (scenario by scenario).
 import { h, icon, svg, fmtDate } from './ui.js';
 import { small } from './charts.js';
@@ -138,7 +138,7 @@ export function weeksCard({ items, week, weeks = 12, phases, levels = [], module
 // ------------------------------------------------------------------ Your readiness
 /** Readiness across the quarter: a time chart from the starting point (Self Assessment and knowledge test) to today,
  *  the curve passing through each result on its date (only the start and today are marked), the target, and the path from today to the target by the end of the quarter. */
-export function readinessCard({ progression = [], start, now, target = null, startedOn = null, weeks = 12, compact = false, cls = '' }) {
+export function readinessCard({ progression = [], start, now, target = null, startedOn = null, weeks = 12, compact = false, cls = '', linked = 0 }) {
   const pts = progression.length ? progression : [{ v: start, what: 'Starting point', changes: [] }];
   const diff = now - start;
   const goal = target != null && target > 0 ? target : null;
@@ -149,6 +149,8 @@ export function readinessCard({ progression = [], start, now, target = null, sta
     h('div', { class: 'rd-figs' },
       h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${start}%`), h('small', null, compact ? 'Self Assessment and test' : 'Self Assessment and knowledge test')),
       h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${now}%`), h('small', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, diff ? `${diff > 0 ? '+' : ''}${diff} points` : 'No change yet'))),
+    // Next to My Readiness in details, a note under the figure points to it: the modules it is the average of.
+    linked ? h('p', { class: 'rd-link', 'aria-hidden': 'true' }, `the average of my ${linked} modules, in details`) : null,
     // No chart: the target and the changes that moved the figure, in words.
     goal != null ? h('p', { class: 'rd-goal' }, reached ? `You have reached your target of ${goal}%.` : `Your target is ${goal}%, ${goal - now} point${goal - now > 1 ? 's' : ''} to go.`) : null,
     recent.length ? h('h3', { class: 'rd-lh' }, 'What moved it lately') : null,
@@ -162,11 +164,14 @@ export function readinessCard({ progression = [], start, now, target = null, sta
 
 // ------------------------------------------------------------------ Your level, scenario by scenario
 const LVL_NAME = { external: 'External Meeting Platform' };
-export function levelsCard(levels) {
+export function levelsCard(levels, now = null) {
   const rows = [...levels].sort((a, b) => Number(b.focus) - Number(a.focus) || (a.now - a.target) - (b.now - b.target));
   return h('section', { class: 'card levels-card' },
     h('div', { class: 'lvl-head' },
-      h('div', null, h('h2', null, "My Knowledge's breakdown"), h('p', { class: 'sub' }, 'Each module: where you started, where you are now and your target. Focus modules come first.')),
+      h('div', null, h('h2', null, "My Readiness in details"),
+h('p', { class: 'sub' }, 'Each module: where you started, where you are now and your target. Focus modules come first.'),
+        // The link back to the Now figure: the same tan figure, then what it is made of; a tan rail runs from it along every module.
+        now != null ? h('div', { class: 'lv-sum' }, h('span', { class: 'lvs-now' }, `${now}%`), h('span', null, `Now, the average of these ${levels.length} modules`)) : null),
       h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
     // No colour legend: the bar's colour follows how close the module is to its target (lime reached, blue close, tan on the way, rose far).
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
@@ -183,7 +188,7 @@ export function levelsCard(levels) {
     })));
 }
 
-// ------------------------------------------------------------------ Months (Home: My Quarter's Program; My courses)
+// ------------------------------------------------------------------ Months (Home: My Learning program; My courses)
 // Three months of four weeks, each with a light colour of its own (sky, sand, mint) so a trainee sees where they are.
 const monthOfWeek = (phases, w) => phases.find((p) => w >= p.weeks[0] && w <= p.weeks[1]) || phases.at(-1);
 const SHORT_MOD = { foundations: 'Foundations', glossary: 'Glossary', network: 'IT and networks', marketplace: 'Marketplace', ringcentral: 'RingCentral' };
@@ -205,7 +210,7 @@ export function monthRecap(its, { levels = [], modules = [] } = {}) {
 }
 
 /** Home: three month cards. Each opens My courses on that month. */
-export function monthsCard({ items, week, phases, levels = [], modules = [], title = "My Quarter's Program", pace = null, onOpen = null, completion = false, ring = true }) {
+export function monthsCard({ items, week, phases, levels = [], modules = [], title = "My Learning program", pace = null, onOpen = null, completion = false, ring = true }) {
   const cur = monthOfWeek(phases, week);
   const all = items.filter(mine), allDone = all.filter((i) => i.done).length, allPct = all.length ? Math.round((allDone / all.length) * 100) : 0;
   // Home: the program's completion sits in the same card as the three months it sums up.
@@ -217,7 +222,7 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
     pace ? h('span', { class: `chip ${pace[0]}` }, pace[1]) : null) : null;
   return h('section', { class: `card roadmap-card months ${completion && ring ? 'with-done' : ''}` },
     h('div', { class: 'wk-head' },
-      h('div', null, h('h2', null, title), h('p', { class: 'sub' }, completion ? 'Click a month to open it in My Courses, week by week.' : `Week ${week} of 12, ${cur.name}. ${allDone} of ${all.length} steps done.`)),
+      h('div', null, h('h2', null, title), h('p', { class: 'sub' }, completion ? 'Your tailored program, designed by your KUDO Trainer based on your initial assessment. Click a month to open it in My Courses, week by week.' : `Week ${week} of 12, ${cur.name}. ${allDone} of ${all.length} steps done.`)),
       pace && !completion ? h('span', { class: `chip ${pace[0]}` }, pace[1]) : null),
     h('div', { class: completion && ring ? 'mo-wrap' : '' }, done, h('div', { class: 'mo-grid' }, phases.map((p) => {
       const its = items.filter((i) => i.week >= p.weeks[0] && i.week <= p.weeks[1]), mi = its.filter(mine), d = mi.filter((i) => i.done).length;
@@ -239,8 +244,8 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
 export function readinessLevelsCard({ progression, start, now, levels, startedOn, weeks }) {
   const tg = levels?.length ? Math.round(levels.reduce((a, l) => a + (l.target || 0), 0) / levels.length) : null;
   return h('section', { class: 'card rl-card' }, h('div', { class: 'rl-grid' },
-    readinessCard({ progression, start, now, target: tg, startedOn, weeks }),
-    levelsCard(levels)));
+    readinessCard({ progression, start, now, target: tg, startedOn, weeks, linked: levels?.length || 0 }),
+    levelsCard(levels, now)));
 }
 
 /** A course is started once one of its steps is done: its button then reads Continue the course, in the amber "in progress" colour. */
@@ -323,5 +328,5 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   };
   draw();
   if (focus) setTimeout(() => { const row = body.querySelector(`[data-mod="${CSS.escape(focus)}"]`); if (!row) return; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('ct-flash'); setTimeout(() => row.classList.remove('ct-flash'), 3400); }, 350);
-  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, "My Quarter's Program, month by month"), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
+  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, "My Learning program, month by month"), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
 }
