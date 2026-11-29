@@ -198,8 +198,9 @@ function academyResults(startingPoint = null) {
           h('div', null, h('b', null, `${doneMods.length}`, h('small', null, ` of ${inPlanN}`)), h('span', null, 'courses taken')),
           h('div', null, h('b', null, scored.length ? `${passedN}` : '–', scored.length ? h('small', null, ` of ${scored.length}`) : null), h('span', null, 'passed')))));
     const table = h('section', { class: 'card ct-card' },
-      h('div', null, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'The ring is your course test (Prove it), where your first attempt counts. Underneath, every step with its score.')),
+      // The average comes first, then the section it summarises: its title sits right above the course tiles.
       summary,
+      h('div', { class: 'ct-title' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'The ring is your course test (Prove it), where your first attempt counts. Underneath, every step with its score.')),
       doneMods.length ? [legendRow, groups.map((g) => h('div', { class: `ct-group m${g.n}` }, h('div', { class: 'ct-gh' }, h('h3', null, g.name), h('span', { class: 'muted small' }, g.sub)), h('div', { class: 'ctiles' }, g.ms.map(tile))))]
         : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'No course completed yet.'), ' Each course shows here with its results once all its steps are done.'), h('a', { class: 'btn primary sm', href: `#${meOf()}training` }, 'Go to My Courses')),
       startingPoint);
