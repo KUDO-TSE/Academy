@@ -136,49 +136,63 @@ export function weeksCard({ items, week, weeks = 12, phases, levels = [], module
 }
 
 // ------------------------------------------------------------------ Your readiness
-/** From the starting point (Self Assessment and knowledge test) to now, one step each time a result moves a level. */
-export function readinessCard({ progression = [], start, now, compact = false, cls = '' }) {
+/** Readiness across the quarter: a time chart from the starting point (Self Assessment and knowledge test) to today,
+ *  one point per result on its date, the target, and the path from today to the target by the end of the quarter. */
+export function readinessCard({ progression = [], start, now, target = null, startedOn = null, weeks = 12, compact = false, cls = '' }) {
   const pts = progression.length ? progression : [{ v: start, what: 'Starting point', changes: [] }];
   const diff = now - start;
-  // A step line (the level holds until the next result moves it) over a soft gradient, the starting point as a dashed
-  // line, the latest level in a bubble, and the dates under the chart.
-  const W = 320, H = compact ? 170 : 200, P = { l: 8, r: 40, t: 26, b: 24 };
-  const vals = pts.map((p) => p.v);
-  const lo = Math.max(0, Math.floor((Math.min(...vals, start) - 8) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...vals, start) + 6) / 10) * 10);
-  const x = (k) => P.l + (pts.length > 1 ? (k / (pts.length - 1)) * (W - P.l - P.r) : (W - P.l - P.r) / 2);
-  const y = (v) => P.t + (1 - (v - lo) / Math.max(1, hi - lo)) * (H - P.t - P.b);
-  const rr = 4; // rounded corners on the steps
-  let d = `M${P.l},${y(pts[0].v)}`;
-  pts.forEach((p, k) => {
-    if (!k) return; const x1 = x(k), y0 = y(pts[k - 1].v), y1 = y(p.v), dir = Math.sign(y1 - y0), r = Math.min(rr, Math.abs(y1 - y0) / 2);
-    if (!dir || !r) { d += ` L${x1},${y1}`; return; }
-    d += ` L${x1 - r},${y0} Q${x1},${y0} ${x1},${y0 + dir * r} L${x1},${y1 - dir * r} Q${x1},${y1} ${x1 + r},${y1}`;
-  });
-  const xEnd = W - P.r, yEnd = y(pts.at(-1).v);
-  d += ` L${xEnd},${yEnd}`;
-  const grid = []; for (let v = lo; v <= hi; v += 10) grid.push(v);
-  const label = (p) => (p.moduleTitle ? `${p.what}: ${p.moduleTitle}` : p.what);
-  const day = (dt) => (dt ? new Date(dt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '');
+  const DAY = 864e5, t0 = new Date(startedOn || pts[0].at || Date.now()).setHours(0, 0, 0, 0), t1 = t0 + weeks * 7 * DAY;
+  const today = Math.min(t1, Math.max(t0, Date.now()));
+  const W = 300, H = compact ? 180 : 210, P = { l: 8, r: 34, t: 30, b: 24 };
+  const goal = target != null && target > 0 ? target : null;
+  const vals = [...pts.map((p) => p.v), start, now, goal ?? now];
+  const lo = Math.max(0, Math.floor((Math.min(...vals) - 10) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...vals) + 6) / 10) * 10);
+  const X = (t) => P.l + ((t - t0) / Math.max(DAY, t1 - t0)) * (W - P.l - P.r);
+  const Y = (v) => P.t + (1 - (v - lo) / Math.max(1, hi - lo)) * (H - P.t - P.b);
+  const xR = W - P.r, yB = H - P.b, xNow = X(today), yNow = Y(now);
+  // The points on the curve: the start, each result on its date (never before the start, never after today), today.
+  const at = (p, k) => (k === 0 ? t0 : Math.min(today, Math.max(t0, new Date(p.at || t0).getTime())));
+  const xy = pts.map((p, k) => [X(at(p, k)), Y(p.v)]);
+  xy.push([xNow, yNow]);
+  for (let k = 1; k < xy.length; k++) xy[k][0] = Math.max(xy[k][0], xy[k - 1][0] + 1.2); // same day: side by side
+  const curve = monotone(xy);
   const gid = `rdg${Math.random().toString(36).slice(2, 8)}`;
-  const chart = svg(`<svg class="rd-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Readiness from ${start}% at the start to ${now}% now, over ${pts.length - 1} result${pts.length === 2 ? '' : 's'}">
-    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#48A1D8" stop-opacity=".32"/><stop offset="1" stop-color="#48A1D8" stop-opacity="0"/></linearGradient></defs>
-    ${grid.map((v) => `<line x1="${P.l}" x2="${xEnd}" y1="${y(v)}" y2="${y(v)}" class="rd-grid"/><text x="${xEnd + 8}" y="${y(v) + 4}" class="rd-ax">${v}%</text>`).join('')}
-    <path d="${d} L${xEnd},${H - P.b} L${P.l},${H - P.b} Z" fill="url(#${gid})"/>
-    <line x1="${P.l}" x2="${xEnd}" y1="${y(start)}" y2="${y(start)}" class="rd-start"/>
-    <path d="${d}" class="rd-line"/>
-    ${pts.slice(1, -1).map((p, k) => `<circle cx="${x(k + 1)}" cy="${y(p.v)}" r="3.2" class="rd-pt"><title>${esc(`${label(p)}${p.at ? `, ${fmtDate(p.at)}` : ''}: ${p.v}%`)}</title></circle>`).join('')}
-    <circle cx="${x(0)}" cy="${y(pts[0].v)}" r="4" class="rd-pt first"><title>Starting point: ${pts[0].v}%</title></circle>
-    <circle cx="${xEnd}" cy="${yEnd}" r="11" class="rd-halo"/><circle cx="${xEnd}" cy="${yEnd}" r="5.5" class="rd-pt last"><title>Now: ${now}%</title></circle>
-    <g class="rd-bubble" transform="translate(${xEnd - 30},${Math.max(14, yEnd - 16)})"><rect x="-22" y="-12" width="44" height="22" rx="11"/><text x="0" y="4" text-anchor="middle">${now}%</text></g>
-    <text x="${P.l}" y="${H - 6}" class="rd-ax">${pts[0].at ? `Start, ${day(pts[0].at)}` : 'Start'}</text><text x="${xEnd}" y="${H - 6}" class="rd-ax" text-anchor="end">Today</text>
+  // Months along the bottom; percentages on the right.
+  const months = []; for (let d = new Date(t0), m = new Date(d.getFullYear(), d.getMonth() + 1, 1); m.getTime() < t1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) months.push(m.getTime());
+  const grid = []; for (let v = lo; v <= hi; v += 10) grid.push(v);
+  const mon = (t) => new Date(t).toLocaleDateString('en-GB', { month: 'short' });
+  const label = (p) => (p.moduleTitle ? `${p.what}: ${p.moduleTitle}` : p.what);
+  const reached = goal != null && now >= goal;
+  const bubbleX = Math.min(xR - 24, Math.max(P.l + 24, xNow)), bubbleY = yNow - 22 < P.t - 10 ? yNow + 22 : yNow - 22;
+  const chart = svg(`<svg class="rd-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Readiness over the quarter: ${start}% at the start, ${now}% today${goal != null ? `, target ${goal}%` : ''}, ${pts.length - 1} result${pts.length === 2 ? '' : 's'} so far">
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#48A1D8" stop-opacity=".35"/><stop offset="1" stop-color="#48A1D8" stop-opacity=".02"/></linearGradient></defs>
+    ${grid.map((v) => `<line x1="${P.l}" x2="${xR}" y1="${Y(v)}" y2="${Y(v)}" class="rd-grid"/><text x="${xR + 7}" y="${Y(v) + 4}" class="rd-ax">${v}%</text>`).join('')}
+    <rect x="${xNow}" y="${P.t - 8}" width="${Math.max(0, xR - xNow)}" height="${yB - P.t + 8}" class="rd-future"/>
+    ${months.map((m) => `<line x1="${X(m)}" x2="${X(m)}" y1="${yB}" y2="${yB + 4}" class="rd-tick"/><text x="${X(m) + 3}" y="${H - 8}" class="rd-ax">${mon(m)}</text>`).join('')}
+    ${!months.length || X(months[0]) - P.l > 28 ? `<text x="${P.l}" y="${H - 8}" class="rd-ax">${mon(t0)}</text>` : ''}
+    <line x1="${P.l}" x2="${xR}" y1="${yB}" y2="${yB}" class="rd-base"/>
+    ${goal != null ? `<line x1="${P.l}" x2="${xR}" y1="${Y(goal)}" y2="${Y(goal)}" class="rd-target"/><text x="${P.l + 2}" y="${Y(goal) - 5}" class="rd-tlabel">Target ${goal}%</text>` : ''}
+    <path d="${curve} L${xNow},${yB} L${xy[0][0]},${yB} Z" fill="url(#${gid})"/>
+    ${goal != null && !reached && xNow < xR - 4 ? `<path d="M${xNow},${yNow} C${xNow + (xR - xNow) * 0.5},${yNow} ${xNow + (xR - xNow) * 0.5},${Y(goal)} ${xR},${Y(goal)}" class="rd-path"/><circle cx="${xR}" cy="${Y(goal)}" r="4" class="rd-goal"><title>Target: ${goal}% by the end of the quarter</title></circle>` : ''}
+    <line x1="${xNow}" x2="${xNow}" y1="${P.t - 8}" y2="${yB}" class="rd-today"/>
+    <path d="${curve}" class="rd-line"/>
+    <circle cx="${xy[0][0]}" cy="${xy[0][1]}" r="4" class="rd-pt first"><title>Starting point: ${pts[0].v}%</title></circle>
+    ${pts.slice(1).map((p, k) => `<circle cx="${xy[k + 1][0]}" cy="${xy[k + 1][1]}" r="3.4" class="rd-pt"><title>${esc(`${label(p)}${p.at ? `, ${fmtDate(p.at)}` : ''}: ${p.v}%`)}</title></circle>`).join('')}
+    <circle cx="${xNow}" cy="${yNow}" r="11" class="rd-halo"/><circle cx="${xNow}" cy="${yNow}" r="5.5" class="rd-pt last"><title>Today: ${now}%</title></circle>
+    <g class="rd-bubble" transform="translate(${bubbleX},${bubbleY})"><rect x="-22" y="-12" width="44" height="22" rx="11"/><text x="0" y="4" text-anchor="middle">${now}%</text></g>
+    <text x="${Math.min(xR - 2, xNow + 4)}" y="${P.t - 12}" class="rd-ax rd-todayl" text-anchor="${xNow > xR - 40 ? 'end' : 'start'}">Today</text>
   </svg>`);
+  const legend = h('div', { class: 'rd-legend', 'aria-hidden': 'true' },
+    h('span', null, h('i', { class: 'l-line' }), 'My readiness'),
+    goal != null ? h('span', null, h('i', { class: 'l-target' }), 'Target') : null,
+    goal != null && !reached ? h('span', null, h('i', { class: 'l-path' }), 'Path to target') : null);
   const recent = pts.slice(1).reverse().slice(0, compact ? 1 : 3);
   return h('section', { class: `card readiness-card ${compact ? 'compact' : ''} ${cls}` },
-    h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, 'The average of your scenario levels. It moves each time a test result changes one.'))),
+    h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, 'The average of your scenario levels over the quarter. It moves each time a test result changes one.'))),
     h('div', { class: 'rd-figs' },
       h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${start}%`), h('small', null, compact ? 'Self Assessment and test' : 'Self Assessment and knowledge test')),
       h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${now}%`), h('small', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, diff ? `${diff > 0 ? '+' : ''}${diff} points` : 'No change yet'))),
-    chart,
+    chart, legend,
     recent.length ? h('ul', { class: 'rd-list' }, recent.map((p) => {
       const prev = pts[pts.indexOf(p) - 1]?.v ?? start, dv = p.v - prev;
       return h('li', null,
@@ -187,6 +201,17 @@ export function readinessCard({ progression = [], start, now, compact = false, c
     })) : h('p', { class: compact ? 'rd-empty' : 'empty-note' }, 'It starts moving upon your first course\'s completion.'));
 }
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** A smooth SVG path through the points that never overshoots them (monotone cubic, Fritsch-Carlson). */
+function monotone(p) {
+  const n = p.length; if (n < 2) return `M${p[0][0]},${p[0][1]}`;
+  const dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = p[i + 1][0] - p[i][0]; m[i] = (p[i + 1][1] - p[i][1]) / dx[i]; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : (3 * (dx[i - 1] + dx[i])) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
+  let d = `M${p[0][0]},${p[0][1]}`;
+  for (let i = 0; i < n - 1; i++) { const h3 = dx[i] / 3; d += ` C${p[i][0] + h3},${p[i][1] + t[i] * h3} ${p[i + 1][0] - h3},${p[i + 1][1] - t[i + 1] * h3} ${p[i + 1][0]},${p[i + 1][1]}`; }
+  return d;
+}
 
 // ------------------------------------------------------------------ Your level, scenario by scenario
 const DEPTH = { setup: 'Set up', handover: 'Hand over' };
@@ -263,9 +288,10 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
 }
 
 /** Home: My Readiness and the scenario levels it averages, in one card. */
-export function readinessLevelsCard({ progression, start, now, levels }) {
+export function readinessLevelsCard({ progression, start, now, levels, startedOn, weeks }) {
+  const tg = levels?.length ? Math.round(levels.reduce((a, l) => a + (l.target || 0), 0) / levels.length) : null;
   return h('section', { class: 'card rl-card' }, h('div', { class: 'rl-grid' },
-    readinessCard({ progression, start, now }),
+    readinessCard({ progression, start, now, target: tg, startedOn, weeks }),
     levelsCard(levels)));
 }
 
