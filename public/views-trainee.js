@@ -238,14 +238,11 @@ function progressLive() {
   const box = h('div', { class: 'stack lp-live' }, loading('your progress'));
   loadLive().then((d) => {
     const sc = d.scenarios, tested = sc.filter((s) => s.tests);
-    const up = [...tested].sort((a, b) => b.delta - a.delta)[0], down = [...tested].sort((a, b) => a.delta - b.delta)[0];
-    const counted = d.feed.length;
+    const up = [...tested].sort((a, b) => b.delta - a.delta)[0];
     const dOverall = d.overall.now - d.overall.start;
-    const head = h('div', { class: 'jm-head' },
+    const head = h('div', { class: 'jm-head two' },
       fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% at your initial assessment, ${signed(dOverall)} points`, dOverall > 0 ? 'good' : dOverall < 0 ? 'late' : ''),
-      fact('Tests that moved a level', String(counted), counted ? `Across ${tested.length} module${tested.length > 1 ? 's' : ''}` : 'Take your first course to start'),
-      fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good' : ''),
-      fact('To watch', down && down.delta < 0 ? `${down.short} ${signed(down.delta)}` : 'Nothing went down', down && down.delta < 0 ? `${down.start}% → ${down.now}%: go back to the lesson, then practise` : 'No module is below your initial assessment', down && down.delta < 0 ? 'late' : ''));
+      fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good' : ''));
     const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
     // One Module over time: the initial assessment, then each test that moved it
     const pick = h('select', { style: 'width:auto', 'aria-label': 'Module' }, [...sc].sort((a, b) => b.tests - a.tests).map((s) => h('option', { value: s.key }, `${s.short}${s.tests ? ` (${s.tests} test${s.tests > 1 ? 's' : ''})` : ''}`)));
