@@ -137,7 +137,7 @@ export function weeksCard({ items, week, weeks = 12, phases, levels = [], module
 
 // ------------------------------------------------------------------ Your readiness
 /** Readiness across the quarter: a time chart from the starting point (Self Assessment and knowledge test) to today,
- *  one point per result on its date, the target, and the path from today to the target by the end of the quarter. */
+ *  the curve passing through each result on its date (only the start and today are marked), the target, and the path from today to the target by the end of the quarter. */
 export function readinessCard({ progression = [], start, now, target = null, startedOn = null, weeks = 12, compact = false, cls = '' }) {
   const pts = progression.length ? progression : [{ v: start, what: 'Starting point', changes: [] }];
   const diff = now - start;
@@ -155,13 +155,15 @@ export function readinessCard({ progression = [], start, now, target = null, sta
   const xy = pts.map((p, k) => [X(at(p, k)), Y(p.v)]);
   xy.push([xNow, yNow]);
   for (let k = 1; k < xy.length; k++) xy[k][0] = Math.max(xy[k][0], xy[k - 1][0] + 1.2); // same day: side by side
-  const curve = monotone(xy);
+  // Results close together (a few pixels apart) merge into the latest one, so the curve stays smooth.
+  const smooth = xy.reduce((acc, q, k) => { if (k && k < xy.length - 1 && q[0] - acc.at(-1)[0] < 9 && acc.length > 1) acc[acc.length - 1] = q; else acc.push(q); return acc; }, []);
+  if (smooth.length > 2 && smooth.at(-1)[0] - smooth.at(-2)[0] < 9) smooth.splice(-2, 1);
+  const curve = monotone(smooth);
   const gid = `rdg${Math.random().toString(36).slice(2, 8)}`;
   // Months along the bottom; percentages on the right.
   const months = []; for (let d = new Date(t0), m = new Date(d.getFullYear(), d.getMonth() + 1, 1); m.getTime() < t1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) months.push(m.getTime());
   const grid = []; for (let v = lo; v <= hi; v += 10) grid.push(v);
   const mon = (t) => new Date(t).toLocaleDateString('en-GB', { month: 'short' });
-  const label = (p) => (p.moduleTitle ? `${p.what}: ${p.moduleTitle}` : p.what);
   const reached = goal != null && now >= goal;
   const bubbleX = Math.min(xR - 24, Math.max(P.l + 24, xNow)), bubbleY = yNow - 22 < P.t - 10 ? yNow + 22 : yNow - 22;
   const chart = svg(`<svg class="rd-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Readiness over the quarter: ${start}% at the start, ${now}% today${goal != null ? `, target ${goal}%` : ''}, ${pts.length - 1} result${pts.length === 2 ? '' : 's'} so far">
@@ -177,7 +179,6 @@ export function readinessCard({ progression = [], start, now, target = null, sta
     <line x1="${xNow}" x2="${xNow}" y1="${P.t - 8}" y2="${yB}" class="rd-today"/>
     <path d="${curve}" class="rd-line"/>
     <circle cx="${xy[0][0]}" cy="${xy[0][1]}" r="4" class="rd-pt first"><title>Starting point: ${pts[0].v}%</title></circle>
-    ${pts.slice(1).map((p, k) => `<circle cx="${xy[k + 1][0]}" cy="${xy[k + 1][1]}" r="3.4" class="rd-pt"><title>${esc(`${label(p)}${p.at ? `, ${fmtDate(p.at)}` : ''}: ${p.v}%`)}</title></circle>`).join('')}
     <circle cx="${xNow}" cy="${yNow}" r="11" class="rd-halo"/><circle cx="${xNow}" cy="${yNow}" r="5.5" class="rd-pt last"><title>Today: ${now}%</title></circle>
     <g class="rd-bubble" transform="translate(${bubbleX},${bubbleY})"><rect x="-22" y="-12" width="44" height="22" rx="11"/><text x="0" y="4" text-anchor="middle">${now}%</text></g>
     <text x="${Math.min(xR - 2, xNow + 4)}" y="${P.t - 12}" class="rd-ax rd-todayl" text-anchor="${xNow > xR - 40 ? 'end' : 'start'}">Today</text>
@@ -200,7 +201,6 @@ export function readinessCard({ progression = [], start, now, target = null, sta
         h('span', { class: `rd-d ${dv > 0 ? 'up' : dv < 0 ? 'down' : ''}` }, dv ? `${dv > 0 ? '+' : ''}${dv}` : '±0'));
     })) : h('p', { class: compact ? 'rd-empty' : 'empty-note' }, 'It starts moving upon your first course\'s completion.'));
 }
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** A smooth SVG path through the points that never overshoots them (monotone cubic, Fritsch-Carlson). */
 function monotone(p) {
   const n = p.length; if (n < 2) return `M${p[0][0]},${p[0][1]}`;
