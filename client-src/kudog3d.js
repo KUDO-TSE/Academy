@@ -1,7 +1,7 @@
 /* global document, window, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 // KUDOG in 3D: a real, rigged dog model (Quaternius "Ultimate Animated Animals", CC0, public/kudog/LICENSE-model.txt)
-// recoloured as KUDOG (tan and cream coat, soft floppy ears), wearing his lime headset with a microphone and his lime
-// leather collar with KUDOG engraved on a gold name plate, attached to his head and neck bones so they follow every move.
+// recoloured as KUDOG (tan and cream coat, soft floppy ears), wearing his lime headset with a microphone and a thin navy
+// cord with a gold bone-shaped tag engraved KUDOG, attached to his head and neck bones so they follow every move.
 // Bundled with esbuild into public/kudog3d.bundle.js (npm run build:kudog); the model is public/kudog/kudog.glb.
 //
 // Face: a cartoon face in the spirit of animated films (big glossy eyes that follow the pointer, eyelids, eyebrows, a
@@ -14,7 +14,7 @@
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, SphereGeometry, CapsuleGeometry, TorusGeometry, CylinderGeometry,
   CircleGeometry, TubeGeometry, CatmullRomCurve3, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, AmbientLight, AnimationMixer, LoopOnce, LoopRepeat,
-  CanvasTexture, SRGBColorSpace, Matrix4, DoubleSide, RepeatWrapping, BufferGeometry, Float32BufferAttribute, BoxGeometry, PlaneGeometry, Raycaster, Vector2, Vector3, Quaternion, Sprite, SpriteMaterial, ACESFilmicToneMapping,
+  CanvasTexture, SRGBColorSpace, Matrix4, DoubleSide, BufferGeometry, Float32BufferAttribute, BoxGeometry, PlaneGeometry, Raycaster, Vector2, Vector3, Quaternion, Sprite, SpriteMaterial, ACESFilmicToneMapping,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -39,22 +39,10 @@ function loadModel() {
 }
 
 function canvasTex(w, hgt, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt; draw(cv.getContext('2d')); const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; return t; }
-// Leather for the collar: dark brown, a little grain, double cream stitching along both edges.
-const leatherTexture = () => { const t = canvasTex(1024, 128, (x) => {
-  x.fillStyle = '#4a2a1b'; x.fillRect(0, 0, 1024, 128);
-  for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,220,190'},${Math.random() * 0.07})`; x.fillRect(Math.random() * 1024, Math.random() * 128, 2 + Math.random() * 3, 1 + Math.random() * 2); }
-  const edge = x.createLinearGradient(0, 0, 0, 128); edge.addColorStop(0, 'rgba(0,0,0,.35)'); edge.addColorStop(0.12, 'rgba(0,0,0,0)'); edge.addColorStop(0.88, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(0,0,0,.35)');
-  x.fillStyle = edge; x.fillRect(0, 0, 1024, 128);
-  x.strokeStyle = '#e8d3b0'; x.lineWidth = 3; x.setLineDash([16, 9]);
-  for (const y of [15, 25, 103, 113]) { x.beginPath(); x.moveTo(0, y); x.lineTo(1024, y); x.stroke(); }
-}); t.wrapS = RepeatWrapping; t.anisotropy = 4; return t; };
-// The gold name plate, with KUDOG engraved between its two rivets.
-const plateTexture = () => canvasTex(512, 160, (x) => {
-  const g = x.createLinearGradient(0, 0, 0, 160); g.addColorStop(0, '#fbe7a6'); g.addColorStop(0.45, '#e6bf5c'); g.addColorStop(1, '#b8892c');
-  x.fillStyle = g; x.beginPath(); x.roundRect(0, 0, 512, 160, 70); x.fill();
-  x.strokeStyle = 'rgba(120,80,15,.55)'; x.lineWidth = 6; x.beginPath(); x.roundRect(6, 6, 500, 148, 66); x.stroke();
-  x.font = 'bold 80px Georgia, "Times New Roman", serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = 'rgba(255,245,210,.7)'; x.fillText('KUDOG', 256, 86); // engraved: light edge below, dark letters
+// The engraving on the bone tag: KUDOG in dark gold, with a light edge underneath.
+const boneTexture = () => canvasTex(512, 160, (x) => {
+  x.font = 'bold 104px Georgia, "Times New Roman", serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = 'rgba(255,240,200,.75)'; x.fillText('KUDOG', 256, 88);
   x.fillStyle = '#4a2f0a'; x.fillText('KUDOG', 256, 82);
 });
 const wordTexture = (word) => canvasTex(256, 128, (x) => {
@@ -306,7 +294,7 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     const radius = fill.map((r, k) => { if (r > 0) return r; let a = 1, b = 1; while (!fill[(k - a + N) % N]) a++; while (!fill[(k + b) % N]) b++; return (fill[(k - a + N) % N] * b + fill[(k + b) % N] * a) / (a + b); });
     // Smooth the outline, never pulling it inside the coat, and add a small gap so fur never pokes through.
     const R = radius.map((r, k) => Math.max(r, (radius[(k - 2 + N) % N] + radius[(k - 1 + N) % N] + r + radius[(k + 1) % N] + radius[(k + 2) % N]) / 5) + 0.03);
-    const H = 0.17, T = 0.03, dirAt = (k) => { const a = (k / N) * Math.PI * 2; return side.clone().multiplyScalar(Math.cos(a)).addScaledVector(fwd, Math.sin(a)); };
+    const H = 0.034, T = 0.014, dirAt = (k) => { const a = (k / N) * Math.PI * 2; return side.clone().multiplyScalar(Math.cos(a)).addScaledVector(fwd, Math.sin(a)); };
     const pos = [], uv = [], idx = [];
     // Four rings of vertices: outer bottom/top, inner top/bottom; quads between them make a solid strap.
     const layer = [[0, -1, 0], [0, 1, 1], [-1, 1, 0], [-1, -1, 1]];
@@ -315,25 +303,17 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     for (let k = 0; k < N; k++) for (let j = 0; j < 4; j++) { const a = k * 4 + j, b = k * 4 + (j + 1) % 4, c = a + 4, e = b + 4; idx.push(a, c, b, b, c, e); }
     const strapGeo = new BufferGeometry(); strapGeo.setAttribute('position', new Float32BufferAttribute(pos, 3)); strapGeo.setAttribute('uv', new Float32BufferAttribute(uv, 2)); strapGeo.setIndex(idx); strapGeo.computeVertexNormals();
     const collar = new Group();
-    collar.add(new Mesh(strapGeo, new MeshStandardMaterial({ map: leatherTexture(), roughness: 0.75, side: DoubleSide })));
-    // Name plates: one on each side of his neck (the part of the collar you see, whichever way he faces), flat on the
-    // strap, facing out.
-    const plateTex = plateTexture();
-    for (const e of [-1, 1]) {
-      const k = Math.round(N / 4 + e * N * 0.2), pd = dirAt(k), plate = new Group();
-      plate.position.copy(C).addScaledVector(pd, R[k] + T + 0.012);
-      plate.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(axis, pd).normalize(), axis, pd));
-      plate.add(new Mesh(new BoxGeometry(0.42, 0.13, 0.016), goldDark));
-      const face = new Mesh(new PlaneGeometry(0.42, 0.13), new MeshStandardMaterial({ map: plateTex, metalness: 0.5, roughness: 0.35, transparent: true })); face.position.z = 0.0085; plate.add(face);
-      for (const f of [-1, 1]) { const rivet = new Mesh(new SphereGeometry(0.026, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), gold); rivet.rotation.x = Math.PI / 2; rivet.position.set(f * 0.168, 0, 0.009); plate.add(rivet); }
-      collar.add(plate);
-    }
-    // D-ring at the throat, sticking out from the strap like on a real collar.
-    const ringK = Math.round(N / 4), rd = dirAt(ringK), dRing = new Group();
-    dRing.position.copy(C).addScaledVector(rd, R[ringK] + T + 0.045).addScaledVector(axis, -0.02);
-    dRing.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(rd, axis, new Vector3().crossVectors(rd, axis).normalize()));
-    const loop = new Mesh(new TorusGeometry(0.05, 0.011, 8, 20), gold); loop.scale.set(1.1, 0.85, 1); dRing.add(loop);
-    collar.add(dRing);
+    // A thin navy cord (the headset's colour) instead of a collar...
+    collar.add(new Mesh(strapGeo, new MeshStandardMaterial({ color: NAVY, roughness: 0.55, side: DoubleSide })));
+    // ...holding a gold bone-shaped tag at his throat, with KUDOG engraved on it.
+    const ringK = Math.round(N / 4), rd = dirAt(ringK), tag = new Group();
+    tag.position.copy(C).addScaledVector(rd, R[ringK] + T + 0.05).addScaledVector(axis, -0.17);
+    tag.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(axis, rd).normalize(), axis, rd));
+    const shaft = new Mesh(new BoxGeometry(0.27, 0.088, 0.032), gold); tag.add(shaft);
+    for (const fx2 of [-1, 1]) for (const fy of [-1, 1]) { const knob = new Mesh(new CylinderGeometry(0.05, 0.05, 0.032, 24), gold); knob.rotation.x = Math.PI / 2; knob.position.set(fx2 * 0.142, fy * 0.04, 0); tag.add(knob); }
+    const name = new Mesh(new PlaneGeometry(0.25, 0.08), new MeshStandardMaterial({ map: boneTexture(), transparent: true, metalness: 0.4, roughness: 0.4 })); name.position.z = 0.0175; tag.add(name);
+    const hook = new Mesh(new TorusGeometry(0.03, 0.009, 8, 16), goldDark); hook.position.set(0, 0.105, 0); tag.add(hook);
+    tag.scale.setScalar(1.45); collar.add(tag);
     put('Neck1', collar);
     // ---- KUDOG's cartoon face, in the spirit of animated films: big glossy eyes with catchlights that follow the
     // trainee, eyelids for blinks, squints and sleep, eyebrows that carry the mood, and a mouth that smiles, opens and

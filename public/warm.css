@@ -638,3 +638,40 @@ body.warm .kq-l2{top:120px} body.warm .kq-l3{top:200px}
   body.warm .kq-l2{top:110px} body.warm .kq-l3{top:186px}
   body.warm .kq-main{font-size:13px}
 }
+
+/* =====================================================================================================
+   Colour roles, made strict:
+   - Tan / cream is the Academy's identity: the months (all the same, no colour per month), the readiness score,
+     the next action, the status bar. It never appears in the level charts.
+   - The level charts (My Knowledge's breakdown, focus areas, Modules over modules, One Module over time) speak only in
+     their own scale: rose far from target -> violet on the way -> blue nearly there -> lime reached, on a neutral grey
+     track, with a dark ink flag for the target.
+   ===================================================================================================== */
+body.warm{
+  --band-developing:#9A86D8; --band-developing-2:#C3B6EC; --hE2AE2C:#9A86D8;
+  --db-track:#ECECEF; --db-flag:#2E2A27; --lvl-track:#ECECEF; --focus-bg:#F3F4F7;
+  /* months: one identity, no colour per month */
+  & .m1,& .m2,& .m3{--mo-bg:#FCFAF7;--mo-bd:#F6DCC0;--mo-ac:var(--coat);--mo-ink:var(--coat-ink);--mo-soft:var(--coat-tint)}
+  & .mo-card:not(.is-now) .mo-bar>i{background:#E9C9A4}
+  & .lg-group .lg-gh::before,& .lg-group.m2 .lg-gh::before,& .lg-group.m3 .lg-gh::before{background:var(--coat)}
+  & .lg-group.m0 .lg-gh::before{background:var(--n-300)}
+  /* readiness: the identity colour */
+  & .rd-fig.now b,& .jm-fact.tone-ready b{color:var(--coat-ink)}
+  & .ps-b{color:var(--coat-ink)}
+  /* level charts: neutral track, no cream, no tan */
+  & :is(.levels-card,.focus-card) .lvl-track{background:var(--lvl-track)}
+  & .lvl-row.focus{background:var(--focus-bg)}
+  & .levels-card .lvl-row:hover{background:var(--focus-bg)}
+  & .lvl-tgt::after,& .zm-flag::after{background:var(--ink)}
+  & .lvl-key i.k-tgt{background:var(--ink)}
+  & .zm-track{background:var(--lvl-track)}
+  & .zm-top{background:#F7F8FA;box-shadow:0 0 0 1px #E6E8EC}
+  & .zm-band.b-developing{background:#EEEAFB;color:#5B47A8}
+}
+body.warm{
+  & .db-row.sel .db-hit{fill:var(--focus-bg)} & .db-row:hover .db-hit{fill:#F7F8FA}
+  & .db-row.sel text:first-of-type{fill:var(--ink)}
+  & .db-row.sel line:first-of-type{stroke:#DADCE2}
+  & .db-row:hover .db-chev,& .db-row.sel .db-chev{stroke:var(--ink)}
+  & .db-hint{background:var(--focus-bg);color:var(--ink-2)} & .db-hint::before{background:var(--ink-2)}
+}
