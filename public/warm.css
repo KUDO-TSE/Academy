@@ -602,9 +602,39 @@ body.warm .kg-cheer.in{animation:kgCheer .32s cubic-bezier(.2,.8,.2,1)}
 /* KUDOG's speech bubbles in his panel: warm paper and ink, not the old navy */
 body.warm .kq{border-color:var(--line-2);color:var(--ink);font-family:var(--round);box-shadow:var(--shadow-2)}
 /* KUDOG's chat always opens large, with text sized for reading */
-body.warm .kg-panel.is-wide{width:min(820px,calc(100vw - 40px));height:min(900px,calc(100vh - 40px))}
+@media (min-width:641px){body.warm .kg-panel.is-wide{width:min(820px,calc(100vw - 40px));height:min(900px,calc(100vh - 40px))}}
+/* Phones: the panel takes the whole screen, and the Close button (now the second header button) stays visible. */
+@media (max-width:640px){body.warm .kg-actions .kg-ibtn:nth-child(2){display:grid}}
 body.warm .kg-bubble{font-size:16px;line-height:1.55}
 body.warm .kg-box textarea{font-size:16px}
 body.warm .kg-sugg button{font-size:14.5px}
 body.warm .kg-welcome p,body.warm .kg-welcome .kg-sub{font-size:16px}
-body.warm .kg-panel.is-wide .kg-stage{width:240px;height:250px;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}
+
+/* KUDOG's stage: a wide band with KUDOG in the middle column. His main line sits above his head, the "woof" bubbles
+   in the free space on his left and right, so no bubble is ever cut off or drawn over him. */
+body.warm .kg-stage,body.warm .kg-panel.is-wide .kg-stage{position:relative;width:min(100%,640px);height:330px;margin:0 auto 4px;border-radius:0;background:none;overflow:visible}
+body.warm .kg-stage::before{content:"";position:absolute;left:50%;top:64px;width:250px;height:250px;margin-left:-125px;border-radius:50%;background:radial-gradient(circle at 50% 55%,#FDE7CF 0%,var(--coat-tint) 55%,rgba(253,240,226,0) 72%)}
+body.warm .kg-stage .kd3,body.warm .kg-stage .kg-2d,body.warm .kg-stage .kg-dog-wait{position:absolute;left:50%;top:62px;width:240px;height:268px;margin-left:-120px;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent);mask-image:linear-gradient(to bottom,#000 80%,transparent)}
+body.warm .kq-layer{inset:0}
+body.warm .kq{font-size:14px;padding:7px 12px;border-radius:14px;border:1.5px solid var(--line-2);background:var(--paper);color:var(--ink);box-shadow:var(--shadow-2)}
+body.warm .kq-main{top:4px;left:0;right:0;margin-inline:auto;width:max-content;max-width:min(340px,92%);text-align:center;font-weight:800}
+body.warm .kq-main::after{left:50%;margin-left:-6px;bottom:-7px;background:var(--paper);border-color:var(--line-2)}
+body.warm .kq-lang{max-width:150px;white-space:normal;background:var(--leaf-tint);border-color:#CFE3A8;font-size:13.5px}
+body.warm .kq-lang b{font-size:11.5px;color:var(--leaf-ink)}
+/* left side: Japanese, French, Italian; right side: German, Spanish */
+body.warm .kq-l0,body.warm .kq-l1,body.warm .kq-l4{left:auto;right:calc(50% + 128px)}
+body.warm .kq-l2,body.warm .kq-l3{right:auto;left:calc(50% + 128px)}
+body.warm .kq-l0{top:96px} body.warm .kq-l1{top:170px} body.warm .kq-l4{top:244px}
+body.warm .kq-l2{top:120px} body.warm .kq-l3{top:200px}
+@media (max-width:560px){
+  body.warm .kg-stage,body.warm .kg-panel.is-wide .kg-stage{height:300px}
+  body.warm .kg-stage::before{width:170px;height:170px;margin-left:-85px;top:80px}
+  body.warm .kg-stage .kd3,body.warm .kg-stage .kg-2d,body.warm .kg-stage .kg-dog-wait{width:150px;height:226px;margin-left:-75px;top:66px}
+  body.warm .kq-l0,body.warm .kq-l1,body.warm .kq-l4{right:calc(50% + 72px)}
+  body.warm .kq-l2,body.warm .kq-l3{left:calc(50% + 72px)}
+  body.warm .kq-lang{max-width:none;white-space:nowrap;font-size:11.5px;padding:4px 8px}
+  body.warm .kq-lang b{font-size:10.5px}
+  body.warm .kq-l0{top:84px} body.warm .kq-l1{top:152px} body.warm .kq-l4{top:220px}
+  body.warm .kq-l2{top:110px} body.warm .kq-l3{top:186px}
+  body.warm .kq-main{font-size:13px}
+}

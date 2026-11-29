@@ -1041,7 +1041,6 @@ td.nowrap{white-space:nowrap;font-variant-numeric:tabular-nums}
 /* Phones: the panel takes the whole screen */
 @media (max-width:640px){
   .kg-panel,.kg-panel.is-wide{right:0;bottom:0;width:100vw;max-width:100vw;height:100dvh;border-radius:0;border:0}
-  .kg-actions .kg-ibtn:nth-child(2){display:none}
   .kg-stage{width:170px;height:180px}
   .kg-sugg{grid-template-columns:1fr}
   .kg-col{max-width:88%}
