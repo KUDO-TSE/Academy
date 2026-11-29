@@ -68,7 +68,7 @@ function brandHero(title, text, { preview = true } = {}) {
         h('div', null, h('span', null, 'This week'), h('b', null, '3 steps', h('em', null, ', about 55 min')), h('span', { class: 'lp-next' }, 'Next: Practise a Teams setup')))),
     h('div', { class: 'lp-card' }, cardArt(card, { size: 132 }))) : null;
   return h('div', { class: 'login-hero' },
-    h('div', { class: 'login-name', role: 'img', 'aria-label': 'KUDO Academy' }, h('img', { src: '/kudo-logo.png', alt: '' }), h('span', null, 'Academy')),
+    h('div', { class: 'login-name', role: 'img', 'aria-label': 'KUDO Academy' }, h('img', { src: '/kudo-logo-navy.png', alt: '' }), h('span', null, 'Academy')),
     h('div', { class: 'login-mid' }, h('div', { class: 'copy' }, h('h1', null, title), h('p', null, text)), win));
 }
 function loginScreen() {
@@ -132,6 +132,8 @@ function shell() {
     h('span'), h('span'), h('span'));
   const traineeTabs = me.role !== 'admin' ? h('nav', { class: 'tabbar', 'aria-label': 'Main' }, NAV_TRAINEE.filter(([k]) => k !== 'news' && k !== 'activity').map(([k, l, ic]) => h('a', { href: `#${k}`, 'data-r': k }, icon(ic), h('span', null, l.replace(/^My (.)/, (_m, c) => c.toUpperCase()))))) : null;
   document.body.dataset.admin = me.role === 'admin' ? '1' : '';
+  // Trainees get the warm design (warm.css); the admin side keeps ds.css.
+  document.body.classList.toggle('warm', me.role !== 'admin');
   return h('div', { class: `shell ${me.actingAs ? 'testing' : ''} ${traineeTabs ? 'has-tabbar' : ''}` }, h('a', { class: 'skip-link', href: '#main', on: { click: (e) => { e.preventDefault(); const t = document.querySelector('#main h1') || document.getElementById('main'); if (t.tagName === 'H1') t.setAttribute('tabindex', '-1'); t.focus(); } } }, 'Skip to main content'), testBar, h('aside', { class: 'sidebar' }, h('div', { class: 'brand' }, h('img', { src: '/kudo-logo-navy.png', alt: 'KUDO' }), h('span', { class: 'tag' }, 'Academy')), list, acct, toggle), h('main', { class: 'main', id: 'main', tabindex: 0, 'aria-label': 'Page content' }), traineeTabs, (me.role !== 'admin' || me.isTrainee) && !me.mustChange ? coachWidget({ name: me.name }) : null);
 }
 

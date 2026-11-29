@@ -294,3 +294,13 @@ Audit of the trainee interface with the humanize-ui skill, measured in the brows
 - No micro-transition over 220 ms: step cards, progress bars and KUDOG's header avatar shortened. The collectible card flip and KUDOG's bounce stay as the two deliberate expressive moments.
 - Three radius levels: panels (cards, status bar, figure strips) 16 px, tiles inside a card 10 px, rows 8 px.
 - No visible decorative gradients, no emoji used as icons, one elevation step.
+
+## Warm and human redesign (trainee side)
+The trainee interface now has its own look, in `public/warm.css` (scoped to `body.warm`; the admin side keeps `ds.css`).
+- Colours from KUDOG: the tan of his coat for the one thing to do now, the lime of his headset for done, blue for levels, a soft rose for below the pass mark. `ds.css` exposes each of its fixed colours as `--hXXXXXX` so the warm theme can re-point them.
+- Fonts, self-hosted in `public/fonts` (SIL Open Font License): Nunito for everything, Caveat only for KUDOG's handwritten notes.
+- KUDOG sits in the status bar with a note on the trainee's pace, and signs the executive summary on My Progress.
+- My Results: the average, then the course tests to retake with a button, then one line per course with its steps as a trail of circles (a hand-drawn tick when done).
+- Home: My Readiness in words (start, now, target, points to go, what moved it); My Knowledge's breakdown keeps its bars, lighter, with a start circle and a target flag.
+- My Progress: Modules over modules keeps its chart in the same style; One Module over time is a zoom on one of its rows (click a row or use the menu): the module's start, now and target, then each test as the same track, before and after.
+- The sandbox's replica of the KUDO product keeps the product's own look.

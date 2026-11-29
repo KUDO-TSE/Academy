@@ -63,7 +63,7 @@ export function resultsView(data, live = null) {
   const lo = live?.map.overall;
   const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) :
 h(inCard ? 'section' : 'div', { class: inCard ? 'sp-section' : 'card sp-card' }, inCard ? h('h2', null, 'My Starting Point: Self Assessment and Test Results') : h('h2', null, 'Self rating and test, module by module'), inCard ? h('p', { class: 'sub keep' }, live ? `Self Assessment and ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}. These stay as your baseline record.` : 'Self Assessment and live test, your baseline record.') : null,
-        h('p', { class: 'sub keep' }, 'The ring is your knowledge test score. The bar under it is your Self Assessment (your 1 to 5 answers as a percentage). The label compares the two.'),
+        h('p', { class: 'sub keep' }, `The ${inCard ? 'figure' : 'ring'} is your knowledge test score. The bar under it is your Self Assessment (your 1 to 5 answers as a percentage). The label compares the two.`),
         h('div', { class: 'ct-legend' }, h('span', null, h('i', { class: 'pass' }), '80% or more'), h('span', null, h('i', { class: 'below' }), 'Below 80%'), h('span', null, h('i', { class: 'self' }), 'Self rating')),
         h('div', { class: 'sp-grid' }, rows.map((r) => { const rd = reading(r.self, r.live), cls = r.live == null ? 'todo' : r.live >= 80 ? 'pass' : 'below';
           return h('div', { class: `sp-tile ${rd ? `rd-${rd.cls}` : ''}` },
@@ -155,7 +155,6 @@ function academyResults(startingPoint = null) {
     const COURSE = new Set(STEPS.map((x) => x[0]));
     const meOf = () => (document.body.dataset.me === '1' ? 'me-' : '');
     const goCourse = (key, inPlan) => { if (!inPlan) { location.hash = `#${meOf()}module-${key}`; return; } try { sessionStorage.setItem('academy.course', key); } catch { /* storage off */ } location.hash = `#${meOf()}training`; };
-    const ring = (v, cls) => scoreRing(v, cls, { label: v == null ? 'Course test not taken' : `Course test ${v}%` });
     const tile = (m) => {
       const its = plan.filter((i) => i.module === m.key && COURSE.has(i.kind) && (i.owner || 'you') === 'you');
       const inPlan = its.length > 0, first = its.filter((i) => i.week).sort((a, b) => a.week - b.week)[0];
@@ -168,15 +167,15 @@ function academyResults(startingPoint = null) {
       const steps = STEPS.filter(([k]) => (inPlan ? its.some((i) => i.kind === k) : k === 'lesson' || k === 'check' || did[k]));
       const done = (k) => its.find((i) => i.kind === k)?.done || did[k];
       const nDone = steps.filter(([k]) => done(k)).length, started = nDone > 0 && nDone < steps.length;
-      return h('div', { class: `ctile ${state} ${mo ? `m${mo}` : 'm0'}` },
-        h('div', { class: 'ct-head' }, ring(sc, state),
-          h('div', { class: 'ct-t' }, h('b', null, m.title), h('div', { class: 'ct-sub' }, mo ? h('span', { class: `chip mchip m${mo}` }, `Month ${mo}, week ${first.week}`) : h('span', { class: 'chip grey' }, 'Optional'), m.short ? h('span', { class: 'muted small' }, m.short) : null))),
-        h('ol', { class: 'ct-steps', 'aria-label': 'Steps of this course' }, steps.map(([k, l]) => { const v = score[k], ok = done(k);
-          return h('li', { class: `ct-step ${ok ? 'on' : ''} ${v != null ? (k === 'check' ? state : (v >= passPct ? 'pass' : 'below')) : ''}` },
-            h('span', { class: 'ct-fill', style: `--v:${v != null ? v : ok ? 100 : 0}%` }), h('span', { class: 'ct-l' }, l), h('b', null, v != null ? `${v}%` : ok ? 'Done' : '–')); })),
-        h('div', { class: 'ct-foot' },
-          h('span', { class: 'muted small' }, c ? (c.passed ? `Passed on ${fmtDate(c.at)}` : `Below ${passPct}% on ${fmtDate(c.at)}`) : `${nDone} of ${steps.length} steps done`),
-          h('button', { type: 'button', class: `btn sm ${started ? 'continue' : ''}`, on: { click: () => goCourse(m.key, inPlan) } }, started ? 'Continue the course' : 'Go to course')));
+      // One ledger row per course: the course test score as a figure, then the five steps as channel keys.
+      const testTxt = c ? (c.passed ? `Passed on ${fmtDate(c.at)}` : `Below ${passPct}% on ${fmtDate(c.at)}`) : `${nDone} of ${steps.length} steps done`;
+      return h('li', { class: `lg-row ${state}` },
+        h('div', { class: 'lg-score', role: 'img', 'aria-label': sc == null ? 'Course test not taken' : `Course test ${sc}%` }, sc == null ? h('b', null, '–') : h('b', null, `${sc}`, h('small', null, '%')), h('span', null, 'Course test')),
+        h('div', { class: 'lg-t' }, h('b', null, m.title), h('span', { class: 'lg-meta' }, mo ? `Month ${mo}, week ${first.week}` : 'Optional', m.short ? `, ${m.short}` : ''), h('span', { class: `lg-state ${state}` }, testTxt)),
+        h('ol', { class: 'keys', 'aria-label': 'Steps of this course' }, STEPS.map(([k, l]) => { if (!steps.some((x) => x[0] === k)) return h('li', { class: 'key none', 'aria-hidden': 'true' }); const v = score[k], ok = done(k);
+          const tone = v != null ? (k === 'check' ? state : (v >= passPct ? 'pass' : 'below')) : ok ? 'pass' : 'off';
+          return h('li', { class: `key ${tone} ${v == null && ok ? 'k-done' : ''}` }, h('span', { class: 'key-l' }, l), h('span', { class: 'key-cap' }, v != null ? `${v}` : ok ? 'Done' : '–')); })),
+        h('button', { type: 'button', class: `btn sm ${started ? 'continue' : ''}`, on: { click: () => goCourse(m.key, inPlan) } }, started ? 'Continue the course' : 'Go to course'));
     };
     const weekOf = (m) => plan.filter((i) => i.module === m.key && COURSE.has(i.kind) && i.week).reduce((w, i) => Math.min(w, i.week), 99);
     // Only completed courses: every step of the course in the plan is done (outside the plan: its course test is taken).
@@ -188,20 +187,24 @@ function academyResults(startingPoint = null) {
     const ordered = doneMods.sort((a, b) => weekOf(a) - weekOf(b));
     const groups = [...phases.map((p) => ({ n: p.n, name: p.name, sub: `Weeks ${p.weeks[0]} to ${p.weeks[1]}`, ms: ordered.filter((m) => { const w = weekOf(m); return w >= p.weeks[0] && w <= p.weeks[1]; }) })),
       { n: 0, name: 'Not in your plan', sub: 'Optional: open any of them when you like', ms: ordered.filter((m) => weekOf(m) === 99) }].filter((g) => g.ms.length);
-    const legendRow = h('div', { class: 'ct-legend' }, h('span', null, h('i', { class: 'pass' }), `Passed (${passPct}% or more)`), h('span', null, h('i', { class: 'below' }), `Below ${passPct}%`));
-    const summary = h('div', { class: 'ct-summary' },
-      scoreRing(avg, avg == null ? 'todo' : avg >= passPct ? 'pass' : 'below', { size: 132, label: avg == null ? 'No average yet' : `Average score ${avg}%` }),
-      h('div', { class: 'ct-sum-t' },
-        h('span', { class: 'ct-sum-k' }, 'Average score'),
-        h('p', { class: 'muted small' }, avg == null ? 'Shown once you complete your first course.' : `Across the course tests of your completed courses. Pass mark ${passPct}%.`),
-        h('div', { class: 'ct-sum-figs' },
-          h('div', null, h('b', null, `${doneMods.length}`, h('small', null, ` of ${inPlanN}`)), h('span', null, 'courses taken')),
-          h('div', null, h('b', null, scored.length ? `${passedN}` : '–', scored.length ? h('small', null, ` of ${scored.length}`) : null), h('span', null, 'passed')))));
-    const table = h('section', { class: 'card ct-card' },
-      // The average comes first, then the section it summarises: its title sits right above the course tiles.
+    // Under the average, in plain words: the tests to retake (with a way back to them), or that all are passed.
+    const retake = scored.filter((m) => !m.check.passed);
+    const strip = scored.length ? h('div', { class: 'sheet-todo' },
+      retake.length ? [h('p', { class: 'st-h' }, retake.length === 1 ? 'One test to retake' : `${retake.length} tests to retake`),
+        h('ul', null, retake.map((m) => h('li', null, h('span', null, h('b', null, m.title), ` ${m.check.pct}%, pass mark ${passPct}%`),
+          h('button', { type: 'button', class: 'btn sm continue', on: { click: () => goCourse(m.key, plan.some((i) => i.module === m.key)) } }, 'Retake the test'))))]
+        : h('p', { class: 'st-h ok' }, 'Every course test you have taken is passed.')) : null;
+    const summary = h('div', { class: 'sheet' },
+      h('div', { class: `sheet-fig ${avg == null ? 'todo' : avg >= passPct ? 'pass' : 'below'}` }, h('span', { class: 'sheet-k' }, 'Average score'), h('b', null, avg == null ? '–' : `${avg}`, avg == null ? null : h('small', null, '%')),
+        avg == null ? null : h('span', { class: 'sheet-note', 'aria-hidden': 'true' }, passedN === scored.length ? 'All passed!' : avg >= passPct ? `${passedN} of ${scored.length} passed, nice!` : 'Keep going, you have got this')),
+      h('div', { class: 'sheet-t' },
+        h('p', { class: 'sheet-lead' }, avg == null ? 'Your average appears once you complete your first course.'
+          : `You have completed ${doneMods.length} of the ${inPlanN} courses in your plan. This is the average of their course tests.`),
+        strip));
+    const table = h('section', { class: 'ledger' },
       summary,
-      h('div', { class: 'ct-title' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'The ring is your course test, where your first attempt counts; underneath, every step.')),
-      doneMods.length ? [legendRow, groups.map((g) => h('div', { class: `ct-group m${g.n}` }, h('div', { class: 'ct-gh' }, h('h3', null, g.name), h('span', { class: 'muted small' }, g.sub)), h('div', { class: 'ctiles' }, g.ms.map(tile))))]
+      h('div', { class: 'ct-title' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep' }, 'The figure is your course test, where your first attempt counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
+      doneMods.length ? groups.map((g) => h('div', { class: `lg-group m${g.n}` }, h('div', { class: 'lg-gh' }, h('h3', null, g.name), h('span', null, g.sub)), h('ol', { class: 'lg-rows' }, g.ms.map(tile))))
         : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'No course completed yet.'), ' Each course shows here with its results once all its steps are done.'), h('a', { class: 'btn primary sm', href: `#${meOf()}training` }, 'Go to My Courses')),
       startingPoint);
     box.replaceChildren(table);
@@ -248,25 +251,59 @@ function progressLive() {
       fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% at your initial assessment, ${signed(dOverall)} points`, 'tone-ready'),
       fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good tone-gain' : 'tone-gain'));
     const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
-    // One Module over time: the initial assessment, then each test that moved it
-    const pick = h('select', { style: 'width:auto', 'aria-label': 'Module' }, [...sc].sort((a, b) => b.tests - a.tests).map((s) => h('option', { value: s.key }, `${s.short}${s.tests ? ` (${s.tests} test${s.tests > 1 ? 's' : ''})` : ''}`)));
-    const lineBox = h('div');
-    const drawLine = () => {
-      const s = sc.find((x) => x.key === pick.value);
-      const seen = {}; const lab = (dt) => { const k = new Date(dt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? `${k} (${seen[k]})` : k; };
-      const labels = ['Start', ...s.history.map((x) => lab(x.at))];
-      const pts = [s.start, ...s.history.map((x) => x.v)];
-      lineBox.replaceChildren(s.history.length ? lineChart(labels, [{ name: 'Level', color: '#2A7FB8', points: labels.map((x, i) => ({ x, y: pts[i] })) }], { targetY: s.target, targetColor: '#1E7A50' }) : h('p', { class: 'muted', style: 'margin:12px 0 0' }, `No test has moved your ${s.short} level yet. It is ${s.now}%, from your initial assessment.`));
+    const chartBox = h('div', { class: 'db-box' }, progressDumbbell(rows));
+    // One Module over time: a zoom on one row of Modules over modules. The same track, circle, dot and flag, first for the whole
+    // module (initial assessment to now), then once per test that moved it (its level before and after).
+    // Pick a module with the menu, or click its row in Modules over modules.
+    const STEPN = { Walkthrough: 'Decide' };
+    const BANDN = { ready: 'Target reached', nearly: 'Nearly there', developing: 'Developing', gap: 'Far from target' };
+    const byGain = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests);
+    let cur = (byGain.find((s) => s.history.length) || byGain[0])?.key;
+    const zoomBox = h('div', { class: 'zm-body' });
+    const pick = h('select', { class: 'zm-pick', 'aria-label': 'Module' }, byGain.map((s) => h('option', { value: s.key }, `${s.short}${s.tests ? ` (${s.tests} test${s.tests > 1 ? 's' : ''})` : ''}`)));
+    const track = (from, to, target, band, { big = false } = {}) => {
+      const lo = Math.min(from, to), w = Math.abs(to - from);
+      return h('div', { class: `zm-track ${big ? 'big' : ''} b-${band || 'none'}` },
+        w ? h('span', { class: `zm-seg ${to < from ? 'down' : ''}`, style: `left:${lo}%;width:${w}%` }) : null,
+        target != null ? h('i', { class: 'zm-flag', style: `left:${target}%` }) : null,
+        h('i', { class: 'zm-from', style: `left:${from}%` }),
+        h('i', { class: 'zm-to', style: `left:${to}%` }));
     };
-    pick.addEventListener('change', drawLine); drawLine();
-    const over = h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'One Module over time'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, 'One module, from your initial assessment through each test that moved it.')), pick), lineBox);
+    const signedCls = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
+    const drawZoom = () => {
+      const s = sc.find((x) => x.key === cur); if (!s) return;
+      pick.value = cur;
+      chartBox.querySelectorAll('.db-row').forEach((g) => g.classList.toggle('sel', g.dataset.k === cur));
+      const gap = s.target - s.now;
+      zoomBox.replaceChildren(h('div', { class: 'zm-cols' },
+        h('div', { class: 'zm-top' },
+          h('div', { class: 'zm-name' }, h('b', null, s.label || s.short), s.band ? h('span', { class: `zm-band b-${s.band}` }, BANDN[s.band]) : null),
+          h('div', { class: 'zm-figs' }, h('span', null, 'Initial assessment', h('b', null, `${s.start}%`)), h('span', null, 'Now', h('b', { class: signedCls(s.delta) }, `${s.now}%`)), h('span', null, 'Target', h('b', null, `${s.target}%`))),
+          track(s.start, s.now, s.target, s.band, { big: true }),
+          h('p', { class: 'zm-say' }, gap > 0 ? `${gap} point${gap > 1 ? 's' : ''} to your target.` : 'Target reached.', s.tests ? ` ${s.tests} test${s.tests > 1 ? 's have' : ' has'} moved it, ${s.delta >= 0 ? 'up' : 'down'} ${Math.abs(s.delta)} in all.` : ' No test has moved it yet: the Prove it step of its course will.')),
+        s.history.length ? h('div', { class: 'zm-right' }, h('h3', { class: 'zm-h' }, 'Test by test'), h('ol', { class: 'zm-tests' }, s.history.map((x) => {
+          const from = x.from ?? s.start, dv = x.v - from;
+          return h('li', null,
+            h('div', { class: 'zm-tl' }, h('b', null, STEPN[x.what] || x.what), h('span', null, `${new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${x.score != null ? `, scored ${x.score}%` : ''}`)),
+            track(from, x.v, s.target, s.band),
+            h('div', { class: 'zm-tv' }, h('span', null, `${from}% → `, h('b', null, `${x.v}%`)), h('b', { class: `zm-d ${signedCls(dv)}` }, dv ? signed(dv) : '±0')));
+        }).reverse())) : null));
+    };
+    pick.addEventListener('change', () => { cur = pick.value; drawZoom(); });
+    const over = h('div', { class: 'card zm-card' },
+      h('div', { class: 'zm-head' }, h('h2', null, 'One Module over time'), pick),
+      h('p', { class: 'sub' }, 'A closer look at one module, test by test. Click a module in Modules over modules above to open it here.'),
+      zoomBox);
     const chart = h('div', { class: 'card lp-rules' }, h('h2', null, 'Modules over modules since your initial assessment'),
       h('p', { class: 'sub' }, 'Each module at your initial assessment and now, against your target.'),
       h('div', { class: 'lvl-key lvl-cols', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start-dot' }), 'Initial assessment'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'),
         [['ready', 'Target reached'], ['nearly', 'Nearly there'], ['developing', 'Developing'], ['gap', 'Far from target']].map(([k, t]) => h('span', null, h('i', { class: `k-b b-${k}` }), t))),
-      progressDumbbell(rows),
+      chartBox,
       d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
-    box.replaceChildren(...(d.feed.length ? [progressSummary(d), head, chart, over] : [progressSummary(d), head, chart]));
+    // Clicking a module's row in Modules over modules opens it in One Module over time, next to it.
+    chartBox.addEventListener('click', (e) => { const g = e.target.closest('.db-row'); if (g?.dataset.k) { cur = g.dataset.k; drawZoom(); over.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
+    box.replaceChildren(progressSummary(d), head, chart, over);
+    drawZoom();
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;
 }

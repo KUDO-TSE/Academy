@@ -87,7 +87,7 @@ export function donut(pct, { size = 64, label = null } = {}) {
  * Progress since the initial assessment, one row per module: a hollow dot where you started, a filled dot where your tests put you
  * now, the line between them green (up) or coral (down), your target as a tick, and the change on the right.
  */
-const BAND = { ready: '#2E9E6B', nearly: '#48A1D8', developing: '#E2AE2C', gap: 'var(--kudo-coral)' };
+const BAND = { ready: 'var(--band-ready,#2E9E6B)', nearly: 'var(--band-nearly,#48A1D8)', developing: 'var(--band-developing,#E2AE2C)', gap: 'var(--band-gap,var(--kudo-coral))' };
 export function progressDumbbell(rows) {
   const sm = small(); const rowH = sm ? 34 : 36, labelW = sm ? 118 : 150, w = sm ? 360 : 640, deltaW = sm ? 80 : 84, barW = w - labelW - deltaW - 12, top = 6;
   const H = top + rows.length * rowH + 18;
@@ -98,11 +98,12 @@ export function progressDumbbell(rows) {
     const y = top + i * rowH + rowH / 2, d = r.now - r.start;
     // Same colours as My Knowledge's breakdown on Home: the level against its target.
     const col = BAND[r.band] || P.deep;
-    g += `<g><title>${esc(r.label)}: ${r.start}% at your initial assessment, ${r.now}% now${r.tests ? ` after ${r.tests} test${r.tests > 1 ? 's' : ''}` : ', no test yet'}</title>`;
+    g += `<g class="db-row" data-k="${esc(r.key || '')}"><title>${esc(r.label)}: ${r.start}% at your initial assessment, ${r.now}% now${r.tests ? ` after ${r.tests} test${r.tests > 1 ? 's' : ''}` : ', no test yet'}</title>`;
     g += `<text x="${labelW - 10}" y="${y + 4}" font-size="${sm ? 13.5 : 12.5}" font-weight="${r.focus ? 600 : 500}" fill="${r.focus ? P.deep : 'var(--ink-900)'}" text-anchor="end">${esc(r.label)}</text>`;
-    g += `<line x1="${labelW}" x2="${labelW + barW}" y1="${y}" y2="${y}" stroke="${P.grid}" stroke-width="6" stroke-linecap="round"/>`;
-    if (d !== 0) g += `<line x1="${x(r.start)}" x2="${x(r.now)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity=".55"/>`;
-    if (r.target != null) g += `<line x1="${x(r.target)}" x2="${x(r.target)}" y1="${y - 9}" y2="${y + 9}" stroke="var(--kudo-navy)" stroke-width="2.5" stroke-linecap="round"/>`;
+    g += `<line x1="${labelW}" x2="${labelW + barW}" y1="${y}" y2="${y}" stroke="var(--db-track,${P.grid})" stroke-width="var(--db-w,6)" stroke-linecap="round"/>`;
+    if (d !== 0) g += `<line x1="${x(r.start)}" x2="${x(r.now)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="var(--db-w,6)" stroke-linecap="round" opacity="var(--db-op,.55)"/>`;
+    // The target: a small flag on a pole (the pole alone where the theme has no flag colour).
+    if (r.target != null) { const tx = x(r.target); g += `<line x1="${tx}" x2="${tx}" y1="${y - 11}" y2="${y + 8}" stroke="var(--db-pole,var(--kudo-navy))" stroke-width="2.2" stroke-linecap="round"/><path d="M${tx} ${y - 11} l9 3.6 l-9 3.6z" fill="var(--db-flag,transparent)"/>`; }
     g += `<circle cx="${x(r.start)}" cy="${y}" r="5.5" fill="var(--white)" stroke="${P.faint}" stroke-width="2"/>`;
     g += `<circle cx="${x(r.now)}" cy="${y}" r="7" fill="${col}" stroke="var(--white)" stroke-width="2"/>`;
     const txt = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : (r.tests ? '±0' : 'No test yet');

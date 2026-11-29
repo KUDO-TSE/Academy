@@ -102,7 +102,10 @@ export function statusBar(data, { route = '' } = {}) {
   const name = next ? (next.title.includes(': ') ? next.title.slice(next.title.indexOf(': ') + 2) : next.title) : '';
   const me = document.body.dataset.me === '1' ? 'me-' : '';
   const go = (e) => { if (!next) return; focusStep(next.kind); if (here) { e.preventDefault(); document.getElementById(`step-${next.kind}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+  // KUDOG coaches from the status bar: one handwritten line, from the trainee's own pace.
+  const coachLine = !next ? 'All done for now. Good job!' : { on: 'Right on pace. Keep it up!', close: 'One step today and you are back on pace.', behind: "Let's catch up together, one step at a time." }[st.progress?.pace] || 'Here is your next step.';
   return h('section', { class: 'status-bar', 'aria-label': 'Where you are in your training' },
+    h('div', { class: 'sb-coach', 'aria-hidden': 'true' }, h('img', { src: '/kudog-sit.webp', alt: '' }), h('span', null, coachLine)),
     h('div', { class: 'sb-cell' }, h('span', { class: 'sb-k' }, 'Where you are'), h('b', null, `Week ${st.week} of ${st.weeks}`), h('span', { class: 'sb-s' }, month ? month.name : '')),
     h('div', { class: 'sb-cell sb-done' }, h('span', { class: 'sb-k' }, 'Completed'), h('b', null, `${done} of ${mine.length} steps`),
       h('div', { class: 'sb-bar', role: 'img', 'aria-label': `${pct}% of your steps done` }, h('i', { style: `width:${pct}%` })),

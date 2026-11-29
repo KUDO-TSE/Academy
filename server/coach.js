@@ -19,13 +19,13 @@ export const coachRouter = Router();
 // ------------------------------------------------------------------ how the Academy works (shared by both modes)
 export const KNOWLEDGE = `
 PAGES
-- Every trainee page: under its title, the same bar with where you are (week and month), how many of your steps are done (and the pace), and your next step with a button back to it.
-- Home: the welcome and your goal, then My Readiness (a chart across the quarter: your starting point from the Self Assessment and test, a point on each test result's date, your target as a dashed green line and a dotted path to it by the end of the quarter), My Quarter\'s Program (four sections of three weeks; select a week to see its all-in-one courses, each with a Take the course button) and My Knowledge's breakdown (your level per scenario: start, now, target).
+- Every trainee page: under its title, the same bar (with KUDOG and a short note on your pace) with where you are (week and month), how many of your steps are done (and the pace), and your next step with a button back to it.
+- Home: the welcome and your goal, then My Readiness (your starting point from the Self Assessment and test, where you are now, your target and the points to go, and the test results that moved it lately), My Quarter\'s Program (four sections of three weeks; select a week to see its all-in-one courses, each with a Take the course button) and My Knowledge's breakdown (per module: a bar for your level now, a circle where you started, a flag for your target).
 - Every button that opens a step of a course says "Take the course". A course is a module.
 - My Courses: where you work. This week's steps first (with the weekly challenge), why your three focus areas, review practice, then your plan week by week. "Coming up with your KUDO Trainer" lists your next sessions.
 - Each course has up to five numbered steps: Learn (the lesson as a short story on slides, or One page), Practise (the sandbox, a replica of the KUDO screens and of the client's tools, or a written or recorded task), Decide (a decision walkthrough), Explain it (record or write it for the client), and Prove it (the scored course test, last). A tracker at the top of the course page shows each step: green is done, blue is up next; a click jumps to the step. After each step the page points to the next one; when the last step of the plan is done, KUDOG opens the module recap by himself, then the trainee moves on to the next module.
-- My Results: every test, the sandbox exercises, untaken modules folded away.
-- My Progress: an executive summary in plain English (how you are doing, your readiness against your initial assessment and target, your pace on the plan), then how each test moved your level, module by module, against your initial assessment.
+- My Results: your average score, any course test to retake (with a button to retake it), then one line per completed course with its course test score and its steps.
+- My Progress: an executive summary in plain English (how you are doing, your readiness against your initial assessment and target, your pace on the plan), then each module from your initial assessment to now against your target (biggest gains first), and One Module over time: pick a module and see it as stairs, one per test, with the change on each step, the target as a flag and KUDOG where you are now.
 - My Collection: your cards.
 - Guided tour (menu): the walk-through, any time.
 
