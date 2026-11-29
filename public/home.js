@@ -142,7 +142,6 @@ export function readinessCard({ progression = [], start, now, target = null, sta
   const pts = progression.length ? progression : [{ v: start, what: 'Starting point', changes: [] }];
   const diff = now - start;
   const goal = target != null && target > 0 ? target : null;
-  const reached = goal != null && now >= goal;
   const recent = pts.slice(1).reverse().slice(0, compact ? 1 : 3);
   return h('section', { class: `card readiness-card ${compact ? 'compact' : ''} ${cls}` },
     h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, 'The average of your module levels over the quarter. It moves each time a test result changes one.'))),
@@ -151,8 +150,7 @@ export function readinessCard({ progression = [], start, now, target = null, sta
       h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${now}%`), h('small', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, diff ? `${diff > 0 ? '+' : ''}${diff} points` : 'No change yet'))),
     // Next to My Readiness in details, a note under the figure points to it: the modules it is the average of.
     linked ? h('p', { class: 'rd-link', 'aria-hidden': 'true' }, `the average of my ${linked} modules, in details`) : null,
-    // No chart: the target and the changes that moved the figure, in words.
-    goal != null ? h('p', { class: 'rd-goal' }, reached ? `You have reached your target of ${goal}%.` : `Your target is ${goal}%, ${goal - now} point${goal - now > 1 ? 's' : ''} to go.`) : null,
+    // Under the figures: what moved the readiness lately (the target sits in My Readiness in details, as flags).
     recent.length ? h('h3', { class: 'rd-lh' }, 'What moved it lately') : null,
     recent.length ? h('ul', { class: 'rd-list' }, recent.map((p) => {
       const prev = pts[pts.indexOf(p) - 1]?.v ?? start, dv = p.v - prev;

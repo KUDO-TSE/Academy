@@ -871,3 +871,6 @@ body.warm{
   @media (max-width:900px){& .rd-link::after{flex-basis:16px;height:30px;transform:rotate(90deg)}}
 }
 @media (max-width:800px){body.warm .rl-card .levels-card .lvl-key{padding-left:26px}}
+/* My Readiness without the target line: the figures, the link to the detail, then what moved it, evenly spaced */
+body.warm .rd-link{margin:14px 0 4px}
+body.warm .rd-lh{margin-top:28px}
