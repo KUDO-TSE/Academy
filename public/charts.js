@@ -88,8 +88,9 @@ export function donut(pct, { size = 64, label = null } = {}) {
  * now, the line between them green (up) or coral (down), your target as a tick, and the change on the right.
  */
 const BAND = { ready: 'var(--band-ready,#2E9E6B)', nearly: 'var(--band-nearly,#48A1D8)', developing: 'var(--band-developing,#E2AE2C)', gap: 'var(--band-gap,var(--kudo-coral))' };
-export function progressDumbbell(rows) {
-  const sm = small(); const rowH = sm ? 34 : 36, labelW = sm ? 118 : 150, w = sm ? 360 : 640, deltaW = sm ? 80 : 84, barW = w - labelW - deltaW - 12, top = 6;
+export function progressDumbbell(rows, { open = false } = {}) {
+  // open: each row opens a detail view, so it gets a hover band and an arrow at its end.
+  const sm = small(); const rowH = sm ? 34 : 36, labelW = sm ? 118 : 150, w = (sm ? 360 : 640) + (open ? 22 : 0), deltaW = (sm ? 80 : 84) + (open ? 22 : 0), barW = w - labelW - deltaW - 12, top = 6;
   const H = top + rows.length * rowH + 18;
   const x = (v) => labelW + (Math.max(0, Math.min(100, v)) / 100) * barW;
   let g = '';
@@ -98,7 +99,7 @@ export function progressDumbbell(rows) {
     const y = top + i * rowH + rowH / 2, d = r.now - r.start;
     // Same colours as My Knowledge's breakdown on Home: the level against its target.
     const col = BAND[r.band] || P.deep;
-    g += `<g class="db-row" data-k="${esc(r.key || '')}"><title>${esc(r.label)}: ${r.start}% at your initial assessment, ${r.now}% now${r.tests ? ` after ${r.tests} test${r.tests > 1 ? 's' : ''}` : ', no test yet'}</title>`;
+    g += `<g class="db-row" data-k="${esc(r.key || '')}">${open ? `<rect x="0" y="${y - rowH / 2 + 1}" width="${w}" height="${rowH - 2}" rx="10" class="db-hit"/>` : ''}<title>${esc(r.label)}: ${r.start}% at your initial assessment, ${r.now}% now${r.tests ? ` after ${r.tests} test${r.tests > 1 ? 's' : ''}` : ', no test yet'}</title>`;
     g += `<text x="${labelW - 10}" y="${y + 4}" font-size="${sm ? 13.5 : 12.5}" font-weight="${r.focus ? 600 : 500}" fill="${r.focus ? P.deep : 'var(--ink-900)'}" text-anchor="end">${esc(r.label)}</text>`;
     g += `<line x1="${labelW}" x2="${labelW + barW}" y1="${y}" y2="${y}" stroke="var(--db-track,${P.grid})" stroke-width="var(--db-w,6)" stroke-linecap="round"/>`;
     if (d !== 0) g += `<line x1="${x(r.start)}" x2="${x(r.now)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="var(--db-w,6)" stroke-linecap="round" opacity="var(--db-op,.55)"/>`;
@@ -107,7 +108,9 @@ export function progressDumbbell(rows) {
     g += `<circle cx="${x(r.start)}" cy="${y}" r="5.5" fill="var(--white)" stroke="${P.faint}" stroke-width="2"/>`;
     g += `<circle cx="${x(r.now)}" cy="${y}" r="7" fill="${col}" stroke="var(--white)" stroke-width="2"/>`;
     const txt = d > 0 ? `+${d}` : d < 0 ? `−${-d}` : (r.tests ? '±0' : 'No test yet');
-    g += `<text x="${w - 4}" y="${y + 4}" font-size="${sm ? 14 : 13}" font-weight="600" fill="${d > 0 ? P.green : d < 0 ? 'var(--c-b44e28)' : P.muted}" text-anchor="end">${txt}</text></g>`;
+    g += `<text x="${w - 4 - (open ? 22 : 0)}" y="${y + 4}" font-size="${sm ? 14 : 13}" font-weight="600" fill="${d > 0 ? P.green : d < 0 ? 'var(--c-b44e28)' : P.muted}" text-anchor="end">${txt}</text>`;
+    if (open) g += `<path d="M${w - 14} ${y - 5} l5 5 l-5 5" class="db-chev" fill="none" stroke="var(--ink-500)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += '</g>';
   });
   return svg(`<svg class="chart" viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="Change in each module since your initial assessment">${g}</svg>`);
 }

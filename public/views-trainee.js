@@ -251,7 +251,7 @@ function progressLive() {
       fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% at your initial assessment, ${signed(dOverall)} points`, 'tone-ready'),
       fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good tone-gain' : 'tone-gain'));
     const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
-    const chartBox = h('div', { class: 'db-box' }, progressDumbbell(rows));
+    const chartBox = h('div', { class: 'db-box' }, progressDumbbell(rows, { open: true }));
     // One Module over time: a zoom on one row of Modules over modules. The same track, circle, dot and flag, first for the whole
     // module (initial assessment to now), then once per test that moved it (its level before and after).
     // Pick a module with the menu, or click its row in Modules over modules.
@@ -296,8 +296,10 @@ function progressLive() {
       zoomBox);
     const chart = h('div', { class: 'card lp-rules' }, h('h2', null, 'Modules over modules since your initial assessment'),
       h('p', { class: 'sub' }, 'Each module at your initial assessment and now, against your target.'),
-      h('div', { class: 'lvl-key lvl-cols', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start-dot' }), 'Initial assessment'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'),
-        [['ready', 'Target reached'], ['nearly', 'Nearly there'], ['developing', 'Developing'], ['gap', 'Far from target']].map(([k, t]) => h('span', null, h('i', { class: `k-b b-${k}` }), t))),
+      h('div', { class: 'db-bar' },
+        h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start-dot' }), 'Initial assessment'), h('span', null, h('i', { class: 'k-tgt' }), 'Target')),
+        // The rows open One Module over time: said in so many words, and each row carries an arrow.
+        h('span', { class: 'db-hint' }, 'Click a module to see it test by test')),
       chartBox,
       d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
     // Clicking a module's row in Modules over modules opens it in One Module over time, next to it.

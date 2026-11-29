@@ -312,3 +312,6 @@ Every trainee card follows the same rules (written at the top of the last block 
 - Thin rounded bars on the warm track; level bars (Home, focus areas, My Progress) all carry the start circle and the target flag.
 - Figures in Nunito, ink or their meaning colour; chips, tabs, segmented controls and buttons are pills; handwriting is KUDOG's only.
 Applied to My Quarter's Program, My Courses (month tabs, weeks, course rows, trainer sessions), course pages (step cards, tracker, sandbox, notes), Collection (card faces per set), Activities, KUDO News, KUDOG's panel and the guided tour.
+
+### Card descriptions behind a "?"
+On the trainee side, a card's one-line description moves into a "?" next to its title (`helpQ` in `ui.js`, run by `quiet()`): hover to peek, click to keep it open, Escape or a click elsewhere closes it; the bubble stays inside the window. Descriptions with a link or a button stay on screen. My Knowledge's breakdown shows only the module, its level now and its change, with no colour legend (the bar's colour is self-telling). Modules over modules says "Click a module to see it test by test", each row has an arrow and a hover band, and the selected row stays highlighted.

@@ -123,11 +123,46 @@ export function importsHead(active, desc, action = null) {
 
 /** An (i) that holds an explanation: shown on hover, focus or tap. Keeps sentences off the screen. */
 export function tipI(text) { return h('span', { class: 'tip-i', tabindex: 0, role: 'note', 'aria-label': text, 'data-tip': text }, 'i'); }
+/** A "?" next to a card title: tap or hover to read what the card is about. One open at a time; Escape or a tap elsewhere closes it. */
+let helpN = 0;
+export function helpQ(text) {
+  const id = `help-${++helpN}`;
+  const tip = h('span', { class: 'help-pop', id, role: 'tooltip', hidden: true }, text);
+  const btn = h('button', { type: 'button', class: 'help-q', 'aria-label': 'What is this?', 'aria-expanded': 'false', 'aria-controls': id }, '?');
+  const set = (open) => {
+    tip.hidden = !open; btn.setAttribute('aria-expanded', String(open)); wrap.classList.toggle('open', open);
+    // keep the bubble inside the window; the little arrow keeps pointing at the "?"
+    tip.style.left = ''; tip.style.removeProperty('--ax');
+    if (open) { const r = tip.getBoundingClientRect(), over = r.right - (window.innerWidth - 12); if (over > 0) { tip.style.left = `${-12 - over}px`; tip.style.setProperty('--ax', `${20 + over}px`); } }
+  };
+  let pinned = false; // a click keeps it open; hovering only peeks
+  btn.addEventListener('click', (e) => { e.stopPropagation(); pinned = !pinned || tip.hidden; set(pinned); });
+  btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') { pinned = false; set(false); } });
+  document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) { pinned = false; set(false); } });
+  const wrap = h('span', { class: 'help-wrap' }, btn, tip);
+  if (window.matchMedia?.('(hover: hover)').matches) {
+    wrap.addEventListener('mouseenter', () => { if (!pinned) set(true); });
+    wrap.addEventListener('mouseleave', () => { if (!pinned) set(false); });
+  }
+  return wrap;
+}
 /** Wordless pass for figure tiles: a note that only explains moves into the (i) next to the tile's label. */
 export function quiet(root) {
-  // Section headings keep their one-line explanation on screen (29 Nov 2026): every section reads the same way, with no
-  // explanation hidden behind an (i). Only figure-tile notes still fold into the (i).
-  const run = () => {};
+  // Trainee side (warm design): a card's description sits behind a "?" next to its title, so cards read title first.
+  // A description with a link or a button stays on screen; the admin side keeps its descriptions visible.
+  const run = () => {
+    if (!document.body.classList.contains('warm')) return;
+    root.querySelectorAll('p.sub:not([data-q])').forEach((p) => {
+      p.dataset.q = '1';
+      if (p.closest('.page-head, .status-bar') || p.querySelector('a, button') || !p.textContent.trim()) return;
+      const prev = p.previousElementSibling;
+      const head = prev?.matches('h2, h3') ? prev : prev?.querySelector(':scope > h2, :scope > h3, :scope > div > h2');
+      if (!head) return;
+      const has = head.querySelector('.help-pop');
+      if (has) has.append(h('span', { class: 'help-more' }, p.textContent.trim())); else head.append(helpQ(p.textContent.trim()));
+      p.remove();
+    });
+  };
   // Figure tiles: a note that is a baseline (has a number) or a status (no figure yet) stays; a note that only explains goes into the (i).
   const tiles = () => root.querySelectorAll('.kpi > .note:not([data-q]), .jm-fact > .jm-fs:not([data-q])').forEach((n) => {
     n.dataset.q = '1'; const t = n.textContent.trim(); const tile = n.parentElement;

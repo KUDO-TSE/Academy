@@ -161,7 +161,6 @@ export function readinessCard({ progression = [], start, now, target = null, sta
 }
 
 // ------------------------------------------------------------------ Your level, scenario by scenario
-const DEPTH = { setup: 'Set up', handover: 'Hand over' };
 const LVL_NAME = { external: 'External Meeting Platform' };
 export function levelsCard(levels) {
   const rows = [...levels].sort((a, b) => Number(b.focus) - Number(a.focus) || (a.now - a.target) - (b.now - b.target));
@@ -169,17 +168,18 @@ export function levelsCard(levels) {
     h('div', { class: 'lvl-head' },
       h('div', null, h('h2', null, "My Knowledge's breakdown"), h('p', { class: 'sub' }, 'Each module: where you started, where you are now and your target. Focus modules come first.')),
       h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
-    h('div', { class: 'lvl-key lvl-cols', 'aria-hidden': 'true' }, [['ready', 'Target reached'], ['nearly', 'Nearly there'], ['developing', 'Developing'], ['gap', 'Far from target']].map(([k, t]) => h('span', null, h('i', { class: `k-b b-${k}` }), t))),
+    // No colour legend: the bar's colour follows how close the module is to its target (lime reached, blue close, tan on the way, rose far).
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
       const b = l.band?.key || 'none', dv = l.baseline != null ? l.now - l.baseline : 0;
       return h('div', { class: `lvl-row ${l.focus ? 'focus' : ''}` },
+        // One line: the module, its level now and how much it has moved; the bar below shows start, now and target.
         h('div', { class: 'lvl-top' },
-          h('div', { class: 'lvl-name' }, h('b', null, LVL_NAME[l.scenario] || l.short), h('span', null, DEPTH[l.depth] || ''))),
+          h('b', { class: 'lvl-name' }, LVL_NAME[l.scenario] || l.short),
+          h('span', { class: 'lvl-nums' }, h('b', null, `${l.now}%`), dv ? h('span', { class: dv > 0 ? 'up' : 'down' }, `${dv > 0 ? '+' : ''}${dv}`) : null)),
         h('div', { class: `lvl-track b-${b}`, role: 'img', 'aria-label': `${l.label}: ${l.now}% now, started at ${l.baseline}%, target ${l.target}%${l.band?.label ? `, ${l.band.label.toLowerCase()}` : ''}` },
           h('i', { class: 'lvl-fill', style: `width:${l.now}%` }),
           l.baseline != null ? h('i', { class: 'lvl-start', style: `left:${l.baseline}%` }) : null,
-          h('i', { class: 'lvl-tgt', style: `left:${l.target}%` })),
-        h('div', { class: 'lvl-nums' }, h('b', null, `${l.now}%`), h('span', null, `started at ${l.baseline}%, target ${l.target}%`), dv ? h('span', { class: dv > 0 ? 'up' : 'down' }, `${dv > 0 ? '+' : ''}${dv}`) : null));
+          h('i', { class: 'lvl-tgt', style: `left:${l.target}%` })));
     })));
 }
 
