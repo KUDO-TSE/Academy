@@ -141,7 +141,6 @@ export function weeksCard({ items, week, weeks = 12, phases, levels = [], module
 export function readinessCard({ progression = [], start, now, target = null, startedOn = null, weeks = 12, compact = false, cls = '', linked = 0 }) {
   const pts = progression.length ? progression : [{ v: start, what: 'Starting point', changes: [] }];
   const diff = now - start;
-  const goal = target != null && target > 0 ? target : null;
   const recent = pts.slice(1).reverse().slice(0, compact ? 1 : 3);
   return h('section', { class: `card readiness-card ${compact ? 'compact' : ''} ${cls}` },
     h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, 'The average of your module levels over the quarter. It moves each time a test result changes one.'))),
