@@ -326,6 +326,6 @@ On the trainee side, a card's one-line description moves into a "?" next to its 
 - Check any expression in isolation: /kd-test.html?p=stand&c=head&f=0&e=happy (p = pose, c=head close-up, e = expression).
 
 ### KUDOG's bone tag and the colour roles (29 Nov 2026)
-- KUDOG no longer wears a collar: a thin navy cord (the headset's colour) holds a gold bone-shaped tag at his throat with KUDOG engraved on it. His pictures (kudog-sit.webp, kudog-face*.webp) are re-rendered with it.
+- KUDOG no longer wears a collar: a thin navy cord (the headset's colour) holds a silver bone-shaped tag at his throat with KUDOG engraved in dark navy. His pictures (kudog-sit.webp, kudog-face*.webp) are re-rendered with it.
 - Colour roles: tan and cream are the Academy's identity (all three months, the readiness score, the next action, the status bar). The level charts (My Knowledge's breakdown, focus areas, Modules over modules, One Module over time) use only their own scale, rose far from target, violet on the way, blue nearly there, lime reached, on a neutral grey track with a dark flag for the target; no tan or cream in them.
 - KUDOG's stage in the chat is a wide band: his line above his head, the woof bubbles on his left and right, never over him.

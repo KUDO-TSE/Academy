@@ -1,7 +1,7 @@
 /* global document, window, ResizeObserver, requestAnimationFrame, cancelAnimationFrame */
 // KUDOG in 3D: a real, rigged dog model (Quaternius "Ultimate Animated Animals", CC0, public/kudog/LICENSE-model.txt)
 // recoloured as KUDOG (tan and cream coat, soft floppy ears), wearing his lime headset with a microphone and a thin navy
-// cord with a gold bone-shaped tag engraved KUDOG, attached to his head and neck bones so they follow every move.
+// cord with a silver bone-shaped tag engraved KUDOG, attached to his head and neck bones so they follow every move.
 // Bundled with esbuild into public/kudog3d.bundle.js (npm run build:kudog); the model is public/kudog/kudog.glb.
 //
 // Face: a cartoon face in the spirit of animated films (big glossy eyes that follow the pointer, eyelids, eyebrows, a
@@ -22,7 +22,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const MODEL_URL = '/kudog/kudog.glb';
 const COAT = { Main: 0xc98340, Main_Light: 0xf2e4cc, Black: 0x2b1d16, Eyes_White: 0xffffff, Eyes_Black: 0x140d09, Eyes_Pupil: 0x4a2a12 };
-const NAVY = 0x163a5c, LIME = 0xa8d82c, LIME_DARK = 0x6f9e14, CUSHION = 0x34401a, GOLD = 0xe7b42c, GOLD_DARK = 0xc98b10;
+const NAVY = 0x163a5c, LIME = 0xa8d82c, LIME_DARK = 0x6f9e14, CUSHION = 0x34401a;
 
 // ---- one load and clean-up of the model, shared by every KUDOG on the page
 let modelP = null;
@@ -39,11 +39,11 @@ function loadModel() {
 }
 
 function canvasTex(w, hgt, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = hgt; draw(cv.getContext('2d')); const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; return t; }
-// The engraving on the bone tag: KUDOG in dark gold, with a light edge underneath.
+// The engraving on the silver bone tag: KUDOG in dark navy, bold, with a light edge underneath.
 const boneTexture = () => canvasTex(512, 160, (x) => {
-  x.font = 'bold 104px Georgia, "Times New Roman", serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = 'rgba(255,240,200,.75)'; x.fillText('KUDOG', 256, 88);
-  x.fillStyle = '#4a2f0a'; x.fillText('KUDOG', 256, 82);
+  x.font = '900 112px Arial, Helvetica, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = 'rgba(255,255,255,.9)'; x.fillText('KUDOG', 256, 88);
+  x.fillStyle = '#16263a'; x.fillText('KUDOG', 256, 82);
 });
 const wordTexture = (word) => canvasTex(256, 128, (x) => {
   x.fillStyle = '#ffffff'; x.strokeStyle = '#1B5C84'; x.lineWidth = 6; x.beginPath(); x.roundRect(8, 8, 240, 96, 40); x.fill(); x.stroke();
@@ -136,10 +136,10 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
   // ---- Expressions: each a set of face values, blended smoothly. lidU/lidL 0 open .. 1 closed; brow -1 low .. 1 high,
   // tilt >0 inner ends up (worried, kind), ask: one brow higher; open 0..1 mouth; tongue 0..1; gaze x/y; pant: tongue-out breathing.
   const EXPR = {
-    neutral: { lidU: 0.12, lidL: 0, brow: 0, tilt: 0, ask: 0, open: 0.1, tongue: 0, blush: 0, gx: 0, gy: 0 },
+    neutral: { lidU: 0.22, lidL: 0.06, brow: 0, tilt: 0, ask: 0, open: 0.1, tongue: 0, blush: 0, gx: 0, gy: 0 },
     happy: { lidU: 0, lidL: 0.32, brow: 0.6, tilt: 0.1, ask: 0, open: 0.85, tongue: 1, blush: 0.55, gx: 0, gy: 0, pant: 1 },
     excited: { lidU: 0, lidL: 0.15, brow: 1, tilt: 0, ask: 0, open: 1, tongue: 1, blush: 0.6, gx: 0, gy: 0.05, pant: 1.6 },
-    curious: { lidU: 0.02, lidL: 0, brow: 0.55, tilt: 0.15, ask: 0.6, open: 0.25, tongue: 0, blush: 0, gx: 0, gy: 0 },
+    curious: { lidU: 0.12, lidL: 0.04, brow: 0.55, tilt: 0.15, ask: 0.6, open: 0.25, tongue: 0, blush: 0, gx: 0, gy: 0 },
     thinking: { lidU: 0.18, lidL: 0.05, brow: 0.35, tilt: -0.1, ask: 0.8, open: 0, tongue: 0, blush: 0, gx: 0.45, gy: 0.45 },
     encourage: { lidU: 0.1, lidL: 0.34, brow: 0.3, tilt: 0.45, ask: 0, open: 0.45, tongue: 0, blush: 0.2, gx: 0, gy: 0 },
     proud: { lidU: 0.3, lidL: 0.35, brow: 0.7, tilt: 0.2, ask: 0, open: 0.6, tongue: 0.6, blush: 0.7, gx: 0, gy: 0.1, pant: 0.6 },
@@ -166,7 +166,7 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     for (const e of faceParts.eyes) {
       // The look follows the pointer (in the eyes more than the head), plus the expression's own gaze.
       const gx = look.x * 0.7 + fv.gx, gy = look.y * 0.5 + fv.gy;
-      e.look.rotation.set(-gy * 0.45, gx * 0.5, 0);
+      e.look.rotation.set(-gy * 0.45, gx * 0.5 - e.sg * 0.26, 0);
       e.up.rotation.x = -1.15 + lidU * (1.15 + Math.PI / 2 - 0.02);
       e.lo.rotation.x = 1.15 - fv.lidL * 2.35;
       const ask = fv.ask * (e.sg > 0 ? 1 : -0.4);
@@ -252,7 +252,7 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     model.updateMatrixWorld(true);
     const W = (b) => bones[b].getWorldPosition(new Vector3());
     const std = (c, o = {}) => new MeshStandardMaterial({ color: c, roughness: 0.45, ...o });
-    const lime = std(LIME), limeDark = std(LIME_DARK), cush = std(CUSHION, { roughness: 0.85 }), gold = std(GOLD, { roughness: 0.3, metalness: 0.55 }), goldDark = std(GOLD_DARK, { roughness: 0.3, metalness: 0.6 });
+    const lime = std(LIME), limeDark = std(LIME_DARK), cush = std(CUSHION, { roughness: 0.85 });
     const put = (parentBone, obj) => { scene.add(obj); obj.updateMatrixWorld(true); bones[parentBone].attach(obj); return obj; };
     const stick = (a, b, r, mat) => { const A = new Vector3(...a), B = new Vector3(...b), dir = B.clone().sub(A), len = dir.length();
       const o = new Mesh(new CapsuleGeometry(r, len, 4, 10), mat); o.position.copy(A).add(B).multiplyScalar(0.5); o.quaternion.copy(new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), dir.normalize())); return o; };
@@ -311,10 +311,12 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     const ringK = Math.round(N / 4), rd = dirAt(ringK), tag = new Group();
     tag.position.copy(C).addScaledVector(rd, R[ringK] + T + 0.05).addScaledVector(axis, -0.17);
     tag.quaternion.setFromRotationMatrix(new Matrix4().makeBasis(new Vector3().crossVectors(axis, rd).normalize(), axis, rd));
-    const shaft = new Mesh(new BoxGeometry(0.27, 0.088, 0.032), gold); tag.add(shaft);
-    for (const fx2 of [-1, 1]) for (const fy of [-1, 1]) { const knob = new Mesh(new CylinderGeometry(0.05, 0.05, 0.032, 24), gold); knob.rotation.x = Math.PI / 2; knob.position.set(fx2 * 0.142, fy * 0.04, 0); tag.add(knob); }
-    const name = new Mesh(new PlaneGeometry(0.25, 0.08), new MeshStandardMaterial({ map: boneTexture(), transparent: true, metalness: 0.4, roughness: 0.4 })); name.position.z = 0.0175; tag.add(name);
-    const hook = new Mesh(new TorusGeometry(0.03, 0.009, 8, 16), goldDark); hook.position.set(0, 0.105, 0); tag.add(hook);
+    // Bright silver, so the dark engraving reads at a glance.
+    const silver = new MeshStandardMaterial({ color: 0xeef1f5, roughness: 0.28, metalness: 0.55 }), silverDark = new MeshStandardMaterial({ color: 0xb9c0c9, roughness: 0.3, metalness: 0.6 });
+    const shaft = new Mesh(new BoxGeometry(0.27, 0.088, 0.032), silver); tag.add(shaft);
+    for (const fx2 of [-1, 1]) for (const fy of [-1, 1]) { const knob = new Mesh(new CylinderGeometry(0.05, 0.05, 0.032, 24), silver); knob.rotation.x = Math.PI / 2; knob.position.set(fx2 * 0.142, fy * 0.04, 0); tag.add(knob); }
+    const name = new Mesh(new PlaneGeometry(0.25, 0.08), new MeshStandardMaterial({ map: boneTexture(), transparent: true, metalness: 0.1, roughness: 0.6 })); name.position.z = 0.0175; tag.add(name);
+    const hook = new Mesh(new TorusGeometry(0.03, 0.009, 8, 16), silverDark); hook.position.set(0, 0.105, 0); tag.add(hook);
     tag.scale.setScalar(1.45); collar.add(tag);
     put('Neck1', collar);
     // ---- KUDOG's cartoon face, in the spirit of animated films: big glossy eyes with catchlights that follow the
@@ -333,18 +335,18 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
       const mouthM = new MeshStandardMaterial({ color: 0x4a1610, roughness: 0.7, side: DoubleSide });
       const tongueM = new MeshStandardMaterial({ color: 0xf07c86, roughness: 0.45 });
       const blushM = new MeshBasicMaterial({ color: 0xff8a7a, transparent: true, opacity: 0, depthWrite: false });
-      const RE = 0.122;
+      const RE = 0.108;
       const faceG = new Group();
       for (const sg of [1, -1]) {
-        const E = new Vector3(sg * 0.2, 2.745, 2.105), D = new Vector3(sg * 0.3, 0.06, 1).normalize();
+        const E = new Vector3(sg * 0.188, 2.75, 2.1), D = new Vector3(sg * 0.3, 0.06, 1).normalize();
         const frame2 = new Group(); frame2.position.copy(E); frame2.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), D); faceG.add(frame2);
         frame2.add(new Mesh(new SphereGeometry(RE, 32, 24), sclera));
         // The look: iris, pupil and two catchlights turn together inside the eye.
         const look2 = new Group(); frame2.add(look2);
-        const ir = new Mesh(new SphereGeometry(RE * 0.64, 28, 20), iris); ir.scale.set(1, 1.05, 0.42); ir.position.z = RE * 0.76; look2.add(ir);
-        const pu = new Mesh(new SphereGeometry(RE * 0.4, 24, 16), pupil); pu.scale.set(1, 1.08, 0.42); pu.position.z = RE * 0.86; look2.add(pu);
-        const s1 = new Mesh(new SphereGeometry(RE * 0.14, 14, 10), shine); s1.scale.z = 0.5; s1.position.set(RE * 0.24 * sg, RE * 0.27, RE * 0.97); look2.add(s1);
-        const s2 = new Mesh(new SphereGeometry(RE * 0.07, 10, 8), shine); s2.scale.z = 0.5; s2.position.set(-RE * 0.2 * sg, -RE * 0.22, RE * 0.99); look2.add(s2);
+        const ir = new Mesh(new SphereGeometry(RE * 0.7, 28, 20), iris); ir.scale.set(1, 1.04, 0.42); ir.position.z = RE * 0.76; look2.add(ir);
+        const pu = new Mesh(new SphereGeometry(RE * 0.36, 24, 16), pupil); pu.scale.set(1, 1.06, 0.42); pu.position.z = RE * 0.86; look2.add(pu);
+        const s1 = new Mesh(new SphereGeometry(RE * 0.14, 14, 10), shine); s1.scale.z = 0.5; s1.position.set(RE * 0.26, RE * 0.3, RE * 0.97); look2.add(s1);
+        const s2 = new Mesh(new SphereGeometry(RE * 0.07, 10, 8), shine); s2.scale.z = 0.5; s2.position.set(-RE * 0.2, -RE * 0.24, RE * 0.99); look2.add(s2);
         // Eyelids: fur-coloured half shells that swing over the eye, each with a dark lash line on its edge.
         const lid = (top) => { const g2 = new Group();
           const shell = new Mesh(new SphereGeometry(RE * 1.12, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), furM); if (!top) shell.rotation.x = Math.PI; g2.add(shell);
@@ -352,8 +354,8 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
           frame2.add(g2); return g2; };
         const up = lid(true), lo = lid(false);
         // Eyebrow: a soft curved stroke above the eye, on the fur.
-        const brow = new Group(); brow.position.copy(E).add(new Vector3(sg * -0.01, 0.165, -0.02)).addScaledVector(D, 0.035); brow.quaternion.copy(frame2.quaternion);
-        const stroke = new Mesh(new TorusGeometry(0.11, 0.024, 10, 24, 1.5), dark); stroke.rotation.z = Math.PI / 2 - 0.75; stroke.position.y = -0.09; brow.add(stroke);
+        const brow = new Group(); brow.position.copy(E).add(new Vector3(sg * -0.012, 0.148, -0.02)).addScaledVector(D, 0.035); brow.quaternion.copy(frame2.quaternion);
+        const stroke = new Mesh(new TorusGeometry(0.1, 0.018, 10, 24, 1.4), dark); stroke.rotation.z = Math.PI / 2 - 0.75; stroke.position.y = -0.09; brow.add(stroke);
         faceG.add(brow);
         // Blush on the cheek, for the happiest moments.
         const blush = new Mesh(new CircleGeometry(0.06, 24), blushM); blush.position.copy(E).add(new Vector3(sg * 0.07, -0.15, 0.08)); blush.lookAt(blush.position.clone().add(new Vector3(sg * 0.55, -0.1, 1))); faceG.add(blush);
