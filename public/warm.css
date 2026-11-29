@@ -601,3 +601,10 @@ body.warm .kg-cheer.in{animation:kgCheer .32s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){body.warm .kg-cheer.in{animation:none}}
 /* KUDOG's speech bubbles in his panel: warm paper and ink, not the old navy */
 body.warm .kq{border-color:var(--line-2);color:var(--ink);font-family:var(--round);box-shadow:var(--shadow-2)}
+/* KUDOG's chat always opens large, with text sized for reading */
+body.warm .kg-panel.is-wide{width:min(820px,calc(100vw - 40px));height:min(900px,calc(100vh - 40px))}
+body.warm .kg-bubble{font-size:16px;line-height:1.55}
+body.warm .kg-box textarea{font-size:16px}
+body.warm .kg-sugg button{font-size:14.5px}
+body.warm .kg-welcome p,body.warm .kg-welcome .kg-sub{font-size:16px}
+body.warm .kg-panel.is-wide .kg-stage{width:240px;height:250px;-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-image:linear-gradient(to bottom,#000 78%,transparent)}

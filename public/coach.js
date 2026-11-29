@@ -46,7 +46,7 @@ export function coachWidget({ name = '' } = {}) {
   // Same first name as the page greeting: a test account's name in brackets ("Test Trainee (Halfway)" is Halfway).
   const first = String(name).match(/\(([^)]+)\)/)?.[1] || String(name).split(/[\s(]/)[0] || '';
   const history = [];
-  let open = false, busy = false, started = false, wide = false;
+  let open = false, busy = false, started = false;
 
   // ---- KUDOG himself: the 3D model when it loads, the 2D puppet otherwise.
   let pets = [];
@@ -190,13 +190,11 @@ export function coachWidget({ name = '' } = {}) {
   }
   function toTrainer(prefill) { view('trainer'); if (prefill) { msg.value = prefill; grow(msg); msgBtn.disabled = false; kindSel = 'question'; kinds.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', String(i === 0))); } }
   const headAv = h('div', { class: 'kg-head-av' });
-  const wideBtn = h('button', { type: 'button', class: 'kg-ibtn', 'aria-label': 'Larger window', title: 'Larger window', on: { click: () => { wide = !wide; panel.classList.toggle('is-wide', wide); wideBtn.replaceChildren(ic(wide ? 'shrink' : 'expand')); wideBtn.setAttribute('aria-label', wide ? 'Smaller window' : 'Larger window'); wideBtn.title = wideBtn.getAttribute('aria-label'); } } }, ic('expand'));
-  const panel = h('section', { class: 'kg-panel', hidden: true, role: 'dialog', 'aria-label': 'KUDOG, your virtual coach', 'data-view': 'coach', on: { pointermove: () => awake() } },
+  const panel = h('section', { class: 'kg-panel is-wide', hidden: true, role: 'dialog', 'aria-label': 'KUDOG, your virtual coach', 'data-view': 'coach', on: { pointermove: () => awake() } },
     h('header', { class: 'kg-head' }, headAv,
       h('div', { class: 'kg-id' }, h('b', null, 'KUDOG'), h('span', { class: 'kg-status' }, h('i', { 'aria-hidden': 'true' }), 'Online, knows your program')),
       h('div', { class: 'kg-actions' },
         h('button', { type: 'button', class: 'kg-ibtn', 'aria-label': 'New conversation', title: 'New conversation', on: { click: () => { view('coach'); newChat(); } } }, ic('fresh')),
-        wideBtn,
         h('button', { type: 'button', class: 'kg-ibtn', 'aria-label': 'Close', title: 'Close', on: { click: () => toggle(false) } }, ic('close')))),
     h('div', { class: 'kg-tabs', role: 'tablist' }, tabC, tabT),
     coachView, trainerView);
