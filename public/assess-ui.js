@@ -255,9 +255,11 @@ function standingCard(initial) {
       h('h2', null, st.final ? 'This week\'s final results' : 'This week\'s standing'),
       h('p', { class: 'sub' }, 'Live until Sunday at 8:00 (Paris time), when the results are final and the top three get a card in My Collection. It updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear.'),
       podiumViz(rows),
-      rows.length ? h('ol', { class: 'wc-table', 'aria-label': 'Standing this week' }, rows.map((r) => h('li', { class: r.you ? 'is-you' : '' },
+      // The top three and you; the rest are a count, not a ranking to read through.
+      rows.length ? h('ol', { class: 'wc-table', 'aria-label': 'Standing this week' }, rows.filter((r) => r.rank <= 3 || r.you).map((r) => h('li', { class: r.you ? 'is-you' : '' },
         medal(r.rank), h('span', { class: 'wc-name' }, who(r)), h('span', { class: 'wc-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${r.total ? Math.round((r.correct / r.total) * 100) : 0}%` })), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
         : kudogNote('Nobody has played yet this week. First paw on the board?'),
+      (() => { const others = rows.filter((r) => !(r.rank <= 3 || r.you)).length; return others ? h('p', { class: 'wc-others' }, `and ${others} ${others === 1 ? 'other' : 'others'} took part this week`) : null; })(),
       st.testView ? h('p', { class: 'wc-test' }, 'Test view: you see test accounts here. Real trainees never do, and test accounts never take a place in their ranking.') : null
     ].filter(Boolean));
   };

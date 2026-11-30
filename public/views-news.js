@@ -15,20 +15,10 @@ export function newsView() {
     body);
   api('GET', '/api/me/news').then(({ releases }) => {
     if (!releases.length) { body.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'No release yet'), 'When a KUDO release is added to the Academy, its summary and changes appear here.')); return; }
-    const index = h('nav', { class: 'news-index', 'aria-label': 'Releases' },
-      h('div', { class: 'ni-h' }, 'Releases'),
-      h('ol', null, releases.map((r, k) => h('li', null, h('a', { href: `#news`, class: k === 0 ? 'is-on' : '', on: { click: (e) => { e.preventDefault(); index.querySelectorAll('a').forEach((a) => a.classList.toggle('is-on', a === e.currentTarget)); document.getElementById(anchor(r))?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } } },
-        h('b', null, r.version ? `KUDO ${r.version}` : r.title), h('span', null, short(r.released_on)), k === 0 ? h('span', { class: 'chip blue' }, 'Latest') : null)))));
     const articles = releases.map((r, k) => {
       const counts = KINDS.map(([kk]) => [kk, r.items.filter((i) => i.kind === kk).length]).filter(([, n]) => n);
-      return h('article', { class: `card news-rel ${k === 0 ? 'latest' : ''}`, id: anchor(r), 'aria-labelledby': `${anchor(r)}-h` },
-        h('header', { class: 'nr-head' },
-          h('div', null,
-            h('h2', { id: `${anchor(r)}-h` }, r.version ? `KUDO ${r.version}` : r.title),
-            h('p', { class: 'nr-date' }, `Released on ${day(r.released_on)}${r.version && r.title && !r.title.includes(r.version) ? `, ${r.title}` : ''}`)),
-          h('div', { class: 'nr-counts' }, counts.map(([kk, n]) => h('span', { class: `chip ${KINDS.find((x) => x[0] === kk)[2]}` }, `${n} ${COUNT[kk][n > 1 ? 1 : 0]}`)))),
-        h('section', { class: 'nr-sum', 'aria-label': 'Executive summary' }, String(r.summary || '').split(/\n{2,}/).filter(Boolean).map((p) => h('p', null, p))),
-        h('details', { class: 'nr-all', open: k === 0 },
+      const chips = () => h('div', { class: 'nr-counts' }, counts.map(([kk, n]) => h('span', { class: `chip ${KINDS.find((x) => x[0] === kk)[2]}` }, `${n} ${COUNT[kk][n > 1 ? 1 : 0]}`)));
+      const changes = (open) => h('details', { class: 'nr-all', open },
           h('summary', null, `Every change (${r.items.length})`),
           KINDS.map(([kk, label]) => {
             const list = r.items.filter((i) => i.kind === kk);
@@ -36,9 +26,21 @@ export function newsView() {
             return h('div', { class: `nr-kind k-${kk}` }, h('h3', null, label),
               h('ul', null, list.map((i) => h('li', null, h('b', null, i.title), i.body && i.body.replace(/[.\s]+$/, '') !== i.title.replace(/[.\s]+$/, '') ? h('p', null, i.body) : null,
                 i.modules.length ? h('div', { class: 'nr-mods' }, h('span', null, 'In the Academy:'), i.modules.map((m) => h('a', { class: 'chip grey', href: `#module-${m.key}` }, m.title))) : null))));
-          })));
+          }));
+      const sum = () => h('section', { class: 'nr-sum', 'aria-label': 'Executive summary' }, String(r.summary || '').split(/\n{2,}/).filter(Boolean).map((p) => h('p', null, p)));
+      // Older releases: one line each (version, date, what it brings); open one to read it.
+      if (k > 0) return h('details', { class: 'news-row', id: anchor(r) },
+        h('summary', null, h('b', null, r.version ? `KUDO ${r.version}` : r.title), h('span', { class: 'nr-d' }, short(r.released_on)), chips()),
+        h('div', { class: 'nr-row-body' }, sum(), changes(false)));
+      return h('article', { class: `card news-rel ${k === 0 ? 'latest' : ''}`, id: anchor(r), 'aria-labelledby': `${anchor(r)}-h` },
+        h('header', { class: 'nr-head' },
+          h('div', null,
+            h('h2', { id: `${anchor(r)}-h` }, r.version ? `KUDO ${r.version}` : r.title),
+            h('p', { class: 'nr-date' }, `Released on ${day(r.released_on)}${r.version && r.title && !r.title.includes(r.version) ? `, ${r.title}` : ''}`)),
+          chips()),
+        sum(), changes(true));
     });
-    body.replaceChildren(h('div', { class: 'news-grid' }, index, h('div', { class: 'news-main' }, articles)));
+    body.replaceChildren(h('div', { class: 'news-main news-solo' }, articles[0], articles.length > 1 ? h('h2', { class: 'sec-h' }, 'Earlier releases') : null, articles.length > 1 ? h('div', { class: 'card news-rows' }, articles.slice(1)) : null));
   }).catch((e) => body.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'The news could not be loaded'), e.message)));
   return page;
 }

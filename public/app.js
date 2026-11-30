@@ -8,7 +8,7 @@ import { boardView } from './views-board.js';
 import { sessionsView, sessionView } from './views-sessions.js';
 import { releasesView, releaseView } from './views-releases.js';
 import { collectionView, revealNew, cardArt } from './collectibles.js';
-import { startIdleWatch } from './idle.js';
+import { startIdleWatch, restoreDrafts } from './idle.js';
 import { revealRecap } from './recap.js';
 import { coachWidget } from './coach.js';
 import { startTour, tourFor } from './tour.js';
@@ -201,12 +201,14 @@ async function route() {
       const data = await api('GET', '/api/me');
       view = TRAINEE_ROUTES[r](data, { onChange: () => {} });
     }
-    // Every trainee page: the same status bar right under the page header (where you are, what is done, what is next).
-    if ((!isAdmin || meMode) && !r.startsWith('sandbox-') && r !== 'survey') {
+    // The status bar right under the page header (where you are, what is done, what is next).
+    // Only where it helps you act: Home, My Courses and the course pages (the other pages carry their own story).
+    const rb = r.replace(/^me-/, '');
+    if ((!isAdmin || meMode) && (rb === 'programme' || rb === 'training' || rb.startsWith('module-'))) {
       const head = view.querySelector?.('.page-head');
       if (head) { const p = progData || await api('GET', '/api/me/programme').catch(() => null); const bar = p && statusBar(p, { route: r }); if (bar) head.after(bar); }
     }
-    main.replaceChildren(view);
+    main.replaceChildren(view); restoreDrafts();
     // A new page (not a refresh of the same one): move keyboard and screen-reader focus to its title.
     if (lastRouted != null && lastRouted !== location.hash) { const h1 = main.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); } }
     lastRouted = location.hash;

@@ -93,12 +93,22 @@ export async function collectionView() {
   const bySet = sets.map((st) => { const cs = d.cards.filter((c) => c.set === st); return { st, cs, got: cs.filter((c) => c.earned).length }; });
   let filter = 'all';
   const grid = h('div', { class: 'coll-sets' });
+  // "All" stays calm: the cards you have, the next one to earn, and the other locked cards folded behind one tile.
+  const openSets = new Set();
   const draw = () => grid.replaceChildren(...bySet.map(({ st, cs, got }) => {
-    const shown = cs.filter((c) => filter === 'all' || (filter === 'earned' ? c.earned : !c.earned));
+    let shown = cs.filter((c) => filter === 'all' || (filter === 'earned' ? c.earned : !c.earned));
     if (!shown.length) return null;
+    let folded = 0;
+    if (filter === 'all' && !openSets.has(st)) {
+      const locked = shown.filter((c) => !c.earned), nextUp = locked.find((c) => c.progress) || locked[0];
+      folded = locked.length - (nextUp ? 1 : 0);
+      if (folded > 0) shown = shown.filter((c) => c.earned || c === nextUp); else folded = 0;
+    }
+    const more = folded ? h('button', { type: 'button', class: 'coll-more', on: { click: () => { openSets.add(st); draw(); } } },
+      h('b', null, `+${folded}`), h('span', null, folded === 1 ? 'more card to earn' : 'more cards to earn')) : null;
     return h('section', { class: 'coll-set', id: `set-${st.replace(/\W/g, '')}` }, h('div', { class: 'coll-set-h' }, h('h2', null, SET_NAME[st] || st), h('span', { class: 'chip grey' }, `${got} of ${cs.length}`)), h('p', { class: 'sub keep' }, intro[st]),
       h('div', { class: 'coll-grid' }, shown.map((c) => h('div', { class: `coll-card ${c.earned ? 'earned' : 'locked'}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, tabindex: 0, 'data-set': c.set },
-        cardArt(c), h('div', { class: 'coll-meta' }, c.earned ? [h('span', { class: 'muted small' }, `Earned ${fmt(c.earned_at)}`, c.live ? ', kept while every new exercise is passed' : ''), rarityLine(c), d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'link-btn brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.bragged ? h('span', { class: 'muted small' }, ' Bragged.') : null] : [h('span', { class: 'small' }, h('b', null, 'How to earn: '), c.earn, c.progress ? h('div', { class: 'muted small' }, c.progress) : null), rarityLine(c)])))));
+        cardArt(c), h('div', { class: 'coll-meta' }, c.earned ? [h('span', { class: 'muted small' }, `Earned ${fmt(c.earned_at)}`, c.live ? ', kept while every new exercise is passed' : ''), rarityLine(c), d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'link-btn brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.bragged ? h('span', { class: 'muted small' }, ' Bragged.') : null] : [h('span', { class: 'small' }, h('b', null, 'How to earn: '), c.earn, c.progress ? h('div', { class: 'muted small' }, c.progress) : null), rarityLine(c)]))), more));
   }).filter(Boolean));
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ['earned', 'Earned'], ['todo', 'To earn']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === filter), on: { click: (e) => { filter = k; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); draw(); } } }, l)));
   draw();

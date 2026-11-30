@@ -12,6 +12,15 @@ const mine = (i) => (i.owner || 'you') === 'you';
 const STEP = { lesson: 'Learn', practice: 'Practise', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 export const COURSE_KINDS = new Set(['lesson', 'practice', 'scenario', 'explain', 'check']);
 /** A week's steps as courses: the steps of one module make one all-in-one course; anything else stands alone. */
+// A spaced review is a short recall, not a course: a light row ("Quick review: RTMP, 10 min") with a quiet link.
+const isQuick = (g) => g.items.length === 1 && g.items[0].kind === 'review';
+function quickRow(g, done, href, onStep) {
+  const it = g.items[0], name = (it.title || '').replace(/^Spaced review:\s*/, '');
+  const what = h('span', { class: 'qr-t' }, h('b', null, `Quick review: ${name}`), h('span', null, done ? (it.recorded != null ? `Done, ${it.recorded}%` : 'Done') : `${it.minutes || 10} min`));
+  return h('li', { class: `lg-row is-quick ${done ? 'is-done' : ''}` }, h('span', { class: 'qr-ic', 'aria-hidden': 'true' }, done ? '✓' : '↻'), what,
+    !done && href ? h('a', { class: 'qr-go', href, on: { click: () => onStep(it) } }, 'Start', h('span', { class: 'sr' }, ` the quick review of ${name}`)) : h('span'));
+}
+
 function courseGroups(its) {
   const out = [], byMod = new Map();
   for (const it of its) {
@@ -85,6 +94,7 @@ export function weeksCard({ items, week, weeks = 12, phases, levels = [], module
       its.length ? h('ul', { class: 'wk-steps' }, courseGroups(its).map((g) => {
         // One all-in-one course: its steps in order, one button that opens the next step to take.
         const left = g.items.filter((i) => !i.done), done = !left.length, nextIt = left[0] || g.items[0], href = hrefFor(nextIt);
+        if (isQuick(g)) return quickRow(g, done, href, onStep);
         const mins2 = g.items.reduce((t, i) => t + (i.minutes || 0), 0);
         return h('li', { class: `wk-course ${done ? 'done' : ''}` },
           h('span', { class: `wk-tk ${done ? 'on' : ''}`, 'aria-label': done ? 'Done' : 'Not done yet' }, done ? tick(12) : null),
@@ -319,6 +329,7 @@ export function planRows(its, { hrefFor = () => null, onStep = () => {}, strong 
   const lead = open.find((g) => isStarted(g.items)) || open[0];
   return h('ul', { class: 'lg-rows pl-rows' }, groups.map((g) => {
     const left = g.items.filter((i) => !i.done), done = !left.length, nextIt = left[0] || g.items[0], href = hrefFor(nextIt);
+    if (isQuick(g)) return quickRow(g, done, href, onStep);
     const isCourse = !!g.items[0].module && COURSE_KINDS.has(g.items[0].kind);
     const started = isStarted(g.items), minsLeft = left.reduce((t, i) => t + (i.minutes || 0), 0);
     const test = g.items.find((i) => i.kind === 'check' || i.kind === 'review');

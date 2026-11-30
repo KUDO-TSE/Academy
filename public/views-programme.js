@@ -37,9 +37,15 @@ function videoBlock(m, admin) {
   const poster = (lead) => h('a', { class: 'vid-poster', href: url, target: '_blank', rel: 'noopener' },
     h('span', { class: 'vid-play', 'aria-hidden': 'true' }, svg('<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>')),
     h('span', null, h('b', null, lead), h('small', null, `${m.title}: opens in a new tab`)));
-  const view = url ? (embeddable(url) ? h('div', { class: 'vid-wrap' }, h('div', { class: 'video' }, h('iframe', { src: url, title: `Explainer video: ${m.title}`, allow: 'fullscreen; picture-in-picture', loading: 'lazy' })),
-    h('a', { class: 'vid-out', href: url, target: '_blank', rel: 'noopener' }, 'Video not showing? Open it in a new tab'))
-    : poster('Watch the explainer video')) : null;
+  // Embeddable: the poster first, the player loads on click (no empty grey frame while the file loads or when the
+  // trainee has no access), with a way out under it.
+  const inPage = () => { const wrap = h('div', { class: 'vid-wrap' }); const play = poster('Play the explainer video');
+    play.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
+      wrap.replaceChildren(h('div', { class: 'video' }, h('iframe', { src: url, title: `Explainer video: ${m.title}`, allow: 'autoplay; fullscreen; picture-in-picture' })),
+        h('a', { class: 'vid-out', href: url, target: '_blank', rel: 'noopener' }, 'Video not showing? Open it in a new tab')); });
+    play.querySelector('small').textContent = `${m.title}: plays right here`;
+    wrap.append(play); return wrap; };
+  const view = url ? (embeddable(url) ? inPage() : poster('Watch the explainer video')) : null;
   if (!admin) return view;
   const input = h('input', { type: 'url', value: url || '', placeholder: 'Paste the video link (Vimeo, or a SharePoint embed link, plays in the page)', style: 'flex:1;min-width:240px' });
   return h('div', { class: 'stack', style: 'margin-bottom:10px' }, view, h('div', { class: 'row', style: 'gap:6px' }, input,
@@ -137,7 +143,7 @@ export function statusBar(data, { route = '' } = {}) {
     next ? h('div', { class: 'sb-cell sb-next' }, h('span', { class: 'sb-k' }, started ? 'Pick up where you left off' : 'Next'), h('b', null, name),
       h('span', { class: 'sb-s' }, [STEP_NAME[next.kind] || null, next.minutes ? `about ${next.minutes} min` : null].filter(Boolean).join(', ')))
       : h('div', { class: 'sb-cell sb-next' }, h('span', { class: 'sb-k' }, 'Next'), h('b', null, 'Everything on your side is done for now')),
-    next && href ? h('a', { class: `btn ${started ? 'continue' : 'primary'} sb-go`, href: here ? '#' : `#${me}${href.replace(/^#/, '')}`, on: { click: go } }, here ? 'Go to this step' : courseLabel(started)) : null);
+    next && href ? h('a', { class: `btn ${started ? 'continue' : 'primary'} sb-go`, href: here ? '#' : `#${me}${href.replace(/^#/, '')}`, on: { click: go } }, h('span', { class: 'sb-go-long' }, here ? 'Go to this step' : courseLabel(started)), h('span', { class: 'sb-go-short', 'aria-hidden': 'true' }, here ? 'Go' : started ? 'Continue' : 'Start')) : null);
 }
 
 // ------------------------------------------------------------------ Home and My courses (one view, two parts)
@@ -283,7 +289,9 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     }
     for (const nb of nextBars) {
       const after = nb.after, mineDone = itemOf(after)?.done || (stateOf(after) === 'extra');
-      if (!mineDone) { nb.box.hidden = true; continue; }
+      // All done: the recap hand-off shows once, after the last step done, not under every card.
+      const lastDone = [...kinds].reverse().find((k) => itemOf(k)?.done || stateOf(k) === 'extra');
+      if (!mineDone || (!nx && after !== lastDone)) { nb.box.hidden = true; continue; }
       nb.box.hidden = false;
       nb.box.replaceChildren(nx
         ? h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, `${STEP_NAME[after]}: done.`), ` Next is step ${num(nx)}, ${STEP_NAME[nx]}.`), h('button', { type: 'button', class: 'btn primary sm', on: { click: () => goTo(nx) } }, `Go to step ${num(nx)}`))
@@ -418,7 +426,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h2', null, 'By the end you can'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o)))),
         h('div', { class: 'card' }, h('h2', null, 'Go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
-          m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: `chip ${r.type === 'video' ? 'coral' : r.type === 'guide' ? 'amber' : 'blue'}` }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null)))),
+          m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'chip res-k' }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null)))),
         h('div', { class: 'card' }, h('h2', null, 'When to hand over'), h('ul', { class: 'esc' }, m.escalate.map((e) => h('li', null, e)))))),
     walkCard, explainBox, checkCard, fbBox,
   );

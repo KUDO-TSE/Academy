@@ -82,8 +82,8 @@ body.warm{
   & .btn{font-weight:800;font-size:15px;border-radius:999px;border:2px solid var(--line-2);background:var(--paper);color:var(--ink);box-shadow:none;min-height:44px;padding:0 20px}
   & .btn:hover{border-color:var(--ink-3);background:var(--paper);color:var(--ink)}
   & .btn.sm{font-size:14px;min-height:38px;padding:0 16px;border-radius:999px}
-  & .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
-  & .btn.primary:hover{background:#000;border-color:#000;color:#fff}
+  & .btn.primary{background:var(--coat);border-color:var(--coat);color:#2A1A0A;font-weight:900}
+  & .btn.primary:hover{background:var(--coat-hi);border-color:var(--coat-hi);color:#2A1A0A}
   /* the one warm button: what to do now */
   & .btn.continue,& .status-bar .sb-go,& .status-bar .sb-go.primary{background:var(--coat);border-color:var(--coat);color:#2A1A0A;font-weight:900}
   & .btn.continue:hover,& .status-bar .sb-go:hover{background:var(--coat-hi);border-color:var(--coat-hi);color:#2A1A0A}
@@ -1853,3 +1853,59 @@ body.warm .vid-poster small{display:block;color:var(--ink-3);font-size:13px;font
 @media (prefers-reduced-motion:reduce){body.warm .vid-poster:is(:hover,:focus-visible){transform:none}}
 /* Week bars on My Activities take keyboard focus for their tip. */
 body.warm .acw-w:focus-visible{outline:2px solid var(--coat);outline-offset:2px;border-radius:6px}
+
+/* ---- Audit round 2: calm ---- */
+/* Status bar on phones: one line, KUDOG, your next step and the button. */
+@media (max-width:600px){
+  body.warm .status-bar{grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:10px 12px;margin-top:10px}
+  body.warm .status-bar .sb-coach{grid-template-columns:44px;align-self:center;grid-column:auto;grid-row:auto}
+  body.warm .status-bar .sb-coach img{width:44px;height:44px;box-shadow:0 0 0 2px #fff}
+  body.warm .status-bar .sb-coach span{display:none}
+  body.warm .status-bar .sb-cell:not(.sb-next){display:none}
+  body.warm .status-bar .sb-next{grid-column:auto!important;padding-left:0!important;border-left:0!important}
+  body.warm .status-bar .sb-next b{font-size:15px;-webkit-line-clamp:2}
+  body.warm .status-bar .sb-next .sb-s{display:none}
+  body.warm .status-bar .sb-go{grid-column:auto!important;min-height:40px;padding:0 14px;font-size:14px;width:auto}
+}
+/* My Courses: a spaced review is a light row, not a course card. */
+body.warm .lg-row.is-quick{display:flex!important;align-items:center;gap:12px;min-height:0;padding:8px 14px;background:transparent!important;border:1px dashed #EADCCB;box-shadow:none}
+body.warm .lg-row.is-quick:is(:hover,:focus-within){transform:none!important;box-shadow:none!important;border-color:var(--coat)}
+body.warm .lg-row.is-quick .qr-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--coat-tint);color:var(--coat-ink);font-weight:900;font-size:14px}
+body.warm .lg-row.is-quick.is-done .qr-ic{background:#EAF4DC;color:var(--leaf-ink)}
+body.warm .lg-row.is-quick .qr-t{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+body.warm .lg-row.is-quick .qr-t b{font-size:15px;font-weight:800;color:var(--ink)}
+body.warm .lg-row.is-quick .qr-t span{font-size:13px;color:var(--ink-3);font-weight:700}
+body.warm .lg-row.is-quick .qr-go{font-weight:900;color:var(--coat-ink);text-decoration:underline;text-underline-offset:3px}
+/* Course page: one accent. Links in coat ink, resource kinds as quiet tags. */
+body.warm .page.lesson a:not(.btn):not(.vid-poster):not(.mtrack-step){color:var(--coat-ink)}
+body.warm .chip.res-k{background:var(--coat-tint);color:var(--coat-ink)}
+/* My Collection: the folded locked cards of a set, as one quiet tile. */
+body.warm .coll-more{display:grid;place-content:center;justify-items:center;gap:4px;min-height:180px;align-self:start;aspect-ratio:160/214;width:100%;max-width:160px;justify-self:center;border:2px dashed #EADCCB;border-radius:14px;background:transparent;color:var(--coat-ink);font:inherit;cursor:pointer;transition:border-color var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease)}
+body.warm .coll-more:is(:hover,:focus-visible){border-color:var(--coat);background:var(--coat-tint)}
+body.warm .coll-more b{font-size:28px;font-weight:900}
+body.warm .coll-more span{font-size:13px;font-weight:800;color:var(--ink-3);text-align:center;padding:0 10px}
+/* KUDO News: the latest release open, the earlier ones as one-line rows. */
+body.warm .news-solo{max-width:860px;display:grid;gap:18px}
+body.warm .news-rows{padding:6px 10px}
+body.warm .news-row{border-top:1px solid #F1E9DF}
+body.warm .news-row:first-child{border-top:0}
+body.warm .news-row>summary{display:grid;grid-template-columns:minmax(0,auto) 1fr auto;align-items:center;gap:14px;padding:12px 10px;cursor:pointer;list-style:none;border-radius:12px;transition:background-color var(--hv-dur) var(--hv-ease)}
+body.warm .news-row>summary::-webkit-details-marker{display:none}
+body.warm .news-row>summary:is(:hover,:focus-visible){background:var(--coat-tint)}
+body.warm .news-row>summary b{font-size:16px;font-weight:900;color:var(--ink)}
+body.warm .news-row .nr-d{font-size:13.5px;font-weight:700;color:var(--ink-3)}
+body.warm .news-row[open]>summary{background:var(--coat-tint)}
+body.warm .news-row .nr-row-body{padding:6px 10px 16px}
+@media (max-width:600px){body.warm .news-row>summary{grid-template-columns:1fr auto}body.warm .news-row .nr-counts{grid-column:1 / -1}}
+body.warm .wc-others{margin:8px 0 0;padding-left:52px;font-size:14px;font-weight:700;color:var(--ink-3)}
+/* Two minutes before the automatic sign-out: KUDOG's note, bottom left, out of the way of Ask KUDOG. */
+body.warm .io-warn{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1200;display:flex;align-items:center;gap:12px;max-width:min(560px,calc(100vw - 24px));padding:10px 12px 10px 10px;border-radius:18px;background:#FFFDF9;box-shadow:0 1px 0 #F0E3D2,0 18px 36px -16px rgba(138,74,18,.55);animation:io-warn-in .24s cubic-bezier(.2,.8,.2,1)}
+body.warm .io-warn img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:var(--coat-tint);flex:none}
+body.warm .io-warn p{margin:0;font-size:14px;line-height:1.35;color:var(--ink)}
+body.warm .io-warn .btn{flex:none;white-space:nowrap}
+@keyframes io-warn-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (max-width:600px){body.warm .io-warn{bottom:84px;flex-wrap:wrap}body.warm .io-warn p{flex:1 1 200px}}
+@media (prefers-reduced-motion:reduce){body.warm .io-warn{animation:none}}
+@media (max-width:600px){body.warm .status-bar .sb-next .sb-k{display:none}body.warm .status-bar .sb-next b{font-size:14.5px;line-height:1.25}body.warm .status-bar .sb-go{padding:0 12px;font-size:13.5px;min-height:40px}}
+body.warm .sb-go-short{display:none}
+@media (max-width:600px){body.warm .status-bar .sb-go-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}body.warm .status-bar .sb-go-short{display:inline}}
