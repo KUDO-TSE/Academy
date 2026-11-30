@@ -1634,7 +1634,7 @@ body.warm .hm-tag img{display:block;width:100%;height:100%;filter:drop-shadow(0 
 body.warm .hm-cord{position:absolute;left:50%;top:calc(-1 * var(--drop) * 1cqw - 2%);height:calc(var(--drop) * 1cqw + 6%);width:2px;margin-left:-1px;background:linear-gradient(#8A6A2A,#C9A04A);border-radius:2px}
 body.warm .hm:has(.hm-cord) .hm-tag{top:0}
 body.warm .hm.side{transform:translate(-50%,calc(-6% + var(--drop,0) * 1cqw)) scaleX(.92)}
-body.warm .hm-name{position:absolute;left:14%;right:14%;top:40%;display:grid;justify-items:center;line-height:1.02}
+body.warm .hm-name{position:absolute;left:49.9%;top:58.2%;width:54%;transform:translate(-50%,-47%);display:grid;justify-items:center;line-height:1.02;padding-top:.06em}
 body.warm .hm-name b{display:block;max-width:100%;white-space:nowrap;overflow:hidden;font-size:clamp(7px,2.3cqw,12px)}
 body.warm .hm.newest .hm-name b{font-size:clamp(8px,2.6cqw,13px)}
 body.warm .hm.side .hm-name b{font-size:clamp(7px,2cqw,11px)}
@@ -1642,7 +1642,7 @@ body.warm .hm.is-you .hm-tag img{filter:drop-shadow(0 0 5px rgba(255,200,90,.95)
 @keyframes hm-sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
 body.warm .hm-pop{position:absolute;left:50%;bottom:calc(100% + 6px);width:150px;transform:translateX(-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .18s cubic-bezier(.2,.8,.2,1),transform .18s cubic-bezier(.2,.8,.2,1);z-index:5;display:block;aspect-ratio:405/312;filter:drop-shadow(0 10px 18px rgba(80,45,10,.35))}
 body.warm .hm-pop img{position:absolute;inset:0;width:100%;height:100%;filter:none}
-body.warm .hm-pop b{position:absolute;left:12%;right:12%;top:56%;transform:translateY(-50%);text-align:center;font-size:15px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.warm .hm-pop b{position:absolute;left:49.9%;top:58.2%;width:50%;transform:translate(-50%,-50%);display:block;text-align:center;font-size:15px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.08em}
 body.warm .hm-pop small{position:absolute;left:0;right:0;top:64%;text-align:center;font-size:10px;font-weight:800}
 body.warm .hm:is(:hover,:focus-visible){z-index:6;animation-play-state:paused}
 body.warm .hm:is(:hover,:focus-visible) .hm-pop{opacity:1;transform:translateX(-50%) scale(1)}
@@ -1651,7 +1651,7 @@ body.warm .hm:focus-visible img{outline:2px solid var(--coat-ink);outline-offset
 body.warm .hof-champ{display:flex;align-items:center;gap:16px;margin:6px 0 4px;padding:12px 16px;border-radius:16px;background:#FFF7EA}
 body.warm .hof-big{position:relative;flex:0 0 132px;aspect-ratio:1;container-type:inline-size}
 body.warm .hof-big img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(110,70,10,.3))}
-body.warm .hof-big b{position:absolute;left:20%;right:20%;top:60%;transform:translateY(-50%);text-align:center;font-size:clamp(11px,11cqw,16px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.warm .hof-big b{position:absolute;left:49.9%;top:53.4%;width:44%;transform:translate(-50%,-50%);display:block;text-align:center;font-size:clamp(11px,11cqw,16px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.08em}
 body.warm .hof-big small{position:absolute;left:0;right:0;top:66%;text-align:center;font-size:clamp(8px,7cqw,10px);font-weight:800}
 body.warm .hof-champ-t{display:grid;gap:2px}
 body.warm .hof-champ-t span:first-child{font-family:var(--hand);font-size:20px;color:var(--coat-ink)}
