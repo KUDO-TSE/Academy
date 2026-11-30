@@ -181,7 +181,6 @@ function academyResults(startingPoint = null) {
     // Only completed courses: every step of the course in the plan is done (outside the plan: its course test is taken).
     const completed = (m) => { const its = plan.filter((i) => i.module === m.key && COURSE.has(i.kind) && (i.owner || 'you') === 'you'); return its.length ? its.every((i) => i.done) && !!m.check : !!m.check; };
     const doneMods = d.modules.filter(completed);
-    const inPlanN = d.modules.filter((m) => plan.some((i) => i.module === m.key && COURSE.has(i.kind))).length || d.modules.length;
     const scored = doneMods.filter((m) => m.check), passedN = scored.filter((m) => m.check.passed).length;
     const avg = scored.length ? Math.round(scored.reduce((t, m) => t + m.check.pct, 0) / scored.length) : null;
     const ordered = doneMods.sort((a, b) => weekOf(a) - weekOf(b));
@@ -193,11 +192,10 @@ function academyResults(startingPoint = null) {
           h('button', { type: 'button', class: 'btn sm continue', on: { click: () => goCourse(m.key, plan.some((i) => i.module === m.key)) } }, 'Retake the test'))))]
         : h('p', { class: 'st-h ok' }, 'Every course test you have taken is passed.')) : null;
     const summary = h('div', { class: 'sheet' },
-      h('div', { class: `sheet-fig ${avg == null ? 'todo' : avg >= passPct ? 'pass' : 'below'}` }, h('span', { class: 'sheet-k' }, 'Average score'), h('b', null, avg == null ? '–' : `${avg}`, avg == null ? null : h('small', null, '%')),
+      h('div', { class: `sheet-fig ${avg == null ? 'todo' : avg >= passPct ? 'pass' : 'below'}` }, h('span', { class: 'sheet-k' }, avg == null ? 'Average score' : `Average of ${doneMods.length} course test${doneMods.length > 1 ? 's' : ''}`), h('b', null, avg == null ? '–' : `${avg}`, avg == null ? null : h('small', null, '%')),
         avg == null ? null : h('span', { class: 'sheet-note', 'aria-hidden': 'true' }, passedN === scored.length ? 'All passed!' : avg >= passPct ? `${passedN} of ${scored.length} passed, nice!` : 'Keep going, you have got this')),
       h('div', { class: 'sheet-t' },
-        h('p', { class: 'sheet-lead' }, avg == null ? 'Your average appears once you complete your first course.'
-          : `You have completed ${doneMods.length} of the ${inPlanN} courses in your plan. This is the average of their course tests.`),
+        avg == null ? h('p', { class: 'sheet-lead' }, 'Your average appears once you complete your first course.') : null,
         strip));
     // My results per course, laid out like My Courses: the three months as tabs, KUDOG's word on the month, then
     // the month week by week with every course of it (done or not yet), each with its test score and its steps.
@@ -254,7 +252,7 @@ function academyResults(startingPoint = null) {
 }
 
 /** Executive summary: the trainee's progress in plain English, written from their own figures. */
-function progressSummary(d) {
+function progressSummary(d, figs = null) {
   const sc = d.scenarios, name = (x) => (x.short.endsWith('.') ? x.label : x.short);
   const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
   const { start, now, target } = d.overall, dv = now - start, tested = sc.filter((x) => x.tests);
@@ -275,10 +273,13 @@ function progressSummary(d) {
   if (reached.length) lines.push(`You have reached your target in {g|${reached.length === sc.length ? 'every module' : `${reached.length} module${reached.length > 1 ? 's' : ''}`}}${reached.length <= 3 && reached.length < sc.length ? `: ${list(reached.map(name))}` : ''}.`);
   if (d.plan) lines.push(`On your plan, you are in week ${d.plan.week} of ${d.plan.weeks} with ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? '{g|on pace}' : pace === 'close' ? '{a|slightly behind pace}' : '{a|behind pace}: catch up on this week\'s courses first'}.`);
   const rich = (t) => t.split(/(\{[bgran]\|[^}]*\})/).map((x) => { const m = x.match(/^\{([bgran])\|([^}]*)\}$/); return m ? h('b', { class: `ps-${m[1]}` }, m[2]) : x; });
-  return h('div', { class: `card ps-card ps-${tone}` },
-    h('h2', null, 'Executive summary'),
-    h('p', { class: 'ps-verdict' }, verdict),
-    h('p', { class: 'ps-text' }, rich(lines.join(' '))));
+  // One card: KUDOG's summary, then My Readiness and the biggest gain beside it.
+  return h('div', { class: `card ps-card ps-${tone} ${figs ? 'with-figs' : ''}` },
+    h('div', { class: 'ps-body' },
+      h('h2', null, 'Executive summary'),
+      h('p', { class: 'ps-verdict' }, verdict),
+      h('p', { class: 'ps-text' }, rich(lines.join(' ')))),
+    figs);
 }
 
 /** My progress: how the tests move each level, against the initial assessment. */
@@ -288,7 +289,7 @@ function progressLive() {
     const sc = d.scenarios, tested = sc.filter((s) => s.tests);
     const up = [...tested].sort((a, b) => b.delta - a.delta)[0];
     const dOverall = d.overall.now - d.overall.start;
-    const head = h('div', { class: 'jm-head two' },
+    const head = h('div', { class: 'jm-head two ps-figs' },
       fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% at your initial assessment, ${signed(dOverall)} points`, 'tone-ready'),
       fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good tone-gain' : 'tone-gain'));
     const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
@@ -345,7 +346,7 @@ function progressLive() {
       d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
     // Clicking a module's row in Modules over modules opens it in One Module over time, next to it.
     chartBox.addEventListener('click', (e) => { const g = e.target.closest('.db-row'); if (g?.dataset.k) { cur = g.dataset.k; drawZoom(); over.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
-    box.replaceChildren(progressSummary(d), head, chart, over);
+    box.replaceChildren(progressSummary(d, head), chart, over);
     drawZoom();
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;

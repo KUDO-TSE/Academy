@@ -1525,3 +1525,18 @@ body.warm .wc-table li.is-you .wc-bar{background:#fff}
 body.warm .pz .pz-rise{transform-box:fill-box;animation:pz-rise 3.4s cubic-bezier(.2,.8,.2,1) infinite;opacity:0}
 @keyframes pz-rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-120px);opacity:0}}
 @media (prefers-reduced-motion:reduce){body.warm .pz .pz-rise{animation:none;opacity:0}}
+
+/* My Progress: KUDOG's executive summary with My Readiness and the biggest gain in the same card. */
+body.warm .ps-card.with-figs{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:32px;align-items:center}
+body.warm .ps-card .ps-body>:last-child{margin-bottom:0}
+body.warm .ps-card .ps-figs{display:grid;grid-template-columns:1fr;gap:18px;margin:0;padding:4px 0 4px 28px;background:none!important;box-shadow:none!important;border:0;border-left:2px dotted #EADCCB;border-radius:0;overflow:visible}
+body.warm .ps-card .ps-figs .jm-fact{padding:0;border:0!important;background:none}
+body.warm .ps-card .ps-figs .jm-fact b{font-size:40px;line-height:1.05}
+body.warm .ps-card .ps-figs .jm-fact.tone-gain b{font-size:28px}
+@media (max-width:900px){body.warm .ps-card.with-figs{grid-template-columns:1fr;gap:18px}body.warm .ps-card .ps-figs{grid-template-columns:1fr 1fr;border-left:0;border-top:2px dotted #EADCCB;padding:18px 0 0}}
+
+/* My Results: the average and what to retake, in one compact strip. */
+body.warm .sheet{gap:36px;padding:22px 30px}
+body.warm .sheet-fig b{font-size:64px!important}
+body.warm .sheet-t .sheet-todo{border-top:0;padding-top:0}
+body.warm .sheet-t .sheet-todo .st-h{margin:0 0 8px}
