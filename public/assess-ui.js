@@ -207,9 +207,9 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
 // ------------------------------------------------------------------ the podium: the week's top three, always on show
 /** This week's live standing, top three: three columns of light between two metal discs (gold, silver, bronze),
  *  the name floating in the light while the week is open. Warm stage, KUDO orange light, places engraved in the metal. */
-// ---- This week's live standing: the rendered podium (public/hall/podium.webp, laurels and confetti), each of this
+// ---- This week's live standing: the rendered podium (public/hall/podium.webp: painted wooden blocks on a grass island), each of this
 // week's top three floating just above their stand, bobbing gently. Stand tops measured on the render, in percent.
-const STANDS = { 1: { x: 50.2, top: 43 }, 2: { x: 18.8, top: 52.6 }, 3: { x: 81.4, top: 57 } };
+const STANDS = { 1: { x: 50.0, top: 28.6 }, 2: { x: 22.4, top: 36.8 }, 3: { x: 74.4, top: 47.0 } };
 export function podiumViz(rows = []) {
   // Each of the top three gets a small player card above their stand: a round badge with their initials in the stand's
   // metal, the name, then the score and the time as two quiet facts. Yours says "You" in KUDOG's hand.
