@@ -1757,3 +1757,10 @@ body.warm .sp-v2 .lg-gh h3::before{display:none}
 @media (prefers-reduced-motion:reduce){.kd-film,.kd-film.is-listening{transition:none;transform:none}}
 /* One focus ring on the composer, not two. */
 body.warm .kg-composer textarea:focus,body.warm .kg-composer textarea:focus-visible{outline:none!important;box-shadow:none!important}
+
+/* Module tracks: each point names itself on hover or tap, in a small warm tooltip (no legends). */
+.mtk .mt-pt{cursor:help}
+.mtk .mt-pt:hover circle:last-child{stroke-width:2.6}
+.mt-tip{position:fixed;z-index:3000;max-width:240px;padding:7px 11px;border-radius:12px;background:#3B2A1E;color:#FFF7EC;font:600 12.5px/1.35 Nunito,system-ui,sans-serif;box-shadow:0 10px 24px -10px rgba(40,20,5,.55);pointer-events:none}
+.mt-tip[hidden]{display:none}
+body.warm .mm-card>.kd-note,body.warm .sp-v2>.kd-note{margin:2px 0 12px}

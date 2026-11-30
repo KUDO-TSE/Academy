@@ -1,6 +1,7 @@
 import { h, api, toast, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, metaRow, svg, icon } from './ui.js';
 import { pairedBars, lineChart, COLORS } from './charts.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
+import { kudogNote } from './assess-ui.js';
 
 // `data` has the shape returned by GET /api/me. The admin "View as trainee" preview builds the same shape.
 const roundsOf = (data, kind) => data.rounds.filter((r) => r.kind === kind && data.scores.some((s) => s.round_id === r.id));
@@ -63,7 +64,7 @@ export function resultsView(data, live = null) {
     return h('li', { class: `lg-row sp-row ${cls}` },
       h('div', { class: 'lg-score' }, r.live == null ? h('b', null, '–') : h('b', null, `${Math.round(r.live)}`, h('small', null, '%')), h('span', null, r.c?.total ? `${r.c.correct} of ${r.c.total}` : 'Test')),
       h('div', { class: 'lg-t' }, h('b', null, r.label), rd ? h('span', { class: `sp-note n-${rd.cls}` }, NOTE[rd.label]) : null),
-      mtrack(r.self, r.live, { fromLabel: r.self != null ? `You: ${Math.round(r.self)}%` : null, toLabel: r.live != null ? `${Math.round(r.live)}%` : null, tone: r.live == null ? null : r.live >= 80 ? '#4E7A1C' : '#B3403A' }));
+      mtrack(r.self, r.live, { tips: { from: r.self != null ? `How you rated yourself: ${Math.round(r.self)}%` : null, to: r.live != null ? `Your knowledge test: ${Math.round(r.live)}%${r.c?.total ? ` (${r.c.correct} of ${r.c.total})` : ''}` : null }, fromLabel: r.self != null ? `You: ${Math.round(r.self)}%` : null, toLabel: r.live != null ? `${Math.round(r.live)}%` : null, tone: r.live == null ? null : r.live >= 80 ? '#4E7A1C' : '#B3403A' }));
   };
   const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) : (() => {
     const ready = rows.filter((r) => r.live != null && r.live >= 80).sort((a, b) => b.live - a.live), work = rows.filter((r) => !(r.live != null && r.live >= 80)).sort((a, b) => (a.live ?? -1) - (b.live ?? -1));
@@ -71,7 +72,7 @@ export function resultsView(data, live = null) {
     return h('section', { class: `card ${inCard ? 'sp-section' : 'sp-card'} sp-v2` },
       h('h2', null, 'My Starting Point: Self Assessment and Test Results'),
       h('p', { class: 'sub keep' }, live ? `Your ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}, next to how you rated yourself. These stay as your baseline record.` : 'Self Assessment and knowledge test, your baseline record.'),
-      h('div', { class: 'mm-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-c' }), 'Your self-rating'), h('span', null, h('i', { class: 'k-d' }), 'Your test score')),
+      kudogNote('Each line is one module: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
       grp('Already strong', '80% or more on the test', ready, 'm3'), grp('To work on', 'Under 80%: your program puts these first', work, 'm1'));
   })());
   return h('div', { class: 'page' },
@@ -255,11 +256,14 @@ function academyResults(startingPoint = null) {
 
 /** The module track used across My Results and My Progress: an open circle where you started (or rated yourself),
  *  a dot where you are (or scored), an orange flag at the target, the values under the circle and the dot. */
-function mtrack(from, to, { target = null, fromLabel = null, toLabel = null, tone = null, big = false } = {}) {
+function mtrack(from, to, { target = null, fromLabel = null, toLabel = null, tone = null, big = false, tips = {}, band = null } = {}) {
   const X = (v) => (10 + Math.max(0, Math.min(100, v)) * 2.8).toFixed(1);
-  const up = to >= from, col = tone || (to >= (target ?? 80) ? '#4E7A1C' : to >= from ? '#C46A1C' : '#B3403A');
+  // The dot's colour says where you stand (no label needed): green at target, amber close to it, warm orange further.
+  const BANDC = { ready: '#4E7A1C', nearly: '#C98A1A', developing: '#D9792E', gap: '#C9603C' };
+  const up = to >= from, col = tone || BANDC[band] || (to >= (target ?? 80) ? '#4E7A1C' : to >= from ? '#C46A1C' : '#B3403A');
+  const tip = (t) => (t ? ` data-tip="${String(t).replace(/"/g, '&quot;')}"` : '');
   const seg = from != null && to != null && from !== to ? `<line x1="${X(from)}" y1="10" x2="${X(to)}" y2="10" stroke="${up ? '#9CC86A' : '#E7A49E'}" stroke-width="6" stroke-linecap="round"/>` : '';
-  const flag = target != null ? `<g transform="translate(${X(target)} 0)"><line x1="0" y1="2" x2="0" y2="18" stroke="#5A3E26" stroke-width="1.6"/><path d="M0 2h7l-2 2.6 2 2.6H0z" fill="#E8913F"/></g>` : '';
+  const flag = target != null ? `<g class="mt-pt"${tip(tips.target)} transform="translate(${X(target)} 0)"><rect x="-6" y="0" width="16" height="20" fill="transparent"/><line x1="0" y1="2" x2="0" y2="18" stroke="#5A3E26" stroke-width="1.6"/><path d="M0 2h7l-2 2.6 2 2.6H0z" fill="#E8913F"/></g>` : '';
   // Labels: centred under their point; when the two points are close, the left one reads leftwards and the right one
   // rightwards, so they never overlap. Near the ends they turn inwards.
   const near = from != null && to != null && Math.abs(to - from) < 34;
@@ -275,8 +279,8 @@ function mtrack(from, to, { target = null, fromLabel = null, toLabel = null, ton
   const fs = near ? (from <= to ? 'l' : 'r') : null, ts = near ? (from <= to ? 'r' : 'l') : null;
   return svg(`<svg class="mtk ${big ? 'big' : ''}" viewBox="-20 0 340 40" role="img" aria-label="${fromLabel ?? ''} ${toLabel ?? ''}">
     <line x1="10" y1="10" x2="290" y2="10" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/>${seg}${flag}
-    ${from != null ? `<circle cx="${X(from)}" cy="10" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/>` : ''}
-    ${to != null ? `<circle cx="${X(to)}" cy="10" r="6.5" fill="${col}"/>` : ''}
+    ${from != null ? `<g class="mt-pt"${tip(tips.from)}><circle cx="${X(from)}" cy="10" r="11" fill="transparent"/><circle cx="${X(from)}" cy="10" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/></g>` : ''}
+    ${to != null ? `<g class="mt-pt"${tip(tips.to)}><circle cx="${X(to)}" cy="10" r="11" fill="transparent"/><circle cx="${X(to)}" cy="10" r="6.5" fill="${col}"/></g>` : ''}
     ${lab(from, fromLabel, '#8A7A6C', 700, fs)}${lab(to, toLabel, col, 900, ts)}</svg>`);
 }
 
@@ -335,7 +339,7 @@ function progressLive() {
     // Clicking a row opens its story right under it: each test that moved it, as a step down a timeline.
     const STEPN = { Walkthrough: 'Decide' };
     const STEPI = { 'Course test': 'check', 'Explain it': 'msg', Decide: 'flag', Walkthrough: 'flag', Practise: 'board', Sandbox: 'board' };
-    const BANDN = { ready: 'Target reached', nearly: 'Nearly there', developing: 'Developing', gap: 'Far from target' };
+    const BANDN = { ready: 'Target reached, well done!', nearly: 'Nearly there!', developing: 'On its way.', gap: 'Plenty of room to grow, one step at a time.' };
     const byGain = [...sc].sort((a, b) => (b.tests ? 1 : 0) - (a.tests ? 1 : 0) || b.delta - a.delta);
     let openK = (byGain.find((x) => x.history.length) || {}).key || null;
     const list = h('ol', { class: 'mm-rows' });
@@ -349,15 +353,15 @@ function progressLive() {
           return h('li', null,
             h('span', { class: 'mm-si', 'aria-hidden': 'true' }, icon(STEPI[nm] || 'check')),
             h('div', { class: 'mm-sh' }, h('b', null, nm), h('span', null, `${new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${x.score != null ? `, scored ${x.score}%` : ''}`)),
-            mtrack(from, x.v, { target: s.target, fromLabel: `${from}%`, toLabel: `${x.v}%` }),
+            mtrack(from, x.v, { target: s.target, fromLabel: `${from}%`, toLabel: `${x.v}%`, tips: { from: `Before this test: ${from}%`, to: `After this test: ${x.v}%`, target: `Your target: ${s.target}%` } }),
             h('span', { class: `mm-d ${dv > 0 ? 'up' : dv < 0 ? 'down' : ''}` }, dv ? signed(dv) : '±0'));
         })) : null);
     };
     const draw = () => list.replaceChildren(...byGain.map((s) => {
       const open = s.key === openK, dv = s.delta;
       const row = h('button', { type: 'button', class: 'mm-row', 'aria-expanded': String(open), on: { click: () => { openK = open ? null : s.key; draw(); } } },
-        h('div', { class: 'mm-name' }, h('b', null, s.label || s.short), s.band ? h('span', { class: `mm-band b-${s.band}` }, BANDN[s.band]) : null),
-        mtrack(s.start, s.now, { target: s.target, fromLabel: `${s.start}%`, toLabel: s.tests ? `${s.now}%` : null }),
+        h('div', { class: 'mm-name' }, h('b', null, s.label || s.short)),
+        mtrack(s.start, s.now, { target: s.target, band: s.band, fromLabel: `${s.start}%`, toLabel: s.tests ? `${s.now}%` : null, tips: { from: `Where you started: ${s.start}%`, to: `${s.tests ? 'Where you are now' : 'Still where you started'}: ${s.now}%. ${BANDN[s.band] || ''}`, target: `Your target: ${s.target}%` } }),
         s.tests ? h('span', { class: `mm-d ${dv > 0 ? 'up' : dv < 0 ? 'down' : ''}` }, dv ? signed(dv) : '±0') : h('span', { class: 'mm-none' }, 'No test yet'),
         h('span', { class: 'mm-chev', 'aria-hidden': 'true' }, svg('<svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')));
       return h('li', { class: `mm-li ${open ? 'is-open' : ''} ${s.tests ? '' : 'untested'}` }, row, open ? story(s) : null);
@@ -366,10 +370,21 @@ function progressLive() {
     const chart = h('section', { class: 'card mm-card' },
       h('h2', null, 'My modules since my initial assessment'),
       h('p', { class: 'sub' }, 'Each module from your initial assessment (circle) to now (dot), against your target (flag). Open a module to see each test that moved it.'),
-      h('div', { class: 'mm-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-c' }), 'Initial assessment'), h('span', null, h('i', { class: 'k-d' }), 'Now'), h('span', null, h('i', { class: 'k-f' }), 'Target')),
+      kudogNote('From where you started to where you are now. Point at any dot and I\'ll tell you more, or open a module to see its story.'),
       list,
       d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
     box.replaceChildren(progressSummary(d, head), chart);
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;
+}
+
+// ---- A small, warm tooltip for the points of the module tracks (hover or tap): names what each point is, so the
+// charts need no legend.
+let tipEl = null;
+const showTip = (t, x, y) => { if (!tipEl) { tipEl = h('div', { class: 'mt-tip', role: 'tooltip' }); document.body.append(tipEl); } tipEl.textContent = t; tipEl.hidden = false; const r = tipEl.getBoundingClientRect(); tipEl.style.left = `${Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2))}px`; tipEl.style.top = `${Math.max(8, y - r.height - 12)}px`; };
+const hideTip = () => { if (tipEl) tipEl.hidden = true; };
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerover', (e) => { const g = e.target.closest?.('.mtk [data-tip]'); if (!g) return; const r = g.getBoundingClientRect(); showTip(g.dataset.tip, r.left + r.width / 2, r.top); });
+  document.addEventListener('pointerout', (e) => { if (e.target.closest?.('.mtk [data-tip]')) hideTip(); });
+  addEventListener('scroll', hideTip, { passive: true, capture: true });
 }
