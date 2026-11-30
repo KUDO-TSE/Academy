@@ -1,5 +1,5 @@
-import { h, api, toast, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, metaRow, svg } from './ui.js';
-import { pairedBars, lineChart, COLORS, progressDumbbell } from './charts.js';
+import { h, api, toast, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, metaRow, svg, icon } from './ui.js';
+import { pairedBars, lineChart, COLORS } from './charts.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 
 // `data` has the shape returned by GET /api/me. The admin "View as trainee" preview builds the same shape.
@@ -48,12 +48,6 @@ export function homeView(data, ctx = {}) {
 }
 
 /** The score ring used on My results: course tiles, the average and the starting point. */
-function scoreRing(v, cls, { size = 56, label = '' } = {}) {
-  const sw = size > 80 ? 10 : 6, r = (size - sw) / 2 - 1, c = 2 * Math.PI * r, f = v == null ? 0 : Math.max(0, Math.min(100, v)) / 100, m = size / 2;
-  return h('div', { class: `ct-ring ${cls} ${size > 80 ? 'big' : ''}`, style: `width:${size}px;height:${size}px;flex-basis:${size}px`, role: 'img', 'aria-label': label },
-    svg(`<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="var(--n-100)" stroke-width="${sw}"/><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(c * f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${m} ${m})"/></svg>`),
-    h('b', null, v == null ? '–' : `${v}`, v == null ? null : h('small', null, '%')));
-}
 const legend = () => h('div', { class: 'legend' }, h('span', null, h('i', { style: `background:${COLORS.self}` }), 'Self rating'), h('span', null, h('i', { style: `background:${COLORS.live}` }), 'Knowledge test'));
 
 export function resultsView(data, live = null) {
@@ -61,17 +55,25 @@ export function resultsView(data, live = null) {
   const self = latest(data, 'self'); live = latest(data, 'live');
   const rows = data.scenarios.map((s) => ({ key: s.key, label: s.label, short: s.short, self: self?.map[s.key]?.pct ?? null, live: live?.map[s.key]?.pct ?? null, c: live?.map[s.key] }));
   const lo = live?.map.overall;
-  const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) :
-h(inCard ? 'section' : 'div', { class: inCard ? 'sp-section' : 'card sp-card' }, inCard ? h('h2', null, 'My Starting Point: Self Assessment and Test Results') : h('h2', null, 'Self rating and test, module by module'), inCard ? h('p', { class: 'sub keep' }, live ? `Self Assessment and ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}. These stay as your baseline record.` : 'Self Assessment and live test, your baseline record.') : null,
-        h('p', { class: 'sub keep' }, `The ${inCard ? 'figure' : 'ring'} is your knowledge test score. The bar under it is your Self Assessment (your 1 to 5 answers as a percentage). The label compares the two.${inCard ? ' Under-rated: you scored at least 8 points above your rating. Over-confident: you scored at least 5 points below it.' : ''}`),
-        inCard ? null : h('div', { class: 'ct-legend' }, h('span', null, h('i', { class: 'pass' }), '80% or more'), h('span', null, h('i', { class: 'below' }), 'Below 80%'), h('span', null, h('i', { class: 'self' }), 'Self rating')),
-        h('div', { class: 'sp-grid' }, rows.map((r) => { const rd = reading(r.self, r.live), cls = r.live == null ? 'todo' : r.live >= 80 ? 'pass' : 'below';
-          return h('div', { class: `sp-tile ${rd ? `rd-${rd.cls}` : ''}` },
-            h('div', { class: 'ct-head' }, scoreRing(r.live == null ? null : Math.round(r.live), cls, { label: r.live == null ? `${r.label}: no test score` : `${r.label}: test ${Math.round(r.live)}%` }),
-              h('div', { class: 'ct-t' }, h('b', null, r.label), h('div', { class: 'ct-sub' }, r.c?.total ? h('span', { class: 'muted small' }, `${r.c.correct} of ${r.c.total} correct`) : null, rd ? h('span', { class: `chip ${rd.cls}` }, rd.label) : null))),
-            h('div', { class: 'sp-self' }, h('span', null, 'Self rating'), h('span', { class: 'sp-bar' }, h('i', { style: `width:${r.self ?? 0}%` })), h('b', null, pct(r.self))));
-        })),
-        inCard ? null : h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'Under-rated: you scored at least 8 points above your rating. Over-confident: you scored at least 5 points below it.')));
+  // My Starting Point: one row per module, like My Results per course. The figure is the knowledge test; the track
+  // puts your self-rating (circle) against your test score (dot); KUDOG says what the gap means, in his hand.
+  const NOTE = { 'Under-rated': 'You knew more than you thought!', Accurate: 'Spot on: you know where you stand.', 'Over-confident': 'A little review will close this gap.' };
+  const spRow = (r) => {
+    const rd = reading(r.self, r.live), cls = r.live == null ? 'todo' : r.live >= 80 ? 'pass' : 'below';
+    return h('li', { class: `lg-row sp-row ${cls}` },
+      h('div', { class: 'lg-score' }, r.live == null ? h('b', null, '–') : h('b', null, `${Math.round(r.live)}`, h('small', null, '%')), h('span', null, r.c?.total ? `${r.c.correct} of ${r.c.total}` : 'Test')),
+      h('div', { class: 'lg-t' }, h('b', null, r.label), rd ? h('span', { class: `sp-note n-${rd.cls}` }, NOTE[rd.label]) : null),
+      mtrack(r.self, r.live, { fromLabel: r.self != null ? `You: ${Math.round(r.self)}%` : null, toLabel: r.live != null ? `${Math.round(r.live)}%` : null, tone: r.live == null ? null : r.live >= 80 ? '#4E7A1C' : '#B3403A' }));
+  };
+  const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) : (() => {
+    const ready = rows.filter((r) => r.live != null && r.live >= 80).sort((a, b) => b.live - a.live), work = rows.filter((r) => !(r.live != null && r.live >= 80)).sort((a, b) => (a.live ?? -1) - (b.live ?? -1));
+    const grp = (t, sub, rs, n) => (rs.length ? h('div', { class: `lg-group sp-g ${n}` }, h('div', { class: 'lg-gh' }, h('h3', null, t), h('span', null, sub)), h('ol', { class: 'lg-rows' }, rs.map(spRow))) : null);
+    return h('section', { class: `card ${inCard ? 'sp-section' : 'sp-card'} sp-v2` },
+      h('h2', null, 'My Starting Point: Self Assessment and Test Results'),
+      h('p', { class: 'sub keep' }, live ? `Your ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}, next to how you rated yourself. These stay as your baseline record.` : 'Self Assessment and knowledge test, your baseline record.'),
+      h('div', { class: 'mm-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-c' }), 'Your self-rating'), h('span', null, h('i', { class: 'k-d' }), 'Your test score')),
+      grp('Already strong', '80% or more on the test', ready, 'm3'), grp('To work on', 'Under 80%: your program puts these first', work, 'm1'));
+  })());
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'), h('p', null, showLive ? 'Your scores course by course, month by month, and your starting point.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
     showLive ? academyResults(spCard(true)) : null,
@@ -250,6 +252,34 @@ function academyResults(startingPoint = null) {
   return box;
 }
 
+
+/** The module track used across My Results and My Progress: an open circle where you started (or rated yourself),
+ *  a dot where you are (or scored), an orange flag at the target, the values under the circle and the dot. */
+function mtrack(from, to, { target = null, fromLabel = null, toLabel = null, tone = null, big = false } = {}) {
+  const X = (v) => (10 + Math.max(0, Math.min(100, v)) * 2.8).toFixed(1);
+  const up = to >= from, col = tone || (to >= (target ?? 80) ? '#4E7A1C' : to >= from ? '#C46A1C' : '#B3403A');
+  const seg = from != null && to != null && from !== to ? `<line x1="${X(from)}" y1="10" x2="${X(to)}" y2="10" stroke="${up ? '#9CC86A' : '#E7A49E'}" stroke-width="6" stroke-linecap="round"/>` : '';
+  const flag = target != null ? `<g transform="translate(${X(target)} 0)"><line x1="0" y1="2" x2="0" y2="18" stroke="#5A3E26" stroke-width="1.6"/><path d="M0 2h7l-2 2.6 2 2.6H0z" fill="#E8913F"/></g>` : '';
+  // Labels: centred under their point; when the two points are close, the left one reads leftwards and the right one
+  // rightwards, so they never overlap. Near the ends they turn inwards.
+  const near = from != null && to != null && Math.abs(to - from) < 34;
+  const lab = (v, t, c, w, side) => {
+    if (t == null) return '';
+    let anchor = 'middle', x = Number(X(v));
+    if (side === 'l') { anchor = 'end'; x -= 8; } else if (side === 'r') { anchor = 'start'; x += 8; }
+    if (anchor === 'middle' && x < 40) anchor = 'start'; if (anchor === 'middle' && x > 260) anchor = 'end';
+    if (anchor === 'end' && x < 40 && !side) { anchor = 'start'; x = Number(X(v)) - 6; }
+    if (anchor === 'start' && x > 262 && !side) { anchor = 'end'; x = Number(X(v)) + 6; }
+    return `<text x="${x.toFixed(1)}" y="34" text-anchor="${anchor}" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="${w}" fill="${c}">${t}</text>`;
+  };
+  const fs = near ? (from <= to ? 'l' : 'r') : null, ts = near ? (from <= to ? 'r' : 'l') : null;
+  return svg(`<svg class="mtk ${big ? 'big' : ''}" viewBox="-20 0 340 40" role="img" aria-label="${fromLabel ?? ''} ${toLabel ?? ''}">
+    <line x1="10" y1="10" x2="290" y2="10" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/>${seg}${flag}
+    ${from != null ? `<circle cx="${X(from)}" cy="10" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/>` : ''}
+    ${to != null ? `<circle cx="${X(to)}" cy="10" r="6.5" fill="${col}"/>` : ''}
+    ${lab(from, fromLabel, '#8A7A6C', 700, fs)}${lab(to, toLabel, col, 900, ts)}</svg>`);
+}
+
 /** Executive summary: the trainee's progress in plain English, written from their own figures. */
 function progressSummary(d, figs = null) {
   const sc = d.scenarios, name = (x) => (x.short.endsWith('.') ? x.label : x.short);
@@ -301,62 +331,45 @@ function progressLive() {
       h('div', { class: 'ps-gain' }, h('span', { class: 'ps-k' }, 'Biggest gain'),
         gain ? [h('div', { class: 'bg-row' }, h('b', { class: 'bg-name' }, gain.short), h('span', { class: 'bg-up' }, `+${gain.delta}`)), gTrack]
           : h('span', { class: 'bg-none' }, 'Your first good test result shows here.')));
-    const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
-    const chartBox = h('div', { class: 'db-box' }, progressDumbbell(rows, { open: true }));
-    // One Module over time: a zoom on one row of Modules over modules. The same track, circle, dot and flag, first for the whole
-    // module (initial assessment to now), then once per test that moved it (its level before and after).
-    // Pick a module with the menu, or click its row in Modules over modules.
+    // My modules: one row per module (initial assessment circle, today's dot, target flag), the gain in KUDOG's hand.
+    // Clicking a row opens its story right under it: each test that moved it, as a step down a timeline.
     const STEPN = { Walkthrough: 'Decide' };
+    const STEPI = { 'Course test': 'check', 'Explain it': 'msg', Decide: 'flag', Walkthrough: 'flag', Practise: 'board', Sandbox: 'board' };
     const BANDN = { ready: 'Target reached', nearly: 'Nearly there', developing: 'Developing', gap: 'Far from target' };
-    const byGain = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests);
-    let cur = (byGain.find((s) => s.history.length) || byGain[0])?.key;
-    const zoomBox = h('div', { class: 'zm-body' });
-    const pick = h('select', { class: 'zm-pick', 'aria-label': 'Module' }, byGain.map((s) => h('option', { value: s.key }, `${s.short}${s.tests ? ` (${s.tests} test${s.tests > 1 ? 's' : ''})` : ''}`)));
-    const track = (from, to, target, band, { big = false } = {}) => {
-      const lo = Math.min(from, to), w = Math.abs(to - from);
-      return h('div', { class: `zm-track ${big ? 'big' : ''} b-${band || 'none'}` },
-        w ? h('span', { class: `zm-seg ${to < from ? 'down' : ''}`, style: `left:${lo}%;width:${w}%` }) : null,
-        target != null ? h('i', { class: 'zm-flag', style: `left:${target}%` }) : null,
-        h('i', { class: 'zm-from', style: `left:${from}%` }),
-        h('i', { class: 'zm-to', style: `left:${to}%` }));
-    };
-    const signedCls = (n) => (n > 0 ? 'up' : n < 0 ? 'down' : '');
-    const drawZoom = () => {
-      const s = sc.find((x) => x.key === cur); if (!s) return;
-      pick.value = cur;
-      chartBox.querySelectorAll('.db-row').forEach((g) => g.classList.toggle('sel', g.dataset.k === cur));
+    const byGain = [...sc].sort((a, b) => (b.tests ? 1 : 0) - (a.tests ? 1 : 0) || b.delta - a.delta);
+    let openK = (byGain.find((x) => x.history.length) || {}).key || null;
+    const list = h('ol', { class: 'mm-rows' });
+    const story = (s) => {
       const gap = s.target - s.now;
-      zoomBox.replaceChildren(h('div', { class: 'zm-cols' },
-        h('div', { class: 'zm-top' },
-          h('div', { class: 'zm-name' }, h('b', null, s.label || s.short), s.band ? h('span', { class: `zm-band b-${s.band}` }, BANDN[s.band]) : null),
-          h('div', { class: 'zm-figs' }, h('span', null, 'Initial assessment', h('b', null, `${s.start}%`)), h('span', null, 'Now', h('b', { class: signedCls(s.delta) }, `${s.now}%`)), h('span', null, 'Target', h('b', null, `${s.target}%`))),
-          track(s.start, s.now, s.target, s.band, { big: true }),
-          h('p', { class: 'zm-say' }, gap > 0 ? `${gap} point${gap > 1 ? 's' : ''} to your target.` : 'Target reached.', s.tests ? ` ${s.tests} test${s.tests > 1 ? 's have' : ' has'} moved it, ${s.delta >= 0 ? 'up' : 'down'} ${Math.abs(s.delta)} in all.` : ' No test has moved it yet: the Prove it step of its course will.')),
-        s.history.length ? h('div', { class: 'zm-right' }, h('h3', { class: 'zm-h' }, 'Test by test'), h('ol', { class: 'zm-tests' }, s.history.map((x) => {
-          const from = x.from ?? s.start, dv = x.v - from;
+      return h('div', { class: 'mm-story' },
+        h('p', { class: 'kd-note' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null,
+          (gap > 0 ? `${gap} point${gap > 1 ? 's' : ''} to your target. ` : 'Target reached! ') + (s.tests ? `${s.tests} test${s.tests > 1 ? 's have' : ' has'} moved it, ${s.delta >= 0 ? 'up' : 'down'} ${Math.abs(s.delta)} in all.` : 'No test has moved it yet: the Prove it step of its course will.'))),
+        s.history.length ? h('ol', { class: 'mm-steps' }, [...s.history].reverse().map((x) => {
+          const from = x.from ?? s.start, dv = x.v - from, nm = STEPN[x.what] || x.what;
           return h('li', null,
-            h('div', { class: 'zm-tl' }, h('b', null, STEPN[x.what] || x.what), h('span', null, `${new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${x.score != null ? `, scored ${x.score}%` : ''}`)),
-            track(from, x.v, s.target, s.band),
-            h('div', { class: 'zm-tv' }, h('span', null, `${from}% → `, h('b', null, `${x.v}%`)), h('b', { class: `zm-d ${signedCls(dv)}` }, dv ? signed(dv) : '±0')));
-        }).reverse())) : null));
+            h('span', { class: 'mm-si', 'aria-hidden': 'true' }, icon(STEPI[nm] || 'check')),
+            h('div', { class: 'mm-sh' }, h('b', null, nm), h('span', null, `${new Date(x.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}${x.score != null ? `, scored ${x.score}%` : ''}`)),
+            mtrack(from, x.v, { target: s.target, fromLabel: `${from}%`, toLabel: `${x.v}%` }),
+            h('span', { class: `mm-d ${dv > 0 ? 'up' : dv < 0 ? 'down' : ''}` }, dv ? signed(dv) : '±0'));
+        })) : null);
     };
-    pick.addEventListener('change', () => { cur = pick.value; drawZoom(); });
-    const over = h('div', { class: 'card zm-card' },
-      h('div', { class: 'zm-head' }, h('h2', null, 'One Module over time'), pick),
-      h('p', { class: 'sub' }, 'A closer look at one module, test by test. Click a module in Modules over modules above to open it here.'),
-      zoomBox);
-    const chart = h('div', { class: 'card lp-rules' }, h('h2', null, 'Modules over modules since your initial assessment'),
-      h('p', { class: 'sub' }, 'Each module at your initial assessment and now, against your target.'),
-      h('div', { class: 'db-bar' },
-        h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start-dot' }), 'Initial assessment'), h('span', null, h('i', { class: 'k-tgt' }), 'Target')),
-        // The rows open One Module over time: said in so many words, and each row carries an arrow.
-        h('span', { class: 'db-hint' }, 'Click a module to see it test by test')),
-      chartBox,
+    const draw = () => list.replaceChildren(...byGain.map((s) => {
+      const open = s.key === openK, dv = s.delta;
+      const row = h('button', { type: 'button', class: 'mm-row', 'aria-expanded': String(open), on: { click: () => { openK = open ? null : s.key; draw(); } } },
+        h('div', { class: 'mm-name' }, h('b', null, s.label || s.short), s.band ? h('span', { class: `mm-band b-${s.band}` }, BANDN[s.band]) : null),
+        mtrack(s.start, s.now, { target: s.target, fromLabel: `${s.start}%`, toLabel: s.tests ? `${s.now}%` : null }),
+        s.tests ? h('span', { class: `mm-d ${dv > 0 ? 'up' : dv < 0 ? 'down' : ''}` }, dv ? signed(dv) : '±0') : h('span', { class: 'mm-none' }, 'No test yet'),
+        h('span', { class: 'mm-chev', 'aria-hidden': 'true' }, svg('<svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')));
+      return h('li', { class: `mm-li ${open ? 'is-open' : ''} ${s.tests ? '' : 'untested'}` }, row, open ? story(s) : null);
+    }));
+    draw();
+    const chart = h('section', { class: 'card mm-card' },
+      h('h2', null, 'My modules since my initial assessment'),
+      h('p', { class: 'sub' }, 'Each module from your initial assessment (circle) to now (dot), against your target (flag). Open a module to see each test that moved it.'),
+      h('div', { class: 'mm-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-c' }), 'Initial assessment'), h('span', null, h('i', { class: 'k-d' }), 'Now'), h('span', null, h('i', { class: 'k-f' }), 'Target')),
+      list,
       d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
-    // Clicking a module's row in Modules over modules opens it in One Module over time, next to it.
-    chartBox.addEventListener('click', (e) => { const g = e.target.closest('.db-row'); if (g?.dataset.k) { cur = g.dataset.k; drawZoom(); over.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } });
-    box.replaceChildren(progressSummary(d, head), chart, over);
-    drawZoom();
+    box.replaceChildren(progressSummary(d, head), chart);
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;
 }

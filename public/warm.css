@@ -1696,3 +1696,57 @@ body.warm .pz-stage .pz-fs{display:flex;gap:4px;justify-content:center;flex-wrap
 body.warm .pz-stage .pz-f{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;background:#F6EEE4;color:#6E4A26;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 body.warm .pz-stage .pz-f:first-child{background:#EAF4DC;color:#4E7A1C}
 body.warm .pz-stage .pz-f svg{flex:none}
+
+/* ---- Module track (views-trainee.js mtrack) and the cards built on it: My Starting Point (My Results) and
+   My modules (My Progress). Same rows, hover and handwriting as the course rows. */
+body.warm .mtk{display:block;width:100%;height:auto;max-width:360px;overflow:visible}
+body.warm .mm-key{display:flex;gap:16px;margin:4px 0 12px;font-size:13px;color:var(--ink-3)}
+body.warm .mm-key span{display:inline-flex;align-items:center;gap:6px}
+body.warm .mm-key i{display:inline-block;width:12px;height:12px;border-radius:50%}
+body.warm .mm-key .k-c{border:2px solid #6B5A4C;background:#fff}
+body.warm .mm-key .k-d{background:#4E7A1C}
+body.warm .mm-key .k-f{width:8px;height:12px;border-radius:0;background:linear-gradient(90deg,#5A3E26 0 2px,transparent 2px),linear-gradient(#E8913F,#E8913F) 2px 0/6px 6px no-repeat}
+/* My modules */
+body.warm .mm-rows{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+body.warm .mm-li{border-radius:16px;background:#FCFAF7;transition:transform var(--hv-dur) var(--hv-ease),box-shadow var(--hv-dur) var(--hv-ease)}
+body.warm .mm-li:hover,body.warm .mm-li.is-open{box-shadow:var(--hv-shadow)}
+body.warm .mm-li:hover:not(.is-open){transform:translateY(-2px)}
+body.warm .mm-li.is-open{background:#FFF7EC}
+body.warm .mm-row{width:100%;display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(0,1.6fr) 64px 22px;align-items:center;gap:18px;padding:12px 16px;border:0;background:none;font:inherit;text-align:left;cursor:pointer;border-radius:16px}
+body.warm .mm-row:focus-visible{outline:2px solid var(--coat-ink);outline-offset:2px}
+body.warm .mm-name{display:grid;gap:3px;min-width:0}
+body.warm .mm-name b{font-size:15.5px;font-weight:900;color:var(--ink);line-height:1.2}
+body.warm .mm-band{justify-self:start;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:#F1E9DF;color:#6E5A48}
+body.warm .mm-band.b-ready{background:#EAF4DC;color:#4E7A1C}
+body.warm .mm-band.b-nearly{background:#FDEFD9;color:#9A5A14}
+body.warm .mm-band.b-gap{background:#FBE5E2;color:#A8403A}
+body.warm .mm-d{font-family:var(--hand);font-size:26px;font-weight:600;line-height:1;color:var(--ink-3);text-align:right}
+body.warm .mm-d.up{color:var(--leaf-ink)} body.warm .mm-d.down{color:#B3403A}
+body.warm .mm-none{font-size:12.5px;color:var(--ink-3);text-align:right;line-height:1.2}
+body.warm .mm-li.untested .mm-name b{color:var(--ink-2)}
+body.warm .mm-chev{color:var(--ink-3);transition:transform .2s var(--hv-ease)}
+body.warm .mm-li.is-open .mm-chev{transform:rotate(90deg);color:var(--coat-ink)}
+body.warm .mm-story{padding:0 16px 16px 16px}
+body.warm .mm-story .kd-note{margin:0 0 10px}
+body.warm .mm-steps{list-style:none;margin:0 0 0 14px;padding:0 0 0 22px;border-left:2px dotted #EADCCB;display:grid;gap:10px}
+body.warm .mm-steps li{position:relative;display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,1.6fr) 54px;align-items:center;gap:16px;padding:8px 12px;border-radius:12px;background:#fff}
+body.warm .mm-si{position:absolute;left:-38px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--coat-tint);color:var(--coat-ink);border:2px solid #FFF7EC}
+body.warm .mm-si svg{width:15px;height:15px}
+body.warm .mm-sh{display:grid;gap:1px} body.warm .mm-sh b{font-size:14.5px;font-weight:900} body.warm .mm-sh span{font-size:12.5px;color:var(--ink-3)}
+body.warm .mm-steps .mm-d{font-size:22px}
+@media (max-width:760px){
+  body.warm .mm-row{grid-template-columns:1fr 54px 18px;gap:8px 10px}
+  body.warm .mm-row .mtk{grid-column:1/-1;grid-row:2;max-width:none}
+  body.warm .mm-steps li{grid-template-columns:1fr 48px}
+  body.warm .mm-steps li .mtk{grid-column:1/-1}
+}
+/* My Starting Point */
+body.warm .sp-v2 .lg-group{margin-top:14px}
+body.warm .sp-v2 .sp-row{grid-template-columns:76px minmax(0,1fr) minmax(220px,330px)!important;grid-template-rows:auto!important;align-items:center}
+body.warm .sp-v2 .sp-row.pass .lg-score b{color:var(--leaf-ink)} body.warm .sp-v2 .sp-row.below .lg-score b{color:#B3403A}
+body.warm .sp-note{font-family:var(--hand);font-size:19px;line-height:1.15;color:var(--coat-ink)}
+body.warm .sp-note.n-green{color:var(--leaf-ink)}
+body.warm .sp-v2 .mtk{max-width:330px;justify-self:end}
+body.warm .sp-v2 .sp-row{padding-top:12px!important;padding-bottom:10px!important}
+body.warm .sp-v2 .lg-gh h3::before{display:none}
+@media (max-width:760px){body.warm .sp-v2 .sp-row{grid-template-columns:60px minmax(0,1fr)!important}body.warm .sp-v2 .sp-row .mtk{grid-column:1/-1}}
