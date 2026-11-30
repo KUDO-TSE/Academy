@@ -143,9 +143,9 @@ export function readinessCard({ progression = [], start, now, target = null, sta
   const diff = now - start;
   const recent = pts.slice(1).reverse().slice(0, compact ? 1 : 3);
   return h('section', { class: `card readiness-card ${compact ? 'compact' : ''} ${cls}` },
-    h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, 'The average of your module levels over the quarter. It moves each time a test result changes one.'))),
+    h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, `My Readiness is the average of your ${linked ? `${linked} ` : ''}module levels. Starting point: where you began, from your Self Assessment & Knowledge test. Now: where you are today, with the points gained since. What moved it lately: your latest test results and how each one changed a module. On the right, each module in details: the circle is where you started, the bar is where you are now and the flag is your target. It moves each time a test result changes a module.`))),
     h('div', { class: 'rd-figs' },
-      h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${start}%`), h('small', null, compact ? 'Self Assessment and test' : 'Self Assessment and knowledge test')),
+      h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${start}%`), h('small', null, compact ? 'Self Assessment & test' : ['Self Assessment &', h('br'), 'Knowledge test'])),
       h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${now}%`), h('small', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, diff ? `${diff > 0 ? '+' : ''}${diff} points` : 'No change yet'))),
     // Under the figures: what moved the readiness lately (the target sits in My Readiness in details, as flags).
     recent.length ? h('h3', { class: 'rd-lh' }, 'What moved it lately') : null,
@@ -244,7 +244,14 @@ export function readinessLevelsCard({ progression, start, now, levels, startedOn
   // The hand-drawn arrow runs from just past the Now figure to the detail's heading, wherever the figure sits:
   // measured on every resize, the arrow is stretched sideways to span that distance (its stroke keeps its width).
   const fit = () => {
-    const fig = card.querySelector('.rd-fig.now b'), det = card.querySelector('.levels-card'), arr = card.querySelector('.lv-arrow');
+    // The small arrow sits halfway between the two scores, at the height of their figures.
+    const f0 = card.querySelector('.rd-fig:first-child'), b0 = f0?.querySelector('b'), b1 = card.querySelector('.rd-fig.now b');
+    if (f0 && b0 && b1 && b0.getClientRects().length) {
+      const r0 = b0.getBoundingClientRect(), r1 = b1.getBoundingClientRect(), rf = f0.getBoundingClientRect();
+      f0.style.setProperty('--rd-ax', `${(r0.right + r1.left) / 2 - rf.left - 17}px`);
+      f0.style.setProperty('--rd-ay', `${(r0.top + r0.bottom) / 2 - rf.top - 8}px`);
+    }
+    const fig = b1, det = card.querySelector('.levels-card'), arr = card.querySelector('.lv-arrow');
     if (!fig || !det || !arr || !arr.getClientRects().length) return;
     const dx = det.getBoundingClientRect().left - fig.getBoundingClientRect().right;
     const W = Math.max(40, ((dx + 12) * 60) / 42);
