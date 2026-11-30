@@ -376,7 +376,12 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
         return h('section', { class: `mp-week is-${state}`, 'aria-current': state === 'now' ? 'step' : null },
           h('span', { class: 'mp-node', 'aria-hidden': 'true' }, state === 'now' ? 'Now' : state === 'done' ? svg('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') : String(w)),
           h('div', { class: 'mp-wh' }, h('div', null, h('h3', null, `Week ${w}`), h('span', { class: 'mp-wsub' }, mi.length ? `${d} of ${mi.length} steps done${d < mi.length ? `, about ${mins(mi.filter((i) => !i.done).reduce((t, i) => t + (i.minutes || 0), 0))} left` : ''}` : 'No steps of yours: catch up or get ahead')), h('span', { class: `mp-status is-${state}` }, state === 'now' ? 'You are here' : chip[1])),
-          jk.length ? h('ul', { class: 'wk-trainer' }, jk.map((it) => { const e = event(it, shortOf); return h('li', { class: it.done ? 'done' : '' }, h('span', { class: 'wk-ti' }, icon(e.ic)), h('div', null, h('b', null, e.label), h('span', null, it.done ? 'Done' : `With your KUDO Trainer${it.minutes ? `, ${mins(it.minutes)}` : ''}. They book it with you.`))); })) : null,
+          // Sessions with the KUDO Trainer: the same rows as the courses, the figure replaced by their icon.
+          jk.length ? h('ul', { class: 'lg-rows pl-rows wk-trainer-rows' }, jk.map((it) => { const e = event(it, shortOf); return h('li', { class: `lg-row trainer is-${it.done ? 'done' : 'todo'}` },
+            h('div', { class: 'lg-score lg-ic' }, h('span', { class: 'wk-ti' }, icon(e.ic)), h('span', null, 'Session')),
+            h('div', { class: 'lg-t' }, h('b', null, e.label), h('span', { class: 'lg-meta' }, it.done ? 'Done with your KUDO Trainer' : `With your KUDO Trainer${it.minutes ? `, ${mins(it.minutes)}` : ''}. They book it with you.`)),
+            h('span', { class: 'pl-nokeys' }),
+            it.done ? h('span', { class: 'cl-done' }, 'Done') : h('span', { class: 'cl-booked' }, 'Booked for you')); })) : null,
           mi.length ? planRows(mi, { hrefFor, onStep, strong: state === 'now' || state === 'late' }) : null);
       }));
   };

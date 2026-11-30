@@ -157,6 +157,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
   ];
 
   // ---- My courses: the work on the left (this week, then the plan month by month, week by week), support on the right.
+  const CHEV = () => svg('<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
   const training = [
     readOnly ? null : h('div', { class: 'group-line' }, groupNext()),
     h('div', { class: 'training-top solo' },
@@ -169,9 +170,10 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
             const l = st.levels.find((x) => x.scenario === s2) || { short: s2 };
             const mod = st.items.find((i) => i.scenario === s2 && COURSE_KINDS.has(i.kind) && i.week);
             const go = mod && !readOnly ? () => { try { sessionStorage.setItem('academy.course', mod.module); } catch { /* storage off */ } focusStep('lesson'); location.hash = itemHref(mod); } : null;
-            return h('li', null, h('span', { class: 'fc-n', 'aria-hidden': 'true' }, String(k + 1)),
+            // The whole tile opens the course; the week is written in KUDOG's hand, like the statuses of the months.
+            return h('li', { class: go ? 'is-link' : '', on: go ? { click: (e) => { if (!e.target.closest('button')) go(); } } : null }, h('span', { class: 'fc-n', 'aria-hidden': 'true' }, String(k + 1)),
               h('div', { class: 'fc-t' }, h('b', null, l.short || l.label), h('span', null, whyShort(plan.focusReasons?.[s2]))),
-              mod ? (go ? h('button', { type: 'button', class: 'fc-wk', on: { click: go }, 'aria-label': `${l.short || l.label}: week ${mod.week}, open the course` }, `Week ${mod.week}`) : h('span', { class: 'fc-wk' }, `Week ${mod.week}`)) : null);
+              mod ? (go ? h('button', { type: 'button', class: 'fc-wk', on: { click: go }, 'aria-label': `${l.short || l.label}: week ${mod.week}, open the course` }, `Week ${mod.week}`, CHEV()) : h('span', { class: 'fc-wk' }, `Week ${mod.week}`)) : null);
           })) : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
           readOnly ? null : focusChoice()),
       ),
