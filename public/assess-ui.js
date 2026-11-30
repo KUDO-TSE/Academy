@@ -242,11 +242,9 @@ export function podiumViz(rows = []) {
   const label = `This week's top three, live: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
   return h('div', { class: 'pz', role: 'img', 'aria-label': label }, svg(`<svg class="pz-scene" viewBox="0 0 440 262" aria-hidden="true">
     <defs>
-      <radialGradient id="pz-stage" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#FFF3E3"/><stop offset=".7" stop-color="#FCE6CF"/><stop offset="1" stop-color="#F7D9BB"/></radialGradient>
       <linearGradient id="pz-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4A75C" stop-opacity=".18"/><stop offset=".55" stop-color="#EE9645" stop-opacity=".45"/><stop offset="1" stop-color="#E8913F" stop-opacity=".78"/></linearGradient>
       <radialGradient id="pz-pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6E6"/><stop offset=".55" stop-color="#FFD9A6" stop-opacity=".85"/><stop offset="1" stop-color="#F2A55A" stop-opacity="0"/></radialGradient>
     </defs>
-    <rect x="0" y="0" width="440" height="262" rx="18" fill="url(#pz-stage)"/>
     ${col(2)}${col(3)}${col(1)}
   </svg>`));
 }
@@ -268,8 +266,18 @@ function standingCard(initial) {
   const card = h('section', { class: 'card wc-standing' });
   const draw = (st) => {
     const rows = st.rows || [];
-    // The same metal discs as the columns of light, small, with the place engraved on top.
-    const medal = (r) => (r <= 3 ? h('span', { class: `wc-pl ro p${r}`, 'aria-label': ord(r) }, svg(`<svg viewBox="0 0 40 34" width="34" height="29" aria-hidden="true">${disc(20, 12, 16, 7, 9, r, `t${r}`)}${[['#FFF6D2', 0.5, 0.6, 0.9], ['#3B2504', 0, 0, 0.8]].map(([c, ox, oy, o]) => `<text x="${20 + ox}" y="${15.5 + oy}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="9" fill="${c}" opacity="${o}">${r}</text>`).join('')}</svg>`)) : h('span', { class: 'wc-pl' }, String(r)));
+    // Small bone trophies in gold, silver and bronze (the Hall of Fame tag, without its ring), the place engraved.
+    const medal = (r) => {
+      if (r > 3) return h('span', { class: 'wc-pl' }, String(r));
+      const [l, m, d, e] = METAL[r], id = `wb${r}${Math.random().toString(36).slice(2, 7)}`, bt = boneTag(34, 20, false);
+      return h('span', { class: `wc-pl ro p${r}`, 'aria-label': ord(r) }, svg(`<svg viewBox="-20 -13 40 28" width="38" height="27" aria-hidden="true">
+        <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${l}"/><stop offset=".35" stop-color="${m}"/><stop offset=".6" stop-color="${l}"/><stop offset="1" stop-color="${d}"/></linearGradient></defs>
+        <path d="${bt}" transform="translate(0 2.4)" fill="${d}" stroke="${e}" stroke-width=".8"/>
+        <path d="${bt}" fill="url(#${id})" stroke="${e}" stroke-width=".8"/>
+        <path d="M-12 -5.2q2 -2.6 5.4 -2.2" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.2" stroke-linecap="round"/>
+        ${[['#FFF6D2', 0.4, 0.55, 0.9], ['#3B2504', 0, 0, 0.85]].map(([c, ox, oy, o]) => `<text x="${ox}" y="${3.6 + oy}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="10" fill="${c}" opacity="${o}">${r}</text>`).join('')}
+      </svg>`));
+    };
     card.replaceChildren(...[
       h('h2', null, st.final ? 'This week\'s final results' : 'This week\'s standing'),
       h('p', { class: 'sub' }, 'Live until Sunday at 8:00 (Paris time), when the results are final and the top three get a card in My Collection. It updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear.'),

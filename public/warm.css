@@ -1512,8 +1512,8 @@ body.warm .wc-standing .pz{display:block!important;margin:4px -6px 2px;max-width
 body.warm .wc-standing .pz-scene{display:block;width:100%;height:auto}
 body.warm .wc-standing .pz .hf-spark path{transform-box:fill-box;transform-origin:center;animation:hf-tw 2.6s ease-in-out infinite}
 body.warm .wc-standing .pz .hf-spark path:nth-child(2){animation-delay:.8s}body.warm .wc-standing .pz .hf-spark path:nth-child(3){animation-delay:1.5s}
-body.warm .wc-table li{grid-template-columns:34px minmax(0,1fr) 84px 46px 44px}
-body.warm .wc-pl.ro{width:34px;height:34px;display:grid;place-items:center;background:none!important;box-shadow:none!important}
+body.warm .wc-table li{grid-template-columns:38px minmax(0,1fr) 84px 46px 44px}
+body.warm .wc-pl.ro{width:38px;height:30px;display:grid;place-items:center;background:none!important;box-shadow:none!important}
 body.warm .wc-pl.ro svg{display:block;overflow:visible}
 body.warm .wc-bar{height:6px;border-radius:99px;background:#F1E9DF;overflow:hidden}
 body.warm .wc-bar i{display:block;height:100%;border-radius:99px;background:var(--coat)}
@@ -1540,3 +1540,4 @@ body.warm .sheet{gap:36px;padding:22px 30px}
 body.warm .sheet-fig b{font-size:64px!important}
 body.warm .sheet-t .sheet-todo{border-top:0;padding-top:0}
 body.warm .sheet-t .sheet-todo .st-h{margin:0 0 8px}
+body.warm .wc-pl.ro{border-radius:0;overflow:visible}
