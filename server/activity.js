@@ -46,7 +46,7 @@ export async function activityFor(uid) {
   ]);
   const items = new Map((plan.rows[0]?.data?.items || []).map((i) => [i.key, i]));
   const ev = [];
-  for (const v of visits.rows) ev.push({ at: v.started_at, type: 'visit', title: 'Signed in', detail: `${v.device || 'Computer'}, ${Math.max(1, Math.round((new Date(v.last_seen_at) - new Date(v.started_at)) / 60e3))} min` });
+  for (const v of visits.rows) { const m = Math.max(1, Math.round((new Date(v.last_seen_at) - new Date(v.started_at)) / 60e3)); ev.push({ at: v.started_at, type: 'visit', title: 'Signed in', detail: `${v.device || 'Computer'}, ${m} min`, minutes: m }); }
   for (const s of steps.rows) {
     const it = items.get(s.item_key); if (!it) continue;
     // Tests, walkthroughs and recordings have their own line with the score; the step line is for the rest.

@@ -1,4 +1,5 @@
-import { h, api, svg } from './ui.js';
+import { h, api, svg, icon } from './ui.js';
+import { kudogNote } from './assess-ui.js';
 
 // My Activities (trainee) and the Activity tab of a person (admin): the same log, read from the same endpoint.
 const TYPES = [['all', 'All'], ['course', 'Courses'], ['test', 'Tests'], ['sandbox', 'Sandbox'], ['card', 'Cards'], ['visit', 'Connections']];
@@ -61,9 +62,74 @@ export function activityPanel(load, { admin = false } = {}) {
   return box;
 }
 
+// ---- My Activities, trainee side (Nov 2026 design): one warm summary with KUDOG and the weeks as small bars you can
+// point at, then a day-by-day timeline. Each activity has its icon, its title and its result in KUDOG's hand;
+// connections are not listed one by one, they are summed up in one quiet line per day.
+const ICONS = { step: 'book', recording: 'msg', test: 'check', challenge: 'cup', sandbox: 'board', card: 'star' };
+const NAMES = { step: 'Course', recording: 'Recording', test: 'Test', challenge: 'Weekly challenge', sandbox: 'Sandbox', card: 'New card' };
+const PILLS = [['all', 'Everything'], ['course', 'Courses'], ['test', 'Tests'], ['sandbox', 'Sandbox'], ['card', 'Cards']];
+const dayName = (d) => {
+  const x = new Date(d), t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  return same(x, t) ? 'Today' : same(x, y) ? 'Yesterday' : x.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+};
+function weekRow(weeks) {
+  const ws = weeks.slice(weeks.findIndex((w) => w.minutes > 0) >= 0 ? weeks.findIndex((w) => w.minutes > 0) : 0);
+  const max = Math.max(30, ...ws.map((w) => w.minutes));
+  return h('div', { class: 'acw', role: 'img', 'aria-label': `Time in the Academy, week by week: ${ws.map((w) => dur(w.minutes)).join(', ')}` },
+    ws.map((w, i) => { const lab = new Date(w.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), now = i === ws.length - 1;
+      return h('div', { class: `acw-w ${now ? 'now' : ''}`, 'data-tip': `${now ? 'This week' : `Week of ${lab}`}: ${dur(w.minutes)}` },
+        h('i', { style: `height:${Math.max(4, Math.round((w.minutes / max) * 100))}%` }), h('span', null, now ? 'Now' : i === 0 || i % 2 === 0 ? lab : '')); }));
+}
+function activityTrainee(d) {
+  const t = d.totals, since = t.first ? new Date(t.first).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : null;
+  const cheer = t.thisWeek >= 120 ? 'What a week, keep that rhythm!' : t.thisWeek > 0 ? 'Every little session counts. Paw-some!' : 'A few minutes this week will keep things fresh. I am here when you are!';
+  const summary = h('section', { class: 'card acs' },
+    h('div', { class: 'acs-t' },
+      kudogNote(`${t.days} day${t.days === 1 ? '' : 's'} in the Academy${since ? ` since ${since}` : ''}. ${cheer}`),
+      h('div', { class: 'acs-figs' },
+        h('div', null, h('span', null, 'This week'), h('b', null, dur(t.thisWeek))),
+        h('div', null, h('span', null, 'In all'), h('b', null, dur(t.minutes))),
+        h('div', null, h('span', null, 'Days active'), h('b', null, String(t.days))))),
+    weekRow(d.weeks));
+  let filter = 'all', daysShown = 7;
+  const pills = h('div', { class: 'kg-kinds ac-pills', role: 'radiogroup', 'aria-label': 'Show' }, PILLS.map(([k, l]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === filter), on: { click: () => { filter = k; daysShown = 7; pills.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', String(PILLS[i][0] === k))); draw(); } } }, l)));
+  const list = h('div', { class: 'act-days' });
+  const me = document.body.dataset.me === '1' ? 'me-' : '';
+  const draw = () => {
+    const days = new Map();
+    for (const e of d.events) { const k = new Date(e.at).toDateString(); if (!days.has(k)) days.set(k, { at: e.at, evs: [], visits: [] }); (e.type === 'visit' ? days.get(k).visits : days.get(k).evs).push(e); }
+    const keep = [...days.values()].map((x) => ({ ...x, evs: x.evs.filter((e) => filter === 'all' || GROUP[e.type] === filter) })).filter((x) => x.evs.length || (filter === 'all' && x.visits.length));
+    if (!keep.length) { list.replaceChildren(kudogNote('Nothing here yet. Your activity shows up as soon as you start a course.')); return; }
+    list.replaceChildren(...keep.slice(0, daysShown).map((x) => {
+      const mins = x.visits.reduce((a, v) => a + (v.minutes || 0), 0);
+      return h('section', { class: 'act-day' },
+        h('h3', null, dayName(x.at)),
+        x.evs.length ? h('ol', { class: 'act-list' }, x.evs.map((e) => h('li', { class: `act g-${GROUP[e.type]}` },
+          h('span', { class: 'act-ic', 'aria-hidden': 'true' }, icon(ICONS[e.type] || 'check')),
+          h('div', { class: 'act-t' },
+            e.module ? h('a', { href: `#${me}module-${e.module}` }, e.title) : h('b', null, e.title),
+            h('span', null, (() => { const det = (e.detail || '').replace(/^Card earned, /, ''); const nm = e.type === 'challenge' ? '' : NAMES[e.type] || ''; return [nm, det].filter(Boolean).join(' · '); })())),
+          e.score != null ? h('span', { class: `act-sc ${e.score >= 80 ? 'up' : 'mid'}` }, `${e.score}%`) : h('span'),
+          h('time', null, time(e.at))))) : null,
+        x.visits.length && filter === 'all' ? h('p', { class: 'act-visits' }, `Connected ${x.visits.length === 1 ? 'once' : `${x.visits.length} times`}${mins ? `, ${dur(mins)}` : ''}`) : null);
+    }), keep.length > daysShown ? h('button', { type: 'button', class: 'btn act-more', on: { click: () => { daysShown += 14; draw(); } } }, 'Show earlier days') : null);
+  };
+  draw();
+  const log = h('section', { class: 'card act-log' }, h('div', { class: 'row spread act-head' }, h('h2', null, 'Day by day'), pills), list);
+  return [summary, log];
+}
+
+/** The trainee page. */
 /** The trainee page. */
 export function activityView() {
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Activities'), h('p', null, 'Everything done on your account, day by day. Your KUDO Trainer sees the same log.'))),
-    activityPanel(() => api('GET', '/api/me/activity')));
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Activities'), h('p', null, 'Your time in the Academy, day by day.'))),
+    activityTraineeBox());
+}
+
+function activityTraineeBox() {
+  const box = h('div', { class: 'stack' }, h('div', { class: 'card muted' }, 'Loading your activity…'));
+  api('GET', '/api/me/activity').then((d) => box.replaceChildren(...activityTrainee(d))).catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Your activity could not load'), e.message)));
+  return box;
 }

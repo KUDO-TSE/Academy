@@ -383,7 +383,7 @@ let tipEl = null;
 const showTip = (t, x, y) => { if (!tipEl) { tipEl = h('div', { class: 'mt-tip', role: 'tooltip' }); document.body.append(tipEl); } tipEl.textContent = t; tipEl.hidden = false; const r = tipEl.getBoundingClientRect(); tipEl.style.left = `${Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2))}px`; tipEl.style.top = `${Math.max(8, y - r.height - 12)}px`; };
 const hideTip = () => { if (tipEl) tipEl.hidden = true; };
 if (typeof document !== 'undefined') {
-  document.addEventListener('pointerover', (e) => { const g = e.target.closest?.('.mtk [data-tip]'); if (!g) return; const r = g.getBoundingClientRect(); showTip(g.dataset.tip, r.left + r.width / 2, r.top); });
-  document.addEventListener('pointerout', (e) => { if (e.target.closest?.('.mtk [data-tip]')) hideTip(); });
+  document.addEventListener('pointerover', (e) => { const g = e.target.closest?.('.mtk [data-tip], .acw [data-tip]'); if (!g) return; const r = g.getBoundingClientRect(); showTip(g.dataset.tip, r.left + r.width / 2, r.top); });
+  document.addEventListener('pointerout', (e) => { if (e.target.closest?.('.mtk [data-tip], .acw [data-tip]')) hideTip(); });
   addEventListener('scroll', hideTip, { passive: true, capture: true });
 }
