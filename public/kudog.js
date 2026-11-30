@@ -204,62 +204,66 @@ function alphaLayer() {
   };
 }
 
+// Pace: he plays at 85% speed and, after each move, sits still for at least REST_MS before the next one starts. A move
+// asked for meanwhile waits its turn (only the latest one is kept). Every clip starts and ends on the very same image
+// (sitting, facing you), so the switch is a straight cut: nothing is ever blended on screen.
+const SPEED = 0.85, REST_MS = 2600;
 export function kudogFilm({ label = 'Pet KUDOG', onPet, cls = '', first = null, greet = false } = {}) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || typeof HTMLVideoElement === 'undefined';
   const layers = still ? [] : [alphaLayer(), alphaLayer()];
   const poster = h('img', { class: 'kf-poster', src: `${FILM}${first === 'rest' ? 'rest' : 'sit'}.webp`, alt: '' });
   const el = h('button', { type: 'button', class: `kd kd-film ${cls}`, 'aria-label': label, title: label, on: { click: () => { mood('pet'); onPet?.(); } } }, poster, ...layers.map((l) => l.c));
-  let front = 0, clip = null, cur = 'idle', running = false, token = 0, busy = false, want = null, waiters = [];
-  const freed = () => { if (busy || want) return; const w = waiters; waiters = []; w.forEach((f) => f()); };
-  // Play a clip on the hidden layer; once its first frame is drawn, fade it in over the visible one (both on the same
-  // pose, so the fade is invisible) and pause the old one.
+  let front = 0, clip = null, cur = 'idle', running = false, token = 0, busy = false, want = null, restUntil = 0, restTimer = 0, waiters = [];
+  const free = () => !busy && !want && performance.now() >= restUntil;
+  const flush = () => { if (!free()) return; const w = waiters; waiters = []; w.forEach((f) => f()); };
   const show = (name) => {
     if (still) return;
     const t = ++token, L = layers[1 - front], v = L.v, c = CLIPS[name];
     clip = name; busy = !c.loop;
-    v.loop = !!c.loop; v.onended = null;
+    v.loop = !!c.loop; v.onended = null; v.playbackRate = SPEED; v.defaultPlaybackRate = SPEED;
     const src = `${FILM}${name}.mp4`;
     if (!v.src.endsWith(src)) v.src = src; else v.currentTime = 0;
     const swap = () => {
       if (t !== token) return;
       L.c.classList.add('on'); layers[front].c.classList.remove('on'); poster.classList.add('off');
-      const old = layers[front]; setTimeout(() => { if (t === token) { old.v.pause(); old.halt(); } }, 260);
-      front = 1 - front;
+      layers[front].v.pause(); layers[front].halt(); front = 1 - front;
     };
     v.play().then(() => {
       if (t !== token) return;
-      L.run();
+      v.playbackRate = SPEED; L.run();
       if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => requestAnimationFrame(swap)); else setTimeout(swap, 60);
     }).catch(() => { busy = false; });
-    v.onended = () => { if (t !== token) return; busy = false; next(); freed(); };
+    v.onended = () => {
+      if (t !== token) return;
+      busy = false; restUntil = performance.now() + REST_MS;
+      show('sit');                                   // back to sitting calmly, from the same image
+      clearTimeout(restTimer); restTimer = setTimeout(() => { if (want) { const m = want; want = null; play(m); } else flush(); }, REST_MS + 30);
+    };
   };
-  // What to play when a move ends: the wanted mood (once, or again while it lasts), otherwise the calm loop.
-  function next() {
-    const m = want || cur; want = null;
-    const name = MOOD_CLIP[m] || 'sit';
-    if (CLIPS[name].loop) { if (clip !== name) show(name); return; }
+  const play = (m) => {
+    const name = MOOD_CLIP[m];
+    if (CLIPS[name].loop) { if (clip !== name) show(name); flush(); return; }
     show(name);
-    if (!REPEAT.has(m)) cur = 'idle';
-  }
+    if (REPEAT.has(m)) want = m;                     // keep thinking until the answer comes
+  };
   function mood(m) {
     if (!MOOD_CLIP[m]) return;
     cur = m;
     if (still || !running) return;
     const name = MOOD_CLIP[m];
-    if (busy) { want = m; return; }          // a move is playing: the new one follows as soon as it is back on the pose
-    if (name === clip && CLIPS[name].loop) return;
-    show(name);
-    if (!CLIPS[name].loop && !REPEAT.has(m)) cur = 'idle';
+    if (CLIPS[name].loop) { if (want && REPEAT.has(want)) want = null; if (!busy && performance.now() >= restUntil) play(m); return; }
+    if (!free()) { want = m; return; }              // he finishes his move and rests first
+    play(m);
   }
   return {
     el, mood, ready: Promise.resolve(), state: () => cur,
-    /** Resolves when he is back on his calm pose (no move playing or waiting), so a bubble can start with his move. */
-    whenFree: () => (still || !running || (!busy && !want) ? Promise.resolve() : new Promise((r) => waiters.push(r))),
+    /** Resolves when he is completely at rest (no move playing, none waiting, the pause after the last one over). */
+    whenFree: () => (still || !running || free() ? Promise.resolve() : new Promise((r) => waiters.push(r))),
     start() {
       if (running) return; running = true; if (still) return;
       if (first) show(first); else if (greet) { greet = false; show('hello'); } else show('sit');
     },
-    stop() { running = false; token++; busy = false; want = null; freed(); for (const l of layers) { l.v.pause(); l.halt(); } },
+    stop() { running = false; token++; busy = false; want = null; restUntil = 0; clearTimeout(restTimer); flush(); for (const l of layers) { l.v.pause(); l.halt(); } },
     dispose() { this.stop(); for (const l of layers) { l.v.removeAttribute('src'); l.v.load(); } },
   };
 }
@@ -325,9 +329,9 @@ export function kudogQuips(host, { bark, act, free = () => Promise.resolve() } =
   const jokes = shuffle(QUIPS.slice(1)), facts = shuffle(FACTS.map((say) => ({ say, fact: true })));
   const seq = [QUIPS[0]];
   for (let k = 0; k < Math.max(jokes.length, facts.length); k++) { if (facts[k]) seq.push(facts[k]); if (jokes[k]) seq.push(jokes[k]); }
-  let i = 0, timers = [], showing = false;
+  let i = 0, timers = [], showing = false, trick = 0;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const clear = () => { timers.forEach(clearTimeout); timers = []; layer.replaceChildren(); showing = false; };
+  const clear = () => { trick++; timers.forEach(clearTimeout); timers = []; layer.replaceChildren(); showing = false; };
   const bubble = (text) => { const b = h('div', { class: 'kq kq-main' }, text); layer.replaceChildren(b); return b; };
   async function next() {
     if (showing) return;
@@ -335,14 +339,17 @@ export function kudogQuips(host, { bark, act, free = () => Promise.resolve() } =
     await free(); // the bubble starts with his move, never in the middle of another one
     if (!showing) return;
     const q = seq[i]; i = (i + 1) % seq.length;
-    bubble(q.say); act?.(q.woof ? 'talking' : q.fact ? 'talking' : 'happy');
+    bubble(q.say); act?.(q.woof || q.fact ? 'talking' : 'happy');
     // Long enough to read: about 4 seconds, plus a little per character for the facts.
     if (!q.woof) { later(Math.max(5200, 3500 + q.say.length * 55), clear); return; }
-    later(1900, () => { bark?.(); bubble('Woof!'); });
-    WOOF.forEach(([lang, w], k) => later(2500 + k * 520, () => layer.append(h('div', { class: `kq kq-lang kq-l${k}` }, h('b', null, lang), w))));
-    later(2600, () => act?.('talking'));
-    later(2500 + WOOF.length * 520 + 700, () => { layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.'); act?.('happy'); });
-    later(10500, clear);
+    // The Woof trick follows KUDOG: each bubble waits until he is at rest again, then starts with his move.
+    const run = ++trick;
+    await free(); if (run !== trick) return;
+    bark?.(); bubble('Woof!');
+    WOOF.forEach(([lang, w], k) => later(700 + k * 650, () => layer.append(h('div', { class: `kq kq-lang kq-l${k}` }, h('b', null, lang), w))));
+    await new Promise((r) => later(700 + WOOF.length * 650, r)); await free(); if (run !== trick) return;
+    layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.'); act?.('happy');
+    later(5200, clear);
   }
   return { next, clear, busy: () => showing };
 }

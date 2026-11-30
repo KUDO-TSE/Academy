@@ -1547,9 +1547,9 @@ body.warm .wc-pl.ro{border-radius:0;overflow:visible}
 .kd-film{position:relative;display:block;overflow:visible;padding:0;border:0;background:none;cursor:pointer;isolation:isolate}
 .kd-film::after{content:"";position:absolute;left:30%;right:30%;bottom:3%;height:7%;border-radius:50%;background:radial-gradient(closest-side,rgba(90,55,20,.28),rgba(90,55,20,0));z-index:-1}
 .kd-film .kf-v,.kd-film .kf-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;display:block}
-.kd-film .kf-v{opacity:0;transition:opacity .3s cubic-bezier(.2,.8,.2,1)}
+.kd-film .kf-v{opacity:0}
 .kd-film .kf-v.on{opacity:1}
-.kd-film .kf-poster{transition:opacity .3s}
+.kd-film .kf-poster{transition:none}
 .kd-film .kf-poster.off{opacity:0}
 .kd-film:focus-visible{outline:3px solid var(--coat-ink,#8A4A12);outline-offset:3px;border-radius:16px}
 .kd-live>.kd-film{width:100%!important;height:100%!important}

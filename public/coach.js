@@ -82,7 +82,7 @@ export function coachWidget({ name = '' } = {}) {
   // Now and then, while the welcome screen shows, KUDOG cracks a joke in a bubble (petting him asks for the next one).
   const quips = kudogQuips(stageIn, { bark: () => dog.mood('bark'), act: (m) => dog.mood(m), free: () => dog.whenFree?.() || Promise.resolve() });
   let quipTimer = 0;
-  const quipLoop = (ms) => { clearTimeout(quipTimer); quipTimer = setTimeout(() => { if (open && !started && !busy) quips.next(); quipLoop(30000); }, ms); };
+  const quipLoop = (ms) => { clearTimeout(quipTimer); quipTimer = setTimeout(() => { if (open && !started && !busy) quips.next(); quipLoop(40000); }, ms); };
   const welcome = h('div', { class: 'kg-welcome' }, stage,
     h('h2', null, first ? `Hi ${first}, I'm KUDOG, your virtual coach.` : 'Hi, I\'m KUDOG, your virtual coach.'), welcomeSub,
     h('div', { class: 'kg-sugg' }, SUGGEST.map(([k, q]) => h('button', { type: 'button', on: { click: () => send(q) } }, h('span', { class: 'kg-sugg-i' }, icon(k)), h('span', null, q)))));
@@ -220,7 +220,7 @@ export function coachWidget({ name = '' } = {}) {
   });
   function toggle(v = !open) {
     open = v; panel.hidden = !open; fab.hidden = open; if (open) cheerBubble.hidden = true;
-    if (open) { if (!started) rollJoke(); loadDog(); dog.start(); awake(); dog.mood('happy'); quipLoop(3200); setTimeout(() => (panel.dataset.view === 'trainer' ? msg : input).focus(), 60); }
+    if (open) { if (!started) rollJoke(); loadDog(); dog.start(); awake(); quipLoop(7000); setTimeout(() => (panel.dataset.view === 'trainer' ? msg : input).focus(), 60); }
     else { dog.stop(); clearTimeout(napTimer); clearTimeout(quipTimer); quips.clear(); }
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) toggle(false); });
