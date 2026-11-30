@@ -3,7 +3,7 @@
 // now and then that they are still there, and signs out at 30 minutes. Either way KUDOG shows a message with a
 // Please reconnect button. Nothing is lost: answers and progress are saved as the trainee goes.
 import { h, api } from './ui.js';
-import { kudog2D } from './kudog.js';
+import { kudogFilm } from './kudog.js';
 
 const IDLE_MS = 30 * 60 * 1000;
 const PING_MS = 4 * 60 * 1000;
@@ -29,7 +29,7 @@ function check() {
 
 function signedOut() {
   if (shown) return; shown = true;
-  const dog = kudog2D({ size: 150, label: 'KUDOG' });
+  const dog = kudogFilm({ label: 'KUDOG', first: 'rest' });
   const btn = h('button', { type: 'button', class: 'btn primary io-btn', on: { click: () => { location.href = '/'; } } }, 'Please reconnect');
   const box = h('div', { class: 'io-wrap', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'io-t', 'aria-describedby': 'io-d' },
     h('div', { class: 'io-card' },

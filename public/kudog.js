@@ -1,5 +1,5 @@
-// KUDOG, the virtual coach: a cartoon puppy drawn in vector art (public/kudog-art.js) and animated part by part,
-// head, ears, eyes, mouth and tail, on a set of moods. Motion follows the 12 animation principles at 50% intensity:
+// KUDOG, the virtual coach. On film wherever he moves (kudogFilm, clips of the reference film); the vector drawing
+// (public/kudog-art.js, animated part by part) stays for the illustrated scenes and as a fallback. Motion follows the 12 animation principles at 50% intensity:
 // each beat is a pure function of time (anticipation, fast action, squash on landing, follow-through), nothing linear.
 // The still pictures (kudog-face*.webp, kudog-sit.webp) are renders of the same drawing, for small places.
 import { h, modal } from './ui.js';
@@ -140,9 +140,59 @@ export function kudog2D({ size = 96, label = 'Pet KUDOG', onPet } = {}) {
   };
 }
 
-// ---- KUDOG everywhere he talks to the trainee (tour, cards, recaps, brags): the animated drawing, in a box.
+// ---- KUDOG on film: his real animations, cut from the reference film (public/kudog/film). Two video layers
+// crossfade from one clip to the next, so a change of mood never jumps. When the chat panel first opens he plays the whole
+// greeting (sits, winks and waves, runs a lap, play-bows with a wink, lies down), then rests. Moods pick a clip:
+// a happy answer is a play bow and a wink, a celebration a lap around the room, a pet a wave, a bark a quick hello;
+// listening, thinking or resting is the resting loop. With reduced motion he is a still picture.
+const FILM = '/kudog/film/';
+const CLIPS = { hello: { next: 'play' }, play: { next: 'settle' }, settle: { next: 'rest' }, bow: { next: 'rest' }, wave: { next: 'rest' }, talk: { next: 'rest' }, rest: { loop: true } };
+const MOOD_CLIP = { idle: 'rest', listening: 'rest', thinking: 'rest', sleepy: 'rest', concerned: 'rest', held: 'rest', wake: 'wave', happy: 'bow', proud: 'bow', tilt: 'wave', pet: 'wave', excited: 'play', cheer: 'play', bark: 'talk' };
+export function kudogFilm({ label = 'Pet KUDOG', onPet, cls = '', first = null, greet = false } = {}) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mk = () => { const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true'); v.className = 'kf-v'; return v; };
+  const layers = still ? [] : [mk(), mk()];
+  const poster = h('img', { class: 'kf-poster', src: `${FILM}rest.jpg`, alt: '' });
+  const el = h('button', { type: 'button', class: `kd kd-film ${cls}`, 'aria-label': label, title: label, on: { click: () => { mood('pet'); onPet?.(); } } }, poster, ...layers);
+  let front = 0, clip = null, cur = 'idle', running = false, intro = false, pending = null, token = 0;
+  const show = (name) => {
+    if (still) return;
+    const t = ++token, back = layers[1 - front], c = CLIPS[name];
+    back.loop = !!c.loop; back.onended = null;
+    const want = `${FILM}${name}.mp4`;
+    if (!back.src.endsWith(want)) back.src = want; else back.currentTime = 0;
+    back.play().then(() => {
+      if (t !== token) return;
+      back.classList.add('on'); layers[front].classList.remove('on'); poster.classList.add('off');
+      const old = layers[front]; setTimeout(() => { if (t === token) old.pause(); }, 320);
+      front = 1 - front; clip = name;
+      back.onended = () => { if (t !== token) return; if (intro && name === 'settle') { intro = false; } if (c.next) show(c.next); if (c.next === 'rest' && pending) { const p = pending; pending = null; setTimeout(() => mood(p), 600); } };
+    }).catch(() => { /* autoplay refused: the still stays */ });
+  };
+  function mood(m) {
+    cur = m; const want = MOOD_CLIP[m] || 'rest';
+    if (still || !running) return;
+    if (intro) { if (want !== 'rest') pending = m; return; }
+    if (want === 'rest' && (clip === 'rest' || (clip && !CLIPS[clip].loop))) return; // let a move finish; rest follows
+    if (want === clip && !CLIPS[want].loop) return;
+    show(want);
+  }
+  const ready = still ? Promise.resolve() : new Promise((res) => { layers[0].addEventListener('loadeddata', res, { once: true }); setTimeout(res, 2500); });
+  return {
+    el, mood, ready, state: () => cur,
+    start() {
+      if (running) return; running = true; if (still) return;
+      // The full greeting (the reference film) only where asked: the first time the chat panel opens.
+      if (first) show(first); else if (greet) { greet = false; intro = true; show('hello'); } else show('wave');
+    },
+    stop() { running = false; token++; for (const v of layers) v.pause(); },
+    dispose() { this.stop(); for (const v of layers) { v.removeAttribute('src'); v.load(); } },
+  };
+}
+
+// ---- KUDOG everywhere he talks to the trainee (tour, cards, recaps, brags): KUDOG on film, in a rounded window.
 export function kudogPuppet({ size = 96, label = 'Pet KUDOG', onPet, scale = 1.6 } = {}) {
-  const dog = kudog2D({ size: Math.round(size * scale * 0.86), label, onPet });
+  const dog = kudogFilm({ label, onPet });
   const box = h('div', { class: 'kd-live', style: `width:${Math.round(size * scale)}px;height:${Math.round(size * scale)}px` }, dog.el);
   return { el: box, mood: dog.mood, state: dog.state, start: dog.start, stop: dog.stop };
 }

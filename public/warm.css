@@ -1541,3 +1541,22 @@ body.warm .sheet-fig b{font-size:64px!important}
 body.warm .sheet-t .sheet-todo{border-top:0;padding-top:0}
 body.warm .sheet-t .sheet-todo .st-h{margin:0 0 8px}
 body.warm .wc-pl.ro{border-radius:0;overflow:visible}
+
+/* KUDOG on film (kudog.js kudogFilm): two video layers crossfading, a still underneath, in a rounded window. */
+.kd-film{position:relative;display:block;overflow:hidden;padding:0;border:0;border-radius:20px;background:#E9DCCB;cursor:pointer;isolation:isolate;box-shadow:0 10px 26px -14px rgba(138,74,18,.45)}
+.kd-film .kf-v,.kd-film .kf-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;display:block}
+.kd-film .kf-v{opacity:0;transition:opacity .3s cubic-bezier(.2,.8,.2,1)}
+.kd-film .kf-v.on{opacity:1}
+.kd-film .kf-poster{transition:opacity .3s}
+.kd-film .kf-poster.off{opacity:0}
+.kd-film:focus-visible{outline:3px solid var(--coat-ink,#8A4A12);outline-offset:3px}
+.kd-live>.kd-film{width:100%!important;height:100%!important}
+/* In the chat panel: a wide window on KUDOG's room, under the speech bubbles. */
+body.warm .kg-stage::before{display:none}
+body.warm .kg-stage .kg-film{position:absolute;left:8px;right:8px;top:70px;bottom:6px;width:auto;height:auto;margin:0;border-radius:24px}
+body.warm .kg-head-av .kg-film{position:relative;inset:auto;width:44px;height:44px;border-radius:50%}
+body.warm .kg-head-av .kg-film .kf-v,body.warm .kg-head-av .kg-film .kf-poster{object-position:53% 50%;transform-origin:50% 30%;transform:scale(2.1)}
+/* Sign-out message: KUDOG resting, in a rounded window above the card. */
+.io-dog{width:220px!important;height:150px!important;margin:-80px auto 6px!important}
+.io-dog .kd-film{width:220px!important;height:150px!important;border-radius:20px;box-shadow:0 14px 30px -12px rgba(60,40,24,.45)}
+.tour-pop .tour-kd .kd-live>.kd-film,.tour-pop.center .tour-kd .kd-live>.kd-film,.kd-says .kd-live>.kd-film{width:100%!important;height:100%!important}

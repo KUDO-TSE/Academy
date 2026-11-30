@@ -1,12 +1,12 @@
 // KUDOG, the virtual coach: a chat panel on every trainee page. Answers come from the trainee's own data (server/coach.js).
 // The conversation lives in this page only: it is not stored anywhere.
 //
-// Design (Nov 2026): a modern assistant panel. A welcome screen with KUDOG in 3D and suggestion cards; once the chat
+// Design (Nov 2026): a modern assistant panel. A welcome screen with KUDOG on film in his room and suggestion cards; once the chat
 // starts, KUDOG moves to the header as a live avatar. Messages stream in, each answer has its links as buttons and
 // follow-up suggestions; a composer that grows with the text; a second tab to write to the KUDO Trainer.
-// KUDOG is the animated cartoon puppy from kudog.js (vector drawing in kudog-art.js), created when the panel first opens.
+// KUDOG is on film (kudogFilm in kudog.js: clips of the reference film), created when the panel first opens.
 import { h, api, icon } from './ui.js';
-import { kudog2D, kudogFace, kudogQuips } from './kudog.js';
+import { kudogFilm, kudogFace, kudogQuips } from './kudog.js';
 
 const SUGGEST = [
   ['plan', 'What\'s next in my program?'], ['user', 'When is my next 1:1 with my KUDO Trainer?'], ['team', 'When is the next group session, and what is the topic?'],
@@ -53,7 +53,7 @@ export function coachWidget({ name = '' } = {}) {
   let dog = { el: h('div', { class: 'kg-dog-wait' }, kudogFace()), mood() {}, state: () => 'idle', start() {}, stop() {} };
   let dogReady = null;
   const loadDog = () => dogReady || (dogReady = (async () => {
-    const d = kudog2D({ size: 160, label: 'KUDOG, your virtual coach. Click to pet him.', onPet }); d.el.classList.add('kg-2d'); d.el.style.width = d.el.style.height = '';
+    const d = kudogFilm({ label: 'KUDOG, your virtual coach. Click to pet him.', onPet, cls: 'kg-film', greet: true });
     dog.el.replaceWith(d.el); dog = d; if (open) { dog.start(); dog.mood(busy ? 'thinking' : 'happy'); }
   })());
   let napTimer = 0;
