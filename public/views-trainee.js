@@ -140,7 +140,6 @@ void dateOnly;
 
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0');
 const loadLive = () => api('GET', '/api/me/progress-live');
-const fact = (k, v, sub, cls = '') => h('div', { class: `jm-fact ${cls}` }, h('span', { class: 'jm-fk' }, k), h('b', null, v), sub ? h('span', { class: 'jm-fs' }, sub) : null);
 const loading = (what) => h('div', { class: 'card muted' }, `Loading ${what}…`);
 const failed = (e) => h('div', { class: 'card empty' }, h('b', null, 'This part could not load'), e.message);
 
@@ -289,9 +288,18 @@ function progressLive() {
     const sc = d.scenarios, tested = sc.filter((s) => s.tests);
     const up = [...tested].sort((a, b) => b.delta - a.delta)[0];
     const dOverall = d.overall.now - d.overall.start;
-    const head = h('div', { class: 'jm-head two ps-figs' },
-      fact('My Readiness', `${d.overall.now}%`, `${d.overall.start}% at your initial assessment, ${signed(dOverall)} points`, 'tone-ready'),
-      fact('Biggest gain', up && up.delta > 0 ? `${up.short} ${signed(up.delta)}` : 'Not yet', up && up.delta > 0 ? `${up.start}% → ${up.now}%` : 'A good test result lifts a level', up && up.delta > 0 ? 'good tone-gain' : 'tone-gain'));
+    // As on Home: Starting point, a hand-drawn arrow, Now with the points gained in KUDOG's hand. Then the biggest gain,
+    // on the same track as Modules over modules (initial assessment circle, a line to today's dot).
+    const gain = up && up.delta > 0 ? up : null;
+    const gTrack = gain ? svg(`<svg class="bg-track" viewBox="0 0 200 18" aria-hidden="true"><line x1="6" y1="9" x2="194" y2="9" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/><line x1="${6 + gain.start * 1.88}" y1="9" x2="${6 + gain.now * 1.88}" y2="9" stroke="var(--leaf,#7DB547)" stroke-width="6" stroke-linecap="round"/><circle cx="${6 + gain.start * 1.88}" cy="9" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/><circle cx="${6 + gain.now * 1.88}" cy="9" r="6.5" fill="var(--leaf-ink,#4E7A1C)"/></svg>`) : null;
+    const head = h('div', { class: 'ps-figs ps-figs2' },
+      h('div', { class: 'ps-ready' }, h('span', { class: 'ps-k' }, 'My Readiness'),
+        h('div', { class: 'rd-figs' },
+          h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${d.overall.start}%`)),
+          h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${d.overall.now}%`), h('small', { class: dOverall > 0 ? 'up' : dOverall < 0 ? 'down' : '' }, dOverall ? `${signed(dOverall)} points` : 'No change yet')))),
+      h('div', { class: 'ps-gain' }, h('span', { class: 'ps-k' }, 'Biggest gain'),
+        gain ? [h('div', { class: 'bg-row' }, h('b', { class: 'bg-name' }, gain.short), h('span', { class: 'bg-up' }, `+${gain.delta}`)), gTrack, h('span', { class: 'bg-from' }, `${gain.start}% → ${gain.now}%`)]
+          : h('span', { class: 'bg-none' }, 'Your first good test result shows here.')));
     const rows = [...sc].sort((a, b) => b.delta - a.delta || b.tests - a.tests).map((s) => ({ ...s, label: s.short }));
     const chartBox = h('div', { class: 'db-box' }, progressDumbbell(rows, { open: true }));
     // One Module over time: a zoom on one row of Modules over modules. The same track, circle, dot and flag, first for the whole

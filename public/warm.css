@@ -1564,3 +1564,20 @@ body.warm .kg-head-av .kg-film .kf-v,body.warm .kg-head-av .kg-film .kf-poster{o
 .io-dog{width:220px!important;height:150px!important;margin:-80px auto 6px!important}
 .io-dog .kd-film{width:220px!important;height:150px!important}
 .tour-pop .tour-kd .kd-live>.kd-film,.tour-pop.center .tour-kd .kd-live>.kd-film,.kd-says .kd-live>.kd-film{width:100%!important;height:100%!important}
+
+/* My Progress: My Readiness as on Home (Starting point, arrow, Now), and the biggest gain on its track. */
+body.warm .ps-card .ps-figs2{display:grid;gap:22px;padding:4px 0 4px 28px;border-left:2px dotted #EADCCB}
+body.warm .ps-figs2 .ps-k{display:block;font-size:13px;font-weight:800;color:var(--coat-ink);margin-bottom:2px}
+body.warm .ps-figs2 .rd-figs{margin:4px 0 0;gap:4px}
+body.warm .ps-figs2 .rd-fig:first-child{padding-right:44px;max-width:none}
+body.warm .ps-figs2 .rd-fig:first-child::after{top:34px}
+body.warm .ps-figs2 .rd-fig:not(.now) b{font-size:30px}
+body.warm .ps-figs2 .rd-fig.now b{font-size:42px}
+body.warm .ps-gain .bg-row{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+body.warm .ps-gain .bg-name{font-size:20px;font-weight:900;color:var(--ink)}
+body.warm .ps-gain .bg-up{font-family:var(--hand);font-size:28px;font-weight:600;color:var(--leaf-ink);line-height:1}
+body.warm .ps-gain .bg-track{display:block;width:100%;max-width:220px;height:18px;margin:6px 0 2px}
+body.warm .ps-gain .bg-from{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+body.warm .ps-gain .bg-none{font-family:var(--hand);font-size:19px;color:var(--coat-ink)}
+body.warm .ps-card.with-figs{grid-template-columns:minmax(0,1fr) 270px}
+@media (max-width:900px){body.warm .ps-card .ps-figs2{grid-template-columns:1fr 1fr;border-left:0;border-top:2px dotted #EADCCB;padding:18px 0 0}}
