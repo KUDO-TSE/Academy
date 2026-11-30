@@ -165,7 +165,7 @@ export function levelsCard(levels) {
     h('div', { class: 'lvl-head' },
       // The detail opens with a handwritten heading; on Home an arrow drawn from the Now figure lands on it.
       h('div', { class: 'lv-hand-wrap' },
-        svg('<svg class="lv-arrow" viewBox="0 0 60 96" aria-hidden="true"><path d="M11 71c1.6-3.4 4.1-7.6 5.3-12.9 1.5-6.4.2-11.8 1.9-18.1 1.3-5 3.4-10.3 7.7-14.3 4.6-4.2 10.7-6.3 16.6-7.3 3.7-.6 7.2-.6 10.4-.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M46.2 11.6c2.4 1 4.6 2.6 7.2 4.4M53.4 16.1c-2.9.9-5.1 2.6-7.7 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'),
+        svg('<svg class="lv-arrow" viewBox="0 0 60 96" preserveAspectRatio="none" aria-hidden="true"><path d="M11 71c1.6-3.4 4.1-7.6 5.3-12.9 1.5-6.4.2-11.8 1.9-18.1 1.3-5 3.4-10.3 7.7-14.3 4.6-4.2 10.7-6.3 16.6-7.3 3.7-.6 7.2-.6 10.4-.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M46.2 11.6c2.4 1 4.6 2.6 7.2 4.4M53.4 16.1c-2.9.9-5.1 2.6-7.7 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'),
         h('h2', { class: 'lv-hand', 'aria-label': `My Readiness in details: the average of my ${levels.length} modules` }, `the average of my ${levels.length} modules, in details`),
         h('p', { class: 'sub' }, 'Your Now readiness, module by module: it is the average of these modules. Each module: where you started, where you are now and your target. Focus modules come first.')),
       h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
@@ -239,9 +239,20 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
 /** Home: My Readiness and the scenario levels it averages, in one card. */
 export function readinessLevelsCard({ progression, start, now, levels, startedOn, weeks }) {
   const tg = levels?.length ? Math.round(levels.reduce((a, l) => a + (l.target || 0), 0) / levels.length) : null;
-  return h('section', { class: 'card rl-card' }, h('div', { class: 'rl-grid' },
+  const card = h('section', { class: 'card rl-card' }, h('div', { class: 'rl-grid' },
     readinessCard({ progression, start, now, target: tg, startedOn, weeks, linked: levels?.length || 0 }),
     levelsCard(levels)));
+  // The hand-drawn arrow runs from just past the Now figure to the detail's heading, wherever the figure sits:
+  // measured on every resize, the arrow is stretched sideways to span that distance (its stroke keeps its width).
+  const fit = () => {
+    const fig = card.querySelector('.rd-fig.now b'), det = card.querySelector('.levels-card'), arr = card.querySelector('.lv-arrow');
+    if (!fig || !det || !arr || !arr.getClientRects().length) return;
+    const dx = det.getBoundingClientRect().left - fig.getBoundingClientRect().right;
+    const W = Math.max(40, ((dx + 12) * 60) / 42);
+    arr.style.width = `${W}px`; arr.style.left = `${18 - (53 / 60) * W}px`;
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(card);
+  return card;
 }
 
 /** A course is started once one of its steps is done: its button then reads Continue the course, in the amber "in progress" colour. */

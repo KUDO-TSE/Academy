@@ -911,3 +911,7 @@ body.warm .rl-card .lv-hand{padding-left:22px}
 body.warm .rl-card .lv-arrow{left:-42px;top:6px;width:60px;height:96px}
 /* the arrow drawn with the same pen as the handwritten heading */
 body.warm .rl-card .lv-arrow{color:var(--coat-ink);opacity:.9}
+/* the two scores side by side; the arrow (sized by script) bridges whatever space is left to the detail */
+body.warm .rl-card .rd-figs{justify-content:flex-start;gap:6px}
+body.warm .rl-card .rd-fig:first-child{padding-right:38px;max-width:190px}
+body.warm .rl-card .rd-fig:first-child::after{right:4px;width:28px}
