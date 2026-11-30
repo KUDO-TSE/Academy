@@ -150,25 +150,35 @@ export async function syncCollection(uid) {
 
 // ---- Rarity: the share of real trainees (active, not test accounts) who hold each card. Anonymous counts only:
 // nobody sees who has a card, only how rare it is.
-export async function rarityCounts() {
-  const who = "u.active AND NOT u.is_demo AND (u.role = 'trainee' OR u.is_trainee)";
+// Counted live on every visit, so a card that few trainees hold today becomes less rare as the program moves on.
+// Test accounts see a test view where test accounts count too (as in the weekly challenge); real trainees never do.
+const isTest = async (uid) => !!uid && !!(await q('SELECT is_demo FROM users WHERE id=$1', [uid])).rows[0]?.is_demo;
+export async function rarityCounts(uid = null) {
+  const withTests = await isTest(uid);
+  const who = `u.active AND (u.role = 'trainee' OR u.is_trainee) AND (${withTests ? 'TRUE' : 'NOT u.is_demo'})`;
   const total = (await q(`SELECT count(*)::int n FROM users u WHERE ${who}`)).rows[0].n;
   const rows = (await q(`SELECT c.key, count(*)::int n FROM collectibles c JOIN users u ON u.id = c.user_id WHERE ${who} AND c.key NOT LIKE '\\_%' GROUP BY c.key`)).rows;
-  return { total, by: new Map(rows.map((r) => [r.key, r.n])) };
+  // For this trainee: in which order they earned each of their cards (1 = first trainee to earn it).
+  const ranks = uid ? (await q(`SELECT m.key, 1 + (SELECT count(*) FROM collectibles o JOIN users u ON u.id = o.user_id WHERE o.key = m.key AND o.user_id <> m.user_id AND o.earned_at < m.earned_at AND ${who})::int AS rank
+      FROM collectibles m WHERE m.user_id = $1`, [uid])).rows : [];
+  return { total, by: new Map(rows.map((r) => [r.key, r.n])), rank: new Map(ranks.map((r) => [r.key, r.rank])), testView: withTests || undefined };
 }
-export function rarityOf(n, total) {
+export function rarityOf(n, total, rank = null) {
   if (!total) return null;
+  const lab = (k) => { const p = (k / total) * 100; return k === 0 ? 'Unclaimed' : p <= 5 ? 'Legendary' : p <= 15 ? 'Epic' : p <= 35 ? 'Rare' : p <= 65 ? 'Uncommon' : 'Common'; };
   const pct = (n / total) * 100;
-  const label = n === 0 ? 'Unclaimed' : pct <= 5 ? 'Legendary' : pct <= 15 ? 'Epic' : pct <= 35 ? 'Rare' : pct <= 65 ? 'Uncommon' : 'Common';
-  return { n, total, pct: n && pct < 1 ? 1 : Math.round(pct), label };
+  // Rarity when this trainee earned it: they were holder number `rank` out of the same group.
+  const then = rank ? lab(Math.min(rank, total)) : undefined;
+  return { n, total, pct: n && pct < 1 ? 1 : Math.round(pct), label: lab(n), rank: rank || undefined, then };
 }
-const withRarity = (cards, r) => cards.map((c) => ({ ...c, rarity: rarityOf(r.by.get(c.key) || 0, r.total) }));
+const withRarity = (cards, r) => cards.map((c) => ({ ...c, rarity: rarityOf(r.by.get(c.key) || 0, r.total, c.earned ? r.rank.get(c.key) : null) }));
 
 export const collectiblesRouter = Router();
 collectiblesRouter.get('/collectibles', async (req, res, next) => {
   try {
-    const cards = withRarity(await syncCollection(req.user.id), await rarityCounts());
-    res.json({ cards, earned: cards.filter((c) => c.earned).length, total: cards.length, brag: bragOn(req) });
+    const r = await rarityCounts(req.user.id);
+    const cards = withRarity(await syncCollection(req.user.id), r);
+    res.json({ cards, earned: cards.filter((c) => c.earned).length, total: cards.length, brag: bragOn(req), testView: r.testView });
   } catch (e) { next(e); }
 });
 collectiblesRouter.post('/collectibles/seen', async (req, res, next) => {

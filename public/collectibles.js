@@ -102,12 +102,25 @@ export async function collectionView() {
   }).filter(Boolean));
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, [['all', 'All'], ['earned', 'Earned'], ['todo', 'To earn']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === filter), on: { click: (e) => { filter = k; seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget))); draw(); } } }, l)));
   draw();
+  // Rarity is live, like the weekly challenge standing: refresh it every minute while the page is open.
+  const live = setInterval(async () => {
+    if (!grid.isConnected) { clearInterval(live); return; }
+    try {
+      const fresh = await api('GET', '/api/me/collectibles', undefined, { background: true });
+      for (const c of fresh.cards) { const old = d.cards.find((x) => x.key === c.key); if (old) old.rarity = c.rarity; const el = grid.querySelector(`.rarity[data-key="${CSS.escape(c.key)}"]`); const nu = rarityLine(c); if (el && nu) el.replaceWith(nu); }
+    } catch { /* keep the last one */ }
+  }, 60000);
   const page = h('div', { class: 'page coll-page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection'), h('p', null, 'Cards you earn at milestones of your program. Yours to keep: only you see them, unless you share one.')), seg),
+    // The total is the first tile of the grid, with the seven sets after it: eight tiles, two even rows.
     h('section', { class: 'card coll-head' },
-      h('div', { class: 'coll-top' }, h('div', { class: 'coll-count' }, h('b', null, d.earned), h('span', null, ` of ${d.total} collected`)), h('div', { class: 'bar', style: 'flex:1' }, h('i', { style: `width:${pct}%` }))),
-      h('div', { class: 'coll-sets-nav' }, bySet.map(({ st, cs, got }) => h('button', { type: 'button', class: 'csn', on: { click: () => document.getElementById(`set-${st.replace(/\W/g, '')}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } },
-        h('span', null, SET_NAME[st] || st), h('b', null, `${got}/${cs.length}`), h('span', { class: 'bar' }, h('i', { style: `width:${cs.length ? Math.round((got / cs.length) * 100) : 0}%` })))))),
+      h('div', { class: 'coll-sets-nav' },
+        h('div', { class: 'csn csn-total', role: 'group', 'aria-label': `${d.earned} of ${d.total} cards collected` },
+          h('span', { class: 'csn-k' }, 'My collection'),
+          h('div', { class: 'csn-fig' }, h('b', null, String(d.earned)), h('span', null, `of ${d.total} collected`)),
+          h('span', { class: 'bar' }, h('i', { style: `width:${pct}%` }))),
+        bySet.map(({ st, cs, got }) => h('button', { type: 'button', class: `csn ${got === cs.length ? 'is-full' : ''}`, on: { click: () => document.getElementById(`set-${st.replace(/\W/g, '')}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } },
+          h('span', null, SET_NAME[st] || st), h('b', null, `${got}/${cs.length}`), h('span', { class: 'bar' }, h('i', { style: `width:${cs.length ? Math.round((got / cs.length) * 100) : 0}%` })))))),
     grid);
   if (d.cards.some((c) => c.isNew)) api('POST', '/api/me/collectibles/seen').catch(() => {});
   return page;
@@ -211,18 +224,26 @@ function bragModal(c, brag, from) {
   panel.querySelector('.brag-btn')?.click();
 }
 
-/** How rare a card is across the team: anonymous share of real trainees who hold it. */
+/** How rare a card is across the team: anonymous counts of trainees who hold it, live. Rarity moves as the program
+ *  goes on: a card few trainees hold today gets more common as others earn it, and the line says so. */
+const nth = (n) => { const t = ['th', 'st', 'nd', 'rd'], v = n % 100; return `${n}${t[(v - 20) % 10] || t[v] || t[0]}`; };
+const RANK = ['Unclaimed', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
 export function rarityLine(c) {
   const r = c.rarity; if (!r) return null;
-  // An earned card is never "Unclaimed": test accounts are not counted, so their own cards can show 0 holders.
-  const lab = c.earned && r.n === 0 ? 'Rare' : r.label;
+  // An earned card is never "Unclaimed" (test accounts can hold cards nobody real has yet).
+  const lab = c.earned && r.n === 0 ? 'Legendary' : r.label;
   const tag = h('span', { class: `rar-tag rar-${lab.toLowerCase()}` }, lab);
+  const of = `${r.n} of ${r.total} trainee${r.total > 1 ? 's' : ''}`;
   let text;
   if (c.earned) {
-    if (r.n === 0) text = 'You are among the first to earn it.';
-    else if (r.n === 1) text = 'You are the first trainee to earn it. Good job!';
-    else if (r.pct <= 35) text = `Only ${r.pct}% of trainees have this one. Good job!`;
-    else text = `${r.pct}% of trainees have this one. Welcome to the club.`;
-  } else text = r.n === 0 ? 'Be the first.' : `${r.pct}% of trainees have earned it so far.`;
-  return h('div', { class: 'rarity' }, tag, h('span', null, text));
+    const first = r.rank === 1 ? 'You were the first to earn it' : r.rank ? `You were the ${nth(r.rank)} to earn it` : null;
+    const fell = r.then && RANK.indexOf(r.then) > RANK.indexOf(lab);
+    if (r.n <= 1) text = 'Only you have it, for now. It gets less rare as others catch up.';
+    else if (fell) text = `${of} have it now. ${first || 'You earned it'} when it was ${r.then}.`;
+    else if (lab === 'Legendary' || lab === 'Epic' || lab === 'Rare') text = `Only ${of} have it so far. ${first ? `${first}. ` : ''}Good job!`;
+    else text = `${of} have it. ${first ? `${first}. ` : ''}Welcome to the club.`;
+  } else if (r.n === 0) text = 'Nobody has it yet. Be the first!';
+  else if (lab === 'Legendary' || lab === 'Epic') text = `Only ${of} have it so far. Get it while it is still ${lab}.`;
+  else text = `${of} have it so far.`;
+  return h('div', { class: 'rarity', 'data-key': c.key }, tag, h('span', null, text));
 }

@@ -789,8 +789,14 @@ test('card rarity: anonymous share of real trainees, test accounts never count',
   assert.ok(cards.every((c) => c.rarity && !('users' in c.rarity)), 'counts only, never names');
   const id = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
   await q('UPDATE users SET is_demo=true WHERE id=$1', [id]);
-  const after = (await d('GET', '/api/me/collectibles')).json.cards.find((c) => c.key === 'first-step').rarity;
-  assert.equal(after.total, total - 1); assert.equal(after.n, holders - 1, 'a test account is not counted');
+  // Real trainees' counts leave the test account out; the test account itself gets a test view where tests count.
+  const { rarityCounts } = await import('../server/collectibles.js');
+  const real = await rarityCounts(null);
+  assert.equal(real.total, total - 1); assert.equal(real.by.get('first-step') || 0, holders - 1, 'a test account is not counted');
+  const mine = await d('GET', '/api/me/collectibles');
+  assert.equal(mine.json.testView, true);
+  const fs2 = mine.json.cards.find((c) => c.key === 'first-step');
+  assert.ok(fs2.rarity.rank >= 1, 'an earned card tells in which order it was earned');
   await q('UPDATE users SET is_demo=false WHERE id=$1', [id]);
 });
 
