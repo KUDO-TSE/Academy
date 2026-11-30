@@ -68,14 +68,22 @@ export function coachWidget({ name = '' } = {}) {
 
   const JOKES = ['What are we dogging about today?', 'Let\'s Dog n Roll!', 'Paws for a second: what can I fetch for you?', 'I\'m all ears. Literally.', 'Sit. Stay. Ask away.', 'Ready when you are. My tail already is.', 'No question is too ruff for me.', 'Let\'s get this pawty started!', 'Treats are optional. Questions are welcome.', 'Fetching answers is my favourite game.'];
   let lastJoke = -1;
-  const joke = h('span');
+  const joke = h('span', { class: 'kg-joke' });
   // The joke is simply the next line of the same paragraph.
   const welcomeSub = h('p', null, h('span', { class: 'kg-w1' }, welcomeText()), h('br'), joke);
   const rollJoke = () => { let i; do i = Math.floor(Math.random() * JOKES.length); while (i === lastJoke); lastJoke = i; joke.textContent = JOKES[i]; };
   rollJoke();
-  const stage = h('div', { class: 'kg-stage' }, dog.el);
+  // The scene (halo, KUDOG, his bubbles) is drawn at 640 by 470 and scaled to the room left on screen, so the welcome
+  // fits a laptop screen without scrolling. Narrow panels keep their own layout (warm.css).
+  const stageIn = h('div', { class: 'kg-stage-in' }, dog.el);
+  const stage = h('div', { class: 'kg-stage' }, stageIn);
+  const fitStage = () => {
+    if (!matchMedia('(min-width:901px)').matches) { stage.style.removeProperty('--kz'); return; }
+    stage.style.setProperty('--kz', Math.max(0.4, Math.min(1, stage.clientHeight / 470, stage.clientWidth / 640)).toFixed(3));
+  };
+  if (typeof ResizeObserver === 'function') new ResizeObserver(fitStage).observe(stage);
   // Now and then, while the welcome screen shows, KUDOG cracks a joke in a bubble (petting him asks for the next one).
-  const quips = kudogQuips(stage, { bark: () => dog.mood('bark') });
+  const quips = kudogQuips(stageIn, { bark: () => dog.mood('bark') });
   let quipTimer = 0;
   const quipLoop = (ms) => { clearTimeout(quipTimer); quipTimer = setTimeout(() => { if (open && !started && !busy) quips.next(); quipLoop(30000); }, ms); };
   const welcome = h('div', { class: 'kg-welcome' }, stage,
@@ -148,7 +156,7 @@ export function coachWidget({ name = '' } = {}) {
   }
   function newChat() {
     history.length = 0; asked.clear(); log.replaceChildren(); follow.hidden = true; started = false; panel.classList.remove('has-chat');
-    stage.append(dog.el); dog.mood('happy'); scroller.scrollTop = 0; input.focus();
+    stageIn.append(dog.el); dog.mood('happy'); scroller.scrollTop = 0; input.focus();
   }
 
   // ---- KUDO Trainer tab: a thread of the trainee's messages and the trainer's replies, and a composer.

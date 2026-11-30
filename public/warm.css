@@ -1017,3 +1017,32 @@ body.warm .lp-status{padding:12px 18px}
 body.warm .lp-cell>*,body.warm .lp-mo>*,body.warm .lp-ready h3,body.warm .lp-figs span{white-space:nowrap}
 @media (max-width:1180px){body.warm .lp-preview{padding-right:0;max-width:470px}}
 @media (max-width:1000px){body.warm .lp-preview{display:none}}
+
+/* KUDOG welcome on a laptop: everything on one screen. The welcome fills the panel; the stage takes the room left by
+   the greeting and the suggestions, and the 640 by 470 scene inside is scaled to it (coach.js, --kz). */
+body.warm .kg-stage-in{position:absolute;inset:0}
+body.warm .kg-joke{font-family:var(--hand);font-size:23px;font-weight:600;line-height:1.2;color:var(--coat-ink);display:inline-block;margin-top:4px;transform:rotate(-1deg)}
+@media (min-width:901px){
+  body.warm .kg-panel.is-wide .kg-welcome{min-height:calc(100% - 8px);padding-bottom:4px}
+  body.warm .kg-panel.is-wide .kg-stage{flex:1 1 auto;height:auto;min-height:180px;max-height:470px;width:100%;margin:0 auto}
+  body.warm .kg-stage::before{display:none}
+  body.warm .kg-stage-in{inset:auto;left:50%;top:0;width:640px;height:470px;margin-left:-320px;transform:scale(var(--kz,1));transform-origin:50% 0}
+  body.warm .kg-stage-in::before{content:"";position:absolute;left:50%;top:96px;width:340px;height:340px;margin-left:-170px;border-radius:50%;background:radial-gradient(circle at 50% 55%,#FDE7CF 0%,var(--coat-tint) 55%,rgba(253,240,226,0) 72%)}
+  body.warm .kg-welcome h2{margin-top:6px}
+  body.warm .kg-welcome>p{margin-bottom:12px}
+  body.warm .kg-panel.is-wide .kg-sugg button{padding:9px 11px;font-size:14px;align-items:center}
+}
+/* Short laptop screens: one row of suggestions (the others are a tap on the composer away). */
+@media (min-width:901px) and (max-height:820px){
+  body.warm .kg-panel.is-wide .kg-sugg button:nth-child(n+4){display:none}
+  body.warm .kg-welcome h2{font-size:19px}
+  body.warm .kg-welcome p{font-size:15px}
+  body.warm .kg-joke{font-size:21px}
+}
+/* The bubbles keep their reading size whatever the scene's scale. */
+@media (min-width:901px){
+  body.warm .kg-stage-in .kq{font-size:calc(14px / var(--kz,1));padding:calc(7px / var(--kz,1)) calc(12px / var(--kz,1));border-radius:calc(14px / var(--kz,1));border-width:calc(1.5px / var(--kz,1))}
+  body.warm .kg-stage-in .kq-main{max-width:min(calc(340px / var(--kz,1)),96%)}
+  body.warm .kg-stage-in .kq-lang{font-size:calc(13.5px / var(--kz,1));max-width:calc(150px / var(--kz,1))}
+  body.warm .kg-stage-in .kq-lang b{font-size:calc(11.5px / var(--kz,1))}
+}
