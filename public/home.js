@@ -198,13 +198,16 @@ const MOD_ABOUT = {
   onsite: 'serve a room through the Mobile Link', meetnow: 'translate on the go with Meet Now', widget: 'embed the Widget on event platforms',
   hybrid: 'connect a venue\'s sound system', rtmp: 'stream each language live', hls: 'broadcast to a client\'s web page',
 };
-/** A month in one short sentence: what its modules teach, in the order of its weeks. */
-export function monthRecap(its, { levels = [], modules = [] } = {}) {
+/** A month told as the next chapter of the program: what you will learn to do, in the order of its weeks. */
+export function monthRecap(its, { levels = [], modules = [], n = 1, last = 3 } = {}) {
   const lessons = its.filter((i) => mine(i) && i.kind === 'lesson').sort((a, b) => a.week - b.week);
   const about = [...new Set(lessons.map((i) => MOD_ABOUT[i.module] || nameFor(i, levels, modules)).filter(Boolean))];
-  if (!about.length) return its.some((i) => i.kind === 'milestone') ? 'Final reviews and the retest.' : 'A lighter month: catch up or get ahead.';
-  const txt = joinAnd(about);
-  return `${txt[0].toUpperCase()}${txt.slice(1)}.`;
+  if (!about.length) return its.some((i) => i.kind === 'milestone') ? 'To finish, your final reviews and the retest.' : 'A lighter month: catch up or get ahead.';
+  const [first, ...rest] = about;
+  const then = rest.length ? `, then how to ${joinAnd(rest)}` : '';
+  if (n === 1) return `You start with the essentials: you will learn how to ${first}${then}.`;
+  if (n >= last) return `To finish, you will learn how to ${first}${then}, before your mock client call and the retest.`;
+  return `Building on that, you will learn how to ${first}${then}.`;
 }
 
 /** Home: three month cards. Each opens My courses on that month. */
@@ -231,7 +234,7 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
       return h('button', { type: 'button', class: `mo-card m${p.n} is-${state}`, on: { click: open }, 'aria-label': `${p.name}, weeks ${p.weeks[0]} to ${p.weeks[1]}. ${status}. Open in My Courses` },
         // Like the status bar above: a small label, then the figure in bold.
         h('div', { class: 'mo-top' }, h('span', { class: 'mo-name' }, p.name), h('b', { class: 'mo-weeks' }, `Weeks ${p.weeks[0]} to ${p.weeks[1]}`)),
-        h('p', { class: 'mo-recap' }, monthRecap(its, { levels, modules })),
+        h('p', { class: 'mo-recap' }, monthRecap(its, { levels, modules, n: p.n, last: phases.length })),
         h('div', { class: 'mo-foot' },
           h('div', { class: 'mo-bar', role: 'img', 'aria-label': `${d} of ${mi.length} steps done` }, h('i', { style: `--w:${pct}%` })),
           h('div', { class: 'mo-meta' }, h('span', { class: `mo-status ${state}` }, status), h('span', null, `${d} of ${mi.length} steps`)),
@@ -331,7 +334,7 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
     const p = phases.find((x) => x.n === sel), its = items.filter((i) => i.week >= p.weeks[0] && i.week <= p.weeks[1]);
     body.className = `mp-body m${p.n}`;
     body.replaceChildren(
-      h('p', { class: 'mp-recap' }, monthRecap(its, { levels, modules })),
+      h('p', { class: 'mp-recap' }, monthRecap(its, { levels, modules, n: p.n, last: phases.length })),
       ...Array.from({ length: p.weeks[1] - p.weeks[0] + 1 }, (_, k) => {
         const w = p.weeks[0] + k, wi = its.filter((i) => i.week === w), mi = wi.filter(mine), jk = wi.filter((i) => i.owner === 'jack'), d = mi.filter((i) => i.done).length;
         const state = w === week ? 'now' : w < week ? (d === mi.length ? 'done' : 'late') : 'next';
