@@ -245,9 +245,8 @@ function standingCard(initial) {
       rows.length ? h('ol', { class: 'wc-table', 'aria-label': 'Standing this week' }, rows.map((r) => h('li', { class: r.you ? 'is-you' : '' },
         medal(r.rank), h('span', { class: 'wc-name' }, who(r)), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
         : kudogNote('Nobody has played yet this week. First paw on the board?'),
-      st.testView ? h('p', { class: 'wc-test' }, 'Test view: you see test accounts here. Real trainees never do, and test accounts never take a place in their ranking.') : null,
-      st.podium?.length && !st.final ? h('div', { class: 'wc-podium' }, h('h3', null, 'Last week\'s podium'),
-        h('ol', null, st.podium.map((r) => h('li', { class: r.you ? 'is-you' : '' }, medal(r.rank), h('span', null, who(r)))))) : null].filter(Boolean));
+      st.testView ? h('p', { class: 'wc-test' }, 'Test view: you see test accounts here. Real trainees never do, and test accounts never take a place in their ranking.') : null
+    ].filter(Boolean));
   };
   draw(initial);
   const timer = setInterval(async () => {
@@ -268,16 +267,23 @@ function missedCount(data) {
   return live ? data.questions.filter((x) => x.round_id === live.id && !x.correct).length : 0;
 }
 
-/** Hall of Fame: the podium of every closed week of the program. */
+/** Hall of Fame: a perpetual plaque, as offices keep for an award given again and again: one engraved brass nameplate
+ *  per week, for the winner only, newest first, with the next blank plate waiting for a name. */
 function hallCard(hall = [], st = {}) {
-  const medal = (r) => h('span', { class: `wc-pl p${r}` }, String(r));
+  const winners = hall.map((w) => ({ week: w.week, ...(w.podium.find((r) => r.rank === 1) || {}) })).filter((w) => w.name);
+  const nextWeek = st.final ? st.nextOpensAt : st.closesAt;
+  const plate = (w) => h('li', { class: `hof-plate ${w.you ? 'is-you' : ''}` },
+    h('span', { class: 'hof-wk' }, `Week of ${pweek(w.week)}`),
+    h('b', { class: 'hof-name' }, who(w)),
+    h('span', { class: 'hof-sc' }, `${Math.round(w.correct)}/${w.total} in ${clock(w.seconds)}`));
   return h('section', { class: 'card wc-hall' },
     h('h2', null, 'Hall of Fame'),
-    h('p', { class: 'sub' }, 'The podium of every week of the program. Results are final on Sunday at 8:00 (Paris time), when the top three get their card in My Collection.'),
-    hall.length ? h('ol', { class: 'wc-hall-list' }, hall.map((w) => h('li', null,
-      h('span', { class: 'wc-hall-wk' }, `Week of ${pweek(w.week)}`),
-      h('div', { class: 'wc-hall-pod' }, w.podium.map((r) => h('span', { class: `wc-hall-p r${r.rank} ${r.you ? 'is-you' : ''}` }, medal(r.rank), h('b', null, who(r)), h('small', null, `${Math.round(r.correct)}/${r.total}, ${clock(r.seconds)}`)))))))
-      : kudogNote(`The first champions will be crowned on ${pday(st.closesAt || new Date().toISOString())} at 8:00. Could it be you?`));
+    h('p', { class: 'sub' }, 'The winner of every week of the program, engraved for good. Results are final on Sunday at 8:00 (Paris time).'),
+    h('div', { class: 'hof-board' },
+      h('div', { class: 'hof-crest', 'aria-hidden': 'true' }, svg(TROPHY('#E8C25A')), h('span', null, 'Weekly champions')),
+      h('ol', { class: 'hof-plates' },
+        h('li', { class: 'hof-plate blank' }, h('span', { class: 'hof-wk' }, st.final ? `Next: week of ${pday(nextWeek).replace(/^\w+ /, '')}` : 'This week'), h('b', { class: 'hof-name' }, 'Your name here?'), h('span', { class: 'hof-sc' }, st.final ? 'Opens on Monday' : `Engraved on ${pday(nextWeek)}`)),
+        ...winners.map(plate))));
 }
 
 /** The weekly challenge page: this week's run (Quick Learns, start, timed questions, result), the live standing and
@@ -323,7 +329,7 @@ export async function challengeView() {
     const iv = setInterval(() => { if (!tick.isConnected) { clearInterval(iv); return; } tick.textContent = clock(Math.floor((Date.now() - t0) / 1000)); }, 500);
     run.replaceChildren(h('div', { class: 'wc-runhead' }, h('h2', null, 'This week\'s challenge'), h('div', { class: 'wc-clock', role: 'timer', 'aria-label': 'Time so far' }, h('span', null, 'Time'), tick)),
       checkForm(s.items, { url: '/api/me/challenge', certainty: false, submitLabel: 'Send my answers', onResult: (r, items) => {
-        clearInterval(iv); showDone(r, { ...r, items }); replaceStanding(r.standing); hall.replaceWith(hall = hallCard(r.hall, r.standing)); congrats(r);
+        clearInterval(iv); showDone(r, { ...r, items }); replaceStanding(r.standing); const h2 = hallCard(r.hall, r.standing); hall.replaceWith(h2); hall = h2; congrats(r);
         cheer(r.standing?.place?.rank <= 3 ? 'pass' : 'step');
       } }));
   };
@@ -344,7 +350,7 @@ export async function challengeView() {
   let hall = hallCard(c.hall, c.standing);
   return h('div', { class: 'page wc-page stack' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Weekly Challenge'), h('p', null, 'Every week, twelve questions from across your program, the same for every trainee. Most correct answers wins, the fastest time breaks a tie. It never changes your score.'))),
-    h('div', { class: 'wc-grid' }, run, standing), hall);
+    h('div', { class: 'wc-grid' }, h('div', { class: 'wc-col' }, run, hall), standing));
 }
 
 /** The questions missed in the knowledge test, with the correct answer. */

@@ -1299,3 +1299,38 @@ body.warm .month-plan .key-l{font-size:12px}
   body.warm .month-plan .lg-row .lg-score b{font-size:24px}
 }
 @media (max-width:640px){body.warm .month-plan .lg-row.is-done>.cl-done{display:none}}
+
+/* My Weekly Challenge: the run and the Hall of Fame stacked on the left, the standing on the right. */
+body.warm .wc-col{display:grid;gap:24px;align-content:start}
+body.warm .wc-col>.card{margin:0}
+/* Hall of Fame: a perpetual plaque. A warm wooden board, a crest, and one brass nameplate per weekly champion. */
+body.warm .hof-board{margin-top:14px;border-radius:18px;padding:16px 16px 18px;background:linear-gradient(160deg,#9A6534 0%,#7A4A22 55%,#6A3F1C 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.08),inset 0 -6px 14px rgba(0,0,0,.18)}
+body.warm .hof-crest{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;color:#F6E3B0}
+body.warm .hof-crest svg{width:30px;height:30px}
+body.warm .hof-crest span{font-family:var(--hand);font-size:22px;font-weight:600;letter-spacing:.01em}
+body.warm .hof-plates{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:360px;overflow:auto}
+body.warm .hof-plate{position:relative;display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:1px;padding:9px 16px;border-radius:8px;
+  background:linear-gradient(180deg,#F1D88E 0%,#D9B45A 48%,#C69A3E 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 3px rgba(0,0,0,.25);color:#3F2A0C}
+body.warm .hof-plate::before,body.warm .hof-plate::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#8C6A2A;box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
+body.warm .hof-plate::before{left:6px} body.warm .hof-plate::after{right:6px}
+body.warm .hof-wk{grid-column:1 / -1;font-size:11.5px;font-weight:700;color:#6B4A16;letter-spacing:.02em}
+body.warm .hof-name{font-size:16px;font-weight:900;color:#3F2A0C}
+body.warm .hof-sc{align-self:end;font-size:12px;font-weight:700;color:#6B4A16;font-variant-numeric:tabular-nums}
+body.warm .hof-plate.is-you{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 2px #FFF3D0,0 2px 3px rgba(0,0,0,.25)}
+body.warm .hof-plate.blank{background:none;border:1.5px dashed rgba(246,227,176,.55);box-shadow:none;color:#F6E3B0}
+body.warm .hof-plate.blank::before,body.warm .hof-plate.blank::after{display:none}
+body.warm .hof-plate.blank .hof-wk,body.warm .hof-plate.blank .hof-sc{color:rgba(246,227,176,.85)}
+body.warm .hof-plate.blank .hof-name{font-family:var(--hand);font-size:20px;font-weight:600;color:#F6E3B0}
+/* The two columns end together: the Hall of Fame takes the room left beside the standing (its plates scroll). */
+@media (min-width:1001px){
+  body.warm .wc-grid{align-items:stretch}
+  body.warm .wc-col{display:flex;flex-direction:column;gap:24px}
+  body.warm .wc-col>.wc-hall{flex:1 1 auto;display:flex;flex-direction:column;min-height:300px}
+  body.warm .wc-hall .hof-board{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  body.warm .wc-hall .hof-plates{flex:1 1 0;min-height:0;max-height:none}
+  body.warm .wc-standing{position:static}
+}
+body.warm .hof-plate{padding:7px 16px}
+body.warm .hof-name{font-size:15px}
+@media (min-width:1001px){body.warm .wc-col>.wc-hall{min-height:440px}}
+body.warm .hof-plates{scrollbar-width:thin;scrollbar-color:rgba(246,227,176,.5) transparent;padding-right:4px}
