@@ -310,6 +310,38 @@ export function courseList(its, { hrefFor = () => null, onStep = () => {}, stron
   }));
 }
 
+/** A week's courses in My Courses, laid out like My Results per course so the two pages read the same way: the
+ *  figure on the left (the course test score once taken, otherwise the steps done), the course and what is next, the
+ *  steps as keys (a tick when done, the score when there is one, the next step outlined), and one button. */
+const KEY_STEPS = [['lesson', 'Learn'], ['practice', 'Practise'], ['scenario', 'Decide'], ['explain', 'Explain it'], ['check', 'Prove it']];
+export function planRows(its, { hrefFor = () => null, onStep = () => {}, strong = false } = {}) {
+  const groups = courseGroups(its), open = groups.filter((g) => g.items.some((i) => !i.done));
+  const lead = open.find((g) => isStarted(g.items)) || open[0];
+  return h('ul', { class: 'lg-rows pl-rows' }, groups.map((g) => {
+    const left = g.items.filter((i) => !i.done), done = !left.length, nextIt = left[0] || g.items[0], href = hrefFor(nextIt);
+    const isCourse = !!g.items[0].module && COURSE_KINDS.has(g.items[0].kind);
+    const started = isStarted(g.items), minsLeft = left.reduce((t, i) => t + (i.minutes || 0), 0);
+    const test = g.items.find((i) => i.kind === 'check' || i.kind === 'review');
+    const sc = test?.recorded ?? null, tone = sc == null ? 'todo' : test.below ? 'below' : 'pass';
+    const nDone = g.items.filter((i) => i.done).length;
+    const fig = sc != null ? h('div', { class: 'lg-score' }, h('b', null, `${sc}`, h('small', null, '%')), h('span', null, isCourse ? 'Course test' : 'Score'))
+      : h('div', { class: 'lg-score' }, h('b', null, `${nDone}`, h('small', null, `/${g.items.length}`)), h('span', null, g.items.length > 1 ? 'Steps done' : (KIND[g.items[0].kind] || 'Step')));
+    const meta = done ? (isCourse ? 'Course complete' : 'Done') : isCourse ? `${started ? 'Next' : 'Starts with'}: ${STEP[nextIt.kind] || 'Learn'}. About ${mins(minsLeft)}${started ? ' left' : ''}` : `About ${mins(minsLeft)}`;
+    const keys = isCourse ? h('ol', { class: 'keys', 'aria-label': 'Steps of this course' }, KEY_STEPS.map(([k, l]) => {
+      const it = g.items.find((i) => i.kind === k);
+      if (!it) return h('li', { class: 'key none', 'aria-hidden': 'true' });
+      const v = it.recorded, cls = v != null ? (it.below ? 'below' : 'pass') : it.done ? 'pass k-done' : it === nextIt ? 'next' : 'off';
+      return h('li', { class: `key ${cls}` }, h('span', { class: 'key-l' }, l), h('span', { class: 'key-cap' }, v != null ? `${v}` : it.done ? 'Done' : '–'));
+    })) : h('span', { class: 'pl-nokeys' });
+    return h('li', { class: `lg-row ${tone} is-${done ? 'done' : started ? 'started' : 'todo'}`, 'data-mod': isCourse ? g.items[0].module : null },
+      fig,
+      h('div', { class: 'lg-t' }, href ? h('a', { href, on: { click: () => onStep(nextIt) } }, h('b', null, g.title)) : h('b', null, g.title),
+        h('span', { class: `lg-meta ${started && !done ? 'is-next' : ''}` }, meta)),
+      keys,
+      done ? h('span', { class: 'cl-done' }, 'Done') : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : h('span'));
+  }));
+}
+
 /** My courses: the three months as tabs, and the selected month week by week. */
 export function monthPlan({ items, week, phases, levels = [], modules = [], hrefFor = () => null, onStep = () => {} }) {
   const cur = monthOfWeek(phases, week);
@@ -345,7 +377,7 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
           h('span', { class: 'mp-node', 'aria-hidden': 'true' }, state === 'now' ? 'Now' : state === 'done' ? svg('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') : String(w)),
           h('div', { class: 'mp-wh' }, h('div', null, h('h3', null, `Week ${w}`), h('span', { class: 'mp-wsub' }, mi.length ? `${d} of ${mi.length} steps done${d < mi.length ? `, about ${mins(mi.filter((i) => !i.done).reduce((t, i) => t + (i.minutes || 0), 0))} left` : ''}` : 'No steps of yours: catch up or get ahead')), h('span', { class: `mp-status is-${state}` }, state === 'now' ? 'You are here' : chip[1])),
           jk.length ? h('ul', { class: 'wk-trainer' }, jk.map((it) => { const e = event(it, shortOf); return h('li', { class: it.done ? 'done' : '' }, h('span', { class: 'wk-ti' }, icon(e.ic)), h('div', null, h('b', null, e.label), h('span', null, it.done ? 'Done' : `With your KUDO Trainer${it.minutes ? `, ${mins(it.minutes)}` : ''}. They book it with you.`))); })) : null,
-          mi.length ? courseList(mi, { hrefFor, onStep, strong: state === 'now' || state === 'late' }) : null);
+          mi.length ? planRows(mi, { hrefFor, onStep, strong: state === 'now' || state === 'late' }) : null);
       }));
   };
   draw();
