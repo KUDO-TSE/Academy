@@ -1520,3 +1520,8 @@ body.warm .wc-bar i{display:block;height:100%;border-radius:99px;background:var(
 body.warm .wc-table li.is-you .wc-bar{background:#fff}
 @media (max-width:520px){body.warm .wc-table li{grid-template-columns:34px minmax(0,1fr) 44px 40px}body.warm .wc-bar{display:none}}
 @media (prefers-reduced-motion:reduce){body.warm .wc-standing .pz .hf-spark path{animation:none}}
+
+/* Live standing: sparks rising in the columns of light (podiumViz). */
+body.warm .pz .pz-rise{transform-box:fill-box;animation:pz-rise 3.4s cubic-bezier(.2,.8,.2,1) infinite;opacity:0}
+@keyframes pz-rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-120px);opacity:0}}
+@media (prefers-reduced-motion:reduce){body.warm .pz .pz-rise{animation:none;opacity:0}}

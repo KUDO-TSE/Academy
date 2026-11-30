@@ -205,56 +205,49 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
 
 
 // ------------------------------------------------------------------ the podium: the week's top three, always on show
-// ---- This week's standing, as a dog show: the top three get a gold, silver or bronze rosette, standing on podium
-// blocks made of the same wood as KUDOG's kennel, under bunting. Names and scores are carved into the blocks.
-const ROSETTE = { 1: ['#FFE68C', '#F2BC3A', '#A8740C'], 2: ['#F5F7FA', '#C5CDD6', '#7D8894'], 3: ['#F7C796', '#D08A4B', '#8A4E22'] };
-export function rosette(cx, cy, r, rank, uid = 'r') {
-  const [l, m, d] = ROSETTE[rank], id = `${uid}${rank}`;
-  const n = 20, pts = Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * 0.84 : r; return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; });
-  const pleat = `M${pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}Z`;
-  const tail = (sx) => `<path d="M${cx + sx * r * 0.18} ${cy + r * 0.3}L${cx + sx * r * 0.62} ${cy + r * 1.55}L${cx + sx * r * 0.42} ${cy + r * 1.38}L${cx + sx * r * 0.26} ${cy + r * 1.6}L${cx - sx * r * 0.12} ${cy + r * 0.5}Z" fill="${m}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/>`;
-  return `<defs><radialGradient id="${id}" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${l}"/><stop offset=".6" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>
-    ${tail(-1)}${tail(1)}
-    <path d="${pleat}" fill="${m}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/>
-    <circle cx="${cx}" cy="${cy}" r="${r * 0.7}" fill="${d}" opacity=".9"/>
-    <circle cx="${cx}" cy="${cy}" r="${r * 0.6}" fill="url(#${id})"/>
-    <path d="M${cx - r * 0.36} ${cy - r * 0.3}A${r * 0.48} ${r * 0.48} 0 0 1 ${cx + r * 0.2} ${cy - r * 0.44}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="${Math.max(1.2, r * 0.07)}" stroke-linecap="round"/>
-    <text x="${cx}" y="${cy + r * 0.24 + 1}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${r * 0.68}" fill="#fff" fill-opacity=".55">${rank}</text>
-    <text x="${cx}" y="${cy + r * 0.24}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${r * 0.68}" fill="${d}">${rank}</text>`;
+/** This week's live standing, top three: three columns of light between two metal discs (gold, silver, bronze),
+ *  the name floating in the light while the week is open. Warm stage, KUDO orange light, places engraved in the metal. */
+const METAL = { 1: ['#FFF0B8', '#F3C64E', '#C58F1C', '#8E640C'], 2: ['#FFFFFF', '#D7DDE4', '#A3ADB8', '#6F7A86'], 3: ['#FBD9B8', '#DE9A5C', '#AD6A33', '#7A4520'] };
+function disc(cx, y, rx, ry, depth, rank, uid, label = '') {
+  const [l, m, d, e] = METAL[rank], id = `${uid}m${rank}`;
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${d}"/><stop offset=".18" stop-color="${l}"/><stop offset=".42" stop-color="${m}"/><stop offset=".7" stop-color="${l}"/><stop offset="1" stop-color="${e}"/></linearGradient>
+      <radialGradient id="${id}t" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="${l}"/><stop offset=".7" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>
+    <path d="M${cx - rx} ${y}V${y + depth}A${rx} ${ry} 0 0 0 ${cx + rx} ${y + depth}V${y}Z" fill="url(#${id})" stroke="${e}" stroke-width="1"/>
+    <ellipse cx="${cx}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id}t)" stroke="${e}" stroke-width="1"/>
+    <ellipse cx="${cx}" cy="${y}" rx="${rx * 0.72}" ry="${ry * 0.62}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/>
+    ${label ? [['#FFF6D2', 0.5, 0.7, 0.9], ['#3B2504', 0, 0, 0.75]].map(([c, ox, oy, o]) => `<text x="${cx + ox}" y="${y + depth * 0.5 + ry * 0.55 + 5 + oy}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${Math.min(15, depth * 0.66)}" letter-spacing="1.5" fill="${c}" opacity="${o}">${label}</text>`).join('') : ''}`;
 }
-// Text carved into wood or metal: a light edge under a dark cut.
-const carve = (x, y, t, { size = 14, fill = '#5A3616', light = '#F7DDB4', font = 'Nunito, Arial, sans-serif', weight = 900, anchor = 'middle' } = {}) =>
-  `<text x="${x}" y="${y + 1}" text-anchor="${anchor}" font-family="${font}" font-weight="${weight}" font-size="${size}" fill="${light}">${xmlEsc(t)}</text><text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${font}" font-weight="${weight}" font-size="${size}" fill="${fill}">${xmlEsc(t)}</text>`;
-
-/** The podium: second, first, third, each on its block, with this week's names. An empty block invites. */
 export function podiumViz(rows = []) {
-  const B = { 1: { x: 152, w: 136, top: 158 }, 2: { x: 16, w: 132, top: 196 }, 3: { x: 292, w: 132, top: 220 } };
-  const R = { 1: 40, 2: 34, 3: 32 }, base = 282;
-  const block = (rank) => {
-    const b = B[rank], x = rows.find((y) => y.rank === rank), cx = b.x + b.w / 2, hgt = base - b.top;
-    const planks = Array.from({ length: Math.floor(hgt / 19) }, (_, i) => `<path d="M${b.x + 2} ${b.top + 14 + i * 19}H${b.x + b.w - 2}" stroke="#C49564" stroke-width="1.4"/>`).join('');
-    const name = x ? (x.you ? 'You' : fitName(x.name, 13)) : null;
-    const ny = b.top + Math.min(38, hgt * 0.52);
-    return `<g class="pz-b r${rank}">
-      <path d="M${b.x - 4} ${b.top}L${b.x + 6} ${b.top - 9}H${b.x + b.w + 6}L${b.x + b.w - 4 + 8} ${b.top}Z" fill="#F4D7A8" stroke="#B5844F" stroke-width="1.4"/>
-      <rect x="${b.x - 4}" y="${b.top}" width="${b.w + 8}" height="${hgt}" fill="url(#pz-wood)" stroke="#B5844F" stroke-width="1.6"/>
-      <g clip-path="url(#pz-c${rank})">${planks}</g>
-      <clipPath id="pz-c${rank}"><rect x="${b.x - 4}" y="${b.top}" width="${b.w + 8}" height="${hgt}"/></clipPath>
-      ${x ? `${carve(cx, ny, name, { size: rank === 1 ? 21 : 19, fill: x.you ? '#8A4A12' : '#4E2F12' })}${hgt > 50 ? carve(cx, ny + 22, `${Math.round(x.correct)}/${x.total} in ${clock(x.seconds)}`, { size: 14, weight: 800, fill: '#7A5230' }) : ''}`
-        : carve(cx, ny + 2, 'Your name here?', { size: 21, weight: 700, font: 'Caveat, cursive', fill: '#8A5A2E' })}
-      ${x ? rosette(cx, b.top - 9 - R[rank] * 1.25, R[rank], rank, 'pz') : `<g opacity=".7"><circle cx="${cx}" cy="${b.top - 9 - R[rank] * 1.25}" r="${R[rank]}" fill="rgba(255,255,255,.5)" stroke="#C9A77E" stroke-width="2" stroke-dasharray="5 4"/>${carve(cx, b.top - 9 - R[rank] * 1.25 + 8, '?', { size: 24, font: 'Caveat, cursive', fill: '#A77745' })}</g>`}
+  const COL = { 2: { cx: 78, w: 118, top: 58 }, 1: { cx: 220, w: 136, top: 26 }, 3: { cx: 362, w: 118, top: 58 } }, base = 214;
+  const col = (rank) => {
+    const c = COL[rank], x = rows.find((y) => y.rank === rank), rx = c.w / 2, ry = rx * 0.2, topDepth = 22, botDepth = 24;
+    const beamTop = c.top + topDepth, beamBot = base, mid = (beamTop + beamBot) / 2 + 4;
+    const name = x ? (x.you ? 'You' : fitName(x.name, 12)) : null;
+    const lit = x ? 1 : 0.35;
+    // Rising sparks inside the light (decorative; still for reduced motion).
+    const sparks = x ? [0.22, 0.5, 0.78, 0.36, 0.64].map((f, i) => `<circle class="pz-rise" style="animation-delay:${(i * 0.7).toFixed(1)}s" cx="${c.cx - rx * 0.8 + f * rx * 1.6}" cy="${beamBot - 8}" r="${1.6 + (i % 2)}" fill="#FFE2B8"/>`).join('') : '';
+    return `<g class="pz-col r${rank}" opacity="${x ? 1 : 0.9}">
+      <ellipse cx="${c.cx}" cy="${base + botDepth + 8}" rx="${rx * 1.05}" ry="${ry * 0.9}" fill="rgba(138,74,18,.16)"/>
+      ${disc(c.cx, base, rx, ry, botDepth, rank, 'pzb')}
+      <path d="M${c.cx - rx * 0.96} ${beamTop}V${beamBot}A${rx * 0.96} ${ry} 0 0 0 ${c.cx + rx * 0.96} ${beamBot}V${beamTop}Z" fill="url(#pz-beam)" opacity="${lit}"/>
+      ${Array.from({ length: 6 }, (_, i) => `<path d="M${c.cx - rx * 0.8 + (i + 0.5) * (rx * 1.6) / 6} ${beamTop + 4}V${beamBot - 4}" stroke="#FFF4E4" stroke-opacity="${(0.18 + (i % 3) * 0.08) * lit}" stroke-width="${3 + (i % 2) * 3}"/>`).join('')}
+      <ellipse cx="${c.cx}" cy="${base}" rx="${rx * 0.9}" ry="${ry * 0.85}" fill="url(#pz-pool)" opacity="${lit}"/>
+      ${sparks}
+      ${disc(c.cx, c.top, rx, ry, topDepth, rank, 'pzt', ['', 'FIRST', 'SECOND', 'THIRD'][rank])}
+      ${x ? `<text x="${c.cx}" y="${mid}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${rank === 1 ? 21 : 18}" fill="${x.you ? '#8A4A12' : '#2B1A0E'}">${xmlEsc(name)}</text>
+           <text x="${c.cx}" y="${mid + 20}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="800" font-size="13" fill="#8A4A12">${Math.round(x.correct)}/${x.total} in ${clock(x.seconds)}</text>`
+        : `<text x="${c.cx}" y="${mid + 4}" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="22" fill="#8A4A12">Free spot</text>`}
     </g>`;
   };
-  const flags = Array.from({ length: 14 }, (_, i) => { const t = (i + 0.5) / 14, x = 8 + 424 * t, y = (1 - t) * (1 - t) * 12 + 2 * (1 - t) * t * 44 + t * t * 12; const c = ['#E8913F', '#7DB547', '#F6E3C8', '#F2BC3A'][i % 4]; return `<path d="M${x - 11} ${y}L${x + 11} ${y + 0.5}L${x} ${y + 22}Z" fill="${c}" stroke="rgba(110,70,30,.25)" stroke-width="1"/>`; }).join('');
-  const lead = rows.find((y) => y.rank === 1);
-  const label = `This week's top three: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
-  return h('div', { class: 'pz', role: 'img', 'aria-label': label }, svg(`<svg class="pz-scene" viewBox="0 0 440 310" aria-hidden="true">
-    <defs><linearGradient id="pz-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFCB98"/><stop offset="1" stop-color="#DDAF78"/></linearGradient></defs>
-    <path d="M8 12Q220 76 432 12" fill="none" stroke="#8A5A2E" stroke-width="1.6"/>${flags}
-    <ellipse cx="220" cy="296" rx="216" ry="14" fill="#4E8F2A"/><ellipse cx="220" cy="290" rx="216" ry="14" fill="#7DC447"/>
-    ${block(2)}${block(3)}${block(1)}
-    ${lead ? `<g class="hf-spark">${star(168, 76, 9)}${star(276, 88, 7, 0.85)}${star(262, 58, 5, 0.7)}</g>` : ''}
-    <g fill="#3F8F2E">${[[30, 296], [110, 302], [410, 296], [340, 302], [220, 304]].map(([x, y]) => `<path d="M${x} ${y}q-2 -8 -6 -11q5 3 6 8q1 -7 4 -11q-1 6 0 11q3 -5 7 -8q-4 5 -5 11z"/>`).join('')}</g>
+  const label = `This week's top three, live: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
+  return h('div', { class: 'pz', role: 'img', 'aria-label': label }, svg(`<svg class="pz-scene" viewBox="0 0 440 262" aria-hidden="true">
+    <defs>
+      <radialGradient id="pz-stage" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#FFF3E3"/><stop offset=".7" stop-color="#FCE6CF"/><stop offset="1" stop-color="#F7D9BB"/></radialGradient>
+      <linearGradient id="pz-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4A75C" stop-opacity=".18"/><stop offset=".55" stop-color="#EE9645" stop-opacity=".45"/><stop offset="1" stop-color="#E8913F" stop-opacity=".78"/></linearGradient>
+      <radialGradient id="pz-pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6E6"/><stop offset=".55" stop-color="#FFD9A6" stop-opacity=".85"/><stop offset="1" stop-color="#F2A55A" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect x="0" y="0" width="440" height="262" rx="18" fill="url(#pz-stage)"/>
+    ${col(2)}${col(3)}${col(1)}
   </svg>`));
 }
 
@@ -275,7 +268,8 @@ function standingCard(initial) {
   const card = h('section', { class: 'card wc-standing' });
   const draw = (st) => {
     const rows = st.rows || [];
-    const medal = (r) => (r <= 3 ? h('span', { class: `wc-pl ro p${r}`, 'aria-label': ord(r) }, svg(`<svg viewBox="0 0 40 46" width="30" height="34" aria-hidden="true">${rosette(20, 17, 15, r, `t${r}`)}</svg>`)) : h('span', { class: 'wc-pl' }, String(r)));
+    // The same metal discs as the columns of light, small, with the place engraved on top.
+    const medal = (r) => (r <= 3 ? h('span', { class: `wc-pl ro p${r}`, 'aria-label': ord(r) }, svg(`<svg viewBox="0 0 40 34" width="34" height="29" aria-hidden="true">${disc(20, 12, 16, 7, 9, r, `t${r}`)}${[['#FFF6D2', 0.5, 0.6, 0.9], ['#3B2504', 0, 0, 0.8]].map(([c, ox, oy, o]) => `<text x="${20 + ox}" y="${15.5 + oy}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="9" fill="${c}" opacity="${o}">${r}</text>`).join('')}</svg>`)) : h('span', { class: 'wc-pl' }, String(r)));
     card.replaceChildren(...[
       h('h2', null, st.final ? 'This week\'s final results' : 'This week\'s standing'),
       h('p', { class: 'sub' }, 'Live until Sunday at 8:00 (Paris time), when the results are final and the top three get a card in My Collection. It updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear.'),
