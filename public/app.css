@@ -1406,3 +1406,6 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .sbx-checks .mk.ok{background:#2E9E6B;color:#fff}.sbx-checks .mk.no{background:#C44D2A;color:#fff}
 .ws-ctrl{display:inline-flex;align-items:center;gap:8px}.ws-live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#E5484D}
 .st-yes{display:inline-flex;color:#2E9E6B}.st-yes svg{width:16px;height:16px}
+.k-tip{display:inline-grid;place-items:center;margin-left:4px;color:var(--mock-1a73e8,#1a73e8);cursor:help;font-size:12px}
+.k-tip:focus-visible{outline:2px solid currentColor;border-radius:50%}
+.gm-waitpill{align-self:flex-start;background:#c4eed0;color:#0d652d;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700}
