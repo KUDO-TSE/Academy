@@ -1163,3 +1163,83 @@ body.warm .wc-hall-p.is-you{background:var(--coat-tint);border-radius:99px;paddi
 @media (max-width:640px){body.warm .wc-hall-list>li{grid-template-columns:1fr;gap:6px}}
 body.warm .wc-hall-wk{white-space:nowrap}body.warm .wc-hall-list>li{grid-template-columns:200px 1fr}
 body.warm .wc-congrats{flex-wrap:nowrap}body.warm .wc-congrats .wc-fig b{font-size:22px;white-space:nowrap}
+
+/* ---------- My Learning program, month by month: the identity of Home ----------
+   Month tabs like the Home month cards; KUDOG tells the month; weeks are sections on a thin rail (no card in a card);
+   courses are cream tiles; statuses are handwritten; one colour for progress (the coat). */
+body.warm .month-plan .mp-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+body.warm .month-plan .mp-tab{display:grid;gap:1px;text-align:left;background:#FCFAF7;border:0;border-radius:16px;padding:12px 16px 14px;cursor:pointer;box-shadow:none}
+body.warm .month-plan .mp-tab:hover{box-shadow:0 0 0 1px #EFE6DA}
+body.warm .month-plan .mp-tab.is-sel{background:var(--coat-tint);box-shadow:none}
+body.warm .month-plan .mp-tab .mp-tl{font-size:13px;font-weight:700;color:var(--coat-ink)}
+body.warm .month-plan .mp-tab b{font-size:16px;font-weight:900;color:var(--ink)}
+body.warm .month-plan .mp-tab b::before{display:none}
+body.warm .month-plan .mp-tab .mo-bar{display:block;height:6px;border-radius:99px;background:#F1E6D9;margin-top:8px;overflow:hidden}
+body.warm .month-plan .mp-tab.is-sel .mo-bar{background:#F5DCC0}
+body.warm .month-plan .mp-tab .mo-bar>i{display:block;height:100%;width:var(--w);background:var(--coat) !important;border-radius:99px}
+body.warm .month-plan .mp-body{background:none !important;padding:0 !important;margin-top:18px;border:0;box-shadow:none}
+body.warm .month-plan .mp-recap{margin:0 0 18px;font-size:21px}
+body.warm .month-plan .mp-recap span{max-width:none}
+/* Weeks on a rail */
+body.warm .month-plan .mp-week{position:relative;background:none !important;border:0 !important;box-shadow:none !important;border-radius:0;padding:0 0 22px 44px;margin:0}
+body.warm .month-plan .mp-week::before{content:"";position:absolute;left:13px;top:30px;bottom:0;width:2px;background:#F1E6D9}
+body.warm .month-plan .mp-week:last-child::before{display:none}
+body.warm .month-plan .mp-node{position:absolute;left:0;top:2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;background:#fff;color:var(--ink-3);box-shadow:0 0 0 2px #EFE6DA;margin:0}
+body.warm .month-plan .mp-week.is-done .mp-node{background:var(--coat-tint);color:var(--coat-ink);box-shadow:none}
+body.warm .month-plan .mp-week.is-now .mp-node{background:var(--coat);color:#2A1A0A;box-shadow:0 0 0 4px var(--coat-tint);font-size:10.5px}
+body.warm .month-plan .mp-week.is-late .mp-node{box-shadow:0 0 0 2px var(--rose)}
+body.warm .month-plan .mp-wh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0;margin:0 0 10px;background:none !important;border:0}
+body.warm .month-plan .mp-wh h3{font-size:var(--t-h3);font-weight:900;color:var(--ink);margin:0}
+body.warm .month-plan .mp-wsub{font-size:13px;color:var(--ink-3)}
+body.warm .month-plan .mp-status{font-family:var(--hand);font-size:21px;font-weight:600;line-height:1;white-space:nowrap;color:var(--ink-3);background:none;padding:0}
+body.warm .month-plan .mp-status.is-now{color:var(--coat-ink);font-weight:700}
+body.warm .month-plan .mp-status.is-done{color:var(--leaf-ink)}
+body.warm .month-plan .mp-status.is-late{color:var(--rose)}
+/* Courses and steps: cream tiles, the current one in coat tint */
+body.warm .month-plan .cl-list{display:grid;gap:8px;margin:0;padding:0}
+body.warm .month-plan .cl-course{background:#FCFAF7 !important;border:0 !important;box-shadow:none !important;border-radius:16px;padding:12px 14px}
+body.warm .month-plan .cl-course.is-started{background:var(--coat-tint) !important}
+body.warm .month-plan .cl-course.is-done{background:none !important;padding-top:6px;padding-bottom:6px}
+body.warm .month-plan .cl-course.is-done .cl-title,body.warm .month-plan .cl-course.is-done .cl-title a{color:var(--ink-3)}
+body.warm .month-plan .cl-course.is-done .cl-track{display:none}
+body.warm .month-plan .cl-title{font-size:15px;font-weight:800}
+body.warm .month-plan .cl-title .chip{display:none}
+body.warm .month-plan .cl-ic{color:var(--coat)}
+body.warm .month-plan .cl-course.is-done .cl-ic{color:var(--leaf)}
+body.warm .month-plan .cl-track{gap:6px}
+body.warm .month-plan .cl-bar{height:5px !important;border-radius:99px;background:#EFE6DA !important;background-image:none !important}
+body.warm .month-plan .cl-s.on .cl-bar{background:var(--coat) !important}
+body.warm .month-plan .cl-s.next .cl-bar{background:linear-gradient(90deg,var(--coat) 0 40%,#F5DCC0 40%) !important}
+body.warm .month-plan .cl-l{font-size:12.5px;color:var(--ink-3);font-weight:600}
+body.warm .month-plan .cl-s.on .cl-l,body.warm .month-plan .cl-s.next .cl-l{color:var(--coat-ink);font-weight:800}
+body.warm .month-plan .cl-meta{font-size:13px;color:var(--ink-3)}
+body.warm .month-plan .cl-done{font-family:var(--hand);font-size:20px;font-weight:600;color:var(--leaf-ink)}
+/* Sessions with the KUDO Trainer */
+body.warm .month-plan .wk-trainer{margin:0 0 8px;padding:0;list-style:none}
+body.warm .month-plan .wk-trainer li{background:none;border:0;padding:4px 0}
+@media (max-width:640px){body.warm .month-plan .mp-tabs{gap:6px}body.warm .month-plan .mp-tab{padding:10px}body.warm .month-plan .mp-week{padding-left:38px}}
+body.warm .month-plan .mp-body::before{display:none}
+body.warm .month-plan .mp-body>.mp-week{margin-left:0}
+body.warm .month-plan .mp-week:hover{transform:none;box-shadow:none !important}
+body.warm .month-plan .mp-node{border:0 !important}
+@media (max-width:640px){body.warm .month-plan .mp-tab b{font-size:13.5px}}
+
+/* The podium: second, first, third on their steps, a trophy each; a free step invites to play. */
+body.warm .pz{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:6px;margin:14px 0 0;max-width:340px}
+body.warm .pz-spot{display:grid;justify-items:center;gap:1px;text-align:center;min-width:0}
+body.warm .pz-spot svg{display:block;filter:drop-shadow(0 2px 2px rgba(138,74,18,.18))}
+body.warm .pz-spot.r1 svg{width:38px;height:38px}
+body.warm .pz-spot.free svg{filter:none}
+body.warm .pz-name{font-size:13.5px;font-weight:900;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+body.warm .pz-spot.free .pz-name{font-family:var(--hand);font-size:17px;font-weight:600;color:var(--coat-ink)}
+body.warm .pz-sc{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+body.warm .pz-step{width:100%;display:grid;place-items:center;margin-top:6px;border-radius:12px 12px 4px 4px;font-weight:900;font-size:15px;color:#fff}
+body.warm .pz-spot.r1 .pz-step{height:46px;background:linear-gradient(180deg,#E8BD4A,#C8921B)}
+body.warm .pz-spot.r2 .pz-step{height:32px;background:linear-gradient(180deg,#C6CDD5,#9AA4AF)}
+body.warm .pz-spot.r3 .pz-step{height:22px;background:linear-gradient(180deg,#D59A62,#AE6E37)}
+body.warm .pz-spot.free .pz-step{background:#F1E9DF;color:var(--ink-3)}
+body.warm .pz-spot.is-you .pz-name{color:var(--coat-ink)}
+body.warm .challenge .pz{margin:12px auto 0}
+body.warm .wc-standing .pz{margin:14px auto 6px}
+body.warm .pz-spot svg{width:34px;height:34px}
+body.warm .pz-spot.r1 svg{width:44px;height:44px}

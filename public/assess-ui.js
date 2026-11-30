@@ -1,4 +1,4 @@
-import { h, api, toast, fmtDate, mark, modal } from './ui.js';
+import { h, api, toast, fmtDate, mark, modal, svg } from './ui.js';
 import { cheer, kudogSays } from './kudog.js';
 
 const CERT = [[1, 'Guessing'], [2, 'Fairly sure'], [3, 'Certain']];
@@ -204,6 +204,22 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
 }
 
 
+// ------------------------------------------------------------------ the podium: the week's top three, always on show
+const TROPHY = (fill) => `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M10 5h12v7a6 6 0 01-12 0V5z" fill="${fill}"/><path d="M10 8H6.5a3.5 3.5 0 004 5M22 8h3.5a3.5 3.5 0 01-4 5" fill="none" stroke="${fill}" stroke-width="2.2" stroke-linecap="round"/><path d="M14.5 18h3v4h-3z" fill="${fill}"/><rect x="10.5" y="22" width="11" height="4" rx="1.5" fill="${fill}"/><path d="M13 7.5v4" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const MEDAL = { 1: '#D9A322', 2: '#A9B2BD', 3: '#C07F45' };
+/** Gold, silver and bronze on their steps (second, first, third), with this week's names. An empty step invites. */
+export function podiumViz(rows = []) {
+  const spot = (r) => {
+    const x = rows.find((y) => y.rank === r);
+    return h('div', { class: `pz-spot r${r} ${x ? '' : 'free'} ${x?.you ? 'is-you' : ''}` },
+      svg(TROPHY(x ? MEDAL[r] : '#E6DDD2')),
+      h('b', { class: 'pz-name' }, x ? (x.you ? 'You' : x.name) : 'Free spot'),
+      h('span', { class: 'pz-sc' }, x ? `${Math.round(x.correct)}/${x.total}` : '\u00a0'),
+      h('span', { class: 'pz-step' }, String(r)));
+  };
+  return h('div', { class: 'pz', role: 'img', 'aria-label': `This week's top three: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${r}: ${x ? x.name : 'free'}`; }).join(', ')}` }, spot(2), spot(1), spot(3));
+}
+
 // ------------------------------------------------------------------ weekly challenge (My courses)
 /** A line from KUDOG, in his handwriting, with his face. */
 export function kudogNote(text) {
@@ -221,7 +237,7 @@ export function challengeCard() {
     const st = c.standing || {}, n = (st.rows || []).length;
     const live = pl ? `${ord(pl.rank)} of ${pl.of}` : st.test ? `${ord(st.test.wouldBe)} of ${n + 1}` : `1st of ${Math.max(1, n)}`;
     const figure = h('div', { class: 'wc-fig' }, h('span', null, c.doneThisWeek ? (st.final ? 'Your final place' : 'Your place right now') : 'Taken this week'), h('b', null, c.doneThisWeek ? live : String(n)));
-    box.replaceChildren(...head, kudogNote(c.doneThisWeek ? (pl && pl.rank <= 3 ? 'On the podium this week!' : 'Done for this week, good human!') : !c.open ? 'Closed for this week: see who won!' : 'Twelve questions, same for everyone. Up for it?'),
+    box.replaceChildren(...head, podiumViz(st.rows || []),
       h('div', { class: 'wc-row' }, figure, h('a', { class: `btn ${c.doneThisWeek || !c.open ? '' : 'continue'}`, href: `#${me}challenge` }, c.doneThisWeek || !c.open ? 'See the standing' : 'Take the challenge')));
   })().catch(() => box.replaceChildren(h('div', { class: 'muted' }, 'The weekly challenge could not load.')));
   return box;
@@ -241,6 +257,7 @@ function standingCard(initial) {
     card.replaceChildren(...[
       h('h2', null, st.final ? 'This week\'s final results' : 'This week\'s standing'),
       h('p', { class: 'sub' }, 'Live until Sunday at 8:00 (Paris time), when the results are final and the top three get a card in My Collection. It updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear.'),
+      podiumViz(rows),
       rows.length ? h('ol', { class: 'wc-table', 'aria-label': 'Standing this week' }, rows.map((r) => h('li', { class: r.you ? 'is-you' : '' },
         medal(r.rank), h('span', { class: 'wc-name' }, r.you ? `${r.name} (you)` : r.name), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
         : kudogNote('Nobody has played yet this week. First paw on the board?'),

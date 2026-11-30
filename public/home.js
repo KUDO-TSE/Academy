@@ -306,7 +306,7 @@ export function courseList(its, { hrefFor = () => null, onStep = () => {}, stron
             h('span', { class: 'cl-l' }, STEP[i.kind] || KIND[i.kind] || 'Step', i.recorded != null ? h('b', { class: 'cl-sc' }, ` ${i.recorded}%`) : null, h('span', { class: 'sr' }, i.done ? ', done' : i === nextIt ? ', next' : ', to do')));
         })) : null,
         meta ? h('div', { class: 'cl-meta' }, meta) : null),
-      h('div', { class: 'cl-act' }, done ? h('span', { class: 'chip green' }, 'Done') : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : null));
+      h('div', { class: 'cl-act' }, done ? h('span', { class: 'cl-done' }, 'Done') : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : null));
   }));
 }
 
@@ -328,20 +328,22 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
     tabs.replaceChildren(...phases.map((p) => {
       const mi = items.filter((i) => mine(i) && i.week >= p.weeks[0] && i.week <= p.weeks[1]), d = mi.filter((i) => i.done).length;
       return h('button', { type: 'button', role: 'tab', 'aria-selected': String(p.n === sel), class: `mp-tab m${p.n} ${p.n === sel ? 'is-sel' : ''} ${p.n === cur.n ? 'is-now' : ''}`, on: { click: () => { sel = p.n; draw(); } } },
-        h('b', null, p.name), h('span', null, `Weeks ${p.weeks[0]} to ${p.weeks[1]}${p.n === cur.n ? ', you are here' : ''}`),
+        // Like the month cards on Home: a small label, the weeks in bold, the bar.
+        h('span', { class: 'mp-tl' }, p.name), h('b', null, `Weeks ${p.weeks[0]} to ${p.weeks[1]}`),
         h('i', { class: 'mo-bar' }, h('i', { style: `--w:${mi.length ? Math.round((d / mi.length) * 100) : 0}%` })));
     }));
     const p = phases.find((x) => x.n === sel), its = items.filter((i) => i.week >= p.weeks[0] && i.week <= p.weeks[1]);
     body.className = `mp-body m${p.n}`;
     body.replaceChildren(
-      h('p', { class: 'mp-recap' }, monthRecap(its, { levels, modules, n: p.n, last: phases.length })),
+      // KUDOG tells the month, in his handwriting.
+      h('p', { class: 'kd-note mp-recap' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, monthRecap(its, { levels, modules, n: p.n, last: phases.length }))),
       ...Array.from({ length: p.weeks[1] - p.weeks[0] + 1 }, (_, k) => {
         const w = p.weeks[0] + k, wi = its.filter((i) => i.week === w), mi = wi.filter(mine), jk = wi.filter((i) => i.owner === 'jack'), d = mi.filter((i) => i.done).length;
         const state = w === week ? 'now' : w < week ? (d === mi.length ? 'done' : 'late') : 'next';
         const chip = { now: ['amber', 'This week'], done: ['green', 'Done'], late: ['coral', `${mi.length - d} to catch up`], next: ['grey', w === week + 1 ? 'Next week' : `In ${w - week} weeks`] }[state];
         return h('section', { class: `mp-week is-${state}`, 'aria-current': state === 'now' ? 'step' : null },
           h('span', { class: 'mp-node', 'aria-hidden': 'true' }, state === 'now' ? 'Now' : state === 'done' ? svg('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') : String(w)),
-          h('div', { class: 'mp-wh' }, h('div', null, h('h3', null, `Week ${w}`, state === 'now' ? h('span', { class: 'mp-here' }, 'You are here') : null), h('span', { class: 'mp-wsub' }, mi.length ? `${d} of ${mi.length} steps done${d < mi.length ? `, about ${mins(mi.filter((i) => !i.done).reduce((t, i) => t + (i.minutes || 0), 0))} left` : ''}` : 'No steps of yours: catch up or get ahead')), state === 'now' ? null : h('span', { class: `chip ${chip[0]}` }, chip[1])),
+          h('div', { class: 'mp-wh' }, h('div', null, h('h3', null, `Week ${w}`), h('span', { class: 'mp-wsub' }, mi.length ? `${d} of ${mi.length} steps done${d < mi.length ? `, about ${mins(mi.filter((i) => !i.done).reduce((t, i) => t + (i.minutes || 0), 0))} left` : ''}` : 'No steps of yours: catch up or get ahead')), h('span', { class: `mp-status is-${state}` }, state === 'now' ? 'You are here' : chip[1])),
           jk.length ? h('ul', { class: 'wk-trainer' }, jk.map((it) => { const e = event(it, shortOf); return h('li', { class: it.done ? 'done' : '' }, h('span', { class: 'wk-ti' }, icon(e.ic)), h('div', null, h('b', null, e.label), h('span', null, it.done ? 'Done' : `With your KUDO Trainer${it.minutes ? `, ${mins(it.minutes)}` : ''}. They book it with you.`))); })) : null,
           mi.length ? courseList(mi, { hrefFor, onStep, strong: state === 'now' || state === 'late' }) : null);
       }));

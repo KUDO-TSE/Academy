@@ -86,11 +86,11 @@ function focusChoice() {
   (async () => {
     const o = await api('GET', '/api/me/plan/options');
     if (!o.canChoose) return;
-    if (o.pending) { box.replaceChildren(h('div', { class: 'muted small', style: 'margin-top:10px' }, 'Your change is waiting for your KUDO Trainer\'s approval.')); return; }
+    if (o.pending) return; // a change is waiting for the KUDO Trainer: nothing more to ask here
     box.replaceChildren(h('details', { style: 'margin-top:10px' }, h('summary', null, 'Prefer a different third focus area?'),
       h('p', { class: 'muted small' }, 'The first two come from your results and stay. For the third, pick what matters most for your clients. Your KUDO Trainer approves the change, then your plan updates.'),
       h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, o.options.map((x) => h('button', { class: `btn sm ${x.current ? 'primary' : ''}`, disabled: x.current, on: { click: async () => {
-        try { await api('POST', '/api/me/plan/focus', { third: x.scenario }); toast('Sent to your KUDO Trainer for approval'); box.replaceChildren(h('div', { class: 'muted small', style: 'margin-top:10px' }, 'Your change is waiting for your KUDO Trainer\'s approval.')); } catch (e) { toast(e.message, true); }
+        try { await api('POST', '/api/me/plan/focus', { third: x.scenario }); toast('Sent to your KUDO Trainer for approval'); box.replaceChildren(); } catch (e) { toast(e.message, true); }
       } }, title: x.label }, `${x.short || x.label}: ${x.gap} points to go${x.current ? ' (current)' : ''}`)))));
   })().catch(() => {});
   return box;
