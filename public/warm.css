@@ -1750,3 +1750,10 @@ body.warm .sp-v2 .mtk{max-width:330px;justify-self:end}
 body.warm .sp-v2 .sp-row{padding-top:12px!important;padding-bottom:10px!important}
 body.warm .sp-v2 .lg-gh h3::before{display:none}
 @media (max-width:760px){body.warm .sp-v2 .sp-row{grid-template-columns:60px minmax(0,1fr)!important}body.warm .sp-v2 .sp-row .mtk{grid-column:1/-1}}
+
+/* KUDOG listening while you type: he leans in a little, slowly, and stays there until you send or clear. */
+.kd-film{transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.kd-film.is-listening{transform:rotate(-3deg) translateY(1.5%)}
+@media (prefers-reduced-motion:reduce){.kd-film,.kd-film.is-listening{transition:none;transform:none}}
+/* One focus ring on the composer, not two. */
+body.warm .kg-composer textarea:focus,body.warm .kg-composer textarea:focus-visible{outline:none!important;box-shadow:none!important}

@@ -205,10 +205,11 @@ function alphaLayer() {
   };
 }
 
-// Pace: he plays at 85% speed and, after each move, sits still for at least REST_MS before the next one starts. A move
-// asked for meanwhile waits its turn (only the latest one is kept). Every clip starts and ends on the very same image
+// Pace: one scene at a time. He plays at 85% speed and, after each move, sits still (breathing) for at least REST_MS
+// before the next one starts. A move asked for meanwhile waits its turn, and only the latest one is kept, so he never
+// chains several emotions in a row. While the trainee types he leans in to listen (listen()). Every clip starts and ends on the very same image
 // (sitting, facing you), so the switch is a straight cut: nothing is ever blended on screen.
-const SPEED = 0.85, REST_MS = 2600;
+const SPEED = 0.85, REST_MS = 4200;
 export function kudogFilm({ label = 'Pet KUDOG', onPet, cls = '', first = null, greet = false } = {}) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || typeof HTMLVideoElement === 'undefined';
   const layers = still ? [] : [alphaLayer(), alphaLayer()];
@@ -258,6 +259,8 @@ export function kudogFilm({ label = 'Pet KUDOG', onPet, cls = '', first = null, 
   }
   return {
     el, mood, ready: Promise.resolve(), state: () => cur,
+    /** Leans in towards the text box while the trainee types (a slow, small lean), and back when they stop. */
+    listen(on) { el.classList.toggle('is-listening', !!on); },
     /** Resolves when he is completely at rest (no move playing, none waiting, the pause after the last one over). */
     whenFree: () => (still || !running || free() ? Promise.resolve() : new Promise((r) => waiters.push(r))),
     start() {
@@ -343,14 +346,15 @@ export function kudogQuips(host, { bark, act, free = () => Promise.resolve() } =
     bubble(q.say); act?.(q.woof || q.fact ? 'talking' : 'happy');
     // Long enough to read: about 4 seconds, plus a little per character for the facts.
     if (!q.woof) { later(Math.max(5200, 3500 + q.say.length * 55), clear); return; }
-    // The Woof trick follows KUDOG: each bubble waits until he is at rest again, then starts with his move.
+    // The Woof trick, as two scenes: he asks (talking), rests; then barks "Woof!" (surprise) while the five languages
+    // pop up one by one around him. The closing line comes while he simply sits and breathes: no third emotion.
     const run = ++trick;
-    await free(); if (run !== trick) return;
+    await new Promise((r) => later(1200, r)); await free(); if (run !== trick) return;
     bark?.(); bubble('Woof!');
-    WOOF.forEach(([lang, w], k) => later(700 + k * 650, () => layer.append(h('div', { class: `kq kq-lang kq-l${k}` }, h('b', null, lang), w))));
-    await new Promise((r) => later(700 + WOOF.length * 650, r)); await free(); if (run !== trick) return;
-    layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.'); act?.('happy');
-    later(5200, clear);
+    WOOF.forEach(([lang, w], k) => later(900 + k * 750, () => layer.append(h('div', { class: `kq kq-lang kq-l${k}` }, h('b', null, lang), w))));
+    await new Promise((r) => later(900 + WOOF.length * 750 + 1400, r)); if (run !== trick) return;
+    layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.');
+    later(5600, clear);
   }
   return { next, clear, busy: () => showing };
 }

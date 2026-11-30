@@ -19,7 +19,6 @@ const SVG = {
   close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   expand: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>',
   shrink: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>',
-  fresh: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>',
   copy: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
   down: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>',
 };
@@ -49,7 +48,8 @@ export function coachWidget({ name = '' } = {}) {
 
   // ---- KUDOG himself: the animated puppy.
   let pets = [];
-  const onPet = () => { if (!started && !quips.busy()) quips.next(); const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; setTimeout(() => dog.mood('excited'), 300); } };
+  // A pet is one scene: he waves. Five quick pets in a row: he celebrates (once).
+  const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } };
   let dog = { el: h('div', { class: 'kg-dog-wait' }, kudogFace()), mood() {}, state: () => 'idle', start() {}, stop() {} };
   let dogReady = null;
   const loadDog = () => dogReady || (dogReady = (async () => {
@@ -97,7 +97,7 @@ export function coachWidget({ name = '' } = {}) {
   ['wheel', 'touchmove', 'keydown'].forEach((ev) => scroller.addEventListener(ev, () => setTimeout(() => { pinned = nearBottom(); }, 60), { passive: true }));
 
   const input = h('textarea', { rows: 1, placeholder: 'Ask KUDOG anything about your program', maxlength: 500, 'aria-label': 'Your question',
-    on: { keydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); } }, input: () => { grow(input); awake(); sendBtn.disabled = !input.value.trim() || busy; count.textContent = input.value.length > 400 ? `${input.value.length} / 500` : ''; if (!busy) dog.mood(input.value.trim() ? 'listening' : 'idle'); }, focus: () => awake(), blur: () => { if (!busy && dog.state() === 'listening' && !input.value.trim()) dog.mood('idle'); } } });
+    on: { keydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); } }, input: () => { grow(input); awake(); sendBtn.disabled = !input.value.trim() || busy; count.textContent = input.value.length > 400 ? `${input.value.length} / 500` : ''; if (!busy) dog.listen?.(!!input.value.trim()); }, focus: () => awake(), blur: () => { if (!input.value.trim()) dog.listen?.(false); } } });
   const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = `${Math.min(140, ta.scrollHeight)}px`; ta.style.overflowY = ta.scrollHeight > 140 ? 'auto' : 'hidden'; };
   const sendBtn = h('button', { type: 'submit', class: 'kg-send', disabled: true, 'aria-label': 'Send' }, ic('send'));
   const count = h('span', { class: 'kg-count' });
@@ -136,7 +136,7 @@ export function coachWidget({ name = '' } = {}) {
   }
   async function send(q) {
     q = String(q || '').trim(); if (!q || busy) return;
-    startChat(); busy = true; asked.add(q); input.value = ''; grow(input); sendBtn.disabled = true; count.textContent = ''; follow.hidden = true; awake(); dog.mood('thinking');
+    startChat(); busy = true; asked.add(q); input.value = ''; grow(input); sendBtn.disabled = true; count.textContent = ''; follow.hidden = true; awake(); dog.listen?.(false); dog.mood('thinking');
     row('me', [h('p', null, q)]); toBottom(false);
     const wait = row('coach', [h('span', { class: 'kg-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { class: 'kg-wait' }, 'KUDOG is looking it up')]);
     wait.r.classList.add('is-wait'); toBottom(false);
@@ -150,10 +150,6 @@ export function coachWidget({ name = '' } = {}) {
       history.push({ role: 'me', text: q }, { role: 'coach', text: r.text });
     } catch (e) { wait.r.remove(); dog.mood(e.status === 429 ? 'sleepy' : 'concerned'); row('coach', rich(e.message || 'Something went wrong. Try again in a moment.')); }
     busy = false; sendBtn.disabled = !input.value.trim(); showFollow(); if (pinned) scroller.scrollTop = scroller.scrollHeight; input.focus();
-  }
-  function newChat() {
-    history.length = 0; asked.clear(); log.replaceChildren(); follow.hidden = true; started = false; panel.classList.remove('has-chat');
-    stageIn.append(dog.el); dog.mood('happy'); scroller.scrollTop = 0; input.focus();
   }
 
   // ---- KUDO Trainer tab: a thread of the trainee's messages and the trainer's replies, and a composer.
@@ -199,7 +195,6 @@ export function coachWidget({ name = '' } = {}) {
     h('header', { class: 'kg-head' }, headAv,
       h('div', { class: 'kg-id' }, h('b', null, 'KUDOG'), h('span', { class: 'kg-status' }, h('i', { 'aria-hidden': 'true' }), 'Online, knows your program')),
       h('div', { class: 'kg-actions' },
-        h('button', { type: 'button', class: 'kg-ibtn', 'aria-label': 'New conversation', title: 'New conversation', on: { click: () => { view('coach'); newChat(); } } }, ic('fresh')),
         h('button', { type: 'button', class: 'kg-ibtn', 'aria-label': 'Close', title: 'Close', on: { click: () => toggle(false) } }, ic('close')))),
     h('div', { class: 'kg-tabs', role: 'tablist' }, tabC, tabT),
     coachView, trainerView);
