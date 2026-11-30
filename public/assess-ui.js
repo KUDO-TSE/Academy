@@ -297,7 +297,7 @@ function hallStage(winners) {
     return h('button', { type: 'button', class: `hm ${k === 0 ? 'newest' : ''} ${k > 2 ? 'side' : ''} ${w.you ? 'is-you' : ''}`, style: `left:${x}%;top:${y}%;width:${wd}%;--drop:${drop};animation-delay:${(k * 0.37).toFixed(2)}s;z-index:${drop ? 3 : 2}`, 'aria-label': `${w.label}, champion of the week of ${w.when}` },
       drop ? h('i', { class: 'hm-cord', 'aria-hidden': 'true' }) : null,
       h('span', { class: 'hm-tag' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('span', { class: 'hm-name' }, h('b', { class: 'eng' }, first), rest.length ? h('b', { class: 'eng' }, rest.join(' ')) : null)),
-      h('span', { class: 'hm-pop', role: 'tooltip' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('b', { class: 'eng' }, w.name), h('small', { class: 'eng' }, w.when)));
+      h('span', { class: 'hm-pop', role: 'tooltip' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('b', { class: 'eng' }, w.name)));
   };
   // KUDOG sits by his kennel, breathing; click him and he waves.
   const dog = kudogFilm({ label: 'KUDOG, keeper of the Hall of Fame', cls: 'hof-dog', first: 'sit' });
@@ -308,8 +308,8 @@ function hallStage(winners) {
 }
 function champMedal(w) {
   return h('div', { class: 'hof-champ' },
-    h('div', { class: 'hof-big' }, h('img', { src: '/hall/medal.webp', alt: '' }), h('b', { class: 'eng' }, w.name), h('small', { class: 'eng' }, w.when.split(' ').map((x, i) => (i ? x.slice(0, 3) : x)).join(' '))),
-    h('div', { class: 'hof-champ-t' }, h('span', null, w.you ? 'Your medal, newest on the kennel' : 'Newest on the kennel'), h('b', null, w.label), h('span', null, `Champion of the week of ${w.when}`)));
+    h('div', { class: 'hof-big' }, h('img', { src: '/hall/medal.webp', alt: '' }), h('b', { class: 'eng' }, w.name)),
+    h('div', { class: 'hof-champ-t' }, h('span', null, 'Newest medal on the Hall of Fame'), h('b', null, w.label), h('span', null, `Champion of the week of ${w.when}`)));
 }
 
 function hallCard(hall = [], st = {}) {
