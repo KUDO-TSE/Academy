@@ -139,7 +139,7 @@ export const SCENARIOS = {
       const d2 = base({ name: 'Global Summit - Day 2', date: 'Fri, Nov 27, 2026', time: '09:00 - 17:00', dur: '8 hours', speakers: ['English'], translations: ['English (US)', 'Spanish (Spain)', 'Japanese'], status: 'scheduled' }); return { list: [d1, d2], mine: d2 }; },
   },
   'ringcentral-1': {
-    module: 'ringcentral', num: 11, title: 'Give the RingCentral producer the Widget ID', links: true,
+    module: 'widget', num: 11, title: 'Give the RingCentral producer the Widget ID', links: true,
     request: 'The client runs "Sales Town Hall" on RingCentral Events with KUDO AI translation; the KUDO session is already in the account. Their event producer asks for the KUDO Widget ID to add the KUDO app to the event. Find it and give it to them with "Reply to the client".',
     expert: ['Log in with the Client account', 'Open "Sales Town Hall"', 'Copy the Mobile Link', 'Take the 12-digit meeting ID at the end of the Mobile Link', 'Reply to the client: the ID only'],
     expertSeconds: 75,

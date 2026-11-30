@@ -29,7 +29,8 @@ export const CATALOG = [
   // Scenarios: the 12 client scenarios
   ...SCENARIOS.map((s) => ({ key: `sc-${s.key}`, set: 'Scenarios', tier: 'gold', title: s.short, earn: `Reach your target on ${s.label}.`, glyph: `sc-${s.key}`, scenario: s.key })),
   // Topics: the cross-cutting modules
-  ...TOPICS.map((m) => ({ key: `tp-${m.key}`, set: 'Topics', tier: 'silver', title: SHORT[m.key] || m.title, earn: `Reach your target on the ${m.title} course test, first attempt.`, glyph: `tp-${m.key}`, module: m.key })),
+  // Each topic now lives inside a module (curriculum.js, MERGED_INTO): its card is earned on that module's course test.
+  ...TOPICS.map((m) => { const into = MODULE_BY_KEY[m.merged || m.key]; return { key: `tp-${m.key}`, set: 'Topics', tier: 'silver', title: SHORT[m.key] || m.title, earn: m.merged ? `Reach your target on the ${into.title} course test, first attempt. ${SHORT[m.key] || m.title} is part of that course.` : `Reach your target on the ${m.title} course test, first attempt.`, glyph: `tp-${m.key}`, module: into.key }; }),
   // Hands-on: the sandbox
   { key: 'sbx-first', set: 'Hands-on', tier: 'bronze', title: 'Hands on', earn: 'Finish your first sandbox exercise.', glyph: 'cursor' },
   { key: 'sbx-pass', set: 'Hands-on', tier: 'silver', title: 'Clean run', earn: 'Pass a sandbox exercise (80% or more) on your first run.', glyph: 'check' },
@@ -85,7 +86,11 @@ export async function earnedNow(uid) {
     }
     if (st.items.some((i) => i.kind === 'teach' && i.done)) got.add('teacher');
   }
-  for (const m of TOPICS) { const s = pct(firstCheck(m.key)); if (s != null && s >= targetFor(MODULE_BY_KEY[m.key].depth, target)) got.add(`tp-${m.key}`); }
+  // A topic card: its module's first course test at target (or, before the merge, the topic's own test).
+  for (const m of TOPICS) {
+    const own = pct(firstCheck(m.key)), into = m.merged ? pct(firstCheck(m.merged)) : null;
+    if ((own != null && own >= targetFor(m.depth, target)) || (into != null && into >= targetFor(MODULE_BY_KEY[m.merged].depth, target))) got.add(`tp-${m.key}`);
+  }
 
   // Hands-on
   const records = runs.filter((r) => r.record);

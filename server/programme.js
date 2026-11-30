@@ -215,7 +215,7 @@ meProgramme.post('/modules/:key/attempt', async (req, res, next) => {
   try {
     const key = req.params.key;
     if (key !== 'baseline' && !MODULE_BY_KEY[key]) return res.status(404).json({ error: 'Not found.' });
-    const allowed = key === 'baseline' ? (x) => BASELINE_IDS.has(x.id) : (x) => x.module === key;
+    const allowed = key === 'baseline' ? (x) => BASELINE_IDS.has(x.id) : (x) => POOLS[key].includes(x);
     const ans = validAnswers(req.body, allowed);
     if (!ans || (key === 'baseline' && ans.length !== BASELINE.length) || (key !== 'baseline' && ans.length < Math.min(3, POOLS[key].length))) return bad(res, 'Answer every question first.');
     const g = grade(ans, allowed);
@@ -340,7 +340,7 @@ meProgramme.get('/challenge', async (req, res, next) => {
     const uid = req.user.id;
     const touched = await q("SELECT DISTINCT split_part(item_key,'.',1) AS k FROM plan_progress WHERE user_id=$1 UNION SELECT DISTINCT module_key FROM quiz_attempts WHERE user_id=$1 AND kind IN ('check','scenario')", [uid]);
     let keys = touched.rows.map((r) => r.k).filter((k) => POOLS[k]);
-    if (keys.length < 2) keys = ['foundations', 'platform', 'ai', 'teams'];
+    if (keys.length < 2) keys = ['platform', 'ai', 'hi', 'teams'];
     res.json({ ...(await challengeState(uid)), items: drawMixed(keys, 4, { reserve: await reserveOpen() }).map(publicItem) });
   } catch (e) { next(e); }
 });

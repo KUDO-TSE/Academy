@@ -15,16 +15,20 @@ const strings = (x) => (typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatM
 function staticChunks() {
   const out = [];
   const add = (module, title, text) => { if (text && text.trim()) out.push({ module, title, text: text.trim() }); };
-  for (const m of MODULES) {
-    add(m.key, `${m.title}: overview`, [m.summary, ...(m.objectives || []).map((o) => `- ${o}`)].join('\n'));
-    for (const s of m.sections || []) add(m.key, `${m.title}: ${s.title}`, s.points.map((p) => `- ${p}`).join('\n'));
-    if (m.escalate?.length) add(m.key, `${m.title}: when to hand over`, m.escalate.map((p) => `- ${p}`).join('\n'));
-    if (EXPLAIN[m.key]) add(m.key, `${m.title}: what a good explanation covers`, EXPLAIN[m.key].points.map((p) => `- ${p}`).join('\n'));
-    if (PRACTICE[m.key]) add(m.key, `${m.title}: practice task`, PRACTICE[m.key].prompt);
-    if (CASES[m.key]) add(m.key, `${m.title}: worked example`, strings(CASES[m.key]).join('\n'));
-    if (STORIES[m.key]) add(m.key, `${m.title}: lesson story`, strings(STORIES[m.key].slides).join('\n'));
-    if (WALKTHROUGHS[m.key]) add(m.key, `${m.title}: decision walkthrough`, strings(WALKTHROUGHS[m.key]).join('\n').slice(0, 3000));
-    for (const x of m.quiz || []) add(m.key, `${m.title}: check question`, `Q: ${x.q}\nRight answer: ${Array.isArray(x.a) ? x.a.map((i) => x.o[i]).join('; ') : x.o?.[x.a] ?? ''}\nWhy: ${x.why || ''}`);
+  for (const m0 of MODULES) {
+    // A merged topic's lessons are already in its module; its other material points to that module.
+    const m = m0.merged ? { ...m0, key: m0.merged, title: MODULES.find((x) => x.key === m0.merged).title } : m0;
+    if (!m0.merged) {
+      add(m.key, `${m.title}: overview`, [m.summary, ...(m.objectives || []).map((o) => `- ${o}`)].join('\n'));
+      for (const s of m.sections || []) add(m.key, `${m.title}: ${s.title}`, s.points.map((p) => `- ${p}`).join('\n'));
+      if (m.escalate?.length) add(m.key, `${m.title}: when to hand over`, m.escalate.map((p) => `- ${p}`).join('\n'));
+    }
+    if (EXPLAIN[m0.key]) add(m.key, `${m.title}: what a good explanation covers`, EXPLAIN[m0.key].points.map((p) => `- ${p}`).join('\n'));
+    if (PRACTICE[m0.key]) add(m.key, `${m.title}: practice task`, PRACTICE[m0.key].prompt);
+    if (CASES[m0.key]) add(m.key, `${m.title}: worked example`, strings(CASES[m0.key]).join('\n'));
+    if (STORIES[m0.key]) add(m.key, `${m.title}: lesson story`, strings(STORIES[m0.key].slides).join('\n'));
+    if (WALKTHROUGHS[m0.key]) add(m.key, `${m.title}: decision walkthrough`, strings(WALKTHROUGHS[m0.key]).join('\n').slice(0, 3000));
+    for (const x of m0.quiz || []) add(m.key, `${m.title}: check question`, `Q: ${x.q}\nRight answer: ${Array.isArray(x.a) ? x.a.map((i) => x.o[i]).join('; ') : x.o?.[x.a] ?? ''}\nWhy: ${x.why || ''}`);
   }
   return out;
 }
@@ -78,4 +82,4 @@ export async function relevantKnowledge(question, history = [], { budget = 14000
   return out;
 }
 
-export const moduleIndex = () => MODULES.map((m) => `- ${m.title}: #module-${m.key}`).join('\n');
+export const moduleIndex = () => MODULES.filter((m) => !m.merged).map((m) => `- ${m.title}: #module-${m.key}`).join('\n');

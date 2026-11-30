@@ -10,7 +10,7 @@
 // practice that produces proof; coaching where the gap is largest; a final transfer task (mock client call) and a retest.
 import { q } from './db.js';
 import { SCENARIOS, SCENARIO_KEYS, CRITICAL_STEPS } from './scenarios.js';
-import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH } from './curriculum.js';
+import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, TRAINEE_MODULES } from './curriculum.js';
 import { computePriorities, latestByUser } from './scoring.js';
 import { WALKTHROUGHS, EXPLAIN } from './curriculum-extra.js';
 
@@ -21,9 +21,9 @@ export const DEFAULT_SETTINGS = {
   target: 80,
 };
 export const PHASES = [
-  { n: 1, name: 'Month 1', short: 'Month 1', weeks: [1, 4], aim: 'The KUDO basics, the platform and your priority scenarios first.' },
-  { n: 2, name: 'Month 2', short: 'Month 2', weeks: [5, 8], aim: 'Your priority scenarios, then the other scenarios your role covers, with spaced reviews.' },
-  { n: 3, name: 'Month 3', short: 'Month 3', weeks: [9, 12], aim: 'The remaining scenarios and topics, a mock client call, final reviews and the retest.' },
+  { n: 1, name: 'Month 1', short: 'Month 1', weeks: [1, 4], aim: 'The KUDO Meeting Platform and your focus modules.' },
+  { n: 2, name: 'Month 2', short: 'Month 2', weeks: [5, 8], aim: 'Four more modules, by priority, with spaced reviews of your focus modules.' },
+  { n: 3, name: 'Month 3', short: 'Month 3', weeks: [9, 12], aim: 'The last four modules, a mock client call, final reviews and the retest.' },
 ];
 const clamp = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 const round = (n) => Math.round(n);
@@ -195,12 +195,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   const traineeChoice = !focusPinned && Array.isArray(ov.traineeFocus) && ov.traineeFocus.length ? ov.traineeFocus.filter((s) => SCENARIO_KEYS.includes(s)).slice(0, 3) : null;
   let focus = focusPinned ? ov.focus.filter((s) => SCENARIO_KEYS.includes(s)).slice(0, 3) : traineeChoice || keepFocus || pri.filter((p) => p.gapPts >= 5).slice(0, 3).map((p) => p.scenario);
   const items = [];
-  const placed = new Set();
-  // Content is gathered in blocks (one course, or one task) in teaching order; weeks are given out afterwards so that
-  // every week carries a similar load. Items added outside a block keep the week they are given.
-  const blocks = []; let cur = null;
-  const add = (it) => { (cur ? cur.items : items).push({ owner: 'you', mandatory: false, minutes: 20, ...it }); };
-  const block = (phase, fn, extra = {}) => { cur = { phase, items: [], ...extra }; fn(); if (cur.items.length) blocks.push(cur); cur = null; };
+  const add = (it) => { items.push({ owner: 'you', mandatory: false, minutes: 20, ...it }); };
   const reasonFor = (s) => {
     const L = levels.per[s], p = priBy[s]; const bits = [];
     if (L.live != null) bits.push(`you scored ${L.live}% on your initial assessment test`); else bits.push(`your current estimate is ${L.est}%`);
@@ -209,75 +204,57 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
     return bits.join(', ');
   };
   const moduleItems = (mkey, { phase, week, full, focusItem = false, s = null }) => {
-    const m = MODULE_BY_KEY[mkey]; placed.add(mkey);
+    const m = MODULE_BY_KEY[mkey];
     const why = s ? `In your plan because ${reasonFor(s)}.` : null;
     if (!full) { add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Quick check: ${m.title}`, why: s ? `Your estimate is ${levels.per[s].est}%, so a check is enough to confirm it.` : 'A short check to confirm what you know.', minutes: 10 }); return; }
     const practiceFirst = s && (priBy[s]?.over || pref === 'Practising real scenarios / Roleplay with a colleague');
     const lesson = { key: `${mkey}.lesson`, kind: 'lesson', module: mkey, scenario: s, phase, week, title: `Learn: ${m.title}`, why, tip, minutes: m.minutes, mandatory: focusItem };
     const practice = { key: `${mkey}.practice`, kind: 'practice', module: mkey, scenario: s, phase, week, title: `Practise: ${m.title}`, why: practiceFirst && priBy[s]?.over ? 'Try it first: doing the task shows where the gaps are before you read.' : 'Do it, then submit it in the lesson (written or recorded). It is reviewed within a minute and signed off when it passes.', minutes: 30, mandatory: focusItem, signoff: focusItem };
-    if (focusItem || m.depth === 'setup') { if (practiceFirst) add(practice), add(lesson); else add(lesson), add(practice); } else add(lesson);
-    if (WALKTHROUGHS[mkey] && (focusItem || m.depth === 'setup')) add({ key: `${mkey}.scenario`, kind: 'scenario', module: mkey, scenario: s, phase, week, title: `Decide: ${WALKTHROUGHS[mkey].title}`, why: 'A realistic client situation. Your choices get feedback straight away.', minutes: 10, mandatory: focusItem });
+    // Every module is a full course: the lesson and the practice task (practice first for the over-confident), then
+    // the walkthrough when the module has one, the explain-it on focus modules, and the course test.
+    if (practiceFirst) add(practice), add(lesson); else add(lesson), add(practice);
+    if (WALKTHROUGHS[mkey]) add({ key: `${mkey}.scenario`, kind: 'scenario', module: mkey, scenario: s, phase, week, title: `Decide: ${WALKTHROUGHS[mkey].title}`, why: 'A realistic client situation. Your choices get feedback straight away.', minutes: 10, mandatory: focusItem });
     if (EXPLAIN[mkey] && focusItem) add({ key: `${mkey}.explain`, kind: 'explain', module: mkey, scenario: s, phase, week, title: `Explain it: ${m.title}`, why: 'Record yourself (or write it) explaining this to a client. It is reviewed automatically and your KUDO Trainer spot-checks it.', minutes: 15, mandatory: true });
     add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Prove it: ${m.title}`, why: `Your first attempt is the score we keep (aim for ${Math.round(PASS * 100)}%). Retake it afterwards as often as you like to practise.`, minutes: 10, mandatory: focusItem });
   };
 
-  // The essentials: the kick-off, the baseline, the foundations, the platform, the October questions
+  // ---- The modules, spread evenly over the three months (November 2026: 12 modules, four a month, one a week). Every module is a full course: learn, practise,
+  // decide when it has a walkthrough, and prove it; focus modules also get the explain-it step and are mandatory.
+  // Order: month 1 opens with the KUDO Meeting Platform and your focus modules; months 2 and 3 carry the others,
+  // by personal priority. The kick-off, the baseline and the missed questions sit in week 1 beside the first module.
   add({ key: 'kickoff', kind: 'one_to_one', phase: 1, week: 1, title: 'Kick-off with your KUDO Trainer', why: 'Agree your goal and walk through this plan together.', owner: 'jack', minutes: 30, mandatory: true });
   const estimatedFocus = focus.some((s) => ['self', 'estimated', 'none'].includes(levels.per[s].source));
-  if (!levels.hasPerScenarioTest || estimatedFocus) block(1, () => add({ key: 'baseline', kind: 'baseline', phase: 1, title: 'Baseline check: one question per scenario', why: 'You have no per-scenario test result yet, so this short check replaces the estimate and sharpens your plan.', minutes: 15, mandatory: true }));
+  if (!levels.hasPerScenarioTest || estimatedFocus) add({ key: 'baseline', kind: 'baseline', phase: 1, week: 1, title: 'Baseline check: one question per scenario', why: 'You have no per-scenario test result yet, so this short check replaces the estimate and sharpens your plan.', minutes: 15, mandatory: true });
+  if (missed.length) add({ key: 'missed', kind: 'missed', phase: 1, week: 1, title: `Revisit the ${missed.length} question${missed.length > 1 ? 's' : ''} you missed in your initial assessment`, why: 'Answer each one out loud before revealing the answer: retrieval makes it stick.', minutes: 20, mandatory: true });
   const tgt = (s) => targetFor(depthOf(s), target);
-  const coreReady = ['ai', 'hi', 'platform'].every((s) => levels.per[s].est >= tgt(s));
-  block(1, () => moduleItems('foundations', { phase: 1, full: !coreReady }));
-  if (!focus.includes('platform')) block(1, () => moduleItems('platform', { phase: 1, full: levels.per.platform.est < tgt('platform'), s: 'platform' }));
-  if (missed.length) block(1, () => add({ key: 'missed', kind: 'missed', phase: 1, title: `Revisit the ${missed.length} question${missed.length > 1 ? 's' : ''} you missed in your initial assessment`, why: 'Answer each one out loud before revealing the answer: retrieval makes it stick.', minutes: 20, mandatory: true }));
-
-  // Your priority scenarios: the focus scenarios, each an all-in-one course, with its coaching session
+  // Every module a trainee takes (curriculum.js, TRAINEE_MODULES), a new one included: the Platform, the focus, the
+  // others by personal priority, then any module without a scenario.
+  const order = [...new Set(['platform', ...focus.map((s) => MODULE_FOR_SCENARIO[s]), ...pri.map((p) => p.module), ...TRAINEE_MODULES.map((m) => m.key)])].filter((k) => TRAINEE_MODULES.some((m) => m.key === k));
   const coachMax = pref === '1:1 Coaching' ? 2 : 1;
   const coachOn = new Set(focus.filter((s) => levels.per[s].est < 50 || pref === '1:1 Coaching').sort((a, b) => levels.per[a].est - levels.per[b].est).slice(0, coachMax));
-  focus.forEach((s) => {
-    const mk = MODULE_FOR_SCENARIO[s];
-    block(2, () => {
-      moduleItems(mk, { phase: 2, full: true, focusItem: true, s });
-      if (coachOn.has(s)) add({ key: `coach.${mk}`, kind: 'one_to_one', module: mk, scenario: s, phase: 2, title: `Coaching with your KUDO Trainer: ${short(s)}`, why: levels.per[s].est < 50 ? 'Your biggest gap, so you get a 1:1 on it.' : 'You said 1:1 coaching works best for you.', owner: 'jack', minutes: 30 });
-    }, { focus: s });
-  });
-  if (focus.includes('ai') || levels.per.ai.est < tgt('ai')) block(2, () => moduleItems('glossary', { phase: 2, full: true }));
-
-  // Every other scenario and topic: the other scenarios and the cross-cutting topics, by personal priority
-  const rest = pri.filter((p) => !focus.includes(p.scenario) && !placed.has(p.module));
-  const restCross = ['glossary', 'network', 'marketplace', 'ringcentral'].filter((k) => !placed.has(k));
-  // A scenario already at target only needs a quick check: those confirm what you know, so they go to the certification week (week 12).
-  const quick = [];
-  [...rest.map((p) => ({ mk: p.module, s: p.scenario, full: levels.per[p.scenario].est < tgt(p.scenario) })), ...restCross.map((k) => ({ mk: k, s: null, full: true }))]
-    .forEach((x) => { if (x.full) block(3, () => moduleItems(x.mk, { phase: 3, full: true, s: x.s })); else quick.push(x); });
-  pri.filter((p) => p.under && levels.per[p.scenario].est >= tgt(p.scenario)).slice(0, 1).forEach((p) => block(3, () => add({ key: `teach.${p.module}`, kind: 'teach', module: p.module, scenario: p.scenario, phase: 3, title: `Teach ${short(p.scenario)} to a colleague`, why: `You scored ${levels.per[p.scenario].live}%, well above your own rating. You know more than you think: explaining it locks it in.`, minutes: 30 })));
-
-  // ---- Weeks. Three months of four weeks. Weeks 1 to 11 carry the courses, in teaching order (the essentials, your
-  // priority scenarios, then every other scenario and topic), spread so that no week is much heavier than another.
-  // A course is all-in-one: learn, practise, decide, explain and check sit in the same week. Week 12 is for the final
-  // reviews, the quick checks that confirm what you know, and the retest.
-  const CONTENT_WEEKS = 11;
-  const mineMin = (b) => b.items.filter((i) => i.owner === 'you').reduce((t, i) => t + (i.minutes || 0), 0);
-  const courses = [1, 2, 3].flatMap((n) => blocks.filter((b) => b.phase === n));
-  // Order-preserving split into k weeks, keeping the heaviest week as light as possible.
-  const partition = (ms, k) => {
-    const n = ms.length; k = Math.max(1, Math.min(k, n));
-    const pre = [0]; ms.forEach((m) => pre.push(pre.at(-1) + m));
-    const best = Array.from({ length: k + 1 }, () => Array(n + 1).fill(Infinity)), cut = Array.from({ length: k + 1 }, () => Array(n + 1).fill(0));
-    best[0][0] = 0;
-    for (let j = 1; j <= k; j++) for (let i = j; i <= n; i++) for (let x = j - 1; x < i; x++) { const v = Math.max(best[j - 1][x], pre[i] - pre[x]); if (v < best[j][i]) { best[j][i] = v; cut[j][i] = x; } }
-    const at = Array(n); let i = n;
-    for (let j = k; j >= 1; j--) { const x = cut[j][i]; for (let y = x; y < i; y++) at[y] = j - 1; i = x; }
-    return at;
-  };
   const sectionOf = (w) => PHASES.find((p) => w >= p.weeks[0] && w <= p.weeks[1])?.n || PHASES.length;
-  // In teaching order (the essentials, your priority scenarios, then every other scenario and topic), weeks 1 to 11 are
-  // balanced so the heaviest week is as light as possible. With fewer courses than weeks, they are spread out evenly.
-  const place = (list, from, k) => {
-    const at = list.length >= k ? partition(list.map(mineMin), k) : list.map((_, i) => Math.floor((i * k) / Math.max(1, list.length)));
-    list.forEach((b, i) => b.items.forEach((it) => { const week = from + at[i]; items.push({ ...it, week, phase: sectionOf(week) }); }));
-  };
-  place(courses, 1, CONTENT_WEEKS);
+  // Spread evenly, whatever the number of modules: the months get the same count (an extra one goes to the earliest
+  // months), and inside a month the modules are spaced over its weeks. With 12 modules: four a month, one a week.
+  const weekFor = (() => {
+    const n = order.length, k = PHASES.length, base = Math.floor(n / k), extra = n % k, at = [];
+    let i = 0;
+    PHASES.forEach((p, pi) => {
+      const count = base + (pi < extra ? 1 : 0), span = p.weeks[1] - p.weeks[0] + 1;
+      for (let j = 0; j < count; j++) at[i++] = p.weeks[0] + Math.floor((j * span) / Math.max(1, count));
+    });
+    return (idx) => at[idx];
+  })();
+  order.forEach((mk, i) => {
+    const s = MODULE_BY_KEY[mk].scenario, week = weekFor(i), phase = sectionOf(week), isFocus = !!s && focus.includes(s);
+    moduleItems(mk, { phase, week, full: true, focusItem: isFocus, s });
+    if (coachOn.has(s)) add({ key: `coach.${mk}`, kind: 'one_to_one', module: mk, scenario: s, phase, week, title: `Coaching with your KUDO Trainer: ${short(s)}`, why: levels.per[s].est < 50 ? 'Your biggest gap, so you get a 1:1 on it.' : 'You said 1:1 coaching works best for you.', owner: 'jack', minutes: 30 });
+  });
+  // Under-confident on a module already at target: teach it to a colleague, the week of that module.
+  pri.filter((p) => p.under && levels.per[p.scenario].est >= tgt(p.scenario)).slice(0, 1).forEach((p) => {
+    const week = weekFor(order.indexOf(p.module));
+    add({ key: `teach.${p.module}`, kind: 'teach', module: p.module, scenario: p.scenario, phase: sectionOf(week), week, title: `Teach ${short(p.scenario)} to a colleague`, why: `You scored ${levels.per[p.scenario].live}%, well above your own rating. You know more than you think: explaining it locks it in.`, minutes: 30 });
+  });
+  const CONTENT_WEEKS = 11;
   const phaseOfWeek = sectionOf;
   const weekOf = (key) => items.find((i) => i.key === key)?.week;
 
@@ -289,7 +266,6 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
     add({ key: `review.${mk}`, kind: 'review', module: mk, scenario: s, phase: phaseOfWeek(wk), week: wk, title: `Spaced review: ${short(s)}`, why: 'Weeks after learning it, retrieve it again. This is what makes it last.', minutes: 10, mandatory: true });
     add({ key: `review.final.${mk}`, kind: 'review', module: mk, scenario: s, phase: 3, week: 12, title: `Final review: ${short(s)}`, why: 'One last retrieval before the mock call and the retest.', minutes: 10, mandatory: true });
   });
-  quick.forEach((x) => moduleItems(x.mk, { phase: 3, week: 12, full: false, s: x.s }));
   const lead = focus[0];
   add({ key: 'mock', kind: 'one_to_one', phase: 3, week: 11, title: `Mock client call with your KUDO Trainer${lead ? `: ${short(lead)}` : ''}`, why: 'Your KUDO Trainer plays the client. You set up the scenario, answer the hard questions and say when you would hand over.', owner: 'jack', minutes: 30, mandatory: true });
   add({ key: 'survey', kind: 'survey', phase: 3, week: 12, title: 'Tell us how the program worked for you', why: 'Ten questions. Your answers shape the next round of the Academy.', minutes: 5 });

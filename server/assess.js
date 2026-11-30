@@ -8,7 +8,7 @@
 //  - options and walkthrough choices are shuffled every time they are shown. The order is sealed in an encrypted token
 //    that the browser sends back, so neither the screen nor the network traffic shows where the answer sits.
 import crypto from 'node:crypto';
-import { MODULES, MODULE_BY_KEY } from './curriculum.js';
+import { MODULES, MODULE_BY_KEY, MERGED_INTO } from './curriculum.js';
 import { EXTRA_ITEMS, WALKTHROUGHS } from './curriculum-extra.js';
 import { BANK } from './curriculum-bank.js';
 
@@ -16,6 +16,8 @@ export const DRAW = 6;
 const CBM = { 1: [1, 0], 2: [2, -2], 3: [3, -6] };
 
 export const POOLS = Object.fromEntries(MODULES.map((m) => [m.key, [...m.quiz, ...(EXTRA_ITEMS[m.key] || []), ...(BANK[m.key] || [])].map((x, i) => ({ t: 'mcq', ...x, id: `${m.key}.${i}`, module: m.key, scenario: m.scenario }))]));
+// A merged topic's questions also belong to the test of the module it now lives in (same items, same ids).
+for (const [t, into] of Object.entries(MERGED_INTO)) POOLS[into] = [...POOLS[into], ...POOLS[t]];
 const BY_ID = new Map(Object.values(POOLS).flat().map((x) => [x.id, x]));
 export const itemById = (id) => BY_ID.get(id) || null;
 // Questions written by an admin from a session recording ("field" questions) join the pool of their module.

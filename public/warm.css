@@ -921,3 +921,22 @@ body.warm .rl-card .rd-fig:first-child::after{width:34px;height:17px;top:34px;ri
 body.warm .rl-card .rd-fig:first-child{padding-right:44px;max-width:none}
 body.warm .rl-card .rd-fig:first-child::after{left:var(--rd-ax,auto);top:var(--rd-ay,34px);right:auto}
 body.warm .rl-card .rd-fig:first-child small{white-space:nowrap}
+/* My Learning program: the same voice as the status bar and My Readiness. A coat-ink label and a bold figure on top,
+   the month's content in plain text, the bar of the status bar, and where you are as a handwritten note. */
+body.warm .months .mo-card{padding:20px 22px 18px;gap:0}
+body.warm .months .mo-top{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-bottom:12px}
+body.warm .months .mo-name{font-size:13.5px !important;font-weight:700 !important;color:var(--coat-ink) !important;gap:0}
+body.warm .months .mo-name::before{display:none}
+body.warm .months .mo-weeks{font-size:18px !important;font-weight:900;color:var(--ink) !important;letter-spacing:-.01em}
+body.warm .months .mo-recap{font-size:var(--t-2) !important;line-height:1.55;color:var(--ink-2);margin:0 0 16px}
+body.warm .months .mo-bar{height:8px;background:#F1E6D9;border-radius:99px}
+body.warm .months .mo-card.is-now .mo-bar{background:#F5DCC0}
+body.warm .months .mo-bar>i{background:var(--coat) !important;border-radius:99px}
+body.warm .months .mo-card.is-past .mo-bar>i{background:#E9C9A4 !important}
+body.warm .months .mo-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}
+body.warm .months .mo-meta span:last-child{font-size:13px;color:var(--ink-3);font-weight:600}
+body.warm .months .mo-status{font-family:var(--hand);font-size:20px !important;font-weight:600 !important;line-height:1;color:var(--ink-3)}
+body.warm .months .mo-status.now{color:var(--coat-ink) !important;font-weight:700 !important}
+body.warm .months .mo-status.past{color:var(--leaf-ink)}
+body.warm .months .mo-open{margin-top:12px;font-size:14px !important;color:var(--coat-ink) !important;font-weight:800}
+body.warm .mp-tab b::before{display:none}

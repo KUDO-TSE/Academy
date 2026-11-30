@@ -729,6 +729,81 @@ export const MODULES = [
   },
 ];
 
+// ------------------------------------------------------------------ The 12 modules (November 2026)
+// The program has the same 12 modules as My Readiness, four a month. The five cross-cutting topics now live inside the
+// module they belong to: their lessons, links, objectives and questions join that module. The topic entries stay in
+// MODULES (flagged merged) so past results, admin pages and question ids keep working; trainees no longer see them alone.
+export const MERGED_INTO = { foundations: 'platform', network: 'platform', glossary: 'ai', marketplace: 'hi', ringcentral: 'widget' };
+(function mergeTopics() {
+  const M = Object.fromEntries(MODULES.map((m) => [m.key, m]));
+  const sec = (k, t) => M[k].sections.find((x) => x.title === t);
+  const take = (k, t, title = t, keep = () => true) => ({ title, points: sec(k, t).points.filter(keep) });
+  const not = (...starts) => (pt) => !starts.some((x) => pt.startsWith(x));
+  const addLinks = (to, from) => { const seen = new Set(M[to].learn.map((l) => l.title)); for (const l of M[from].learn) if (!seen.has(l.title)) { M[to].learn.push(l); seen.add(l.title); } };
+
+  // Platform: how KUDO delivers languages, the platform itself, the habits of every event and what to tell IT.
+  const pf = M.platform;
+  sec('platform', 'Create the meeting').points.push('The Client account is the team\'s admin account, where meetings are created and recordings downloaded: recommend a shared inbox, not one person\'s email.');
+  pf.sections = [
+    take('foundations', 'Two ways to deliver languages'),
+    ...pf.sections,
+    take('foundations', 'Lifecycle and habits', 'Habits for every event', not('Recording is not automatic')),
+    take('network', 'What IT allows', 'What the client\'s IT must allow'),
+    { title: 'Signs of a blocked network', points: sec('network', 'Signs and habits').points.filter(not('At onsite events')) },
+    take('network', 'On the attendee\'s computer'),
+  ];
+  pf.objectives.push(M.foundations.objectives[0], M.foundations.objectives[3], ...M.network.objectives);
+  pf.escalate.push(...M.network.escalate);
+  pf.minutes += 60;
+  pf.summary = 'How KUDO delivers languages, then the platform itself: creating and running a meeting, the habits of every event and what the client\'s IT must allow.';
+  addLinks('platform', 'foundations'); addLinks('platform', 'network');
+
+  // AI Translation: the two AI types, then AI in depth, then the Glossary that briefs the AI.
+  const ai = M.ai;
+  ai.sections = [
+    take('foundations', 'The two AI types'),
+    ...ai.sections,
+    take('glossary', 'Five actions', 'Glossary: the five actions'),
+    take('glossary', 'Limits', 'Glossary: the limits'),
+    take('glossary', 'Using it', 'Glossary: using it in a meeting'),
+  ];
+  ai.objectives.push(M.foundations.objectives[1], ...M.glossary.objectives);
+  ai.escalate.push(...M.glossary.escalate);
+  ai.minutes += 50;
+  ai.title = 'AI Translation and the Glossary';
+  ai.summary = 'The two AI types, what drives AI quality, language detection and live changes, and the Glossary that briefs the AI on the client\'s terms.';
+  addLinks('ai', 'glossary');
+
+  // Human Interpretation: booking goes through Marketplace. Venue audio belongs to the Hybrid module, which covers it.
+  const hi = M.hi;
+  hi.sections = hi.sections.filter((x) => x.title !== 'Venue audio (hybrid)');
+  const booking = hi.sections.findIndex((x) => x.title === 'Booking and preparation');
+  hi.sections.splice(booking, 0, { title: 'KUDO Marketplace', points: [...sec('marketplace', 'What it is').points, ...sec('marketplace', 'How clients reach it').points.filter((pt) => pt.startsWith('Cancellation'))] });
+  sec('hi', 'Booking and preparation').points = sec('hi', 'Booking and preparation').points.filter(not('Tell the KUDO Project Manager'));
+  hi.objectives.push(...M.marketplace.objectives.slice(0, 1));
+  hi.escalate.push(...M.marketplace.escalate);
+  hi.minutes += 15;
+  hi.title = 'Human Interpretation and Marketplace';
+  hi.summary = 'Running meetings with professional interpreters: Marketplace, booking, preparation materials, channels and timing.';
+  addLinks('hi', 'marketplace');
+
+  // The Widget: the KUDO tab in RingCentral events uses the same Widget ID, so RingCentral sits here.
+  const wd = M.widget;
+  wd.sections.push(take('ringcentral', 'How it works', 'RingCentral events: the KUDO tab'), take('ringcentral', 'Setup and checks', 'RingCentral events: setup and checks'));
+  wd.objectives.push(...M.ringcentral.objectives.slice(1));
+  wd.escalate.push(...M.ringcentral.escalate);
+  wd.minutes += 30;
+  wd.title = 'Event platforms: the KUDO Widget and RingCentral';
+  wd.summary = 'The Mobile Link embedded in the client\'s website or event platform, fed by a manual AV ingest, and the KUDO tab in RingCentral events.';
+  addLinks('widget', 'ringcentral');
+
+  // Onsite: the venue network line from the old IT topic.
+  sec('onsite', 'Venue network').points.push(...sec('network', 'Signs and habits').points.filter((pt) => pt.startsWith('At onsite events')));
+
+  for (const [k, into] of Object.entries(MERGED_INTO)) M[k].merged = into;
+}());
+export const TRAINEE_MODULES = MODULES.filter((m) => !m.merged);
+
 export const MODULE_BY_KEY = Object.fromEntries(MODULES.map((m) => [m.key, m]));
 export const MODULE_FOR_SCENARIO = Object.fromEntries(MODULES.filter((m) => m.scenario).map((m) => [m.scenario, m.key]));
 

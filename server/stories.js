@@ -695,3 +695,24 @@ export const STORIES = {
     ],
   },
 };
+
+// The five topics live inside their modules (curriculum.js, MERGED_INTO): their story follows on in the module's
+// slides, as a second chapter. Foundations opens the Platform story, since it comes first in that lesson. Marketplace
+// adds its two new slides to the Human Interpretation story, which already tells the booking. Venue audio is told in
+// the Hybrid module. Steps are numbered again across the whole story.
+import { MERGED_INTO } from './curriculum.js';
+const titled = (sl, t) => sl.findIndex((x) => x.title === t);
+for (const [topic, into] of Object.entries(MERGED_INTO)) {
+  const t = STORIES[topic], m = STORIES[into]; if (!t || !m) continue;
+  let slides;
+  if (topic === 'foundations') slides = [...t.slides, ...m.slides];
+  else if (topic === 'marketplace') {
+    slides = [...m.slides];
+    slides.splice(titled(slides, 'Book Interpreters'), 0, t.slides[titled(t.slides, 'What Marketplace is')]);
+    slides.splice(titled(slides, 'Lead time and changes') + 1, 0, t.slides[titled(t.slides, 'Cancellation terms')]);
+    const d = titled(slides, 'Two details clients ask about');
+    if (d >= 0) slides[d] = { ...slides[d], title: 'A detail clients ask about', mock: { ...slides[d].mock, items: slides[d].mock.items.filter((x) => !/^Venue Audio/.test(x.label)) }, say: 'On the Mobile Link, captions only appear on Human Interpretation meetings when AI Assist & Transcripts is enabled.' };
+  } else slides = [...m.slides, ...t.slides];
+  let n = 0;
+  STORIES[into] = { ...m, slides: slides.map((x) => (x.step != null ? { ...x, step: ++n } : x)) };
+}

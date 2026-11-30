@@ -191,17 +191,20 @@ const nameFor = (it, levels, modules) => (SHORT_MOD[it.module] || levels.find((l
 const joinAnd = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 
 /** In a few words, what a month teaches: its courses (full ones first), then the sessions with the KUDO Trainer. */
+// What each module teaches, as a short action, for the month cards (the five topics now sit inside these modules).
+const MOD_ABOUT = {
+  platform: 'run a meeting on the KUDO platform', ai: 'get the best from AI Translation', hi: 'book interpreters through Marketplace',
+  teams: 'add KUDO to Microsoft Teams', zoom: 'bring the KUDO bot into Zoom', external: 'take the KUDO bot to other meeting platforms',
+  onsite: 'serve a room through the Mobile Link', meetnow: 'translate on the go with Meet Now', widget: 'embed the Widget on event platforms',
+  hybrid: 'connect a venue\'s sound system', rtmp: 'stream each language live', hls: 'broadcast to a client\'s web page',
+};
+/** A month in one short sentence: what its modules teach, in the order of its weeks. */
 export function monthRecap(its, { levels = [], modules = [] } = {}) {
-  const mineIts = its.filter(mine);
-  const full = [...new Set(mineIts.filter((i) => i.kind === 'lesson').map((i) => nameFor(i, levels, modules)).filter(Boolean))];
-  const parts = [];
-  if (mineIts.some((i) => i.kind === 'baseline')) parts.push('A short baseline check to start.');
-  if (full.length) parts.push(`You learn ${joinAnd(full.length > 3 ? [...full.slice(0, 3), `${full.length - 3} more`] : full)}.`);
-  const extra = [mineIts.some((i) => i.kind === 'review') && 'spaced reviews', mineIts.some((i) => /^Quick check/.test(i.title)) && 'quick checks'].filter(Boolean);
-  if (extra.length) parts.push(`${full.length ? 'Plus' : 'Mostly'} ${joinAnd(extra)}.`);
-  const tr = [...new Set(its.filter((i) => i.owner === 'jack').map((i) => (i.key === 'kickoff' ? 'your kick-off' : i.key === 'midpoint' ? 'a mid-point check-in' : i.key === 'mock' ? 'a mock client call' : i.kind === 'milestone' ? 'the retest' : 'coaching')))];
-  if (tr.length) parts.push(`With your KUDO Trainer: ${joinAnd(tr)}.`);
-  return parts.join(' ') || 'A lighter month: catch up or get ahead.';
+  const lessons = its.filter((i) => mine(i) && i.kind === 'lesson').sort((a, b) => a.week - b.week);
+  const about = [...new Set(lessons.map((i) => MOD_ABOUT[i.module] || nameFor(i, levels, modules)).filter(Boolean))];
+  if (!about.length) return its.some((i) => i.kind === 'milestone') ? 'Final reviews and the retest.' : 'A lighter month: catch up or get ahead.';
+  const txt = joinAnd(about);
+  return `${txt[0].toUpperCase()}${txt.slice(1)}.`;
 }
 
 /** Home: three month cards. Each opens My courses on that month. */
@@ -226,11 +229,12 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
       const status = state === 'now' ? `You are here: week ${week}` : state === 'past' ? (d === mi.length ? 'Done' : `${mi.length - d} step${mi.length - d > 1 ? 's' : ''} to catch up`) : `Starts week ${p.weeks[0]}`;
       const open = () => { try { sessionStorage.setItem('academy.month', String(p.n)); } catch { /* storage off */ } if (onOpen) onOpen(p.n); else location.hash = '#training'; };
       return h('button', { type: 'button', class: `mo-card m${p.n} is-${state}`, on: { click: open }, 'aria-label': `${p.name}, weeks ${p.weeks[0]} to ${p.weeks[1]}. ${status}. Open in My Courses` },
-        h('div', { class: 'mo-top' }, h('span', { class: 'mo-name' }, p.name), h('span', { class: 'mo-weeks' }, `Weeks ${p.weeks[0]} to ${p.weeks[1]}`)),
+        // Like the status bar above: a small label, then the figure in bold.
+        h('div', { class: 'mo-top' }, h('span', { class: 'mo-name' }, p.name), h('b', { class: 'mo-weeks' }, `Weeks ${p.weeks[0]} to ${p.weeks[1]}`)),
         h('p', { class: 'mo-recap' }, monthRecap(its, { levels, modules })),
         h('div', { class: 'mo-foot' },
           h('div', { class: 'mo-bar', role: 'img', 'aria-label': `${d} of ${mi.length} steps done` }, h('i', { style: `--w:${pct}%` })),
-          h('div', { class: 'mo-meta' }, h('span', { class: `mo-status ${state}` }, status), h('span', null, `${d} of ${mi.length}`)),
+          h('div', { class: 'mo-meta' }, h('span', { class: `mo-status ${state}` }, status), h('span', null, `${d} of ${mi.length} steps`)),
           h('span', { class: 'mo-open' }, 'Open the month')));
     }))));
 }

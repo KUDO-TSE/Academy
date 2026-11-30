@@ -414,6 +414,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
 export async function moduleRoute(key, { planItems = [], rerender }) {
   const [mk, reviewKey] = key.split('~');
   const m = await api('GET', `/api/me/modules/${mk}`);
+  // A topic now taught inside another module opens that module, unless an older plan still has it as its own course.
+  if (m.merged && !planItems.some((i) => i.module === mk)) { location.replace(location.hash.replace(`module-${mk}`, `module-${m.merged}`)); return document.createElement('div'); }
   if (reviewKey) m.reviewKey = reviewKey;
   return moduleView(m, { planItems, onDone: (o) => { if (!o?.silent) rerender(); } });
 }
