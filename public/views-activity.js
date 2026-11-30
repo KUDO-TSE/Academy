@@ -76,9 +76,9 @@ const dayName = (d) => {
 function weekRow(weeks) {
   const ws = weeks.slice(weeks.findIndex((w) => w.minutes > 0) >= 0 ? weeks.findIndex((w) => w.minutes > 0) : 0);
   const max = Math.max(30, ...ws.map((w) => w.minutes));
-  return h('div', { class: 'acw', role: 'img', 'aria-label': `Time in the Academy, week by week: ${ws.map((w) => dur(w.minutes)).join(', ')}` },
+  return h('div', { class: 'acw', role: 'group', 'aria-label': 'Time in the Academy, week by week' },
     ws.map((w, i) => { const lab = new Date(w.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), now = i === ws.length - 1;
-      return h('div', { class: `acw-w ${now ? 'now' : ''}`, 'data-tip': `${now ? 'This week' : `Week of ${lab}`}: ${dur(w.minutes)}` },
+      return h('div', { class: `acw-w ${now ? 'now' : ''}`, tabindex: '0', 'aria-label': `${now ? 'This week' : `Week of ${lab}`}: ${dur(w.minutes)}`, 'data-tip': `${now ? 'This week' : `Week of ${lab}`}: ${dur(w.minutes)}` },
         h('i', { style: `height:${Math.max(4, Math.round((w.minutes / max) * 100))}%` }), h('span', null, now ? 'Now' : i === 0 || i % 2 === 0 ? lab : '')); }));
 }
 function activityTrainee(d) {

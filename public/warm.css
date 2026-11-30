@@ -1579,7 +1579,7 @@ body.warm .ps-gain .bg-up{font-family:var(--hand);font-size:28px;font-weight:600
 body.warm .ps-gain .bg-track{display:block;width:100%;max-width:230px;height:auto;margin:8px 0 0}
 body.warm .ps-gain .bg-from{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 body.warm .ps-gain .bg-none{font-family:var(--hand);font-size:19px;color:var(--coat-ink)}
-body.warm .ps-card.with-figs{grid-template-columns:minmax(0,1fr) 270px}
+@media (min-width:901px){body.warm .ps-card.with-figs{grid-template-columns:minmax(0,1fr) 270px}}
 @media (max-width:900px){body.warm .ps-card .ps-figs2{grid-template-columns:1fr 1fr;border-left:0;border-top:2px dotted #EADCCB;padding:18px 0 0}}
 
 /* KUDOG breathes all the time, whatever clip is playing: a slow rise of the chest from his paws, so he never looks
@@ -1825,3 +1825,31 @@ body.warm .act-day .act-visits{margin:6px 0 0 4px!important;font-size:12.5px!imp
 body.warm .act-more{margin:8px 0 0 34px}
 body.warm .ac-pills button{font-size:13px}
 @media (max-width:760px){body.warm .acs{grid-template-columns:1fr}body.warm .act{grid-template-columns:32px minmax(0,1fr) auto}body.warm .act time{display:none}}
+
+/* ---- Audit round 1: fixes ---- */
+/* My Progress summary: the figures stack under the text on phones, one per row on small ones. */
+@media (max-width:560px){body.warm .ps-card .ps-figs2{grid-template-columns:1fr}}
+/* This week's standing on phones: room above the stands for the player cards, and the list keeps the names whole. */
+@media (max-width:520px){
+  body.warm .wc-standing .pz.pz-stage{margin-top:44px}
+  body.warm .pz-stage .pz-who{min-width:0;max-width:33%;padding:0 8px 7px}
+  body.warm .pz-stage .pz-f{padding:1px 5px;font-size:10.5px}
+  body.warm .wc-table li{grid-template-columns:34px minmax(0,1fr) 40px 42px;gap:8px;padding:9px 8px}
+  body.warm .wc-table li .wc-bar{display:none}
+  body.warm .wc-table .wc-name{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+}
+/* Phones: the page ends above the Ask KUDOG button. */
+@media (max-width:760px){body.warm .page{padding-bottom:96px}}
+/* Course steps: an optional step says so in its pill. */
+body.warm .mtrack-opt{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--ink-3);line-height:1.1}
+/* Explainer video: a poster when the link can't play in the page, and a way out under the player. */
+body.warm .vid-wrap .video{margin-bottom:6px;background:#2B1A0E}
+body.warm .vid-out{display:inline-block;font-size:13px;font-weight:700;color:var(--coat-ink);margin-bottom:12px}
+body.warm .vid-poster{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-bottom:12px;border-radius:16px;background:var(--coat-tint);color:#2B1A0E;text-decoration:none;transition:transform var(--hv-dur) var(--hv-ease),box-shadow var(--hv-dur) var(--hv-ease)}
+body.warm .vid-poster:is(:hover,:focus-visible){transform:translateY(-2px);box-shadow:var(--hv-shadow)}
+body.warm .vid-poster .vid-play{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--coat);color:#fff}
+body.warm .vid-poster b{display:block;font-size:16px;font-weight:900}
+body.warm .vid-poster small{display:block;color:var(--ink-3);font-size:13px;font-weight:700}
+@media (prefers-reduced-motion:reduce){body.warm .vid-poster:is(:hover,:focus-visible){transform:none}}
+/* Week bars on My Activities take keyboard focus for their tip. */
+body.warm .acw-w:focus-visible{outline:2px solid var(--coat);outline-offset:2px;border-radius:6px}

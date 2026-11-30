@@ -60,7 +60,9 @@ export async function programmeFor(userId, { useDraft = false } = {}) {
   if (!draft && !approved) { await refreshPlan(userId, ctx); ({ draft, approved } = await plansOf(userId)); }
   const row = useDraft ? (draft || approved) : approved;
   const shared = (ctx.inputs.get(userId) || []).filter((i) => i.shared_summary).map((i) => ({ title: i.title, on: i.happened_on, text: i.shared_summary })).reverse();
-  const base = { user: { name: u.name, team: u.team, region: u.region }, settings: ctx.settings, phases: PHASES, modules: moduleMeta(), depth: DEPTH, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
+  // First visit: one visit (the current one) or none yet, so Home says "Welcome" instead of "Welcome back".
+  const visits = Number((await q('SELECT count(*)::int AS n FROM user_visits WHERE user_id=$1', [userId]).catch(() => ({ rows: [{ n: 2 }] }))).rows[0]?.n ?? 2);
+  const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: ctx.settings, phases: PHASES, modules: moduleMeta(), depth: DEPTH, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
   if (!row) return { ...base, status: 'pending' };
   return { ...base, status: row.status, version: row.version, ...reword({ plan: row.data, state: liveState(u, row, ctx) }) };
 }

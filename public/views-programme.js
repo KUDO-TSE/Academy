@@ -32,8 +32,14 @@ export const focusStep = (kind) => { try { if (['lesson', 'practice', 'scenario'
 function videoBlock(m, admin) {
   const url = m.video;
   const embeddable = (u) => { try { const x = new URL(u); return (/\.sharepoint\.com$/.test(x.hostname) && /\/_layouts\/15\/embed\.aspx/i.test(x.pathname)) || (x.hostname === 'www.youtube-nocookie.com' && x.pathname.startsWith('/embed/')) || (x.hostname === 'player.vimeo.com' && x.pathname.startsWith('/video/')); } catch { return false; } };
-  const view = url ? (embeddable(url) ? h('div', { class: 'video' }, h('iframe', { src: url, title: `Explainer video: ${m.title}`, allow: 'fullscreen; picture-in-picture', loading: 'lazy' }))
-    : h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, '▶ Watch the explainer video')) : null;
+  // A poster that always works: shown when the link can't play in the page, and kept under the player as a way
+  // out when the embedded file doesn't load (no access to the file, blocked by the browser).
+  const poster = (lead) => h('a', { class: 'vid-poster', href: url, target: '_blank', rel: 'noopener' },
+    h('span', { class: 'vid-play', 'aria-hidden': 'true' }, svg('<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>')),
+    h('span', null, h('b', null, lead), h('small', null, `${m.title}: opens in a new tab`)));
+  const view = url ? (embeddable(url) ? h('div', { class: 'vid-wrap' }, h('div', { class: 'video' }, h('iframe', { src: url, title: `Explainer video: ${m.title}`, allow: 'fullscreen; picture-in-picture', loading: 'lazy' })),
+    h('a', { class: 'vid-out', href: url, target: '_blank', rel: 'noopener' }, 'Video not showing? Open it in a new tab'))
+    : poster('Watch the explainer video')) : null;
   if (!admin) return view;
   const input = h('input', { type: 'url', value: url || '', placeholder: 'Paste the video link (Vimeo, or a SharePoint embed link, plays in the page)', style: 'flex:1;min-width:240px' });
   return h('div', { class: 'stack', style: 'margin-bottom:10px' }, view, h('div', { class: 'row', style: 'gap:6px' }, input,
@@ -149,7 +155,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
   // ---- Home: the page header, the status bar (where you are, what is done, what is next), then the program and levels.
   const home = [
     // Home uses the same page header as every page; the status bar under it (added by the router) carries the next step.
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome back, ${first(data.user?.name) || 'there'}`), h('p', null, settings.goal || 'Your custom program to become a KUDO Champion.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, `${data.user?.firstVisit ? 'Welcome' : 'Welcome back'}, ${first(data.user?.name) || 'there'}`), h('p', null, settings.goal || 'Your custom program to become a KUDO Champion.'))),
     data.message ? h('div', { class: 'hero-msg card' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
     monthsCard({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, pace: paceChip, onOpen: readOnly ? () => {} : null, completion: true, ring: false }),
     readinessLevelsCard({ progression: st.progression || [], start: st.readiness.start, now: st.readiness.now, levels: st.levels, startedOn: st.started_on, weeks: st.weeks }),
@@ -269,7 +275,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       h('ol', { class: 'mtrack-steps' }, kinds.map((k) => { const st = stateOf(k);
         return h('li', null, h('button', { type: 'button', class: `mtrack-step ${st}`, 'aria-current': st === 'next' ? 'step' : null, on: { click: () => goTo(k) } },
           h('span', { class: 'mtrack-dot', 'aria-hidden': 'true' }, st === 'done' || st === 'extra' ? check() : String(num(k))),
-          h('span', { class: 'mtrack-l' }, STEP_NAME[k], h('span', { class: 'sr' }, `, ${STATE_CHIP[st][1]}`)))); })));
+          h('span', { class: 'mtrack-l' }, STEP_NAME[k], st === 'optional' || st === 'extra' ? h('em', { class: 'mtrack-opt' }, 'optional') : null, h('span', { class: 'sr' }, `, ${STATE_CHIP[st][1]}`)))); })));
     for (const k of kinds) {
       const st = stateOf(k), s2 = steps[k]; if (!s2) continue;
       s2.chip.className = `chip ${STATE_CHIP[st][0]}`; s2.chip.textContent = STATE_CHIP[st][1];

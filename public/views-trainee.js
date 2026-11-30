@@ -280,7 +280,7 @@ function mtrack(from, to, { target = null, fromLabel = null, toLabel = null, ton
     <line x1="10" y1="10" x2="290" y2="10" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/>${seg}${flag}
     ${from != null ? `<g class="mt-pt"${tip(tips.from)}><circle cx="${X(from)}" cy="10" r="11" fill="transparent"/><circle cx="${X(from)}" cy="10" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/></g>` : ''}
     ${to != null ? `<g class="mt-pt"${tip(tips.to)}><circle cx="${X(to)}" cy="10" r="11" fill="transparent"/><circle cx="${X(to)}" cy="10" r="6.5" fill="${col}"/></g>` : ''}
-    ${lab(from, fromLabel, '#8A7A6C', 700, fs)}${lab(to, toLabel, col, 900, ts)}</svg>`);
+    ${lab(from, fromLabel, '#6E655D', 700, fs)}${lab(to, toLabel, col, 900, ts)}</svg>`);
 }
 
 /** Executive summary: the trainee's progress in plain English, written from their own figures. */
@@ -385,5 +385,8 @@ const hideTip = () => { if (tipEl) tipEl.hidden = true; };
 if (typeof document !== 'undefined') {
   document.addEventListener('pointerover', (e) => { const g = e.target.closest?.('.mtk [data-tip], .acw [data-tip]'); if (!g) return; const r = g.getBoundingClientRect(); showTip(g.dataset.tip, r.left + r.width / 2, r.top); });
   document.addEventListener('pointerout', (e) => { if (e.target.closest?.('.mtk [data-tip], .acw [data-tip]')) hideTip(); });
+  // Keyboard: a focused point (or week bar) shows its tip too.
+  document.addEventListener('focusin', (e) => { const g = e.target.closest?.('[data-tip]'); if (!g || !g.closest('.mtk, .acw')) return; const r = g.getBoundingClientRect(); showTip(g.dataset.tip, r.left + r.width / 2, r.top); });
+  document.addEventListener('focusout', hideTip);
   addEventListener('scroll', hideTip, { passive: true, capture: true });
 }
