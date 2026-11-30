@@ -269,6 +269,41 @@ function missedCount(data) {
 
 /** Hall of Fame: KUDOG's kennel. Every weekly champion gets a gold bone medal hung on its front, newest first; a
  *  blank bone waits for this week's name, and KUDOG peeks out of the door. */
+// KUDOG's kennel, drawn in SVG: a shingled gable roof with fascia boards and a ridge cap, a hanging wooden sign, and
+// (in warm.css) a planked wall with corner posts, an arched door with trim, a plinth, a bowl and a ground shadow.
+function kennelRoof() {
+  const W = 440, H = 132, top = 8, eave = 112, ox = 2; // ridge at (W/2, top); eaves at x = ox and W - ox
+  const yAt = (x) => top + (eave - top) * Math.abs(x - W / 2) / (W / 2 - ox);
+  let shingles = '';
+  for (let row = 0, y = top + 14; y < eave + 4; row++, y += 13) {
+    const off = row % 2 ? 11 : 0;
+    for (let x = -22 + off; x < W + 22; x += 22) {
+      const shade = ['#B4472A', '#A8402A', '#BD5030', '#9F3B24'][(row * 7 + Math.round(x / 22) * 3) % 4];
+      shingles += `<path d="M${x} ${y - 13}h22v9a11 6 0 0 1-22 0z" fill="${shade}"/><path d="M${x + 1} ${y - 4}a10 5.5 0 0 0 20 0" fill="none" stroke="#7E2E1B" stroke-opacity=".55" stroke-width="1.2"/>`;
+    }
+  }
+  return `<svg class="kn-roofsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs><clipPath id="kn-clip"><path d="M${W / 2} ${top}L${W - ox} ${eave}L${ox} ${eave}z"/></clipPath>
+      <linearGradient id="kn-fas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C08A"/><stop offset="1" stop-color="#C89660"/></linearGradient>
+      <linearGradient id="kn-sign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A2E"/><stop offset="1" stop-color="#6B4220"/></linearGradient></defs>
+    <path d="M${W / 2} ${top}L${W - ox} ${eave}L${ox} ${eave}z" fill="#8E3620"/>
+    <g clip-path="url(#kn-clip)">${shingles}</g>
+    <path d="M${ox - 2} ${eave + 1}L${W / 2} ${top - 3}L${W - ox + 2} ${eave + 1}" fill="none" stroke="url(#kn-fas)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M${ox - 2} ${eave + 1}L${W / 2} ${top - 3}L${W - ox + 2} ${eave + 1}" fill="none" stroke="#7A4E24" stroke-opacity=".5" stroke-width="1.2" transform="translate(0 4.5)"/>
+    <rect x="${W / 2 - 7}" y="${top - 8}" width="14" height="12" rx="3" fill="#C89660"/>
+    <rect x="${ox - 6}" y="${eave - 2}" width="${W - 2 * ox + 12}" height="12" rx="3" fill="#5C3416"/>
+    <g transform="translate(${W / 2} ${yAt(W / 2) + 54})">
+      <path d="M-46 -14L-20 -38M46 -14L20 -38" stroke="#4A2A10" stroke-width="2"/><circle cx="0" cy="-40" r="3.2" fill="#3A220E"/>
+      <path d="M-20 -38H20" stroke="#4A2A10" stroke-width="0"/>
+      <rect x="-70" y="-16" width="140" height="34" rx="5" fill="url(#kn-sign)" stroke="#4A2A10" stroke-width="1.5"/>
+      <path d="M-64 -5h128M-64 6h128" stroke="#5A3517" stroke-opacity=".45" stroke-width="1"/>
+      <circle cx="-61" cy="1" r="2.2" fill="#C9A56A"/><circle cx="61" cy="1" r="2.2" fill="#C9A56A"/>
+      <text x="0" y="8" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="600" fill="#FFE6B8">Champions</text>
+    </g>
+  </svg>`;
+}
+const BOWL = '<svg class="kn-bowl" viewBox="0 0 60 30" aria-hidden="true"><ellipse cx="30" cy="27" rx="26" ry="3" fill="rgba(0,0,0,.18)"/><path d="M6 10h48l-5 15a3 3 0 0 1-3 2H14a3 3 0 0 1-3-2z" fill="#3D6FA8"/><path d="M6 10h48" stroke="#5B8BC4" stroke-width="4" stroke-linecap="round"/><path d="M15 18h30" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/><text x="30" y="21.5" text-anchor="middle" font-family="Nunito, sans-serif" font-size="7" font-weight="900" fill="#FFFFFF" fill-opacity=".9">KUDOG</text></svg>';
+
 function hallCard(hall = [], st = {}) {
   const winners = hall.map((w) => ({ week: w.week, ...(w.podium.find((r) => r.rank === 1) || {}) })).filter((w) => w.name);
   const nextWeek = st.final ? st.nextOpensAt : st.closesAt;
@@ -282,10 +317,11 @@ function hallCard(hall = [], st = {}) {
     h('h2', null, 'Hall of Fame'),
     h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal on KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
     h('div', { class: 'kennel' },
-      h('div', { class: 'kn-roof', 'aria-hidden': 'true' }, h('span', null, 'Champions')),
+      svg(kennelRoof()),
       h('div', { class: 'kn-wall' },
         h('ol', { class: 'hof-bones', 'aria-label': 'Weekly champions, newest first' }, blank, ...winners.map(bone)),
-        h('div', { class: 'kn-door', 'aria-hidden': 'true' }, h('img', { src: '/kudog-face.webp', alt: '' })))));
+        h('div', { class: 'kn-front', 'aria-hidden': 'true' }, h('div', { class: 'kn-door' }, h('span', { class: 'kn-dark' }, h('img', { src: '/kudog-face.webp', alt: '' }))), svg(BOWL))),
+      h('div', { class: 'kn-base', 'aria-hidden': 'true' })));
 }
 
 /** The weekly challenge page: this week's run (Quick Learns, start, timed questions, result), the live standing and

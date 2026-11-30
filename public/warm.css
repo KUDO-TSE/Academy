@@ -1364,3 +1364,33 @@ body.warm .kn-door img{width:62px;height:62px;object-fit:cover;object-position:5
 /* the old plaque styles are no longer used */
 body.warm .hof-board{display:none}
 @media (min-width:1001px){body.warm .wc-hall .kennel{flex:1 1 0}}
+
+/* ---------- KUDOG's kennel, drawn properly ---------- */
+body.warm .kennel{position:relative;margin-top:10px;padding:0 6px}
+body.warm .kn-roof{display:none}
+body.warm .kn-roofsvg{display:block;width:calc(100% + 12px);height:auto;margin:0 -6px -14px;position:relative;z-index:2;filter:drop-shadow(0 6px 5px rgba(60,25,5,.28))}
+/* Planked wall: vertical boards with seams, soft grain and a few knots; corner posts; light from the top left. */
+body.warm .kn-wall{position:relative;z-index:1;border-radius:0;padding:26px 22px 0;
+  background:
+    radial-gradient(ellipse 7px 4px at 18% 62%,rgba(90,50,20,.45),transparent 70%),
+    radial-gradient(ellipse 6px 3px at 71% 28%,rgba(90,50,20,.4),transparent 70%),
+    radial-gradient(ellipse 5px 3px at 44% 84%,rgba(90,50,20,.35),transparent 70%),
+    linear-gradient(90deg,rgba(0,0,0,.18),transparent 12%,transparent 88%,rgba(0,0,0,.22)),
+    linear-gradient(180deg,rgba(0,0,0,.22),transparent 18%,transparent 80%,rgba(0,0,0,.12)),
+    repeating-linear-gradient(90deg,transparent 0 37px,rgba(70,38,14,.55) 37px 39px,rgba(255,226,180,.18) 39px 40px),
+    repeating-linear-gradient(87deg,rgba(255,235,200,.05) 0 3px,transparent 3px 9px,rgba(80,45,15,.06) 9px 11px,transparent 11px 17px),
+    linear-gradient(180deg,#C98A4B,#B5763A 60%,#A86B33);
+  box-shadow:inset 9px 0 0 #8E5A2B,inset -9px 0 0 #7E4E24,inset 11px 0 0 rgba(255,220,170,.25)}
+body.warm .hof-bones{padding:0 4px 10px}
+/* The front: an arched door with a trim, KUDOG looking out, his bowl beside it. */
+body.warm .kn-front{position:relative;display:flex;justify-content:center;align-items:flex-end;margin-top:8px;height:96px}
+body.warm .kn-door{position:relative;width:112px;height:92px;border-radius:56px 56px 0 0;padding:7px 7px 0;background:linear-gradient(180deg,#E3B77E,#C3925A);box-shadow:0 -1px 0 rgba(255,240,210,.6) inset,0 3px 6px rgba(50,20,5,.3)}
+body.warm .kn-dark{display:grid;place-items:end center;width:100%;height:100%;border-radius:49px 49px 0 0;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,#3B2412,#1E1108 70%);box-shadow:inset 0 10px 14px rgba(0,0,0,.55)}
+body.warm .kn-dark img{width:70px;height:70px;object-fit:cover;object-position:50% 25%;border-radius:50% 50% 0 0;margin-bottom:-6px;filter:brightness(.95)}
+body.warm .kn-bowl{position:absolute;bottom:2px;right:14%;width:58px;height:29px}
+/* Plinth and ground shadow */
+body.warm .kn-base{position:relative;height:14px;margin:0 -2px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#6A4120,#4E2F15);box-shadow:0 10px 14px -6px rgba(60,30,10,.45)}
+body.warm .kn-base::after{content:"";position:absolute;left:6%;right:6%;bottom:-14px;height:12px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(70,40,15,.28),transparent 70%)}
+body.warm .hof-bones{min-height:160px}
+@media (min-width:1001px){body.warm .wc-col>.wc-hall{min-height:610px}}
+body.warm .hof-bones{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px 12px}body.warm .hof-in{padding:0 26px}
