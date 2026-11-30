@@ -1069,3 +1069,32 @@ body.warm .fc-plan .fc-list li{padding:7px 12px}
 body.warm .fc-plan details{margin-top:8px !important}
 body.warm .training-top>.challenge{align-self:stretch}
 @media (max-width:640px){body.warm .fc-plan .fc-t span{white-space:normal}}
+
+/* KUDOG's handwritten note inside a card: his face, then his line. */
+body.warm .kd-note{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-family:var(--hand);font-size:21px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
+body.warm .kd-note img{flex:0 0 34px;width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:var(--coat-tint)}
+/* Your three focus areas, compact: one line per area under KUDOG's note. */
+body.warm .fc-plan{padding-bottom:18px}
+body.warm .fc-plan .fc-list{margin:10px 0 0;gap:0}
+body.warm .fc-plan .fc-list li{grid-template-columns:22px auto 1fr auto;background:none;border-radius:0;padding:7px 0;gap:10px;border-top:1px solid #F1E9DF}
+body.warm .fc-plan .fc-list li:first-child{border-top:0}
+body.warm .fc-plan .fc-n{width:22px;height:22px;font-size:12px}
+body.warm .fc-plan .fc-t{display:contents}
+body.warm .fc-plan .fc-t b{font-size:14.5px}
+body.warm .fc-plan .fc-t span{font-size:13px}
+body.warm .fc-plan .fc-wk{font-size:12.5px;padding:3px 10px}
+body.warm .fc-plan details{margin-top:6px !important;font-size:13px}
+/* Weekly challenge: the figure like the status bar, and the coat button. */
+body.warm .training-top .challenge{background:#fff;display:flex;flex-direction:column}
+body.warm .challenge .wc-row{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:16px}
+body.warm .challenge .wc-fig{display:grid;gap:2px}
+body.warm .challenge .wc-fig span{font-size:13.5px;font-weight:700;color:var(--coat-ink)}
+body.warm .challenge .wc-fig b{font-size:24px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.1}
+body.warm .ch-page .kd-note{margin:6px 0 14px}
+@media (max-width:640px){body.warm .fc-plan .fc-list li{grid-template-columns:22px 1fr auto}body.warm .fc-plan .fc-t{display:grid}}
+body.warm .card .kd-note,body.warm .card p.kd-note{font-family:var(--hand);font-size:21px;line-height:1.15;color:var(--coat-ink);font-weight:600}
+body.warm .challenge .wc-row{flex-wrap:nowrap;align-items:center}
+body.warm .challenge .wc-row .btn{white-space:nowrap;padding:0 18px;min-height:44px;font-size:15px}
+@media (max-width:1100px){body.warm .challenge .wc-row{flex-wrap:wrap}}
+body.warm .training-top .challenge{gap:0}
+body.warm .challenge .wc-fig span{white-space:nowrap}

@@ -4,7 +4,7 @@ import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
 import { recapBanner, revealRecap } from './recap.js';
-import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, challengeCard } from './assess-ui.js';
+import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, challengeCard, kudogNote } from './assess-ui.js';
 import { cheer } from './kudog.js';
 
 
@@ -163,7 +163,8 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
         // Your three focus areas: what they are and why, and where they sit in the program. No scores here: the
         // results live on Home and My Progress; this page is about the program.
         h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'Your three focus areas'),
-          h('p', { class: 'sub' }, plan.focusPinned ? 'Chosen with your KUDO Trainer. They come first in your program, with extra practice, an explain-it recording and spaced reviews.' : 'Picked from your initial assessment, your clients and your team\'s priorities. They come first in your program, with extra practice, an explain-it recording and spaced reviews.'),
+          h('p', { class: 'sub' }, plan.focusPinned ? 'Chosen with your KUDO Trainer.' : 'Picked from your initial assessment, your clients and your team\'s priorities.', ' They come first in your program, with extra practice, an explain-it recording and spaced reviews.'),
+          kudogNote(plan.focusPinned ? 'Your KUDO Trainer and I picked these. They come first, with extra practice:' : 'I picked these for you. They come first, with extra practice:'),
           plan.focus.length ? h('ol', { class: 'fc-list' }, plan.focus.map((s2, k) => {
             const l = st.levels.find((x) => x.scenario === s2) || { short: s2 };
             const mod = st.items.find((i) => i.scenario === s2 && COURSE_KINDS.has(i.kind) && i.week);

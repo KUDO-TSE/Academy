@@ -205,17 +205,25 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
 
 
 // ------------------------------------------------------------------ weekly challenge (My courses)
+/** A line from KUDOG, in his handwriting, with his face. */
+export function kudogNote(text) {
+  return h('p', { class: 'kd-note' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, text));
+}
 export function challengeCard() {
   const box = h('div', { class: 'card challenge' }, h('div', { class: 'muted' }, 'Loading…'));
   (async () => {
     const c = await api('GET', '/api/me/challenge');
-    const head = h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'Weekly challenge'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'Four mixed questions from what you have studied, two minutes a week.')),
-      h('div', { class: 'streak', title: 'Weeks with a challenge done. It never resets: a busy week costs nothing.' }, h('b', null, c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : c.weeksActive), h('span', null, c.weeksSoFar ? 'weeks active so far' : (c.weeksActive === 1 ? 'week active' : 'weeks active'))));
-    if (c.doneThisWeek) { box.replaceChildren(head, h('div', { class: 'ok', style: 'margin-top:10px' }, 'Done for this week. A new one opens on Monday.'), h('div', { class: 'ch-body' }, h('a', { class: 'btn', href: `#${document.body.dataset.me === '1' ? 'me-' : ''}challenge` }, 'Questions to review'))); return; }
-    const facts = h('div', { class: 'ch-facts' }, h('span', { class: 'chip grey' }, '4 questions'), h('span', { class: 'chip grey' }, '2 minutes'), h('span', { class: 'chip grey' }, 'Never changes your score'));
-    // The challenge opens on its own page, with the questions to review under it.
-    const body = h('div', { class: 'ch-body' }, h('a', { class: 'btn primary', href: `#${document.body.dataset.me === '1' ? 'me-' : ''}challenge` }, 'Take this week\'s challenge'));
-    box.replaceChildren(head, facts, body);
+    // Like the other cards: the title (details behind the "?"), KUDOG's handwritten note, then the figure and the button.
+    const me = document.body.dataset.me === '1' ? 'me-' : '';
+    const head = [h('h2', null, 'Weekly challenge'), h('p', { class: 'sub' }, 'Four mixed questions from what you have already studied, about two minutes a week. They never change your score. Weeks active never resets: a busy week costs nothing.')];
+    const fig = h('div', { class: 'wc-fig' }, h('span', null, 'Weeks active'), h('b', null, c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive)));
+    if (c.doneThisWeek) {
+      box.replaceChildren(...head, kudogNote('Done for this week, good human! A new one opens on Monday.'),
+        h('div', { class: 'wc-row' }, fig, h('a', { class: 'btn', href: `#${me}challenge` }, 'See the questions to review')));
+      return;
+    }
+    box.replaceChildren(...head, kudogNote('Four questions, two minutes. Your score never moves!'),
+      h('div', { class: 'wc-row' }, fig, h('a', { class: 'btn continue', href: `#${me}challenge` }, 'Take this week\'s challenge')));
   })().catch(() => box.replaceChildren(h('div', { class: 'muted' }, 'The weekly challenge could not load.')));
   return box;
 }
@@ -224,7 +232,7 @@ export function challengeCard() {
 export async function challengeView() {
   const me = document.body.dataset.me === '1' ? 'me-' : '';
   const [c, data] = await Promise.all([api('GET', '/api/me/challenge'), api('GET', '/api/me').catch(() => null)]);
-  const facts = h('div', { class: 'ch-facts' }, h('span', { class: 'chip grey' }, '4 questions'), h('span', { class: 'chip grey' }, '2 minutes'), h('span', { class: 'chip grey' }, 'Never changes your score'));
+  const facts = kudogNote('Four questions, two minutes. Your score never moves!');
   const streak = h('div', { class: 'streak', title: 'Weeks with a challenge done. It never resets: a busy week costs nothing.' }, h('b', null, c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : c.weeksActive), h('span', null, c.weeksSoFar ? 'weeks active so far' : 'weeks active'));
   const body = h('div', { class: 'ch-page-body' });
   // Only point to the questions to review when there are some (results question by question, at least one missed).
