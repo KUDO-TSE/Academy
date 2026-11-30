@@ -940,3 +940,5 @@ body.warm .months .mo-status.now{color:var(--coat-ink) !important;font-weight:70
 body.warm .months .mo-status.past{color:var(--leaf-ink)}
 body.warm .months .mo-open{margin-top:12px;font-size:14px !important;color:var(--coat-ink) !important;font-weight:800}
 body.warm .mp-tab b::before{display:none}
+body.warm .months .mo-foot{display:flex;flex-direction:column}
+body.warm .months .mo-open{align-self:flex-end}
