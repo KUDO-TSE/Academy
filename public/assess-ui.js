@@ -207,23 +207,18 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
 // ------------------------------------------------------------------ the podium: the week's top three, always on show
 /** This week's live standing, top three: three columns of light between two metal discs (gold, silver, bronze),
  *  the name floating in the light while the week is open. Warm stage, KUDO orange light, places engraved in the metal. */
-// ---- This week's live standing: the rendered stage (public/hall/stage.webp), three columns of light between gold,
-// silver and bronze, with this week's top three floating in their light. The place is engraved on each platform.
-// Positions are measured on the render (529 x 526), in percent so the names follow the picture at any width.
-const COLS = { 1: { x: 49.7, w: 19.5, name: 39.5, face: 76.5, top: 15.2, bot: 68.4 }, 2: { x: 20.4, w: 17.6, name: 46.5, face: 79, top: 23.8, bot: 72.2 }, 3: { x: 79.8, w: 16.4, name: 48, face: 79, top: 24.7, bot: 73.2 } };
+// ---- This week's live standing: the rendered podium (public/hall/podium.webp, laurels and confetti), each of this
+// week's top three floating just above their stand, bobbing gently. Stand tops measured on the render, in percent.
+const STANDS = { 1: { x: 50.2, top: 42.5 }, 2: { x: 18.6, top: 52.2 }, 3: { x: 80.5, top: 56.6 } };
 export function podiumViz(rows = []) {
-  const col = (rank) => {
-    const c = COLS[rank], x = rows.find((y) => y.rank === rank);
-    const sparks = Array.from({ length: 5 }, (_, k) => h('i', { class: 'pz-spark', style: `left:${12 + k * 18}%;animation-delay:${(k * 0.83 + rank * 0.4).toFixed(2)}s` }));
-    return h('div', { class: `pz-col r${rank} ${x ? '' : 'free'} ${x?.you ? 'is-you' : ''}`, style: `left:${c.x}%;width:${c.w}%;top:${c.top}%;height:${c.bot - c.top}%` },
-      h('div', { class: 'pz-sparks', 'aria-hidden': 'true' }, sparks),
-      h('div', { class: 'pz-who', style: `top:${((c.name - c.top) / (c.bot - c.top)) * 100}%` },
-        x ? [h('b', null, x.you ? 'You' : x.name), h('span', null, `${Math.round(x.correct)}/${x.total} · ${clock(x.seconds)}`)] : h('em', null, 'Free spot')));
+  const who = (rank) => {
+    const c = STANDS[rank], x = rows.find((y) => y.rank === rank);
+    return h('div', { class: `pz-who r${rank} ${x ? '' : 'free'} ${x?.you ? 'is-you' : ''}`, style: `left:${c.x}%;top:${c.top}%;animation-delay:${rank * 0.6}s` },
+      x ? [h('b', null, x.you ? 'You' : x.name), h('span', null, `${Math.round(x.correct)}/${x.total} · ${clock(x.seconds)}`)] : h('em', null, 'Free spot'));
   };
-  const plate = (rank) => h('span', { class: `pz-rank r${rank}`, style: `left:${COLS[rank].x}%;top:${COLS[rank].face}%`, 'aria-hidden': 'true' }, String(rank));
   const label = `This week's top three, live: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
   return h('div', { class: 'pz pz-stage', role: 'img', 'aria-label': label },
-    h('img', { class: 'pz-img', src: '/hall/stage.webp', alt: '' }), col(2), col(1), col(3), plate(1), plate(2), plate(3));
+    h('img', { class: 'pz-img', src: '/hall/podium.webp', alt: '' }), who(2), who(1), who(3));
 }
 // A small medal for the list: the gold bone medal of the Hall of Fame, in gold, silver or bronze, its place engraved.
 const rankMedal = (r) => h('span', { class: `wc-pl ro p${r}`, 'aria-label': ord(r) }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('b', null, String(r)));
