@@ -1943,3 +1943,13 @@ body.warm .sp-fold[open]>summary{margin-bottom:12px}
 /* Course page: one step open at a time; its pill in the tracker is ringed. */
 body.warm .mtrack-step.is-open{box-shadow:0 0 0 2px var(--coat),0 6px 14px -8px rgba(138,74,18,.5)}
 body.warm .step-card[hidden]{display:none!important}
+/* Home: KUDOG's recap of last week. */
+body.warm .wr-card{background:linear-gradient(180deg,#FFF7EC,#FFFDF9)}
+body.warm .wr-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+body.warm .wr-head h2{margin:0}
+body.warm .wr-x{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:var(--ink-3);font-size:22px;line-height:1;cursor:pointer}
+body.warm .wr-x:is(:hover,:focus-visible){background:var(--coat-tint);color:var(--coat-ink)}
+body.warm .wr-figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:12px}
+body.warm .wr-fig{display:grid;gap:0}
+body.warm .wr-fig b{font-size:26px;font-weight:900;color:#8A4A12;font-variant-numeric:tabular-nums;line-height:1.1}
+body.warm .wr-fig span{font-size:13px;font-weight:700;color:var(--ink-3)}

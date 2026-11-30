@@ -433,3 +433,39 @@ export function readinessGlance({ start, now, levels = [] }) {
       tg != null ? h('span', null, `Your target: ${tg}%`) : null),
     h('span', { class: 'rg-go' }, 'See My Progress'));
 }
+
+/** Home: KUDOG's recap of last week (Monday to Sunday), shown until it is put away; a new one comes each week.
+ *  Figures in plain type; KUDOG's line in his hand carries no number. Loads by itself and stays empty when last week
+ *  had nothing to tell. */
+export function weekRecapCard(api) {
+  const box = h('div', { class: 'wr-slot' });
+  const monday = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+  const thisMon = monday(Date.now()), lastMon = new Date(thisMon.getTime() - 7 * 864e5);
+  const key = `academy.weekRecap.${lastMon.toISOString().slice(0, 10)}`;
+  try { if (localStorage.getItem(key)) return box; } catch { /* storage off: show it */ }
+  api('GET', '/api/me/activity', undefined, { background: true }).then((d) => {
+    const inLast = (e) => { const t = new Date(e.at); return t >= lastMon && t < thisMon; };
+    const ev = (d.events || []).filter(inLast);
+    const steps = ev.filter((e) => e.type === 'step').length;
+    const tests = ev.filter((e) => e.type === 'test' && e.score != null);
+    const cards = ev.filter((e) => e.type === 'card').length;
+    const runs = ev.filter((e) => e.type === 'sandbox').length;
+    const minutes = (d.visits || []).filter((v) => { const t = new Date(v.start); return t >= lastMon && t < thisMon; }).reduce((t, v) => t + (v.minutes || 0), 0);
+    if (!steps && !tests.length && !cards && !runs) return; // nothing to recap: no card, no guilt
+    const avg = tests.length ? Math.round(tests.reduce((t, e) => t + Number(e.score), 0) / tests.length) : null;
+    const line = cards ? 'A new card in your collection, too. Proud of you!' : tests.length ? 'Tests done and dusted. Here is your week in a nutshell.' : 'Steady work last week. Here is what you did.';
+    const fig = (n, l) => h('div', { class: 'wr-fig' }, h('b', null, n), h('span', null, l));
+    const close = h('button', { type: 'button', class: 'wr-x', 'aria-label': 'Put last week\'s recap away', on: { click: () => { try { localStorage.setItem(key, '1'); } catch { /* ignore */ } card.remove(); } } }, '×');
+    const card = h('section', { class: 'card wr-card', 'aria-label': 'Last week, with KUDOG' },
+      h('div', { class: 'wr-head' }, h('h2', null, 'Your last week'), close),
+      kudogNote(line),
+      h('div', { class: 'wr-figs' },
+        steps ? fig(String(steps), steps === 1 ? 'course step done' : 'course steps done') : null,
+        tests.length ? fig(`${avg}%`, tests.length === 1 ? 'on your test' : `average on ${tests.length} tests`) : null,
+        runs ? fig(String(runs), runs === 1 ? 'sandbox exercise' : 'sandbox exercises') : null,
+        cards ? fig(String(cards), cards === 1 ? 'card earned' : 'cards earned') : null,
+        minutes ? fig(mins(minutes), 'in the Academy') : null));
+    box.replaceChildren(card);
+  }).catch(() => { /* the recap is a bonus: stay quiet */ });
+  return box;
+}

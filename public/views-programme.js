@@ -1,5 +1,5 @@
 import { h, api, toast, fmtDate, svg, tipI, metaRow, mark } from './ui.js';
-import { monthPlan, isStarted, courseLabel, COURSE_KINDS, thisWeekCard, readinessGlance } from './home.js';
+import { monthPlan, isStarted, courseLabel, COURSE_KINDS, thisWeekCard, readinessGlance, weekRecapCard } from './home.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
@@ -165,6 +165,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
     // Home is about this week: the week's steps, then the readiness as one figure (the detail lives in My Progress).
     thisWeekCard({ items: st.items, week: st.week, weeks: st.weeks, phases: data.phases, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
     readinessGlance({ start: st.readiness.start, now: st.readiness.now, levels: st.levels }),
+    readOnly ? null : weekRecapCard(api),
     data.shared?.length ? h('div', { class: 'card' }, h('h2', null, 'Notes from your KUDO Trainer sessions'), data.shared.map((n) => h('div', { class: 'note-box' }, h('b', null, n.title), h('div', null, n.text), h('div', { class: 'when' }, fmtDate(n.on))))) : null,
   ];
 

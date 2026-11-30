@@ -12,6 +12,17 @@ const SUGGEST = [
   ['plan', 'What\'s next in my program?'], ['user', 'When is my next 1:1 with my KUDO Trainer?'], ['team', 'When is the next group session, and what is the topic?'],
   ['chart', 'How is my score evaluated?'], ['trend', 'How have I progressed this month?'], ['target', 'Where are my biggest gaps?'],
 ];
+// Suggestions follow the page you are on: the first ones are about what you are looking at.
+const ASK = { next: ['plan', 'What\'s next in my program?'], one: ['user', 'When is my next 1:1 with my KUDO Trainer?'], group: ['team', 'When is the next group session, and what is the topic?'],
+  score: ['chart', 'How is my score evaluated?'], month: ['trend', 'How have I progressed this month?'], gaps: ['target', 'Where are my biggest gaps?'],
+  focus: ['target', 'Why were my focus areas picked?'], sandbox: ['plan', 'How does the sandbox work?'], cards: ['star', 'How do I earn more cards?'] };
+const BY_PAGE = { programme: ['next', 'one', 'month'], training: ['next', 'focus', 'one'], module: ['score', 'sandbox', 'next'], results: ['gaps', 'score', 'month'],
+  progress: ['month', 'gaps', 'score'], challenge: ['score', 'gaps', 'cards'], collection: ['cards', 'next', 'month'], activity: ['month', 'next', 'one'] };
+export function suggestFor(hash = location.hash) {
+  const r = hash.replace(/^#(me-)?/, ''), page = r.startsWith('module-') ? 'module' : r || 'programme';
+  const lead = (BY_PAGE[page] || []).map((k) => ASK[k]);
+  return [...lead, ...SUGGEST.filter(([, q]) => !lead.some(([, x]) => x === q))].slice(0, 6);
+}
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const timeOf = (d = new Date()) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 const SVG = {
@@ -83,9 +94,12 @@ export function coachWidget({ name = '' } = {}) {
   const quips = kudogQuips(stageIn, { bark: () => dog.mood('bark'), act: (m) => dog.mood(m), free: () => dog.whenFree?.() || Promise.resolve() });
   let quipTimer = 0;
   const quipLoop = (ms) => { clearTimeout(quipTimer); quipTimer = setTimeout(() => { if (open && !started && !busy) quips.next(); quipLoop(40000); }, ms); };
+  const suggBox = h('div', { class: 'kg-sugg' });
+  const paintSugg = () => suggBox.replaceChildren(...suggestFor().map(([k, q]) => h('button', { type: 'button', on: { click: () => send(q) } }, h('span', { class: 'kg-sugg-i' }, icon(k)), h('span', null, q))));
+  paintSugg();
   const welcome = h('div', { class: 'kg-welcome' }, stage,
     h('h2', null, first ? `Hi ${first}, I'm KUDOG, your virtual coach.` : 'Hi, I\'m KUDOG, your virtual coach.'), welcomeSub,
-    h('div', { class: 'kg-sugg' }, SUGGEST.map(([k, q]) => h('button', { type: 'button', on: { click: () => send(q) } }, h('span', { class: 'kg-sugg-i' }, icon(k)), h('span', null, q)))));
+    suggBox);
   const log = h('div', { class: 'kg-log', role: 'log', 'aria-live': 'polite', 'aria-label': 'Conversation with KUDOG' });
   const scroller = h('div', { class: 'kg-scroll' }, welcome, log);
   const downBtn = h('button', { type: 'button', class: 'kg-down', hidden: true, 'aria-label': 'Scroll to the latest message', on: { click: () => toBottom(true) } }, ic('down'));
@@ -130,7 +144,7 @@ export function coachWidget({ name = '' } = {}) {
     });
   }
   function showFollow() {
-    const left = SUGGEST.filter(([, q]) => !asked.has(q)).slice(0, 3);
+    const left = suggestFor().filter(([, q]) => !asked.has(q)).slice(0, 3);
     follow.replaceChildren(...left.map(([, q]) => h('button', { type: 'button', on: { click: () => send(q) } }, q)));
     follow.hidden = !left.length;
   }
@@ -226,7 +240,7 @@ export function coachWidget({ name = '' } = {}) {
   });
   function toggle(v = !open) {
     open = v; panel.hidden = !open; fab.hidden = open; if (open) cheerBubble.hidden = true;
-    if (open) { if (!started) rollJoke(); loadDog(); dog.start(); awake(); quipLoop(7000); setTimeout(() => (panel.dataset.view === 'trainer' ? msg : input).focus(), 60); }
+    if (open) { paintSugg(); if (!started) rollJoke(); loadDog(); dog.start(); awake(); quipLoop(7000); setTimeout(() => (panel.dataset.view === 'trainer' ? msg : input).focus(), 60); }
     else { dog.stop(); clearTimeout(napTimer); clearTimeout(quipTimer); quips.clear(); }
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) toggle(false); });
