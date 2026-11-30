@@ -14,14 +14,18 @@
 import {
   Scene, PerspectiveCamera, WebGLRenderer, Group, Mesh, SphereGeometry, CapsuleGeometry, TorusGeometry, CylinderGeometry,
   CircleGeometry, TubeGeometry, CatmullRomCurve3, MeshStandardMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, AmbientLight, AnimationMixer, LoopOnce, LoopRepeat,
-  CanvasTexture, SRGBColorSpace, Matrix4, DoubleSide, BufferGeometry, Float32BufferAttribute, BoxGeometry, PlaneGeometry, Raycaster, Vector2, Vector3, Quaternion, Sprite, SpriteMaterial, ACESFilmicToneMapping,
+  CanvasTexture, SRGBColorSpace, Color, Matrix4, DoubleSide, BufferGeometry, Float32BufferAttribute, BoxGeometry, PlaneGeometry, Raycaster, Vector2, Vector3, Quaternion, Sprite, SpriteMaterial, ACESFilmicToneMapping,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const MODEL_URL = '/kudog/kudog.glb';
-const COAT = { Main: 0xc98340, Main_Light: 0xf2e4cc, Black: 0x2b1d16, Eyes_White: 0xffffff, Eyes_Black: 0x140d09, Eyes_Pupil: 0x4a2a12 };
+// His new coat (November 2026): a white puppy with patches, in the spirit of classic animated films. The base coat is
+// white; the brown and dark patches (one dark ear, one brown ear, a brown patch round one eye, a few spots, a brown tail
+// tip) are painted on the model as vertex colours in paintCoat().
+const COAT = { Main: 0xf8f4ee, Main_Light: 0xffffff, Black: 0x3b3436, Eyes_White: 0xffffff, Eyes_Black: 0x140d09, Eyes_Pupil: 0x4a2a12 };
+const PATCH = { brown: 0xc8813f, dark: 0x3a302c, white: 0xf8f4ee };
 const NAVY = 0x163a5c, LIME = 0xa8d82c, LIME_DARK = 0x6f9e14, CUSHION = 0x34401a;
 
 // ---- one load and clean-up of the model, shared by every KUDOG on the page
@@ -237,6 +241,63 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     if (ray.intersectObject(root, true).length) { petAt = t; onPet?.(); if (mood === 'idle' && !step?.move) play(R.shake); }
   });
 
+  // ---- his patches: each vertex of the coat gets a colour from where it sits on him at rest (world space, he faces
+  // +z; x < 0 is his right side): the right ear dark, the left ear brown, a brown patch round his right eye reaching up
+  // to the ear, a dark spot on his right haunch, a brown spot on his left shoulder, a small dark spot on his back, and
+  // a brown tail tip.
+  function paintCoat() {
+    // Ears and tail tip: by the bone they hang from (vertex colours). Round patches (the brown patch round his right
+    // eye, a dark spot on his right haunch, a brown spot on his left shoulder, a small dark spot on his back): drawn in
+    // the shader from each point's rest position, so they stay round and crisp on this low-poly model.
+    const v = new Vector3(), col = new Color();
+    const all = []; model.traverse((o) => { if (o.isSkinnedMesh) all.push(o); });
+    const coat = all.filter((o) => ['Main', 'Main_Light'].includes(o.material.name));
+    const boneOf = (o, i) => { const si = o.geometry.attributes.skinIndex, sw = o.geometry.attributes.skinWeight; let best = 0, bw = -1;
+      for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > bw) { bw = w; best = si.getComponent(i, k); } }
+      return o.skeleton.bones[best]?.name.replace(/\./g, '') || ''; };
+    const box = {};
+    for (const o of coat) for (let i = 0; i < o.geometry.attributes.position.count; i++) {
+      const b = boneOf(o, i); o.getVertexPosition(i, v);
+      const e = box[b] ||= { min: v.clone(), max: v.clone() }; e.min.min(v); e.max.max(v);
+    }
+    // The model's own (hidden) eyes tell where his right eye is, in the same space.
+    let eyeR = null; for (const o of all) { if (o.material.name !== 'Eyes_White') continue;
+      const p = o.geometry.attributes.position, c = new Vector3(); let n = 0;
+      for (let i = 0; i < p.count; i++) { o.getVertexPosition(i, v); if (v.x < 0) { c.add(v); n++; } } if (n) eyeR = c.divideScalar(n); }
+    const at = (b, rx, ry, rz) => { const e = box[b]; return e && new Vector3(e.min.x + (e.max.x - e.min.x) * rx, e.min.y + (e.max.y - e.min.y) * ry, e.min.z + (e.max.z - e.min.z) * rz); };
+    const size = (b) => { const e = box[b]; return e ? e.max.clone().sub(e.min) : new Vector3(1, 1, 1); };
+    const head = size('Head'), hip = size('BackLegR').max(size('BackShoulderR')), sh = size('FrontShoulderL'), torso = size('Torso2');
+    const spots = [
+      eyeR && [eyeR.clone().add(new Vector3(-head.x * 0.08, head.y * 0.12, -head.z * 0.1)), new Vector3(head.x * 0.36, head.y * 0.5, head.z * 0.9), PATCH.brown],
+      at('BackLegR', 0, 0.75, 0.5) && [at('BackLegR', 0, 0.75, 0.5), new Vector3(hip.x * 0.9, hip.y * 0.55, hip.z * 0.6), PATCH.dark],
+      at('FrontShoulderL', 1, 0.6, 0.6) && [at('FrontShoulderL', 1, 0.6, 0.6), new Vector3(sh.x * 0.9, sh.y * 0.45, sh.z * 0.5), PATCH.brown],
+      at('Torso2', 0.75, 1, 0.5) && [at('Torso2', 0.75, 1, 0.5), new Vector3(torso.x * 0.35, torso.y * 0.3, torso.z * 0.4), PATCH.dark],
+    ].filter(Boolean).slice(0, 6);
+    const C = spots.map((x) => x[0]), Rr = spots.map((x) => x[1]), K = spots.map((x) => new Color(x[2]));
+    while (C.length < 6) { C.push(new Vector3(1e6, 0, 0)); Rr.push(new Vector3(1, 1, 1)); K.push(new Color(0xffffff)); }
+    for (const o of coat) {
+      const g = o.geometry, n = g.attributes.position.count, out = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        const b = boneOf(o, i);
+        col.setHex(/^Ear/.test(b) ? (/R$/.test(b) ? PATCH.dark : PATCH.brown) : /^Tail3/.test(b) ? PATCH.brown : PATCH.white);
+        out[i * 3] = col.r; out[i * 3 + 1] = col.g; out[i * 3 + 2] = col.b;
+      }
+      g.setAttribute('color', new Float32BufferAttribute(out, 3));
+      // The rest position as plain floats (the model's own positions may be stored compressed).
+      const rest = new Float32Array(n * 3); for (let i = 0; i < n; i++) { o.getVertexPosition(i, v); rest[i * 3] = v.x; rest[i * 3 + 1] = v.y; rest[i * 3 + 2] = v.z; }
+      g.setAttribute('aRest', new Float32BufferAttribute(rest, 3));
+      const m = o.material; m.color.setHex(0xffffff); m.vertexColors = true;
+      m.onBeforeCompile = (sh2) => {
+        Object.assign(sh2.uniforms, { uSpotC: { value: C }, uSpotR: { value: Rr }, uSpotK: { value: K } });
+        sh2.vertexShader = sh2.vertexShader.replace('#include <common>', 'attribute vec3 aRest;\nvarying vec3 vRest;\n#include <common>')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = aRest;');
+        sh2.fragmentShader = sh2.fragmentShader.replace('#include <common>', 'varying vec3 vRest;\nuniform vec3 uSpotC[6];\nuniform vec3 uSpotR[6];\nuniform vec3 uSpotK[6];\n#include <common>')
+          .replace('#include <color_fragment>', '#include <color_fragment>\nfor (int s = 0; s < 6; s++) { float d = length((vRest - uSpotC[s]) / uSpotR[s]); float t = 1.0 - smoothstep(0.9, 1.0, d); diffuseColor.rgb = mix(diffuseColor.rgb, uSpotK[s], t); }');
+      };
+      m.needsUpdate = true;
+    }
+  }
+
   // ---- build: the model, his coat and eyes, the headset and the collar
   function setup(g) {
     model = cloneSkinned(g.scene); root.add(model);
@@ -251,6 +312,7 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     });
     model.updateMatrixWorld(true);
     const W = (b) => bones[b].getWorldPosition(new Vector3());
+    paintCoat();
     const std = (c, o = {}) => new MeshStandardMaterial({ color: c, roughness: 0.45, ...o });
     const lime = std(LIME), limeDark = std(LIME_DARK), cush = std(CUSHION, { roughness: 0.85 });
     const put = (parentBone, obj) => { scene.add(obj); obj.updateMatrixWorld(true); bones[parentBone].attach(obj); return obj; };
@@ -296,7 +358,7 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     const radius = fill.map((r, k) => { if (r > 0) return r; let a = 1, b = 1; while (!fill[(k - a + N) % N]) a++; while (!fill[(k + b) % N]) b++; return (fill[(k - a + N) % N] * b + fill[(k + b) % N] * a) / (a + b); });
     // Smooth the outline, never pulling it inside the coat, and add a small gap so fur never pokes through.
     const R = radius.map((r, k) => Math.max(r, (radius[(k - 2 + N) % N] + radius[(k - 1 + N) % N] + r + radius[(k + 1) % N] + radius[(k + 2) % N]) / 5) + 0.03);
-    const H = 0.034, T = 0.014, dirAt = (k) => { const a = (k / N) * Math.PI * 2; return side.clone().multiplyScalar(Math.cos(a)).addScaledVector(fwd, Math.sin(a)); };
+    const H = 0.085, T = 0.022, dirAt = (k) => { const a = (k / N) * Math.PI * 2; return side.clone().multiplyScalar(Math.cos(a)).addScaledVector(fwd, Math.sin(a)); };
     const pos = [], uv = [], idx = [];
     // Four rings of vertices: outer bottom/top, inner top/bottom; quads between them make a solid strap.
     const layer = [[0, -1, 0], [0, 1, 1], [-1, 1, 0], [-1, -1, 1]];
@@ -305,8 +367,8 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     for (let k = 0; k < N; k++) for (let j = 0; j < 4; j++) { const a = k * 4 + j, b = k * 4 + (j + 1) % 4, c = a + 4, e = b + 4; idx.push(a, c, b, b, c, e); }
     const strapGeo = new BufferGeometry(); strapGeo.setAttribute('position', new Float32BufferAttribute(pos, 3)); strapGeo.setAttribute('uv', new Float32BufferAttribute(uv, 2)); strapGeo.setIndex(idx); strapGeo.computeVertexNormals();
     const collar = new Group();
-    // A thin navy cord (the headset's colour) instead of a collar...
-    collar.add(new Mesh(strapGeo, new MeshStandardMaterial({ color: NAVY, roughness: 0.55, side: DoubleSide })));
+    // A brown leather collar...
+    collar.add(new Mesh(strapGeo, new MeshStandardMaterial({ color: 0x8a5326, roughness: 0.6, side: DoubleSide })));
     // ...holding a gold bone-shaped tag at his throat, with KUDOG engraved on it.
     const ringK = Math.round(N / 4), rd = dirAt(ringK), tag = new Group();
     tag.position.copy(C).addScaledVector(rd, R[ringK] + T + 0.05).addScaledVector(axis, -0.17);
@@ -329,13 +391,14 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
       const furM = new MeshStandardMaterial({ color: COAT.Main, roughness: 0.82 });
       const dark = new MeshStandardMaterial({ color: 0x3a2014, roughness: 0.6 });
       const sclera = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.18 });
-      const iris = new MeshStandardMaterial({ color: 0x5a3216, roughness: 0.25 });
+      const iris = new MeshStandardMaterial({ color: 0x8a4618, roughness: 0.22 });
       const pupil = new MeshStandardMaterial({ color: 0x120a06, roughness: 0.15 });
       const shine = new MeshBasicMaterial({ color: 0xffffff });
       const mouthM = new MeshStandardMaterial({ color: 0x4a1610, roughness: 0.7, side: DoubleSide });
       const tongueM = new MeshStandardMaterial({ color: 0xf07c86, roughness: 0.45 });
       const blushM = new MeshBasicMaterial({ color: 0xff8a7a, transparent: true, opacity: 0, depthWrite: false });
-      const RE = 0.108;
+      const RE = 0.124;
+      const furBrown = new MeshStandardMaterial({ color: PATCH.brown, roughness: 0.82 });
       const faceG = new Group();
       for (const sg of [1, -1]) {
         const E = new Vector3(sg * 0.188, 2.75, 2.1), D = new Vector3(sg * 0.3, 0.06, 1).normalize();
@@ -349,13 +412,13 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
         const s2 = new Mesh(new SphereGeometry(RE * 0.07, 10, 8), shine); s2.scale.z = 0.5; s2.position.set(-RE * 0.2, -RE * 0.24, RE * 0.99); look2.add(s2);
         // Eyelids: fur-coloured half shells that swing over the eye, each with a dark lash line on its edge.
         const lid = (top) => { const g2 = new Group();
-          const shell = new Mesh(new SphereGeometry(RE * 1.12, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), furM); if (!top) shell.rotation.x = Math.PI; g2.add(shell);
+          const shell = new Mesh(new SphereGeometry(RE * 1.12, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), sg < 0 ? furBrown : furM); if (!top) shell.rotation.x = Math.PI; g2.add(shell);
           const lash = new Mesh(new TorusGeometry(RE * 1.12, 0.012, 8, 32, Math.PI), dark); lash.rotation.x = Math.PI / 2; if (!top) lash.rotation.z = Math.PI; g2.add(lash);
           frame2.add(g2); return g2; };
         const up = lid(true), lo = lid(false);
         // Eyebrow: a soft curved stroke above the eye, on the fur.
         const brow = new Group(); brow.position.copy(E).add(new Vector3(sg * -0.012, 0.148, -0.02)).addScaledVector(D, 0.035); brow.quaternion.copy(frame2.quaternion);
-        const stroke = new Mesh(new TorusGeometry(0.1, 0.018, 10, 24, 1.4), dark); stroke.rotation.z = Math.PI / 2 - 0.75; stroke.position.y = -0.09; brow.add(stroke);
+        const stroke = new Mesh(new TorusGeometry(0.1, 0.024, 10, 24, 1.4), dark); stroke.rotation.z = Math.PI / 2 - 0.75; stroke.position.y = -0.09; brow.add(stroke);
         faceG.add(brow);
         // Blush on the cheek, for the happiest moments.
         const blush = new Mesh(new CircleGeometry(0.06, 24), blushM); blush.position.copy(E).add(new Vector3(sg * 0.07, -0.15, 0.08)); blush.lookAt(blush.position.clone().add(new Vector3(sg * 0.55, -0.1, 1))); faceG.add(blush);
@@ -374,7 +437,7 @@ export function createKudog3D({ label = 'KUDOG', onPet = null, closeUp = null, f
     }
     buildFace();
     // Cartoon proportions: a slightly bigger head (the headset and the face grow with it).
-    bones.Head.scale.setScalar(1.14);
+    bones.Head.scale.setScalar(1.24); // a puppy's bigger head
     mixer = new AnimationMixer(model);
     for (const c of g.animations) actions[c.name] = mixer.clipAction(c);
     if (mood === 'held' && step) fade(step.clip, step.speed || 1); else next();
