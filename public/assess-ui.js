@@ -225,27 +225,11 @@ export function podiumViz(rows = []) {
 export function kudogNote(text) {
   return h('p', { class: 'kd-note' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, text));
 }
-export function challengeCard() {
-  const box = h('div', { class: 'card challenge' }, h('div', { class: 'muted' }, 'Loading…'));
-  (async () => {
-    const c = await api('GET', '/api/me/challenge');
-    // An entry to My Weekly Challenge: KUDOG's line, your place this week, and the way in.
-    const me = document.body.dataset.me === '1' ? 'me-' : '';
-    const head = [h('h2', null, 'Weekly challenge'), h('p', { class: 'sub' }, 'Twelve questions a week, the same for every trainee. Most correct answers wins, the fastest time breaks a tie. It never changes your score.')];
-    const pl = c.standing?.place;
-    // Your live place in this week's ranking (a test account sees where it would stand, without taking a place).
-    const st = c.standing || {}, n = (st.rows || []).length;
-    const live = pl ? `${ord(pl.rank)} of ${pl.of}` : st.test ? `${ord(st.test.wouldBe)} of ${n + 1}` : `1st of ${Math.max(1, n)}`;
-    const figure = h('div', { class: 'wc-fig' }, h('span', null, c.doneThisWeek ? (st.final ? 'Your final place' : 'Your place right now') : 'Taken this week'), h('b', null, c.doneThisWeek ? live : String(n)));
-    box.replaceChildren(...head, podiumViz(st.rows || []),
-      h('div', { class: 'wc-row' }, figure, h('a', { class: `btn ${c.doneThisWeek || !c.open ? '' : 'continue'}`, href: `#${me}challenge` }, c.doneThisWeek || !c.open ? 'See the standing' : 'Take the challenge')));
-  })().catch(() => box.replaceChildren(h('div', { class: 'muted' }, 'The weekly challenge could not load.')));
-  return box;
-}
-
 // ------------------------------------------------------------------ My Weekly Challenge (its own page)
 const ord = (n) => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')}`;
 const clock = (s) => (s == null ? '–' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+// A test account's name says so (only test accounts ever see other test accounts).
+const who = (r) => (r.you ? `${r.name} (you)` : r.test ? `${r.name} (test)` : r.name);
 const fig = (label, value, cls = '') => h('div', { class: `wc-fig ${cls}` }, h('span', null, label), h('b', null, value));
 
 /** The live standing of the week: place, name, score, time; your row stands out. Refreshes itself while on screen. */
@@ -259,11 +243,11 @@ function standingCard(initial) {
       h('p', { class: 'sub' }, 'Live until Sunday at 8:00 (Paris time), when the results are final and the top three get a card in My Collection. It updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear.'),
       podiumViz(rows),
       rows.length ? h('ol', { class: 'wc-table', 'aria-label': 'Standing this week' }, rows.map((r) => h('li', { class: r.you ? 'is-you' : '' },
-        medal(r.rank), h('span', { class: 'wc-name' }, r.you ? `${r.name} (you)` : r.name), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
+        medal(r.rank), h('span', { class: 'wc-name' }, who(r)), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
         : kudogNote('Nobody has played yet this week. First paw on the board?'),
-      st.test ? h('p', { class: 'wc-test' }, `Test account: ${Math.round(st.test.correct)}/${st.test.total} in ${clock(st.test.seconds)}, would be ${ord(st.test.wouldBe)}, not ranked.`) : null,
+      st.testView ? h('p', { class: 'wc-test' }, 'Test view: you see test accounts here. Real trainees never do, and test accounts never take a place in their ranking.') : null,
       st.podium?.length && !st.final ? h('div', { class: 'wc-podium' }, h('h3', null, 'Last week\'s podium'),
-        h('ol', null, st.podium.map((r) => h('li', { class: r.you ? 'is-you' : '' }, medal(r.rank), h('span', null, r.you ? `${r.name} (you)` : r.name))))) : null].filter(Boolean));
+        h('ol', null, st.podium.map((r) => h('li', { class: r.you ? 'is-you' : '' }, medal(r.rank), h('span', null, who(r)))))) : null].filter(Boolean));
   };
   draw(initial);
   const timer = setInterval(async () => {
@@ -292,7 +276,7 @@ function hallCard(hall = [], st = {}) {
     h('p', { class: 'sub' }, 'The podium of every week of the program. Results are final on Sunday at 8:00 (Paris time), when the top three get their card in My Collection.'),
     hall.length ? h('ol', { class: 'wc-hall-list' }, hall.map((w) => h('li', null,
       h('span', { class: 'wc-hall-wk' }, `Week of ${pweek(w.week)}`),
-      h('div', { class: 'wc-hall-pod' }, w.podium.map((r) => h('span', { class: `wc-hall-p r${r.rank} ${r.you ? 'is-you' : ''}` }, medal(r.rank), h('b', null, r.you ? `${r.name} (you)` : r.name), h('small', null, `${Math.round(r.correct)}/${r.total}, ${clock(r.seconds)}`)))))))
+      h('div', { class: 'wc-hall-pod' }, w.podium.map((r) => h('span', { class: `wc-hall-p r${r.rank} ${r.you ? 'is-you' : ''}` }, medal(r.rank), h('b', null, who(r)), h('small', null, `${Math.round(r.correct)}/${r.total}, ${clock(r.seconds)}`)))))))
       : kudogNote(`The first champions will be crowned on ${pday(st.closesAt || new Date().toISOString())} at 8:00. Could it be you?`));
 }
 
@@ -302,7 +286,7 @@ export async function challengeView() {
   const [c, data] = await Promise.all([api('GET', '/api/me/challenge'), api('GET', '/api/me').catch(() => null)]);
   let standing = standingCard(c.standing);
   const run = h('section', { class: 'card wc-run' });
-  const place = (st) => (st?.place ? `${ord(st.place.rank)} of ${st.place.of}` : st?.test ? 'Not ranked' : '–');
+  const place = (st) => (st?.place ? `${ord(st.place.rank)} of ${st.place.of}` : '–');
   const figs = (x) => h('div', { class: 'wc-figs' }, ...x);
   const replaceStanding = (st) => { const s2 = standingCard(st); standing.replaceWith(s2); standing = s2; };
   const next = pday(c.standing.nextOpensAt), closes = `${pday(c.standing.closesAt)} at 8:00`;
@@ -313,11 +297,11 @@ export async function challengeView() {
     h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, `Quick Learns: ${missed} question${missed > 1 ? 's' : ''} from your initial assessment to refresh before you start`)) : null;
 
   const congrats = (info) => {
-    const r = info.run, st = info.standing || {}, rank = st.place?.rank ?? st.test?.wouldBe ?? 1, of = st.place?.of ?? Math.max(1, (st.rows || []).length);
+    const r = info.run, st = info.standing || {}, rank = st.place?.rank ?? 1, of = st.place?.of ?? Math.max(1, (st.rows || []).length);
     kudogSays({ title: 'Congratulations!', mood: rank <= 3 ? 'excited' : 'happy',
       say: [rank === 1 ? 'Top of the board! Woof!' : rank <= 3 ? 'You are on the podium!' : 'Well played, good human!',
         `Your place can still change until ${closes}, when the results are final. Come back on ${next} for the next challenge.`],
-      body: h('div', { class: 'wc-figs wc-congrats' }, fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig('Your place right now', st.test ? `${ord(rank)} (test)` : `${ord(rank)} of ${of}`, 'hl')),
+      body: h('div', { class: 'wc-figs wc-congrats' }, fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig('Your place right now', `${ord(rank)} of ${of}`, 'hl')),
       actions: (close) => [h('button', { class: 'btn continue', on: { click: close } }, 'See the standing')] });
   };
 

@@ -2,7 +2,8 @@
 // Every trainee gets the same 12 questions in a week: one per module of the program, drawn with a seed made of the
 // week, so the set is fair and stable all week (each trainee sees them in their own order, options shuffled).
 // One run per trainee per week, timed on the server from the moment the questions are shown. The standing ranks by
-// correct answers, then by time, then by who finished first. Test accounts can play but never appear or rank.
+// correct answers, then by time, then by who finished first. Real trainees never see test accounts; a test account
+// sees a test view where test accounts play together (and earn test cards), so the competition can be tried out.
 // The podium of a closed week (Sunday 8:00, Paris time) earns the Challenge cards (collectibles.js).
 import { q } from './db.js';
 import { TRAINEE_MODULES } from './curriculum.js';
@@ -25,7 +26,7 @@ function parisToUtc(y, m, d, h = 0, mi = 0) {
   for (let k = 0; k < 3; k++) { const p = paris(new Date(t)); t += want - Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi); }
   return new Date(t);
 }
-const addDays = (w, n) => { const x = new Date(`${w}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+export const addDays = (w, n) => { const x = new Date(`${w}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const wall = (w, days, h) => { const [y, m, d] = addDays(w, days).split('-').map(Number); return parisToUtc(y, m, d, h); };
 
 /** Monday (Paris time) of the week of `d`, as YYYY-MM-DD. */
@@ -80,29 +81,25 @@ export async function finishRun(uid, g, week = weekOf()) {
   return r.rows[0] || null;
 }
 
-/** The ranked rows of a week (real trainees only). */
-export async function ranked(week) {
-  const r = await q(`SELECT r.user_id, u.name, r.correct, r.total, r.seconds, r.finished_at
+/** The ranked rows of a week: real trainees only, or, for a test account's own view, test accounts too. */
+export async function ranked(week, { withTests = false } = {}) {
+  const r = await q(`SELECT r.user_id, u.name, u.is_demo, r.correct, r.total, r.seconds, r.finished_at
     FROM challenge_runs r JOIN users u ON u.id=r.user_id
-    WHERE r.week=$1 AND r.finished_at IS NOT NULL AND NOT u.is_demo
-    ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC`, [week]);
-  return r.rows.map((x, i) => ({ rank: i + 1, userId: x.user_id, name: shortName(x.name), correct: Number(x.correct), total: x.total, seconds: x.seconds }));
+    WHERE r.week=$1 AND r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo)
+    ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC`, [week, withTests]);
+  return r.rows.map((x, i) => ({ rank: i + 1, userId: x.user_id, name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds }));
 }
+const isTestUser = async (uid) => !!(await q('SELECT is_demo FROM users WHERE id=$1', [uid])).rows[0]?.is_demo;
 
-/** The live standing of this week for one trainee, the last final podium, and the dates that frame the week. */
+/** The live standing of this week for one trainee, the last final podium, and the dates that frame the week.
+ *  Real trainees never see test accounts. A test account sees a test view: real trainees and test accounts together,
+ *  so the competition can be tried with several test players. */
 export async function standing(uid) {
-  const week = weekOf(), open = isOpen(), last = lastClosedWeek();
-  const [rows, lastRows, mine, demo] = await Promise.all([ranked(week), last === week ? null : ranked(last), runOf(uid, week), q('SELECT is_demo FROM users WHERE id=$1', [uid])]);
-  const isDemo = !!demo.rows[0]?.is_demo;
+  const week = weekOf(), open = isOpen(), last = lastClosedWeek(), withTests = await isTestUser(uid);
+  const [rows, lastRows] = await Promise.all([ranked(week, { withTests }), last === week ? null : ranked(last, { withTests })]);
   const strip = ({ userId, ...x }) => ({ ...x, you: userId === uid });
-  const out = { week, open, final: !open, closesAt: closesAt(week).toISOString(), nextOpensAt: opensAt(addDays(week, 7)).toISOString(),
+  const out = { week, open, final: !open, testView: withTests || undefined, closesAt: closesAt(week).toISOString(), nextOpensAt: opensAt(addDays(week, 7)).toISOString(),
     rows: rows.map(strip), podium: (lastRows || rows).slice(0, 3).map(strip), podiumWeek: last };
-  // A test account sees where it would stand, without taking a place.
-  if (isDemo && mine?.finished_at) {
-    const t = { correct: Number(mine.correct), total: mine.total, seconds: mine.seconds };
-    const better = rows.filter((r) => r.correct > t.correct || (r.correct === t.correct && r.seconds < t.seconds)).length;
-    out.test = { ...t, wouldBe: better + 1 };
-  }
   const me = rows.find((x) => x.userId === uid);
   out.place = me ? { rank: me.rank, of: rows.length } : null;
   return out;
@@ -110,27 +107,29 @@ export async function standing(uid) {
 
 /** Hall of Fame: the podium of every week whose results are final, newest first. */
 export async function hallOfFame(uid) {
-  const r = await q(`SELECT to_char(week,'YYYY-MM-DD') AS week, user_id, name, correct, total, seconds, rnk FROM (
-      SELECT r.week, r.user_id, u.name, r.correct, r.total, r.seconds,
+  const withTests = await isTestUser(uid);
+  const r = await q(`SELECT to_char(week,'YYYY-MM-DD') AS week, user_id, name, is_demo, correct, total, seconds, rnk FROM (
+      SELECT r.week, r.user_id, u.name, u.is_demo, r.correct, r.total, r.seconds,
              row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
       FROM challenge_runs r JOIN users u ON u.id=r.user_id
-      WHERE r.finished_at IS NOT NULL AND NOT u.is_demo AND r.week <= $1) x
-    WHERE rnk <= 3 ORDER BY week DESC, rnk`, [lastClosedWeek()]);
+      WHERE r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo) AND r.week <= $1) x
+    WHERE rnk <= 3 ORDER BY week DESC, rnk`, [lastClosedWeek(), withTests]);
   const weeks = new Map();
   for (const x of r.rows) {
     const w = x.week;
     if (!weeks.has(w)) weeks.set(w, []);
-    weeks.get(w).push({ rank: Number(x.rnk), name: shortName(x.name), correct: Number(x.correct), total: x.total, seconds: x.seconds, you: x.user_id === uid });
+    weeks.get(w).push({ rank: Number(x.rnk), name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds, you: x.user_id === uid });
   }
   return [...weeks].map(([week, podium]) => ({ week, podium }));
 }
 
 /** Podium places this trainee earned in finished weeks: { 1: n, 2: n, 3: n }. */
 export async function podiumsOf(uid) {
+  const withTests = await isTestUser(uid);
   const r = await q(`SELECT rnk, count(*)::int n FROM (
       SELECT r.user_id, row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
       FROM challenge_runs r JOIN users u ON u.id=r.user_id
-      WHERE r.finished_at IS NOT NULL AND NOT u.is_demo AND r.week <= $2) x
-    WHERE user_id=$1 AND rnk <= 3 GROUP BY rnk`, [uid, lastClosedWeek()]);
+      WHERE r.finished_at IS NOT NULL AND ($3 OR NOT u.is_demo) AND r.week <= $2) x
+    WHERE user_id=$1 AND rnk <= 3 GROUP BY rnk`, [uid, lastClosedWeek(), withTests]);
   return Object.fromEntries(r.rows.map((x) => [Number(x.rnk), x.n]));
 }

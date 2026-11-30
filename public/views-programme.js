@@ -4,7 +4,7 @@ import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
 import { recapBanner, revealRecap } from './recap.js';
-import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, challengeCard, kudogNote } from './assess-ui.js';
+import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, kudogNote } from './assess-ui.js';
 import { cheer } from './kudog.js';
 
 
@@ -159,7 +159,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
   // ---- My courses: the work on the left (this week, then the plan month by month, week by week), support on the right.
   const training = [
     readOnly ? null : h('div', { class: 'group-line' }, groupNext()),
-    h('div', { class: `training-top ${readOnly ? 'solo' : ''}` },
+    h('div', { class: 'training-top solo' },
         // Your three focus areas: what they are and why, and where they sit in the program. No scores here: the
         // results live on Home and My Progress; this page is about the program.
         h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'Your three focus areas'),
@@ -174,7 +174,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
               mod ? (go ? h('button', { type: 'button', class: 'fc-wk', on: { click: go }, 'aria-label': `${l.short || l.label}: week ${mod.week}, open the course` }, `Week ${mod.week}`) : h('span', { class: 'fc-wk' }, `Week ${mod.week}`)) : null);
           })) : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
           readOnly ? null : focusChoice()),
-      readOnly ? null : challengeCard()),
+      ),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
   ];
   const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses'), h('p', null, `What to do, week by week. You are in week ${st.week} of ${st.weeks}, with ${myDone} of ${mySteps.length} steps done.`)));

@@ -1243,3 +1243,19 @@ body.warm .challenge .pz{margin:12px auto 0}
 body.warm .wc-standing .pz{margin:14px auto 6px}
 body.warm .pz-spot svg{width:34px;height:34px}
 body.warm .pz-spot.r1 svg{width:44px;height:44px}
+
+/* My Courses: the focus areas as a slim band above the program (the program is the heart of the page).
+   Left: the title and KUDOG's line; right: the three areas side by side. */
+@media (min-width:901px){
+  body.warm .fc-plan{display:grid;grid-template-columns:minmax(220px,300px) 1fr;column-gap:28px;row-gap:0;align-items:start;padding:22px 26px}
+  body.warm .fc-plan>h2{grid-column:1;grid-row:1;font-size:var(--t-h3)}
+  body.warm .fc-plan>.kd-note{grid-column:1;grid-row:2;font-size:19px;margin-top:8px}
+  body.warm .fc-plan>.kd-note img{flex-basis:30px;width:30px;height:30px}
+  body.warm .fc-plan>div:last-child{grid-column:1;grid-row:3}
+  body.warm .fc-plan .fc-list{grid-column:2;grid-row:1 / span 3;align-self:center;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}
+  body.warm .fc-plan .fc-list li{grid-template-columns:22px 1fr;grid-template-rows:auto auto auto;align-items:start;row-gap:2px;background:#FCFAF7;border:0;border-radius:14px;padding:12px 14px}
+  body.warm .fc-plan .fc-list li:first-child{border:0}
+  body.warm .fc-plan .fc-t{display:grid;grid-column:2;gap:1px}
+  body.warm .fc-plan .fc-t span{white-space:normal;font-size:12.5px;line-height:1.35}
+  body.warm .fc-plan .fc-wk{grid-column:2;justify-self:start;margin-top:6px}
+}

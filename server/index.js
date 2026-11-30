@@ -12,7 +12,7 @@ import { meRouter } from './routes-me.js';
 import { adminRouter } from './routes-admin.js';
 import { meProgramme, adminProgramme, applyDefaultVideos } from './programme.js';
 import { ensureDemo } from './demo.js';
-import { ensureHalfway } from './demo-halfway.js';
+import { ensureHalfway, ensureHalfwayTrio } from './demo-halfway.js';
 import { trackVisit, meActivity, adminActivity } from './activity.js';
 import compression from 'compression';
 import { boardRouter } from './board.js';
@@ -30,7 +30,7 @@ export async function createApp() {
   await migrate();
   await ensureAdmins();
   await ensureDemo();
-  ensureHalfway().catch((e) => console.error('Halfway test trainee not created:', e.message));
+  ensureHalfway().then(() => ensureHalfwayTrio()).catch((e) => console.error('Halfway test trainees not created:', e.message));
   await applyDefaultVideos();
   loadReleaseHistory().catch((e) => console.error('Release history:', e.message));
   await loadFieldItems(); await failInterrupted(); await loadContentEdits();

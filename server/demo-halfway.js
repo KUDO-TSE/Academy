@@ -10,7 +10,10 @@ import { EXPLAIN, PRACTICE, WALKTHROUGHS } from './curriculum-extra.js';
 import { SANDBOX } from './sandboxes.js';
 
 export const HALFWAY_EMAIL = 'demo.halfway@kudo.ai';
-export const isHalfway = (email) => String(email || '').toLowerCase() === HALFWAY_EMAIL;
+// Three more test trainees halfway through (fictional names), so the weekly challenge can be seen with several players.
+export const HALFWAY_TRIO = [['demo.halfway.lena@kudo.ai', 'Lena Moreau (test)'], ['demo.halfway.tomas@kudo.ai', 'Tomas Okafor (test)'], ['demo.halfway.priya@kudo.ai', 'Priya Nair (test)']];
+const ALL_HALFWAY = [HALFWAY_EMAIL, ...HALFWAY_TRIO.map((x) => x[0])];
+export const isHalfway = (email) => ALL_HALFWAY.includes(String(email || '').toLowerCase());
 
 const DAY = 864e5;
 const CURRENT_WEEK = 6; // weeks 1 to 5 done, week 6 started
@@ -96,6 +99,7 @@ export async function createHalfway(email = HALFWAY_EMAIL, name = 'Test Trainee 
     const mine = items.filter((i) => i.module === mk && COURSE.has(i.kind));
     if (mine.every((i) => doneKeys.has(i.key))) await q('INSERT INTO module_recaps (user_id,module_key,overall,shown_at) VALUES ($1,$2,$3,now()) ON CONFLICT DO NOTHING', [id, mk, pct]);
   }
+  await seedChallengeRuns(id, email);
   await refreshPlan(id); await approvePlan(id, null);
   // The approved plan may have moved a step (a spaced review, say) into the first five weeks: those are done too.
   const fin = (await q("SELECT data FROM plans WHERE user_id=$1 AND status='approved' ORDER BY version DESC LIMIT 1", [id])).rows[0]?.data?.items || [];
@@ -144,6 +148,20 @@ export async function seedVisits(id) {
   }
 }
 
+/** Weekly challenge runs of record (challenge.js) for the past weeks, and for this week too for the three extra
+ *  trainees, so the standing, the podium and the Hall of Fame have several players. Scores and times vary by account. */
+async function seedChallengeRuns(id, email) {
+  const { weekOf, addDays, CH_N } = await import('./challenge.js');
+  const k = [...String(email)].reduce((t, c) => t + c.charCodeAt(0), 0);
+  const cur = weekOf(), withThisWeek = String(email).toLowerCase() !== HALFWAY_EMAIL;
+  for (let back = withThisWeek ? 0 : 1; back <= 3; back++) {
+    const week = addDays(cur, -7 * back), correct = 7 + ((k + back * 5) % 6), seconds = 140 + ((k * 7 + back * 37) % 260);
+    const at = new Date(Math.min(Date.now() - 600e3, new Date(`${addDays(week, 2)}T10:00:00Z`).getTime() + (k % 5) * 3600e3));
+    await q('INSERT INTO challenge_runs (user_id,week,started_at,finished_at,correct,total,seconds) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (user_id,week) DO NOTHING',
+      [id, week, new Date(at.getTime() - seconds * 1000), at, correct, CH_N, seconds]);
+  }
+}
+
 /** Create it once on start-up, so it exists in every environment without anyone typing a password. */
 export async function ensureHalfway() {
   if ((await q("SELECT 1 FROM app_settings WHERE key='demo_halfway_2026'")).rowCount) {
@@ -154,4 +172,11 @@ export async function ensureHalfway() {
   }
   if (!(await q('SELECT 1 FROM users WHERE lower(email)=$1', [HALFWAY_EMAIL])).rowCount) await createHalfway();
   await q("INSERT INTO app_settings (key,value) VALUES ('demo_halfway_2026',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
+}
+
+/** The three extra halfway test trainees, created once (flag demo_halfway_trio_2026). */
+export async function ensureHalfwayTrio() {
+  if ((await q("SELECT 1 FROM app_settings WHERE key='demo_halfway_trio_2026'")).rowCount) return;
+  for (const [email, name] of HALFWAY_TRIO) if (!(await q('SELECT 1 FROM users WHERE lower(email)=$1', [email])).rowCount) await createHalfway(email, name);
+  await q("INSERT INTO app_settings (key,value) VALUES ('demo_halfway_trio_2026',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
 }
