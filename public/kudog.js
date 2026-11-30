@@ -140,53 +140,112 @@ export function kudog2D({ size = 96, label = 'Pet KUDOG', onPet } = {}) {
   };
 }
 
-// ---- KUDOG on film: his real animations, cut from the reference film (public/kudog/film). Two video layers
-// crossfade from one clip to the next, so a change of mood never jumps. When the chat panel first opens he plays the whole
-// greeting (sits, winks and waves, runs a lap, play-bows with a wink, lies down), then rests. Moods pick a clip:
-// a happy answer is a play bow and a wink, a celebration a lap around the room, a pet a wave, a bark a quick hello;
-// listening, thinking or resting is the resting loop. With reduced motion he is a still picture.
+// ---- KUDOG on film: his real animations, cut from the reference film, without any background: only the dog.
+// Each clip (public/kudog/film/*.mp4) carries its colour in the top half and its transparency, in grey, in the bottom
+// half; a small WebGL drawing puts the two back together on a transparent canvas (a 2D fallback does the same more
+// slowly). Two layers crossfade from one clip to the next, so a change of mood never jumps. When the chat panel first
+// opens he plays the whole greeting (sits, winks and waves, runs a lap, play-bows with a wink, lies down), then rests.
+// Moods pick a clip: a happy answer is a wink, a celebration a jump and spin, a pet a wave, a bark a surprised "oh!",
+// thinking his paw on his chin; listening or waiting is sitting calmly, sleepy is lying down. With reduced motion, or without video, he is a still picture.
 const FILM = '/kudog/film/';
-const CLIPS = { hello: { next: 'play' }, play: { next: 'settle' }, settle: { next: 'rest' }, bow: { next: 'rest' }, wave: { next: 'rest' }, talk: { next: 'rest' }, rest: { loop: true } };
-const MOOD_CLIP = { idle: 'rest', listening: 'rest', thinking: 'rest', sleepy: 'rest', concerned: 'rest', held: 'rest', wake: 'wave', happy: 'bow', proud: 'bow', tilt: 'wave', pet: 'wave', excited: 'play', cheer: 'play', bark: 'talk' };
+// The clips: what each one is, and where it goes when it ends. Loops hold until the mood changes.
+//   hello: sits and waves (first film), then the lap, the play bow, lying down and resting: the greeting of the chat panel.
+//   sit: sitting, calm, facing you (the idle pose). think: paw on his chin, looking up. wink: a happy wink.
+//   celebrate: a jump and a spin. wave: sits and waves, winking. surprise: a quick "oh!". rest: lying down, resting.
+const CLIPS = { hello: { next: 'play' }, play: { next: 'bow' }, bow: { next: 'settle' }, settle: { next: 'rest' }, rest: { loop: true },
+  sit: { loop: true }, think: { loop: true }, wink: { next: 'sit' }, celebrate: { next: 'sit' }, wave: { next: 'sit' }, surprise: { next: 'sit' } };
+const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', thinking: 'think', sleepy: 'rest', wake: 'wave', happy: 'wink', proud: 'wink', tilt: 'wave', pet: 'wave', excited: 'celebrate', cheer: 'celebrate', bark: 'surprise' };
+
+// One layer: a hidden video and the canvas it is drawn on, colour and transparency put back together.
+function alphaLayer() {
+  const v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+  v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.disablePictureInPicture = true;
+  const c = document.createElement('canvas'); c.className = 'kf-v'; c.setAttribute('aria-hidden', 'true');
+  const gl = c.getContext('webgl', { premultipliedAlpha: false, alpha: true, antialias: false });
+  let draw;
+  if (gl) {
+    const sh = (type, src) => { const x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 uv;void main(){uv=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;varying vec2 uv;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(uv.x,uv.y*.5)).rgb;float a=texture2D(t,vec2(uv.x,.5+uv.y*.5)).r;a=smoothstep(.04,.96,a);gl_FragColor=vec4(c*a,a);}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [k, val] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, val);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    draw = () => {
+      const w = v.videoWidth, h2 = v.videoHeight / 2; if (!w) return;
+      if (c.width !== w || c.height !== h2) { c.width = w; c.height = h2; gl.viewport(0, 0, w, h2); }
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+  } else {
+    const x = c.getContext('2d', { willReadFrequently: true }), tmp = document.createElement('canvas'), tx = tmp.getContext('2d', { willReadFrequently: true });
+    draw = () => {
+      const w = v.videoWidth, h2 = v.videoHeight / 2; if (!w) return;
+      if (c.width !== w) { c.width = tmp.width = w; c.height = tmp.height = h2; }
+      tx.drawImage(v, 0, 0, w, h2, 0, 0, w, h2); const col = tx.getImageData(0, 0, w, h2);
+      tx.drawImage(v, 0, h2, w, h2, 0, 0, w, h2); const al = tx.getImageData(0, 0, w, h2).data;
+      for (let i = 3; i < col.data.length; i += 4) col.data[i] = al[i - 3];
+      x.putImageData(col, 0, 0);
+    };
+  }
+  let raf = 0;
+  const loop = () => { draw(); raf = v.requestVideoFrameCallback ? v.requestVideoFrameCallback(loop) : requestAnimationFrame(loop); };
+  return {
+    v, c,
+    run() { if (!raf) loop(); },
+    halt() { if (raf) { if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(raf); else cancelAnimationFrame(raf); } raf = 0; },
+  };
+}
+
 export function kudogFilm({ label = 'Pet KUDOG', onPet, cls = '', first = null, greet = false } = {}) {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mk = () => { const v = document.createElement('video'); v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true'); v.className = 'kf-v'; return v; };
-  const layers = still ? [] : [mk(), mk()];
-  const poster = h('img', { class: 'kf-poster', src: `${FILM}rest.jpg`, alt: '' });
-  const el = h('button', { type: 'button', class: `kd kd-film ${cls}`, 'aria-label': label, title: label, on: { click: () => { mood('pet'); onPet?.(); } } }, poster, ...layers);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || typeof HTMLVideoElement === 'undefined';
+  const layers = still ? [] : [alphaLayer(), alphaLayer()];
+  const poster = h('img', { class: 'kf-poster', src: `${FILM}${first === 'rest' ? 'rest' : 'sit'}.webp`, alt: '' });
+  const el = h('button', { type: 'button', class: `kd kd-film ${cls}`, 'aria-label': label, title: label, on: { click: () => { mood('pet'); onPet?.(); } } }, poster, ...layers.map((l) => l.c));
   let front = 0, clip = null, cur = 'idle', running = false, intro = false, pending = null, token = 0;
   const show = (name) => {
     if (still) return;
-    const t = ++token, back = layers[1 - front], c = CLIPS[name];
-    back.loop = !!c.loop; back.onended = null;
+    const t = ++token, back = layers[1 - front], c = CLIPS[name], v = back.v;
+    v.loop = !!c.loop; v.onended = null;
     const want = `${FILM}${name}.mp4`;
-    if (!back.src.endsWith(want)) back.src = want; else back.currentTime = 0;
-    back.play().then(() => {
+    if (!v.src.endsWith(want)) v.src = want; else v.currentTime = 0;
+    v.play().then(() => {
       if (t !== token) return;
-      back.classList.add('on'); layers[front].classList.remove('on'); poster.classList.add('off');
-      const old = layers[front]; setTimeout(() => { if (t === token) old.pause(); }, 320);
+      back.run(); back.c.classList.add('on'); layers[front].c.classList.remove('on'); poster.classList.add('off');
+      const old = layers[front]; setTimeout(() => { if (t === token) { old.v.pause(); old.halt(); } }, 320);
       front = 1 - front; clip = name;
-      back.onended = () => { if (t !== token) return; if (intro && name === 'settle') { intro = false; } if (c.next) show(c.next); if (c.next === 'rest' && pending) { const p = pending; pending = null; setTimeout(() => mood(p), 600); } };
+      v.onended = () => {
+        if (t !== token) return;
+        if (intro && name === 'settle') intro = false;
+        if (!intro && pending) { const p = pending; pending = null; const w = MOOD_CLIP[p] || 'sit'; show(CLIPS[w].loop ? w : (c.next || 'sit')); if (!CLIPS[w].loop) setTimeout(() => mood(p), 400); return; }
+        if (c.next) show(c.next);
+      };
     }).catch(() => { /* autoplay refused: the still stays */ });
   };
   function mood(m) {
     cur = m; const want = MOOD_CLIP[m] || 'rest';
     if (still || !running) return;
     if (intro) { if (want !== 'rest') pending = m; return; }
-    if (want === 'rest' && (clip === 'rest' || (clip && !CLIPS[clip].loop))) return; // let a move finish; rest follows
-    if (want === clip && !CLIPS[want].loop) return;
+    if (want === clip) return;
+    // A calm pose waits for a move to finish (the move ends in sitting); a move starts at once.
+    if (CLIPS[want].loop && clip && !CLIPS[clip].loop) { pending = m; return; }
     show(want);
   }
-  const ready = still ? Promise.resolve() : new Promise((res) => { layers[0].addEventListener('loadeddata', res, { once: true }); setTimeout(res, 2500); });
   return {
-    el, mood, ready, state: () => cur,
+    el, mood, ready: Promise.resolve(), state: () => cur,
     start() {
       if (running) return; running = true; if (still) return;
       // The full greeting (the reference film) only where asked: the first time the chat panel opens.
-      if (first) show(first); else if (greet) { greet = false; intro = true; show('hello'); } else show('wave');
+      if (first) show(first); else if (greet) { greet = false; intro = true; show('hello'); } else show('sit');
     },
-    stop() { running = false; token++; for (const v of layers) v.pause(); },
-    dispose() { this.stop(); for (const v of layers) { v.removeAttribute('src'); v.load(); } },
+    stop() { running = false; token++; for (const l of layers) { l.v.pause(); l.halt(); } },
+    dispose() { this.stop(); for (const l of layers) { l.v.removeAttribute('src'); l.v.load(); } },
   };
 }
 
