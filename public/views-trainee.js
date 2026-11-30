@@ -113,7 +113,7 @@ export function progressView(data, live = null) {
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Progress'), h('p', null, showLive ? 'How your tests move your level in each module since your initial assessment.' : 'How your results move at each checkpoint: Self Assessment and a fresh knowledge test every quarter.'))),
     showLive ? progressLive() : null,
     showLive && showCheckpoints ? h('div', { class: 'section-h' }, h('h2', null, 'Quarterly checkpoints'), h('p', null, 'Your Self Assessment and knowledge test, every three months. Each new test becomes your new starting point.')) : null,
-    !showCheckpoints ? null : all.length ? h('div', { class: 'stack' }, h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h2', null, 'Program over Program'), sel), chartBox,
+    !showCheckpoints ? null : all.length ? h('div', { class: 'stack' }, h('div', { class: 'card' }, h('div', { class: 'row spread' }, h('h2', null, 'Checkpoint by checkpoint'), sel), chartBox,
       all.length < 3 ? h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'More points will appear after the next quarterly checkpoint.') : null),
       data.targets.length || !showLive ? h('div', { class: 'card' }, h('h2', null, 'My targets'), h('p', { class: 'sub' }, 'Set with your KUDO Trainer. Latest uses your most recent test, or Self Assessment if no test yet.'), tgtBox) : null) : empty('Nothing to chart yet', 'Your progress appears after your first results are loaded.'));
 }
@@ -248,7 +248,7 @@ function academyResults(startingPoint = null) {
     const table = h('section', { class: 'ledger' },
       summary,
       h('section', { class: 'card month-plan plan-weeks lg-card lg-months' },
-        h('div', { class: 'sec-head' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub' }, 'Pick a month to see its courses week by week. The figure is your course test, where your first attempt counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
+        h('div', { class: 'sec-head' }, h('h2', null, 'Results course by course'), h('p', { class: 'sub' }, 'Pick a month to see its courses week by week. The figure is your course test, where your first attempt counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
         phases.length ? [tabs, body] : null,
         extra.length ? h('div', { class: 'lg-group m0' }, h('div', { class: 'lg-gh' }, h('h3', null, 'Not in your plan'), h('span', null, 'Optional courses you completed')), h('ol', { class: 'lg-rows' }, extra.map(tile))) : null),
       startingPoint);

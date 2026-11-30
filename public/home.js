@@ -399,7 +399,7 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   };
   draw();
   if (focus) setTimeout(() => { const row = body.querySelector(`[data-mod="${CSS.escape(focus)}"]`); if (!row) return; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('ct-flash'); setTimeout(() => row.classList.remove('ct-flash'), 3400); }, 350);
-  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, "My Learning program, month by month"), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
+  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, 'My Learning program'), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
 }
 
 /** Home: this week only. The week's steps (and anything left from earlier weeks), the KUDO Trainer's session if one is
@@ -409,17 +409,19 @@ export function thisWeekCard({ items, week, weeks = 12, hrefFor = () => null, on
   const now = items.filter((i) => mine(i) && i.week === week);
   const trainer = items.filter((i) => !mine(i) && i.week === week);
   const left = now.filter((i) => !i.done), minsLeft = left.reduce((t, i) => t + (i.minutes || 0), 0);
+  // KUDOG's line carries no number (the time left sits next to the week, in plain type).
   const note = !now.length && !late.length ? 'A lighter week: nothing planned. Catch your breath or get ahead in My Courses.'
     : !left.length && !late.length ? 'Everything for this week is done. Good dog! I mean, good job.'
-      : late.length ? `Let's start with what is left from earlier, then this week's steps. About ${mins(minsLeft + late.reduce((t, i) => t + (i.minutes || 0), 0))} in all.`
-        : `About ${mins(minsLeft)} of work this week, at your own pace.`;
+      : late.length ? "Let's start with what is left from earlier, then this week's courses."
+        : 'At your own pace, one course at a time. I am right here.';
+  const total = minsLeft + late.reduce((t, i) => t + (i.minutes || 0), 0);
   return h('section', { class: 'card tw-card' },
-    h('div', { class: 'tw-head' }, h('h2', null, `This week: week ${week} of ${weeks}`),
+    h('div', { class: 'tw-head' }, h('div', { class: 'tw-tt' }, h('h2', null, 'This week\'s courses'), h('span', { class: 'tw-wk' }, `Week ${week} of ${weeks}${total ? `, about ${mins(total)} of work` : ''}`)),
       h('a', { class: 'tw-all', href: '#training' }, 'Your whole program')),
     kudogNote(note),
     // The same rows as My Courses (month-plan styles them), so a course looks the same on both pages.
     late.length ? h('div', { class: 'tw-sec month-plan' }, h('h3', null, 'Left from earlier weeks'), planRows(late, { hrefFor, onStep, strong: true })) : null,
-    now.length ? h('div', { class: 'tw-sec month-plan' }, late.length ? h('h3', null, 'This week') : null, planRows(now, { hrefFor, onStep, strong: !late.length })) : null,
+    now.length ? h('div', { class: 'tw-sec month-plan' }, late.length ? h('h3', null, 'Planned this week') : null, planRows(now, { hrefFor, onStep, strong: !late.length })) : null,
     trainer.length ? h('ul', { class: 'tw-trainer' }, trainer.map((it) => h('li', null, h('b', null, it.title), h('span', null, it.done ? 'Done' : (/KUDO Trainer/.test(it.title) ? 'They book the time with you.' : 'With your KUDO Trainer, who books the time with you.'))))) : null);
 }
 
@@ -457,7 +459,7 @@ export function weekRecapCard(api) {
     const fig = (n, l) => h('div', { class: 'wr-fig' }, h('b', null, n), h('span', null, l));
     const close = h('button', { type: 'button', class: 'wr-x', 'aria-label': 'Put last week\'s recap away', on: { click: () => { try { localStorage.setItem(key, '1'); } catch { /* ignore */ } card.remove(); } } }, '×');
     const card = h('section', { class: 'card wr-card', 'aria-label': 'Last week, with KUDOG' },
-      h('div', { class: 'wr-head' }, h('h2', null, 'Your last week'), close),
+      h('div', { class: 'wr-head' }, h('h2', null, 'Last week\'s recap'), close),
       kudogNote(line),
       h('div', { class: 'wr-figs' },
         steps ? fig(String(steps), steps === 1 ? 'course step done' : 'course steps done') : null,

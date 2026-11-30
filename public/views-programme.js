@@ -176,7 +176,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
     h('div', { class: 'training-top solo' },
         // Your three focus areas: what they are and why, and where they sit in the program. No scores here: the
         // results live on Home and My Progress; this page is about the program.
-        h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'Your three focus areas'),
+        h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'My focus areas'),
           h('p', { class: 'sub' }, plan.focusPinned ? 'Chosen with your KUDO Trainer.' : 'Picked from your initial assessment, your clients and your team\'s priorities.', ' They come first in your program, with extra practice, an explain-it recording and spaced reviews.'),
           kudogNote(plan.focusPinned ? 'Your KUDO Trainer and I picked these. They come first, with extra practice:' : 'I picked these for you. They come first, with extra practice:'),
           plan.focus.length ? h('ol', { class: 'fc-list' }, plan.focus.map((s2, k) => {
@@ -393,7 +393,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const walkCard = has.scenario ? stepCard('scenario', null, stepHead('scenario', 'Decide', walkData.title),
     admin ? h('div', null, h('p', null, m.walkthroughFull.intro), m.walkthroughFull.steps.map((st, si) => h('div', { class: 'qq' }, h('b', null, `${si + 1}. ${st.text}`), h('ul', null, st.choices.map((c) => h('li', null, h('span', { class: `chip ${['coral', 'amber', 'green'][c.q]}` }, ['Wrong', 'OK', 'Best'][c.q]), ' ', c.t, h('div', { class: 'muted small' }, c.fb)))))))
       : walkthroughCard(m.key, m.walkthrough, { done: !!(itemOf('scenario')?.done || m.walkAttempts?.length), onEnd: stepDone('scenario') }), nextBar('scenario')) : null;
-  const explainBox = has.explain ? stepCard('explain', null, stepHead('explain', 'Explain it to the client'),
+  const explainBox = has.explain ? stepCard('explain', null, stepHead('explain', 'Explain it'),
     admin ? h('div', null, h('div', { class: 'explain-prompt' }, ex.prompt), h('b', null, 'Key points'), h('ul', null, ex.points.map((p) => h('li', null, p)))) : explainCard(m.key, ex, m.submissions || [], m.rubric || [], { onDone: stepDone('explain') }), nextBar('explain')) : null;
 
   const rec = (m.attempts || []).filter((a) => a.counts !== false && !(a.item_key || '').startsWith('review.')).slice(-1)[0];
@@ -436,10 +436,10 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       // Trainees: every step in the work column, one shown at a time. The admin preview keeps the full layout.
       admin ? h('div', { class: 'stack' }, lessonCard, practiceCard) : h('div', { class: 'stack' }, lessonCard, practiceCard, walkCard, explainBox, checkCard),
       h('div', { class: 'stack' },
-        h('div', { class: 'card' }, h('h2', null, 'By the end you can'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o)))),
-        h('div', { class: 'card' }, h('h2', null, 'Go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
+        h('div', { class: 'card' }, h('h2', null, 'What you\'ll be able to do'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o)))),
+        h('div', { class: 'card' }, h('h2', null, 'Resources to go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
           m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'chip res-k' }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null)))),
-        h('div', { class: 'card' }, h('h2', null, 'When to hand over'), h('ul', { class: 'esc' }, m.escalate.map((e) => h('li', null, e)))))),
+        h('div', { class: 'card' }, h('h2', null, 'When to hand over to Technical Support'), h('ul', { class: 'esc' }, m.escalate.map((e) => h('li', null, e)))))),
     admin || baseline ? [walkCard, explainBox, checkCard] : null, fbBox,
   );
   paint();

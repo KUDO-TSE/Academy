@@ -86,10 +86,12 @@ function activityTrainee(d) {
   const cheer = t.thisWeek >= 120 ? 'What a week, keep that rhythm!' : t.thisWeek > 0 ? 'Every little session counts. Paw-some!' : 'A few minutes this week will keep things fresh. I am here when you are!';
   const summary = h('section', { class: 'card acs' },
     h('div', { class: 'acs-t' },
-      kudogNote(`${t.days} day${t.days === 1 ? '' : 's'} in the Academy${since ? ` since ${since}` : ''}. ${cheer}`),
+      h('h2', null, 'Time in the Academy'),
+      // KUDOG's line carries no number: the figures below do.
+      kudogNote(cheer),
       h('div', { class: 'acs-figs' },
         h('div', null, h('span', null, 'This week'), h('b', null, dur(t.thisWeek))),
-        h('div', null, h('span', null, 'In all'), h('b', null, dur(t.minutes))),
+        h('div', null, h('span', null, since ? `Since ${since}` : 'In all'), h('b', null, dur(t.minutes))),
         h('div', null, h('span', null, 'Days active'), h('b', null, String(t.days))))),
     weekRow(d.weeks));
   let filter = 'all', daysShown = 7;

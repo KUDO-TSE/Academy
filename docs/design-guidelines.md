@@ -18,6 +18,21 @@ encourages and answers. These rules keep every page consistent. The styles live 
    never as red text or a red badge. Nothing to recap means no card, not an empty one.
 5. **The KUDO brand is always written "KUDO"**, in capitals.
 
+## Card titles
+
+A title says what the card holds, in a few words, in sentence case. It never repeats the page title.
+
+- **The trainee's own named things take "My"**, like the menu: My Readiness, My Learning program, My focus areas,
+  My Starting Point, My modules since my initial assessment.
+- **Cards tied to a week say which one**: This week's courses, Last week's recap, This week's challenge,
+  This week's standing.
+- **Reference cards on a course page describe their content**: What you'll be able to do, Resources to go deeper,
+  When to hand over to Technical Support, How was this course?
+- **Steps use the tracker's names**: Step 1: Learn, Step 2: Practise, Step 3: Decide, Step 4: Explain it, Prove it.
+- **Views of a list say how it is cut**: Results course by course, Day by day, Checkpoint by checkpoint,
+  Earlier releases.
+- To trainees, a module is a "course": "How was this course?", not "this module".
+
 ## Colours
 
 | Token | Value | Use |

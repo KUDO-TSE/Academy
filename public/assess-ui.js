@@ -194,7 +194,7 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
   const v = { clear: null, relevant: null, confidence: null };
   const scale = (k, label) => h('div', { class: 'fb-row' }, h('span', null, label), h('div', { class: 'fb-scale' }, [1, 2, 3, 4, 5].map((n) => h('label', null, h('input', { type: 'radio', name: `fb-${k}`, on: { change: () => { v[k] = n; } } }), h('span', null, n)))));
   const comment = h('textarea', { rows: 2, placeholder: 'One thing that would make this module better (optional)' });
-  const box = h('div', { class: 'card fb-card' }, h('h2', null, 'How was this module?'), h('p', { class: 'sub' }, '20 seconds. It helps improve the Academy. Your KUDO Trainer sees module results without names.'),
+  const box = h('div', { class: 'card fb-card' }, h('h2', null, 'How was this course?'), h('p', { class: 'sub' }, '20 seconds. It helps improve the Academy. Your KUDO Trainer sees module results without names.'),
     scale('clear', 'It was clear'), scale('relevant', 'It fits what my clients ask'), scale('confidence', 'I could do this with a client now'),
     h('div', { class: 'muted small', style: 'margin:2px 0 8px' }, '1 means not at all, 5 means completely'), comment,
     h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: async () => {

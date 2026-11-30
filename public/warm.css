@@ -1953,3 +1953,5 @@ body.warm .wr-figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:12px}
 body.warm .wr-fig{display:grid;gap:0}
 body.warm .wr-fig b{font-size:26px;font-weight:900;color:#8A4A12;font-variant-numeric:tabular-nums;line-height:1.1}
 body.warm .wr-fig span{font-size:13px;font-weight:700;color:var(--ink-3)}
+body.warm .tw-tt{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+body.warm .tw-wk{font-size:14px;font-weight:800;color:var(--ink-3)}
