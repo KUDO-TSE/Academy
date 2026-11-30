@@ -1046,3 +1046,6 @@ body.warm .kg-joke{font-family:var(--hand);font-size:23px;font-weight:600;line-h
   body.warm .kg-stage-in .kq-lang{font-size:calc(13.5px / var(--kz,1));max-width:calc(150px / var(--kz,1))}
   body.warm .kg-stage-in .kq-lang b{font-size:calc(11.5px / var(--kz,1))}
 }
+@media (min-width:901px){body.warm .kg-stage-in .kq-main{max-width:min(calc(470px / var(--kz,1)),98%)}}
+/* The main bubble may be wider than the scaled scene: centred on KUDOG, it can spill over the scene's sides. */
+@media (min-width:901px){body.warm .kg-stage-in .kq-main{left:50%;right:auto;margin:0;translate:-50% 0;max-width:calc(470px / var(--kz,1))}}

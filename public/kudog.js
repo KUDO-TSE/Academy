@@ -142,7 +142,7 @@ export function kudogSays({ title, say, mood = 'happy', body = null, actions = n
   return Object.assign(close, { dog });
 }
 
-// ---- KUDOG's quips: short jokes about dogs and multilingual meetings, in speech bubbles beside him.
+// ---- KUDOG's quips: short jokes and true facts about dogs and multilingual meetings, in speech bubbles beside him.
 // The first one is a party trick: he offers to say Woof in five languages, barks, and the translations pop up one by
 // one around him. Decorative (hidden from screen readers, who already get his real answers in the chat).
 const QUIPS = [
@@ -156,21 +156,43 @@ const QUIPS = [
   { say: 'Zero language barriers. Plenty of belly rubs.' },
   { say: 'Sit. Stay. Select your language.' },
 ];
+// True facts about dogs, interpreters and multilingual meetings, mixed in with the jokes. Each one was checked against
+// a reliable source (November 2026); add new ones only once checked, and keep them short enough for a bubble.
+const FACTS = [
+  'Did you know? Simultaneous interpretation was first used at the International Labour Conference in Geneva, in 1927.',
+  'Did you know? The Nuremberg trials ran in English, French, Russian and German, with headphones at every seat.',
+  'Did you know? The European Parliament works in 24 languages. That makes 552 language combinations!',
+  'Did you know? The average dog understands about 165 words. I am still working on "glossary".',
+  'Did you know? Chaser, a border collie, learned the names of more than 1,000 toys. Goals.',
+  'Did you know? More than 300 sign languages are used around the world.',
+  'Did you know? The UN has six official languages: Arabic, Chinese, English, French, Russian and Spanish.',
+  'Did you know? The longest speech at the UN General Assembly lasted 269 minutes, in 1960. Paws up for those interpreters!',
+  'Did you know? International Translation Day is on 30 September.',
+  'Did you know? The Basenji is the dog that does not bark. It yodels!',
+  'Did you know? Conference interpreters usually work in pairs and take turns, so every voice stays fresh.',
+  'Did you know? About 7,000 languages are spoken in the world today. I bark in all of them.',
+];
 const WOOF = [['Japanese', 'ワンワン (wan wan)'], ['French', 'Wouf wouf'], ['German', 'Wau wau'], ['Spanish', 'Guau guau'], ['Italian', 'Bau bau']];
 
 /** Speech bubbles on top of `host` (KUDOG's stage). `bark()` makes him bark. Returns { next, clear, busy }. */
 export function kudogQuips(host, { bark } = {}) {
   const layer = h('div', { class: 'kq-layer', 'aria-hidden': 'true' });
   host.append(layer);
+  // The Woof trick first, then jokes and facts taking turns, in a new order each visit.
+  const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+  const jokes = shuffle(QUIPS.slice(1)), facts = shuffle(FACTS.map((say) => ({ say, fact: true })));
+  const seq = [QUIPS[0]];
+  for (let k = 0; k < Math.max(jokes.length, facts.length); k++) { if (facts[k]) seq.push(facts[k]); if (jokes[k]) seq.push(jokes[k]); }
   let i = 0, timers = [], showing = false;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   const clear = () => { timers.forEach(clearTimeout); timers = []; layer.replaceChildren(); showing = false; };
   const bubble = (text) => { const b = h('div', { class: 'kq kq-main' }, text); layer.replaceChildren(b); return b; };
   function next() {
     if (showing) return;
-    const q = QUIPS[i]; i = (i + 1) % QUIPS.length; showing = true;
+    const q = seq[i]; i = (i + 1) % seq.length; showing = true;
     bubble(q.say);
-    if (!q.woof) { later(5200, clear); return; }
+    // Long enough to read: about 4 seconds, plus a little per character for the facts.
+    if (!q.woof) { later(Math.max(5200, 3500 + q.say.length * 55), clear); return; }
     later(1900, () => { bark?.(); bubble('Woof!'); });
     WOOF.forEach(([lang, w], k) => later(2500 + k * 520, () => layer.append(h('div', { class: `kq kq-lang kq-l${k}` }, h('b', null, lang), w))));
     later(2500 + WOOF.length * 520 + 700, () => { layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.'); });
