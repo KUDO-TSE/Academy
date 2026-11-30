@@ -150,10 +150,11 @@ export function kudog2D({ size = 96, label = 'Pet KUDOG', onPet } = {}) {
 const FILM = '/kudog/film/';
 // Every clip starts and ends on the same pose (sitting, facing you): a move only gives way to the next one at its end,
 // so two different poses are never blended. 'sit' is the calm loop and can be left at any moment.
-//   hello: talks, winks, waves and lowers his paw (opening the chat). talk: talks (a bubble, a fact). think: paw on
+//   hello: talks, winks, waves and lowers his paw (opening the chat). wave: raises his paw and waves happily, tail wagging,
+//   winking now and then (a pet, a greeting). talk: talks (a bubble, a fact). think: paw on
 //   chin. wink: a happy wink. celebrate: jumps and spins. surprise: "oh!" (his Woof). rest: lying down (sign-out page only).
-const CLIPS = { sit: { loop: true }, hello: {}, talk: {}, think: {}, wink: {}, celebrate: {}, surprise: {}, rest: { loop: true } };
-const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', sleepy: 'sit', thinking: 'think', talking: 'talk', happy: 'wink', proud: 'wink', excited: 'celebrate', cheer: 'celebrate', wake: 'hello', tilt: 'hello', pet: 'hello', hello: 'hello', bark: 'surprise' };
+const CLIPS = { sit: { loop: true }, hello: {}, wave: {}, talk: {}, think: {}, wink: {}, celebrate: {}, surprise: {}, rest: { loop: true } };
+const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', sleepy: 'sit', thinking: 'think', talking: 'talk', happy: 'wink', proud: 'wink', excited: 'celebrate', cheer: 'celebrate', wake: 'wave', tilt: 'wave', pet: 'wave', hello: 'hello', bark: 'surprise' };
 // Moods that keep going while they last (he thinks again until the answer comes).
 const REPEAT = new Set(['thinking']);
 
