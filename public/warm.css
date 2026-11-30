@@ -1141,3 +1141,25 @@ body.warm .wc-back{margin:0}
 body.warm .wc-back a{color:var(--coat-ink);font-weight:800}
 body.warm .wc-runhead{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0;margin-top:-8px}
 @media (min-width:1001px){body.warm .wc-standing{position:sticky;top:16px}}
+/* Quick Learns: KUDOG's handwritten link to the questions missed in the initial assessment */
+body.warm .kd-note.kd-link{border:0;background:var(--coat-tint);border-radius:16px;padding:8px 14px 8px 8px;margin:16px 0 0;cursor:pointer;text-align:left;width:100%;transition:background .15s}
+body.warm .kd-note.kd-link:hover{background:#FBE0C4}
+body.warm .kd-note.kd-link span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+body.warm .ql-modal .q-review{box-shadow:none;border:0;padding:0;background:none;margin:0}
+body.warm .ql-modal .q-review h2{display:none}
+/* Congratulations pop-up */
+body.warm .wc-congrats{justify-content:center;margin:18px 0 6px}
+/* Hall of Fame */
+body.warm .wc-hall-list{list-style:none;margin:12px 0 0;padding:0;display:grid}
+body.warm .wc-hall-list>li{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #F1E9DF}
+body.warm .wc-hall-list>li:first-child{border-top:0}
+body.warm .wc-hall-wk{font-family:var(--hand);font-size:21px;color:var(--coat-ink);font-weight:600}
+body.warm .wc-hall-pod{display:flex;flex-wrap:wrap;gap:8px 22px}
+body.warm .wc-hall-p{display:inline-flex;align-items:center;gap:8px}
+body.warm .wc-hall-p b{font-weight:800;color:var(--ink)}
+body.warm .wc-hall-p.r1 b{font-size:17px;font-weight:900}
+body.warm .wc-hall-p small{font-size:12.5px;color:var(--ink-3)}
+body.warm .wc-hall-p.is-you{background:var(--coat-tint);border-radius:99px;padding:2px 10px 2px 2px}
+@media (max-width:640px){body.warm .wc-hall-list>li{grid-template-columns:1fr;gap:6px}}
+body.warm .wc-hall-wk{white-space:nowrap}body.warm .wc-hall-list>li{grid-template-columns:200px 1fr}
+body.warm .wc-congrats{flex-wrap:nowrap}body.warm .wc-congrats .wc-fig b{font-size:22px;white-space:nowrap}

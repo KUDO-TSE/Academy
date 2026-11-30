@@ -33,7 +33,7 @@ export function vimeoEmbed(url) {
 import { enqueue } from './autoreview.js';
 import { SANDBOX, SANDBOX_SIGNS } from './sandboxes.js';
 import { STORIES } from './stories.js';
-import { CH_N, weekOf, weekSet, setFor, runOf, startRun, finishRun, standing } from './challenge.js';
+import { CH_N, weekOf, weekSet, setFor, runOf, startRun, finishRun, standing, hallOfFame, isOpen } from './challenge.js';
 import { DEMO_FILTER, resetDemo, createDemo } from './demo.js';
 const AUTO = () => process.env.AUTO_REVIEW !== 'off';
 import { loadContext, refreshPlan, refreshAll, approvePlan, diffPlans, liveState, buildPlan, getSettings, PASS, PHASES, computeLevels, personalPriority, explainScore } from './engine.js';
@@ -339,14 +339,15 @@ async function challengeState(uid) {
 // The weekly challenge competition (challenge.js): the same 12 questions for everyone this week, one timed run each.
 // GET gives the state without the questions (so looking at the page never starts the clock); start shows them.
 async function challengeInfo(uid) {
-  const [state, run, st] = await Promise.all([challengeState(uid), runOf(uid), standing(uid)]);
-  return { ...state, n: CH_N, week: st.week, started: !!run && !run.finished_at, run: run?.finished_at ? { correct: Number(run.correct), total: run.total, seconds: run.seconds } : null, doneThisWeek: !!run?.finished_at, standing: st };
+  const [state, run, st, hall] = await Promise.all([challengeState(uid), runOf(uid), standing(uid), hallOfFame(uid)]);
+  return { ...state, n: CH_N, week: st.week, open: st.open, hall, started: !!run && !run.finished_at, run: run?.finished_at ? { correct: Number(run.correct), total: run.total, seconds: run.seconds } : null, doneThisWeek: !!run?.finished_at, standing: st };
 }
 meProgramme.get('/challenge', async (req, res, next) => {
   try { res.json(await challengeInfo(req.user.id)); } catch (e) { next(e); }
 });
 meProgramme.post('/challenge/start', async (req, res, next) => {
   try {
+    if (!isOpen()) return bad(res, 'This week\'s challenge closed on Sunday at 8:00. The next one opens on Monday.');
     const run = await startRun(req.user.id);
     if (run.finished_at) return bad(res, 'You have already taken this week\'s challenge. A new one opens on Monday.');
     res.json({ items: setFor(weekOf(), req.user.id).map(publicItem), startedAt: run.started_at, now: new Date().toISOString(), n: CH_N });
@@ -356,6 +357,7 @@ meProgramme.post('/challenge', async (req, res, next) => {
   try {
     const week = weekOf(), ids = new Set(weekSet(week).map((x) => x.id));
     const run = await runOf(req.user.id, week);
+    if (!isOpen()) return bad(res, 'This week\'s challenge closed on Sunday at 8:00. The next one opens on Monday.');
     if (!run) return bad(res, 'Start the challenge first.');
     if (run.finished_at) return bad(res, 'You have already taken this week\'s challenge. A new one opens on Monday.');
     const ans = validAnswers(req.body, (x) => ids.has(x.id));

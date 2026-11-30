@@ -3,7 +3,7 @@
 // week, so the set is fair and stable all week (each trainee sees them in their own order, options shuffled).
 // One run per trainee per week, timed on the server from the moment the questions are shown. The standing ranks by
 // correct answers, then by time, then by who finished first. Test accounts can play but never appear or rank.
-// The podium of a finished week earns the Challenge cards (collectibles.js).
+// The podium of a closed week (Sunday 8:00, Paris time) earns the Challenge cards (collectibles.js).
 import { q } from './db.js';
 import { TRAINEE_MODULES } from './curriculum.js';
 import { POOLS } from './assess.js';
@@ -11,12 +11,35 @@ import { POOLS } from './assess.js';
 export const CH_N = 12;
 const MAX_SECONDS = 3600;
 
-/** Monday (UTC) of the week of `d`, as YYYY-MM-DD. */
+// The challenge lives on Paris time: it opens on Monday at 00:00 and closes on Sunday at 8:00 (CET, or CEST in
+// summer). Final results, and the podium cards, come at the close; from then until Monday it shows the final standing.
+const TZ = 'Europe/Paris';
+const FMT = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' });
+function paris(d) {
+  const p = Object.fromEntries(FMT.formatToParts(d).map((x) => [x.type, x.value]));
+  return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour, mi: +p.minute, dow: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday) };
+}
+/** The instant of a Paris wall-clock time. */
+function parisToUtc(y, m, d, h = 0, mi = 0) {
+  const want = Date.UTC(y, m - 1, d, h, mi); let t = want;
+  for (let k = 0; k < 3; k++) { const p = paris(new Date(t)); t += want - Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi); }
+  return new Date(t);
+}
+const addDays = (w, n) => { const x = new Date(`${w}T00:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const wall = (w, days, h) => { const [y, m, d] = addDays(w, days).split('-').map(Number); return parisToUtc(y, m, d, h); };
+
+/** Monday (Paris time) of the week of `d`, as YYYY-MM-DD. */
 export function weekOf(d = new Date()) {
-  const x = new Date(d); x.setUTCHours(0, 0, 0, 0); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7));
+  const p = paris(d); const x = new Date(Date.UTC(p.y, p.m - 1, p.d)); x.setUTCDate(x.getUTCDate() - p.dow);
   return x.toISOString().slice(0, 10);
 }
-const prevWeek = (w) => { const x = new Date(`${w}T00:00:00Z`); x.setUTCDate(x.getUTCDate() - 7); return x.toISOString().slice(0, 10); };
+const prevWeek = (w) => addDays(w, -7);
+export const closesAt = (w) => wall(w, 6, 8); // Sunday, 8:00 Paris
+export const opensAt = (w) => wall(w, 0, 0); // Monday, 0:00 Paris
+/** Open from Monday 0:00 to Sunday 8:00. CHALLENGE_ALWAYS_OPEN=1 keeps it open (tests). */
+export const isOpen = (now = new Date()) => process.env.CHALLENGE_ALWAYS_OPEN === '1' || now < closesAt(weekOf(now));
+/** The latest week whose results are final. */
+export const lastClosedWeek = (now = new Date()) => { const w = weekOf(now); return now >= closesAt(w) && process.env.CHALLENGE_ALWAYS_OPEN !== '1' ? w : prevWeek(w); };
 
 // A small seeded random generator, so the week's draw is the same for everyone and on every request.
 function seeded(text) {
@@ -61,23 +84,45 @@ export async function finishRun(uid, g, week = weekOf()) {
 export async function ranked(week) {
   const r = await q(`SELECT r.user_id, u.name, r.correct, r.total, r.seconds, r.finished_at
     FROM challenge_runs r JOIN users u ON u.id=r.user_id
-    WHERE r.week=$1 AND r.finished_at IS NOT NULL AND NOT u.is_demo AND u.active
+    WHERE r.week=$1 AND r.finished_at IS NOT NULL AND NOT u.is_demo
     ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC`, [week]);
   return r.rows.map((x, i) => ({ rank: i + 1, userId: x.user_id, name: shortName(x.name), correct: Number(x.correct), total: x.total, seconds: x.seconds }));
 }
 
-/** The live standing of this week for one trainee, and last week's podium. */
+/** The live standing of this week for one trainee, the last final podium, and the dates that frame the week. */
 export async function standing(uid) {
-  const week = weekOf(), last = prevWeek(week);
-  const [rows, lastRows, mine, demo] = await Promise.all([ranked(week), ranked(last), runOf(uid, week), q('SELECT is_demo FROM users WHERE id=$1', [uid])]);
+  const week = weekOf(), open = isOpen(), last = lastClosedWeek();
+  const [rows, lastRows, mine, demo] = await Promise.all([ranked(week), last === week ? null : ranked(last), runOf(uid, week), q('SELECT is_demo FROM users WHERE id=$1', [uid])]);
   const isDemo = !!demo.rows[0]?.is_demo;
   const strip = ({ userId, ...x }) => ({ ...x, you: userId === uid });
-  const out = { week, rows: rows.map(strip), podium: lastRows.slice(0, 3).map(strip), lastWeek: last };
+  const out = { week, open, final: !open, closesAt: closesAt(week).toISOString(), nextOpensAt: opensAt(addDays(week, 7)).toISOString(),
+    rows: rows.map(strip), podium: (lastRows || rows).slice(0, 3).map(strip), podiumWeek: last };
   // A test account sees where it would stand, without taking a place.
-  if (isDemo && mine?.finished_at) out.test = { correct: Number(mine.correct), total: mine.total, seconds: mine.seconds };
+  if (isDemo && mine?.finished_at) {
+    const t = { correct: Number(mine.correct), total: mine.total, seconds: mine.seconds };
+    const better = rows.filter((r) => r.correct > t.correct || (r.correct === t.correct && r.seconds < t.seconds)).length;
+    out.test = { ...t, wouldBe: better + 1 };
+  }
   const me = rows.find((x) => x.userId === uid);
   out.place = me ? { rank: me.rank, of: rows.length } : null;
   return out;
+}
+
+/** Hall of Fame: the podium of every week whose results are final, newest first. */
+export async function hallOfFame(uid) {
+  const r = await q(`SELECT to_char(week,'YYYY-MM-DD') AS week, user_id, name, correct, total, seconds, rnk FROM (
+      SELECT r.week, r.user_id, u.name, r.correct, r.total, r.seconds,
+             row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
+      FROM challenge_runs r JOIN users u ON u.id=r.user_id
+      WHERE r.finished_at IS NOT NULL AND NOT u.is_demo AND r.week <= $1) x
+    WHERE rnk <= 3 ORDER BY week DESC, rnk`, [lastClosedWeek()]);
+  const weeks = new Map();
+  for (const x of r.rows) {
+    const w = x.week;
+    if (!weeks.has(w)) weeks.set(w, []);
+    weeks.get(w).push({ rank: Number(x.rnk), name: shortName(x.name), correct: Number(x.correct), total: x.total, seconds: x.seconds, you: x.user_id === uid });
+  }
+  return [...weeks].map(([week, podium]) => ({ week, podium }));
 }
 
 /** Podium places this trainee earned in finished weeks: { 1: n, 2: n, 3: n }. */
@@ -85,7 +130,7 @@ export async function podiumsOf(uid) {
   const r = await q(`SELECT rnk, count(*)::int n FROM (
       SELECT r.user_id, row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
       FROM challenge_runs r JOIN users u ON u.id=r.user_id
-      WHERE r.finished_at IS NOT NULL AND NOT u.is_demo AND r.week < $2) x
-    WHERE user_id=$1 AND rnk <= 3 GROUP BY rnk`, [uid, weekOf()]);
+      WHERE r.finished_at IS NOT NULL AND NOT u.is_demo AND r.week <= $2) x
+    WHERE user_id=$1 AND rnk <= 3 GROUP BY rnk`, [uid, lastClosedWeek()]);
   return Object.fromEntries(r.rows.map((x) => [Number(x.rnk), x.n]));
 }

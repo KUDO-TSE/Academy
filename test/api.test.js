@@ -1,4 +1,6 @@
 // Integration tests. Needs a throwaway Postgres: DATABASE_URL=... INITIAL_PASSWORD=... npm test
+// The weekly challenge closes on Sunday 8:00 (Paris); keep it open so the tests pass any day of the week.
+process.env.CHALLENGE_ALWAYS_OPEN = '1';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../server/index.js';

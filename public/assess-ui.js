@@ -1,5 +1,5 @@
-import { h, api, toast, fmtDate, mark } from './ui.js';
-import { cheer } from './kudog.js';
+import { h, api, toast, fmtDate, mark, modal } from './ui.js';
+import { cheer, kudogSays } from './kudog.js';
 
 const CERT = [[1, 'Guessing'], [2, 'Fairly sure'], [3, 'Certain']];
 const pctOf = (a, b) => Math.round((a / b) * 100);
@@ -218,8 +218,8 @@ export function challengeCard() {
     const head = [h('h2', null, 'Weekly challenge'), h('p', { class: 'sub' }, 'Twelve questions a week, the same for every trainee. Most correct answers wins, the fastest time breaks a tie. It never changes your score.')];
     const pl = c.standing?.place;
     const figure = h('div', { class: 'wc-fig' }, h('span', null, c.doneThisWeek ? 'Your place' : 'Taken this week'), h('b', null, c.doneThisWeek ? (pl ? `${ord(pl.rank)} of ${pl.of}` : 'Done') : String(c.standing?.rows?.length || 0)));
-    box.replaceChildren(...head, kudogNote(c.doneThisWeek ? (pl && pl.rank <= 3 ? 'On the podium this week!' : 'Done for this week, good human!') : 'Twelve questions, same for everyone. Up for it?'),
-      h('div', { class: 'wc-row' }, figure, h('a', { class: `btn ${c.doneThisWeek ? '' : 'continue'}`, href: `#${me}challenge` }, c.doneThisWeek ? 'See the standing' : 'Take the challenge')));
+    box.replaceChildren(...head, kudogNote(c.doneThisWeek ? (pl && pl.rank <= 3 ? 'On the podium this week!' : 'Done for this week, good human!') : !c.open ? 'Closed for this week: see who won!' : 'Twelve questions, same for everyone. Up for it?'),
+      h('div', { class: 'wc-row' }, figure, h('a', { class: `btn ${c.doneThisWeek || !c.open ? '' : 'continue'}`, href: `#${me}challenge` }, c.doneThisWeek || !c.open ? 'See the standing' : 'Take the challenge')));
   })().catch(() => box.replaceChildren(h('div', { class: 'muted' }, 'The weekly challenge could not load.')));
   return box;
 }
@@ -236,13 +236,13 @@ function standingCard(initial) {
     const rows = st.rows || [];
     const medal = (r) => h('span', { class: `wc-pl ${r <= 3 ? `p${r}` : ''}` }, String(r));
     card.replaceChildren(...[
-      h('h2', null, 'This week\'s standing'),
-      h('p', { class: 'sub' }, 'Live: it updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear. On Monday the top three get a card in My Collection.'),
+      h('h2', null, st.final ? 'This week\'s final results' : 'This week\'s standing'),
+      h('p', { class: 'sub' }, 'Live until Sunday at 8:00 (Paris time), when the results are final and the top three get a card in My Collection. It updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear.'),
       rows.length ? h('ol', { class: 'wc-table', 'aria-label': 'Standing this week' }, rows.map((r) => h('li', { class: r.you ? 'is-you' : '' },
         medal(r.rank), h('span', { class: 'wc-name' }, r.you ? `${r.name} (you)` : r.name), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
         : kudogNote('Nobody has played yet this week. First paw on the board?'),
-      st.test ? h('p', { class: 'wc-test' }, `Test account: ${Math.round(st.test.correct)}/${st.test.total} in ${clock(st.test.seconds)}, not ranked.`) : null,
-      st.podium?.length ? h('div', { class: 'wc-podium' }, h('h3', null, 'Last week\'s podium'),
+      st.test ? h('p', { class: 'wc-test' }, `Test account: ${Math.round(st.test.correct)}/${st.test.total} in ${clock(st.test.seconds)}, would be ${ord(st.test.wouldBe)}, not ranked.`) : null,
+      st.podium?.length && !st.final ? h('div', { class: 'wc-podium' }, h('h3', null, 'Last week\'s podium'),
         h('ol', null, st.podium.map((r) => h('li', { class: r.you ? 'is-you' : '' }, medal(r.rank), h('span', null, r.you ? `${r.name} (you)` : r.name))))) : null].filter(Boolean));
   };
   draw(initial);
@@ -253,8 +253,31 @@ function standingCard(initial) {
   return card;
 }
 
-/** The weekly challenge page: this week's run (start, timed questions, result), the live standing, and the questions
- *  from the initial assessment to review. */
+// Dates of the challenge, on Paris time (it opens on Monday and closes on Sunday at 8:00).
+const pday = (iso) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso));
+const pweek = (w) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(`${w}T00:00:00Z`));
+
+/** The questions missed in the initial assessment, counted for the Quick Learns link. */
+function missedCount(data) {
+  if (!data) return 0;
+  const live = data.rounds.filter((r) => r.kind === 'live' && data.scores.some((x) => x.round_id === r.id)).at(-1);
+  return live ? data.questions.filter((x) => x.round_id === live.id && !x.correct).length : 0;
+}
+
+/** Hall of Fame: the podium of every closed week of the program. */
+function hallCard(hall = [], st = {}) {
+  const medal = (r) => h('span', { class: `wc-pl p${r}` }, String(r));
+  return h('section', { class: 'card wc-hall' },
+    h('h2', null, 'Hall of Fame'),
+    h('p', { class: 'sub' }, 'The podium of every week of the program. Results are final on Sunday at 8:00 (Paris time), when the top three get their card in My Collection.'),
+    hall.length ? h('ol', { class: 'wc-hall-list' }, hall.map((w) => h('li', null,
+      h('span', { class: 'wc-hall-wk' }, `Week of ${pweek(w.week)}`),
+      h('div', { class: 'wc-hall-pod' }, w.podium.map((r) => h('span', { class: `wc-hall-p r${r.rank} ${r.you ? 'is-you' : ''}` }, medal(r.rank), h('b', null, r.you ? `${r.name} (you)` : r.name), h('small', null, `${Math.round(r.correct)}/${r.total}, ${clock(r.seconds)}`)))))))
+      : kudogNote(`The first champions will be crowned on ${pday(st.closesAt || new Date().toISOString())} at 8:00. Could it be you?`));
+}
+
+/** The weekly challenge page: this week's run (Quick Learns, start, timed questions, result), the live standing and
+ *  the Hall of Fame. */
 export async function challengeView() {
   const [c, data] = await Promise.all([api('GET', '/api/me/challenge'), api('GET', '/api/me').catch(() => null)]);
   let standing = standingCard(c.standing);
@@ -262,13 +285,28 @@ export async function challengeView() {
   const place = (st) => (st?.place ? `${ord(st.place.rank)} of ${st.place.of}` : st?.test ? 'Not ranked' : '–');
   const figs = (x) => h('div', { class: 'wc-figs' }, ...x);
   const replaceStanding = (st) => { const s2 = standingCard(st); standing.replaceWith(s2); standing = s2; };
+  const next = pday(c.standing.nextOpensAt), closes = `${pday(c.standing.closesAt)} at 8:00`;
+
+  // Quick Learns: the questions missed in the initial assessment, a short reminder before the challenge.
+  const missed = missedCount(data);
+  const quickLearns = missed ? h('button', { type: 'button', class: 'kd-note kd-link', on: { click: () => modal('Quick Learns', h('div', { class: 'ql-body' }, questionsToReview(data)), { cls: 'wide ql-modal' }) } },
+    h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, `Quick Learns: ${missed} question${missed > 1 ? 's' : ''} from your initial assessment to refresh before you start`)) : null;
+
+  const congrats = (info) => {
+    const r = info.run, st = info.standing || {}, rank = st.place?.rank ?? st.test?.wouldBe ?? 1, of = st.place?.of ?? Math.max(1, (st.rows || []).length);
+    kudogSays({ title: 'Congratulations!', mood: rank <= 3 ? 'excited' : 'happy',
+      say: [rank === 1 ? 'Top of the board! Woof!' : rank <= 3 ? 'You are on the podium!' : 'Well played, good human!',
+        `Your place can still change until ${closes}, when the results are final. Come back on ${next} for the next challenge.`],
+      body: h('div', { class: 'wc-figs wc-congrats' }, fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig('Your place right now', st.test ? `${ord(rank)} (test)` : `${ord(rank)} of ${of}`, 'hl')),
+      actions: (close) => [h('button', { class: 'btn continue', on: { click: close } }, 'See the standing')] });
+  };
 
   const showDone = (info, result = null) => {
     const r = info.run || { correct: result?.correct, total: result?.total, seconds: null };
     const top = info.standing?.place?.rank;
     run.replaceChildren(h('h2', null, 'This week\'s challenge'),
-      kudogNote(top === 1 ? 'Top of the board! Hold on to it until Sunday.' : top && top <= 3 ? 'On the podium! Keep an eye on the board.' : 'Done for this week, good human! A new one opens on Monday.'),
-      figs([fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig('Your place', place(info.standing), 'hl')]),
+      kudogNote(info.standing?.final ? `Results are final! Next challenge on ${next}.` : top === 1 ? `Top of the board! Hold on to it until ${closes}.` : top && top <= 3 ? 'On the podium! Keep an eye on the board.' : `Done for this week, good human! Next one on ${next}.`),
+      figs([fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig(info.standing?.final ? 'Your final place' : 'Your place', place(info.standing), 'hl')]),
       ...(result ? [h('details', { class: 'wc-answers' }, h('summary', null, 'See your answers'), resultView({ ...result, passed: true, counts: false }, result.items, { baseline: true }))] : []));
   };
   const showRun = async () => {
@@ -281,22 +319,28 @@ export async function challengeView() {
     const iv = setInterval(() => { if (!tick.isConnected) { clearInterval(iv); return; } tick.textContent = clock(Math.floor((Date.now() - t0) / 1000)); }, 500);
     run.replaceChildren(h('div', { class: 'wc-runhead' }, h('h2', null, 'This week\'s challenge'), h('div', { class: 'wc-clock', role: 'timer', 'aria-label': 'Time so far' }, h('span', null, 'Time'), tick)),
       checkForm(s.items, { url: '/api/me/challenge', certainty: false, submitLabel: 'Send my answers', onResult: (r, items) => {
-        clearInterval(iv); showDone(r, { ...r, items }); replaceStanding(r.standing); cheer(r.standing?.place?.rank <= 3 ? 'pass' : 'step');
+        clearInterval(iv); showDone(r, { ...r, items }); replaceStanding(r.standing); hall.replaceWith(hall = hallCard(r.hall, r.standing)); congrats(r);
+        cheer(r.standing?.place?.rank <= 3 ? 'pass' : 'step');
       } }));
   };
 
   if (c.doneThisWeek) showDone(c);
-  else {
+  else if (!c.open) {
+    run.replaceChildren(h('h2', null, 'This week\'s challenge'),
+      kudogNote(`This week's challenge is closed: the results are final. The next one opens on ${next}.`),
+      quickLearns ? h('p', { class: 'wc-hint' }, 'Meanwhile, a few Quick Learns:') : null, quickLearns);
+  } else {
     run.replaceChildren(h('h2', null, 'This week\'s challenge'),
       kudogNote(c.started ? 'You started this one: your clock is still running!' : 'Twelve questions, one per module, the same for everyone. Ready, steady, woof!'),
       figs([fig('Questions', String(c.n)), fig('Weeks active', c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive)), fig('Taken this week', String(c.standing?.rows?.length || 0))]),
+      ...(quickLearns && !c.started ? [quickLearns] : []),
       h('div', { class: 'wc-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'),
-        h('span', { class: 'wc-hint' }, 'The clock starts when the questions show. One run counts per week.')));
+        h('span', { class: 'wc-hint' }, `The clock starts when the questions show. One run per week; results are final on ${closes}.`)));
   }
+  let hall = hallCard(c.hall, c.standing);
   return h('div', { class: 'page wc-page stack' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Weekly Challenge'), h('p', null, 'Every week, twelve questions from across your program, the same for every trainee. Most correct answers wins, the fastest time breaks a tie. It never changes your score.'))),
-    h('div', { class: 'wc-grid' }, run, standing),
-    data ? questionsToReview(data) : null);
+    h('div', { class: 'wc-grid' }, run, standing), hall);
 }
 
 /** The questions missed in the knowledge test, with the correct answer. */
