@@ -1408,3 +1408,40 @@ body.warm .hof-bone.blank .hof-in{background:rgba(255,250,240,.55)}
 body.warm .hof-bone.blank .hof-name{color:#8A4A12}
 body.warm .hof-bone.blank .hof-wk{color:#8A5A2E}
 body.warm .hof-bones{scrollbar-color:rgba(138,90,46,.5) transparent}
+
+/* KUDOG as a vector cartoon puppy (kudog-art.js): the drawing fills its button, nothing clips his ears or tail. */
+.kd-art{overflow:visible}
+.kd-art>svg{display:block;width:100%;height:100%;overflow:visible}
+.kd-art .kp-all,.kd-art .kp-head,.kd-art [class^="kp-ear"],.kd-art .kp-tail,.kd-art .kp-tag,.kd-art .kp-pupils{will-change:transform}
+body.warm .kg-stage .kg-2d{-webkit-mask-image:none;mask-image:none}
+.kd-says .kd-art{height:auto!important;aspect-ratio:400/460}
+
+/* Signed out after 30 minutes without activity (idle.js): KUDOG asleep, a reconnect button, the page dimmed. */
+.io-wrap{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:20px;background:rgba(60,40,24,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:io-in .3s cubic-bezier(.2,.8,.2,1)}
+.io-card{width:min(420px,100%);background:#FFFDF9;border-radius:24px;padding:22px 30px 28px;text-align:center;box-shadow:0 24px 60px rgba(60,40,24,.28);font-family:Nunito,system-ui,sans-serif;color:#3B2A1E}
+.io-dog{display:grid;place-items:center;margin:-70px auto 0;width:170px;height:180px}
+.io-dog .kd{width:150px!important;height:172px!important;cursor:default}
+.io-hand{margin:2px 0 4px;font-family:var(--hand,'Caveat',cursive);font-size:24px;color:var(--coat-ink,#8A4A12)}
+.io-card h2{margin:0 0 8px;font-size:24px;font-weight:900}
+.io-card p#io-d{margin:0 0 20px;color:#6B5A4C;font-size:15px;line-height:1.5}
+.io-btn{min-width:220px;justify-content:center;font-size:16px;padding:12px 22px;border-radius:999px;background:var(--coat,#E8913F);color:#2B1A0E;border:0;font-weight:800;cursor:pointer}
+.io-btn:focus-visible{outline:3px solid var(--coat-ink,#8A4A12);outline-offset:3px}
+body.io-open{overflow:hidden}
+@keyframes io-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.io-wrap{animation:none}}
+
+/* Hall of Fame: KUDOG's kennel with the champions' gold bone medals (assess-ui.js hallScene). */
+.wc-hall .hf-wrap{margin:6px -6px 4px}
+.wc-hall .hf-scene{display:block;width:100%;height:auto}
+.wc-hall .hf-spark path{transform-box:fill-box;transform-origin:center;animation:hf-tw 2.6s ease-in-out infinite}
+.wc-hall .hf-spark path:nth-child(2){animation-delay:.7s}.wc-hall .hf-spark path:nth-child(3){animation-delay:1.3s}.wc-hall .hf-spark path:nth-child(4){animation-delay:1.9s}.wc-hall .hf-spark path:nth-child(5){animation-delay:.4s}
+@keyframes hf-tw{0%,100%{transform:scale(.55);opacity:.5}50%{transform:scale(1.1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.wc-hall .hf-spark path{animation:none}}
+.wc-hall .kd-note{margin-top:4px}
+.hf-earlier{margin-top:10px;font-size:14px}
+.hf-earlier summary{cursor:pointer;font-weight:800;color:var(--coat-ink)}
+.hf-earlier ul{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.hf-earlier li{display:flex;gap:6px;align-items:baseline;padding:5px 10px;border-radius:999px;background:#FFF4DC;border:1px solid #F0D59A}
+.hf-earlier li span{color:#7A5A3A;font-size:12px}
+.hf-earlier li.is-you{background:#FDE7B0}
+.kd-live>.kd-art,.tour-pop .tour-kd .kd-live>.kd-art,.tour-pop.center .tour-kd .kd-live>.kd-art{width:100%!important;height:100%!important;margin:0}

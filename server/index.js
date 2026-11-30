@@ -7,7 +7,7 @@ import rateLimit from 'express-rate-limit';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pool, q, migrate, audit } from './db.js';
-import { ensureAdmins, loadUser, requireAuth, requireAdmin, csrfGuard, login, hash, verify, checkNewPassword } from './auth.js';
+import { ensureAdmins, loadUser, IDLE_MS, requireAuth, requireAdmin, csrfGuard, login, hash, verify, checkNewPassword } from './auth.js';
 import { meRouter } from './routes-me.js';
 import { adminRouter } from './routes-admin.js';
 import { meProgramme, adminProgramme, applyDefaultVideos } from './programme.js';
@@ -103,6 +103,12 @@ export async function createApp() {
 
   app.post('/api/auth/logout', (req, res) => {
     req.session.destroy(() => { res.clearCookie('academy.sid'); res.json({ ok: true }); });
+  });
+
+  // The page says the person is still active (they move, type or scroll without calling the server).
+  app.post('/api/auth/alive', (req, res) => {
+    if (!req.user) return res.status(401).json({ error: 'Not signed in.' });
+    res.json({ ok: true, idleMinutes: IDLE_MS / 60000 });
   });
 
   app.get('/api/auth/me', (req, res) => {

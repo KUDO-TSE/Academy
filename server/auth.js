@@ -45,9 +45,20 @@ export async function ensureAdmins() {
   }
 }
 
-export async function loadUser(req, _res, next) {
+// Signed out after 30 minutes without activity (IDLE_TIMEOUT_MIN to change it). Every request the person makes
+// counts as activity; requests the page sends on its own (a live standing refreshing) carry X-Background: 1 and do not.
+export const IDLE_MS = Math.max(1, Number(process.env.IDLE_TIMEOUT_MIN) || 30) * 60 * 1000;
+export async function loadUser(req, res, next) {
   req.user = null;
-  const id = req.session?.userId;
+  const s = req.session;
+  if (s?.userId) {
+    const now = Date.now();
+    if (s.lastActive && now - s.lastActive > IDLE_MS) {
+      s.userId = null; s.actAs = null; s.lastActive = null;
+      if (req.path.startsWith('/api/') && !req.path.startsWith('/api/auth/login')) return res.status(401).json({ error: 'You were signed out after 30 minutes without activity.', code: 'idle' });
+    } else if (req.get('x-background') !== '1' || !s.lastActive) s.lastActive = now;
+  }
+  const id = s?.userId;
   if (!id) return next();
   try {
     const r = await q('SELECT id,email,name,role,region,team,is_trainee,is_demo,must_change_password,active,tour_seen_at FROM users WHERE id=$1', [id]);

@@ -73,7 +73,7 @@ h(inCard ? 'section' : 'div', { class: inCard ? 'sp-section' : 'card sp-card' },
         })),
         inCard ? null : h('p', { class: 'muted small', style: 'margin:12px 0 0' }, 'Under-rated: you scored at least 8 points above your rating. Over-confident: you scored at least 5 points below it.')));
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'), h('p', null, showLive ? 'Your score in every completed course, and your starting point.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'), h('p', null, showLive ? 'Your scores course by course, month by month, and your starting point.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
     showLive ? academyResults(spCard(true)) : null,
     showLive ? null : spCard(false));
 }
@@ -185,8 +185,6 @@ function academyResults(startingPoint = null) {
     const scored = doneMods.filter((m) => m.check), passedN = scored.filter((m) => m.check.passed).length;
     const avg = scored.length ? Math.round(scored.reduce((t, m) => t + m.check.pct, 0) / scored.length) : null;
     const ordered = doneMods.sort((a, b) => weekOf(a) - weekOf(b));
-    const groups = [...phases.map((p) => ({ n: p.n, name: p.name, sub: `Weeks ${p.weeks[0]} to ${p.weeks[1]}`, ms: ordered.filter((m) => { const w = weekOf(m); return w >= p.weeks[0] && w <= p.weeks[1]; }) })),
-      { n: 0, name: 'Not in your plan', sub: 'Optional: open any of them when you like', ms: ordered.filter((m) => weekOf(m) === 99) }].filter((g) => g.ms.length);
     // Under the average, in plain words: the tests to retake (with a way back to them), or that all are passed.
     const retake = scored.filter((m) => !m.check.passed);
     const strip = scored.length ? h('div', { class: 'sheet-todo' },
@@ -201,13 +199,54 @@ function academyResults(startingPoint = null) {
         h('p', { class: 'sheet-lead' }, avg == null ? 'Your average appears once you complete your first course.'
           : `You have completed ${doneMods.length} of the ${inPlanN} courses in your plan. This is the average of their course tests.`),
         strip));
+    // My results per course, laid out like My Courses: the three months as tabs, KUDOG's word on the month, then
+    // the month week by week with every course of it (done or not yet), each with its test score and its steps.
+    const week = prog?.state?.week || 1;
+    const allMods = d.modules.filter((m) => weekOf(m) !== 99).sort((a, b) => weekOf(a) - weekOf(b));
+    const extra = ordered.filter((m) => weekOf(m) === 99);
+    const cur = phases.find((p) => week >= p.weeks[0] && week <= p.weeks[1]) || phases[0];
+    let sel = cur?.n;
+    const tabs = h('div', { class: 'mp-tabs', role: 'tablist', 'aria-label': 'The three months' });
+    const body = h('div', { class: 'mp-body', 'aria-live': 'polite' });
+    const inMonth = (p) => allMods.filter((m) => { const w = weekOf(m); return w >= p.weeks[0] && w <= p.weeks[1]; });
+    const recap = (p, ms) => {
+      const taken = ms.filter((m) => m.check), ok = taken.filter((m) => m.check.passed), low = taken.filter((m) => !m.check.passed);
+      const av = taken.length ? Math.round(taken.reduce((t, m) => t + m.check.pct, 0) / taken.length) : null;
+      if (week < p.weeks[0] && !taken.length) return `Month ${p.n} opens in week ${p.weeks[0]}: ${ms.length} course${ms.length > 1 ? 's' : ''} waiting for you. Your scores will land here.`;
+      if (!taken.length) return 'No course test taken yet this month. Finish your first course and your score lands right here.';
+      const head = `${taken.length} of ${ms.length} course tests taken this month, ${ok.length} passed, ${av}% on average.`;
+      if (low.length) return `${head} ${low.length === 1 ? `${low[0].short || low[0].title} needs` : `${low.length} courses need`} a retake to reach ${passPct}%. You can do it!`;
+      return taken.length === ms.length ? `${head} A clean month, well done!` : `${head} Keep that pace!`;
+    };
+    const draw = () => {
+      tabs.replaceChildren(...phases.map((p) => {
+        const ms = inMonth(p), dn = ms.filter(completed).length;
+        return h('button', { type: 'button', role: 'tab', 'aria-selected': String(p.n === sel), class: `mp-tab m${p.n} ${p.n === sel ? 'is-sel' : ''} ${p.n === cur?.n ? 'is-now' : ''}`, on: { click: () => { sel = p.n; draw(); } } },
+          h('span', { class: 'mp-tl' }, p.name), h('b', null, `Weeks ${p.weeks[0]} to ${p.weeks[1]}`),
+          h('i', { class: 'mo-bar' }, h('i', { style: `--w:${ms.length ? Math.round((dn / ms.length) * 100) : 0}%` })));
+      }));
+      const p = phases.find((x) => x.n === sel); if (!p) return;
+      const ms = inMonth(p);
+      body.className = `mp-body m${p.n}`;
+      body.replaceChildren(
+        h('p', { class: 'kd-note mp-recap' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, recap(p, ms))),
+        ...Array.from({ length: p.weeks[1] - p.weeks[0] + 1 }, (_, k) => {
+          const w = p.weeks[0] + k, wm = ms.filter((m) => weekOf(m) === w); if (!wm.length) return null;
+          const dn = wm.filter(completed).length, state = w === week ? 'now' : w < week ? (dn === wm.length ? 'done' : 'late') : 'next';
+          const label = { now: 'You are here', done: 'Done', late: `${wm.length - dn} to finish`, next: w === week + 1 ? 'Next week' : `In ${w - week} weeks` }[state];
+          return h('section', { class: `mp-week is-${state}` },
+            h('span', { class: 'mp-node', 'aria-hidden': 'true' }, state === 'now' ? 'Now' : state === 'done' ? svg('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') : String(w)),
+            h('div', { class: 'mp-wh' }, h('div', null, h('h3', null, `Week ${w}`), h('span', { class: 'mp-wsub' }, `${dn} of ${wm.length} course${wm.length > 1 ? 's' : ''} complete`)), h('span', { class: `mp-status is-${state}` }, label)),
+            h('ol', { class: 'lg-rows' }, wm.map(tile)));
+        }).filter(Boolean));
+    };
+    draw();
     const table = h('section', { class: 'ledger' },
       summary,
-      // One card with the courses as tiles inside, month by month (as the months on Home).
-      h('section', { class: 'card lg-card' },
-        h('div', { class: 'ct-title' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub keep' }, 'The figure is your course test, where your first attempt counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
-        doneMods.length ? groups.map((g) => h('div', { class: `lg-group m${g.n}` }, h('div', { class: 'lg-gh' }, h('h3', null, g.name), h('span', null, g.sub)), h('ol', { class: 'lg-rows' }, g.ms.map(tile))))
-          : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'No course completed yet.'), ' Each course shows here with its results once all its steps are done.'), h('a', { class: 'btn primary sm', href: `#${meOf()}training` }, 'Go to My Courses'))),
+      h('section', { class: 'card month-plan plan-weeks lg-card lg-months' },
+        h('div', { class: 'sec-head' }, h('h2', null, 'My Results per course'), h('p', { class: 'sub' }, 'Pick a month to see its courses week by week. The figure is your course test, where your first attempt counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
+        phases.length ? [tabs, body] : null,
+        extra.length ? h('div', { class: 'lg-group m0' }, h('div', { class: 'lg-gh' }, h('h3', null, 'Not in your plan'), h('span', null, 'Optional courses you completed')), h('ol', { class: 'lg-rows' }, extra.map(tile))) : null),
       startingPoint);
     box.replaceChildren(table);
   }).catch((e) => box.replaceChildren(failed(e)));

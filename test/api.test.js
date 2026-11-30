@@ -190,6 +190,20 @@ test('deactivated users cannot sign in and live sessions end', async () => {
   assert.equal((await client()('POST', '/api/auth/login', { email: 'bob@test.local', password: 'Second-river-pass-1' })).status, 401);
 });
 
+test('sessions end after 30 minutes without activity; background requests do not count as activity', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  assert.equal((await adm('GET', '/api/auth/me')).status, 200);
+  const ago = (min) => q("UPDATE user_sessions SET sess = jsonb_set(sess::jsonb, '{lastActive}', to_jsonb($1::bigint))::json WHERE (sess->>'userId')::int = (SELECT id FROM users WHERE email='boss@test.local')", [Date.now() - min * 60000]);
+  await ago(20);
+  assert.equal((await adm('GET', '/api/auth/me', undefined, { 'X-Background': '1' })).status, 200);
+  await ago(29);
+  assert.equal((await adm('POST', '/api/auth/alive')).status, 200);
+  await ago(31);
+  const r = await adm('GET', '/api/auth/me');
+  assert.equal(r.status, 401); assert.equal(r.json.code, 'idle');
+  assert.equal((await adm('GET', '/api/auth/me')).status, 401);
+});
+
 test('programme: built automatically, approved by an admin, graded on the server, updated by inputs', async () => {
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
   const ann = client(); assert.equal((await ann('POST', '/api/auth/login', { email: 'ann@test.local', password: 'Brand-new-pass-77' })).status, 200);

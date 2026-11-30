@@ -251,7 +251,7 @@ function standingCard(initial) {
   draw(initial);
   const timer = setInterval(async () => {
     if (!card.isConnected) { clearInterval(timer); return; }
-    try { draw(await api('GET', '/api/me/challenge/standing')); } catch { /* keep the last one */ }
+    try { draw(await api('GET', '/api/me/challenge/standing', undefined, { background: true })); } catch { /* keep the last one */ }
   }, 30000);
   return card;
 }
@@ -272,84 +272,124 @@ function missedCount(data) {
 // KUDOG's kennel, an original illustration in SVG (3/4 view): a garden island with grass, bushes and daisies, a plank
 // kennel with a red standing-seam roof, a window, a hanging "Champions" sign under a bone, KUDOG in the arched door, his
 // red bowl and a potted plant. The champions' gold bone medals hang on the wooden wall under it (warm.css).
-function kennelScene() {
-  const daisy = (x, y, r = 4.2) => `<g transform="translate(${x} ${y})">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse rx="${r * 0.55}" ry="${r}" transform="rotate(${a}) translate(0 ${-r * 0.9})" fill="#fff"/>`).join('')}<circle r="${r * 0.55}" fill="#F2C230"/></g>`;
-  const tuft = (x, y, s = 1) => `<path d="M${x} ${y}q${-3 * s} ${-9 * s} ${-7 * s} ${-12 * s}q${5 * s} ${3 * s} ${7 * s} ${9 * s}q${1 * s} ${-8 * s} ${5 * s} ${-13 * s}q${-1 * s} ${7 * s} ${0} ${13 * s}q${3 * s} ${-6 * s} ${8 * s} ${-9 * s}q${-4 * s} ${5 * s} ${-5 * s} ${12 * s}z" fill="#3F8F2E"/>`;
-  const planks = (x1, x2, y1, y2, n) => Array.from({ length: n }, (_, i) => { const y = y1 + ((y2 - y1) * (i + 1)) / (n + 1); return `<path d="M${x1} ${y}H${x2}" stroke="#B9895A" stroke-width="1.6"/><circle cx="${x1 + 5}" cy="${y - 4}" r="1.3" fill="#B07E4F"/><circle cx="${x2 - 5}" cy="${y - 4}" r="1.3" fill="#B07E4F"/>`; }).join('');
-  const sidePlanks = Array.from({ length: 6 }, (_, i) => { const t = (i + 1) / 7; const yl = 142 + (236 - 142) * t, yr = 122 + (214 - 122) * t; return `<path d="M262 ${yl}L334 ${yr}" stroke="#A9784A" stroke-width="1.6"/>`; }).join('');
-  const seams = Array.from({ length: 5 }, (_, i) => { const t = (i + 1) / 6; const x1 = 192 + (266 - 192) * t, y1 = 70 + (50 - 70) * t, x2 = 270 + (350 - 270) * t, y2 = 156 + (134 - 156) * t; return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#B8272A" stroke-width="2.4"/><path d="M${x1 + 1.5} ${y1}L${x2 + 1.5} ${y2}" stroke="#F06A64" stroke-width="1"/>`; }).join('');
-  return `<svg class="kn-scene" viewBox="0 0 440 300" aria-hidden="true">
+// ---- Hall of Fame: KUDOG's kennel, where every weekly champion gets a gold bone medal nailed to the wood, for good.
+// Built from the closed weeks (server/challenge.js hallOfFame), so each Sunday at 8:00 the new champion takes the place
+// of honour under the gable and last week's moves onto the side wall. Free nails wait for the next names; when the
+// wall is full, older champions go to the list under the kennel.
+const xmlEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fitName = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+const WALL = { A: [300, 232], B: [574, 192], C: [574, 404], D: [300, 446] };
+const wallAt = (u, v) => { const l = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; const top = l(WALL.A, WALL.B, u), bot = l(WALL.D, WALL.C, u); return l(top, bot, v); };
+const WALL_TILT = (Math.atan2(WALL.B[1] - WALL.A[1], WALL.B[0] - WALL.A[0]) * 180) / Math.PI;
+export const HALL_SLOTS = [[0.18, 0.3], [0.5, 0.3], [0.82, 0.3], [0.18, 0.7], [0.5, 0.7], [0.82, 0.7]];
+
+// A bone: drawn twice, outline first then fill, so the outline only shows on the outside.
+function bone(w, hgt, fill, stroke, sw = 3) {
+  const r = hgt * 0.34, kx = w / 2 - r, ky = hgt * 0.27;
+  const parts = (f, st) => `<g fill="${f}" ${st}><circle cx="${-kx}" cy="${-ky}" r="${r}"/><circle cx="${-kx}" cy="${ky}" r="${r}"/><circle cx="${kx}" cy="${-ky}" r="${r}"/><circle cx="${kx}" cy="${ky}" r="${r}"/><rect x="${-kx}" y="${-hgt * 0.3}" width="${kx * 2}" height="${hgt * 0.6}"/></g>`;
+  return parts(stroke, `stroke="${stroke}" stroke-width="${sw * 2}" stroke-linejoin="round"`) + parts(fill, '');
+}
+const star = (x, y, r, o = 1) => `<path d="M${x} ${y - r}Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y}Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r}Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y}Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" fill="#FFD95A" opacity="${o}"/>`;
+
+function hallScene(winners, st) {
+  const daisy = (x, y, r = 5) => `<g transform="translate(${x} ${y})">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse rx="${r * 0.55}" ry="${r}" transform="rotate(${a}) translate(0 ${-r * 0.9})" fill="#fff"/>`).join('')}<circle r="${r * 0.55}" fill="#F2C230"/></g>`;
+  const tuft = (x, y, s = 1) => `<path d="M${x} ${y}q${-3 * s} ${-9 * s} ${-7 * s} ${-12 * s}q${5 * s} ${3 * s} ${7 * s} ${9 * s}q${1 * s} ${-8 * s} ${5 * s} ${-13 * s}q${-1 * s} ${7 * s} 0 ${13 * s}q${3 * s} ${-6 * s} ${8 * s} ${-9 * s}q${-4 * s} ${5 * s} ${-5 * s} ${12 * s}z" fill="#3F8F2E"/>`;
+  const [champ, ...rest] = winners;
+  // Side wall: planks following the perspective, then the medals (or free nails) on them.
+  const sidePlanks = Array.from({ length: 7 }, (_, i) => { const v = (i + 1) / 8; const [x1, y1] = wallAt(0, v), [x2, y2] = wallAt(1, v); return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#A9784A" stroke-width="2"/><path d="M${x1} ${y1 + 2}L${x2} ${y2 + 2}" stroke="#E0B47E" stroke-width="1" opacity=".6"/>`; }).join('');
+  const grain = Array.from({ length: 9 }, (_, i) => { const u = 0.08 + i * 0.105, v = 0.1 + ((i * 37) % 80) / 100; const [x, y] = wallAt(u, v); return `<path d="M${x} ${y}q14 -3 26 -2" stroke="#B98654" stroke-width="1" fill="none" opacity=".55"/>`; }).join('');
+  const slot = ([u, v], w) => {
+    const [x, y] = wallAt(u, v);
+    const g = (inner) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) skewY(${WALL_TILT.toFixed(2)})">${inner}</g>`;
+    if (!w) return g(`<circle cx="0" cy="-24" r="3" fill="#6E4A2A"/><circle cx="-0.8" cy="-24.8" r="1" fill="#C79A6A"/>
+      <g opacity=".75">${bone(76, 30, 'rgba(255,236,200,.35)', '#A77745', 0.9)}</g>
+      <text x="0" y="7" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="700" fill="#8A5A2E">?</text>`);
+    return g(`<path d="M-15 -26L0 -18L15 -26" stroke="#C8352F" stroke-width="4.5" fill="none" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3" fill="#5E3E22"/>
+      <ellipse cx="3" cy="5" rx="42" ry="17" fill="rgba(70,40,10,.22)"/>
+      ${bone(80, 31, 'url(#hf-gold)', '#9A6A10', 1.3)}
+      <path d="M-24 -8H24" stroke="#FFF6C8" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+      <text x="0" y="4.5" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="900" fill="#6B3F08">${xmlEsc(fitName(w.name, 10))}</text>
+      <text x="0" y="30" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#5E3A18">${xmlEsc(w.when)}</text>`);
+  };
+  const wall = HALL_SLOTS.map((p, i) => slot(p, rest[i])).join('');
+  // Place of honour, under the gable: the newest champion, on a red ribbon, with sparkles.
+  const honour = champ ? `<g class="hf-honour">
+      <path d="M198 166L160 226M198 166L236 226" stroke="#C8352F" stroke-width="7" stroke-linecap="round"/><path d="M198 166L160 226M198 166L236 226" stroke="#E85A50" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="198" cy="166" r="5" fill="#5E3E22"/>
+      <ellipse cx="202" cy="260" rx="82" ry="26" fill="rgba(70,40,10,.2)"/>
+      <g transform="translate(198 250)">${bone(152, 56, 'url(#hf-gold)', '#9A6A10', 1.6)}<path d="M-48 -15H44" stroke="#FFF6C8" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+        <text x="0" y="7" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="19" font-weight="900" fill="#6B3F08">${xmlEsc(fitName(champ.label, 14))}</text></g>
+      <g transform="translate(198 304) rotate(-1.5)"><rect x="-84" y="-13" width="168" height="25" rx="4" fill="#8F5A2C" stroke="#6E4120" stroke-width="1.6"/>
+        <text x="0" y="5" text-anchor="middle" font-family="Caveat, cursive" font-size="16.5" font-weight="700" fill="#FFEFD2">Champion, week of ${xmlEsc(champ.when)}</text></g>
+      <g class="hf-spark">${star(112, 252, 11)}${star(286, 238, 9)}${star(276, 280, 7, 0.85)}${star(120, 284, 6, 0.8)}${star(246, 196, 5, 0.7)}</g>
+    </g>` : `<g transform="translate(198 250)">${bone(152, 56, 'rgba(255,240,215,.3)', '#B98A58', 1.2)}<text x="0" y="7" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="700" fill="#8A5A2E">Your name here?</text></g>
+      <g transform="translate(198 304)"><rect x="-74" y="-13" width="148" height="25" rx="4" fill="#8F5A2C"/><text x="0" y="5" text-anchor="middle" font-family="Caveat, cursive" font-size="17" font-weight="700" fill="#FFEFD2">First champion: ${xmlEsc(st.final ? 'next Sunday' : 'this Sunday')}</text></g>`;
+  const seams = Array.from({ length: 7 }, (_, i) => { const t = (i + 1) / 8; const x1 = 198 + (470 - 198) * t, y1 = 118 + (82 - 118) * t, x2 = 312 + (590 - 312) * t, y2 = 226 + (186 - 226) * t; return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#B8272A" stroke-width="3"/><path d="M${x1 + 2} ${y1}L${x2 + 2} ${y2}" stroke="#F47A70" stroke-width="1.2"/>`; }).join('');
+  const frontPlanks = Array.from({ length: 10 }, (_, i) => { const y = 130 + i * 32; return `<path d="M90 ${y}L306 ${y + 16}" stroke="#C49564" stroke-width="2"/>`; }).join('');
+  return `<svg class="hf-scene" viewBox="14 40 626 450" role="img" aria-label="KUDOG's kennel with the gold bone medals of the weekly champions">
   <defs>
-    <linearGradient id="kg-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBC796"/><stop offset="1" stop-color="#DDB27C"/></linearGradient>
-    <linearGradient id="kg-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D1A06B"/><stop offset="1" stop-color="#C18E59"/></linearGradient>
-    <linearGradient id="kg-roof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0504A"/><stop offset="1" stop-color="#D3312F"/></linearGradient>
-    <radialGradient id="kg-door" cx=".5" cy=".8" r=".8"><stop offset="0" stop-color="#5A3218"/><stop offset="1" stop-color="#2E180A"/></radialGradient>
-    <clipPath id="kg-doorclip"><path d="M168 236V196a24 24 0 0 1 48 0V236z"/></clipPath>
-    <clipPath id="kg-frontclip"><path d="M122 236V146L192 82L262 146V236z"/></clipPath>
+    <radialGradient id="hf-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE9B8"/><stop offset=".6" stop-color="#FFF3DC" stop-opacity=".7"/><stop offset="1" stop-color="#FFF8EE" stop-opacity="0"/></radialGradient>
+    <linearGradient id="hf-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE68C"/><stop offset=".45" stop-color="#F5C33B"/><stop offset="1" stop-color="#D79A16"/></linearGradient>
+    <linearGradient id="hf-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F0CC98"/><stop offset="1" stop-color="#DFB27A"/></linearGradient>
+    <linearGradient id="hf-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9A86F"/><stop offset="1" stop-color="#C99660"/></linearGradient>
+    <linearGradient id="hf-roof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2554C"/><stop offset="1" stop-color="#CF302E"/></linearGradient>
+    <radialGradient id="hf-door" cx=".5" cy=".85" r=".9"><stop offset="0" stop-color="#5A3218"/><stop offset="1" stop-color="#2A1608"/></radialGradient>
+    <clipPath id="hf-frontclip"><path d="M96 436V222L198 122L300 232V446z"/></clipPath>
   </defs>
-  <ellipse cx="220" cy="262" rx="206" ry="36" fill="#4E8F2A"/>
-  <ellipse cx="220" cy="254" rx="206" ry="36" fill="#7DC447"/>
-  <ellipse cx="200" cy="248" rx="150" ry="20" fill="#8BCF52" opacity=".6"/>
-  <g fill="#3F8F2E"><circle cx="70" cy="226" r="26"/><circle cx="96" cy="214" r="22"/><circle cx="52" cy="238" r="18"/><circle cx="370" cy="214" r="28"/><circle cx="396" cy="230" r="20"/><circle cx="346" cy="230" r="18"/></g>
-  <g fill="#5CAE3C"><circle cx="78" cy="220" r="15"/><circle cx="378" cy="208" r="16"/></g>
-  <path d="M30 222c8-26 20-40 34-48M60 230c2-30 10-48 24-58" stroke="#3F8F2E" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <g fill="#5CAE3C"><ellipse cx="44" cy="186" rx="9" ry="4" transform="rotate(-40 44 186)"/><ellipse cx="62" cy="176" rx="9" ry="4" transform="rotate(30 62 176)"/><ellipse cx="74" cy="196" rx="9" ry="4" transform="rotate(-35 74 196)"/><ellipse cx="84" cy="180" rx="8" ry="4" transform="rotate(40 84 180)"/></g>
-  <path d="M400 230c-4-30 2-52 12-66M412 232c4-24 14-40 24-48M388 232c-10-22-12-38-8-54" stroke="#3F8F2E" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-  <!-- kennel: side, front, planks -->
-  <path d="M262 146L336 124V214L262 236z" fill="url(#kg-side)"/>${sidePlanks}
-  <path d="M262 146L336 124V214L262 236z" fill="none" stroke="#9C6B3C" stroke-width="1.5"/>
-  <path d="M122 236V146L192 82L262 146V236z" fill="url(#kg-front)"/>
-  <g clip-path="url(#kg-frontclip)">${planks(122, 262, 82, 236, 8)}</g>
-  <path d="M122 236V146L192 82L262 146V236z" fill="none" stroke="#B5844F" stroke-width="1.5"/>
-  <!-- roof: right plane with seams, the left edge in thickness -->
-  <path d="M192 70L266 50L352 132L270 156z" fill="url(#kg-roof)"/>${seams}
-  <path d="M192 70L266 50L352 132L270 156z" fill="none" stroke="#A82224" stroke-width="1.5"/>
-  <path d="M110 154L192 70L270 156L262 163L192 84L120 160z" fill="#E43C3A"/>
-  <path d="M110 154L192 70L270 156" fill="none" stroke="#FF7A70" stroke-width="2" stroke-opacity=".7"/>
-  <path d="M120 160L192 84L262 163" fill="none" stroke="#9E1F22" stroke-width="2"/>
-  <path d="M188 66L266 46L270 52L192 72z" fill="#F46660"/>
-  <!-- window -->
-  <rect x="130" y="166" width="28" height="28" rx="2" fill="#F7EBDD" stroke="#9C6B3C" stroke-width="2"/>
-  <path d="M130 180h28M144 166v28" stroke="#9C6B3C" stroke-width="2"/>
-  <g fill="#5B4A73"><rect x="133" y="169" width="9" height="9"/><rect x="146" y="169" width="9" height="9"/><rect x="133" y="182" width="9" height="9"/><rect x="146" y="182" width="9" height="9"/></g>
-  <!-- door with KUDOG -->
-  <path d="M164 237V196a28 28 0 0 1 56 0V237z" fill="#C28A55"/>
-  <path d="M168 236V196a24 24 0 0 1 48 0V236z" fill="url(#kg-door)"/>
-  <image href="/kudog-face.webp" x="168" y="184" width="48" height="56" preserveAspectRatio="xMidYMin slice" clip-path="url(#kg-doorclip)"/>
-  <!-- bone, rope and sign -->
-  <path d="M172 104h40" stroke="none"/>
-  <g transform="translate(192 98)"><circle cx="-11" cy="-3" r="4" fill="#F6EEDC"/><circle cx="-11" cy="3" r="4" fill="#F6EEDC"/><circle cx="11" cy="-3" r="4" fill="#F6EEDC"/><circle cx="11" cy="3" r="4" fill="#F6EEDC"/><rect x="-11" y="-3" width="22" height="6" fill="#F6EEDC"/></g>
-  <path d="M192 104L170 118M192 104L214 118" stroke="#6B4A2A" stroke-width="1.4"/>
-  <g transform="translate(192 130)"><rect x="-36" y="-13" width="72" height="27" rx="3" fill="#B47A45" stroke="#8A5A2E" stroke-width="1.5" transform="rotate(-2)"/>
-    <text x="0" y="5" text-anchor="middle" font-family="Caveat, cursive" font-size="17" font-weight="700" fill="#FFF1D8" transform="rotate(-2)">Champions</text></g>
-  <!-- potted plant, bowl, daisies, grass -->
-  <g transform="translate(118 238)"><path d="M-12 -14h24l-3 16h-18z" fill="#C8643A"/><rect x="-13" y="-16" width="26" height="5" rx="1.5" fill="#D9774A"/>
-    <g fill="#4FA23A"><ellipse cx="-6" cy="-26" rx="4" ry="11" transform="rotate(-25 -6 -26)"/><ellipse cx="6" cy="-27" rx="4" ry="12" transform="rotate(22 6 -27)"/><ellipse cx="0" cy="-30" rx="3.5" ry="12"/></g></g>
-  <g transform="translate(250 262)"><ellipse cx="0" cy="4" rx="26" ry="6" fill="rgba(0,0,0,.18)"/><path d="M-22 -8h44l-5 12a4 4 0 0 1-4 3h-26a4 4 0 0 1-4-3z" fill="#E03634"/><ellipse cx="0" cy="-8" rx="22" ry="5" fill="#F25450"/><ellipse cx="0" cy="-8" rx="17" ry="3.4" fill="#7A4A26"/>
-    <g fill="#A8692F"><circle cx="-8" cy="-9" r="2"/><circle cx="-2" cy="-10" r="2"/><circle cx="5" cy="-9" r="2"/><circle cx="10" cy="-8.5" r="1.8"/></g></g>
-  ${tuft(150, 268)}${tuft(300, 250, 0.9)}${tuft(330, 272)}${tuft(96, 262, 0.8)}${tuft(214, 280, 0.8)}
-  ${daisy(70, 254)}${daisy(92, 274, 3.6)}${daisy(140, 282)}${daisy(198, 288, 3.4)}${daisy(300, 280)}${daisy(352, 262, 3.8)}${daisy(388, 252)}${daisy(330, 244, 3.2)}${daisy(52, 266, 3.2)}
+  <circle cx="330" cy="240" r="250" fill="url(#hf-glow)"/>
+  <g opacity=".35" stroke="#FFD27A" stroke-width="10" stroke-linecap="round">${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<path d="M${330 + Math.cos(a) * 150} ${230 + Math.sin(a) * 150}L${330 + Math.cos(a) * 215} ${230 + Math.sin(a) * 215}"/>`; }).join('')}</g>
+  <ellipse cx="330" cy="452" rx="312" ry="34" fill="#4E8F2A"/><ellipse cx="330" cy="444" rx="312" ry="34" fill="#7DC447"/><ellipse cx="300" cy="440" rx="220" ry="18" fill="#8DD254" opacity=".6"/>
+  <g fill="#3F8F2E"><circle cx="606" cy="392" r="34"/><circle cx="626" cy="412" r="24"/><circle cx="578" cy="414" r="22"/><circle cx="60" cy="404" r="26"/><circle cx="38" cy="420" r="20"/></g>
+  <g fill="#5CAE3C"><circle cx="612" cy="384" r="18"/><circle cx="66" cy="398" r="14"/></g>
+  <!-- side wall with the medals -->
+  <path d="M300 232L574 192V404L300 446z" fill="url(#hf-side)"/>${sidePlanks}${grain}
+  <path d="M300 232L574 192V404L300 446z" fill="none" stroke="#9C6B3C" stroke-width="2"/>
+  <path d="M574 192V404" stroke="#B7834F" stroke-width="7"/>
+  ${wall}
+  <!-- front with the door -->
+  <path d="M96 436V222L198 122L300 232V446z" fill="url(#hf-front)"/>
+  <g clip-path="url(#hf-frontclip)">${frontPlanks}</g>
+  <path d="M96 436V222L198 122L300 232V446z" fill="none" stroke="#B5844F" stroke-width="2"/>
+  <path d="M300 232V446" stroke="#C89259" stroke-width="7"/><path d="M96 222V436" stroke="#E2B984" stroke-width="6"/>
+  <path d="M160 442V376a38 38 0 0 1 76 0V444z" fill="#B98049"/>
+  <path d="M166 442V376a32 32 0 0 1 64 0V444z" fill="url(#hf-door)"/>
+  <!-- roof -->
+  <path d="M198 118L470 82L592 188L314 228z" fill="url(#hf-roof)"/>${seams}
+  <path d="M198 118L470 82L592 188L314 228z" fill="none" stroke="#A82224" stroke-width="2"/>
+  <path d="M78 228L198 106L318 232L306 240L198 126L90 236z" fill="#E43C3A"/>
+  <path d="M78 228L198 106L318 232" fill="none" stroke="#FF8A80" stroke-width="2.4" stroke-opacity=".8"/>
+  <path d="M192 106L470 70L476 80L198 118z" fill="#F46660"/>
+  ${honour}
+  <!-- KUDOG, proud, by his kennel -->
+  <image href="/kudog-sit.webp" x="-4" y="300" width="160" height="160"/>
+  <!-- bowl, plant, daisies, grass -->
+  <g transform="translate(274 466)"><ellipse cx="0" cy="5" rx="32" ry="7" fill="rgba(0,0,0,.18)"/><path d="M-27 -10h54l-6 14a5 5 0 0 1-5 4h-32a5 5 0 0 1-5-4z" fill="#E03634"/><ellipse cx="0" cy="-10" rx="27" ry="6" fill="#F25450"/><ellipse cx="0" cy="-10" rx="21" ry="4" fill="#7A4A26"/><g fill="#A8692F"><circle cx="-9" cy="-11" r="2.4"/><circle cx="-2" cy="-12" r="2.4"/><circle cx="6" cy="-11" r="2.4"/><circle cx="12" cy="-10" r="2.1"/></g></g>
+  <g transform="translate(560 438)"><path d="M-15 -18h30l-4 20h-22z" fill="#C8643A"/><rect x="-16" y="-21" width="32" height="6" rx="2" fill="#D9774A"/><g fill="#4FA23A"><ellipse cx="-7" cy="-34" rx="5" ry="14" transform="rotate(-25 -7 -34)"/><ellipse cx="7" cy="-35" rx="5" ry="15" transform="rotate(22 7 -35)"/><ellipse cx="0" cy="-39" rx="4.5" ry="15"/></g></g>
+  ${tuft(330, 462)}${tuft(470, 440, 1.1)}${tuft(520, 470)}${tuft(180, 470, 0.9)}${tuft(610, 450, 0.9)}
+  ${daisy(372, 470)}${daisy(420, 456, 4.4)}${daisy(500, 474)}${daisy(600, 462, 4.2)}${daisy(236, 476, 4)}${daisy(170, 458, 4.4)}${daisy(458, 474, 3.8)}
 </svg>`;
 }
 
-
 function hallCard(hall = [], st = {}) {
-  const winners = hall.map((w) => ({ week: w.week, ...(w.podium.find((r) => r.rank === 1) || {}) })).filter((w) => w.name);
-  const nextWeek = st.final ? st.nextOpensAt : st.closesAt;
-  const bone = (w) => h('li', { class: `hof-bone ${w.you ? 'is-you' : ''}`, title: `${Math.round(w.correct)}/${w.total} in ${clock(w.seconds)}` }, h('span', { class: 'hof-in' },
-    h('b', { class: 'hof-name' }, who(w)),
-    h('span', { class: 'hof-wk' }, `Week of ${pweek(w.week)}`)));
-  const blank = h('li', { class: 'hof-bone blank' }, h('span', { class: 'hof-in' },
-    h('b', { class: 'hof-name' }, 'Your name here?'),
-    h('span', { class: 'hof-wk' }, st.final ? 'Next challenge on Monday' : `Hung on ${pday(nextWeek).replace(/^\w+ /, '')}`)));
+  const winners = hall.map((w) => ({ week: w.week, ...(w.podium.find((r) => r.rank === 1) || {}) })).filter((w) => w.name)
+    .map((w) => ({ ...w, label: w.test ? `${w.name} (test)` : w.name, when: pweek(w.week) }));
+  const shown = winners.slice(0, 1 + HALL_SLOTS.length), earlier = winners.slice(shown.length);
+  const mine = winners.filter((w) => w.you).length, free = Math.max(0, HALL_SLOTS.length - (winners.length - 1));
+  const say = mine ? `Your name is on my kennel${mine > 1 ? ` ${mine} times` : ''}, for good. I am so proud of you! Woof!`
+    : !winners.length ? 'No champion yet. The very first name on my kennel could be yours.'
+      : free > 0 ? `${free === 1 ? 'One free nail' : `${free} free nails`} on my kennel, waiting for a name. Will it be yours this Sunday?`
+        : 'Every nail is taken… for now. Win this week and you take the place of honour!';
   return h('section', { class: 'card wc-hall' },
     h('h2', null, 'Hall of Fame'),
-    h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal on KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
-    h('div', { class: 'kennel' },
-      svg(kennelScene()),
-      // The medals hang on the kennel's own wood, on a row of nails.
-      h('div', { class: 'kn-wall' },
-        h('ol', { class: 'hof-bones', 'aria-label': 'Weekly champions, newest first' }, blank, ...winners.map(bone)))));
+    h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal nailed to KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
+    h('div', { class: 'hf-wrap' }, svg(hallScene(shown, st))),
+    h('div', { class: 'wc-figs hf-figs' },
+      fig('Champions so far', String(winners.length)),
+      fig('Your medals', String(mine), mine ? 'hl' : ''),
+      fig('Next medal', `${new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' }).format(new Date(st.final && st.nextOpensAt ? Date.parse(st.nextOpensAt) + (6 * 24 + 8) * 3600000 : Date.parse(st.closesAt)))}, 8:00`)),
+    kudogNote(say),
+    earlier.length ? h('details', { class: 'hf-earlier' }, h('summary', null, `Earlier champions (${earlier.length})`),
+      h('ul', null, earlier.map((w) => h('li', { class: w.you ? 'is-you' : '' }, h('b', null, who(w)), h('span', null, `Week of ${w.when}`))))) : null);
 }
 
 /** The weekly challenge page: this week's run (Quick Learns, start, timed questions, result), the live standing and

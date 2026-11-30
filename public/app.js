@@ -8,6 +8,7 @@ import { boardView } from './views-board.js';
 import { sessionsView, sessionView } from './views-sessions.js';
 import { releasesView, releaseView } from './views-releases.js';
 import { collectionView, revealNew, cardArt } from './collectibles.js';
+import { startIdleWatch } from './idle.js';
 import { revealRecap } from './recap.js';
 import { coachWidget } from './coach.js';
 import { startTour, tourFor } from './tour.js';
@@ -31,7 +32,7 @@ function render() {
   root.replaceChildren();
   if (!me) return root.append(loginScreen());
   if (me.mustChange) return root.append(changePasswordScreen(true));
-  root.append(shell());
+  root.append(shell()); startIdleWatch();
   route().then(() => { if (!me.tourSeen) runTour(); });
 }
 

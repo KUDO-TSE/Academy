@@ -24,14 +24,16 @@ export function h(tag, attrs, ...kids) {
 }
 export const svg = (markup) => { const t = document.createElement('template'); t.innerHTML = markup; const el = t.content.firstElementChild; if (el && el.tagName.toLowerCase() === 'svg' && !el.hasAttribute('aria-label') && !el.hasAttribute('role') && !el.querySelector('title')) el.setAttribute('aria-hidden', 'true'); return el; };
 
-export async function api(method, url, body) {
+export async function api(method, url, body, { background = false } = {}) {
   const res = await fetch(url, {
     method, credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'academy' },
+    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'academy', ...(background ? { 'X-Background': '1' } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   let data = null;
   try { data = await res.json(); } catch { /* not json */ }
+  // Signed out for inactivity: the page shows KUDOG's reconnect message (idle.js).
+  if (res.status === 401 && data?.code === 'idle') window.dispatchEvent(new CustomEvent('academy:idle'));
   if (!res.ok) { const e = new Error(data?.error || 'Request failed'); e.status = res.status; e.code = data?.code; throw e; }
   return data;
 }

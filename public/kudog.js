@@ -1,11 +1,10 @@
-// KUDOG, the virtual coach. The real dog is the 3D model (client-src/kudog3d.js). This file holds the light 2D
-// stand-in shown while the model loads, or for good when WebGL is missing: one still of the 3D dog
-// (public/kudog-sit.webp, 500 x 500) that breathes, hops, tilts and wiggles on the same moods. Motion follows the
-// 12 animation principles at 50% intensity: each beat is a pure function of time (anticipation, fast action,
-// squash on landing, follow-through), nothing linear.
+// KUDOG, the virtual coach: a cartoon puppy drawn in vector art (public/kudog-art.js) and animated part by part,
+// head, ears, eyes, mouth and tail, on a set of moods. Motion follows the 12 animation principles at 50% intensity:
+// each beat is a pure function of time (anticipation, fast action, squash on landing, follow-through), nothing linear.
+// The still pictures (kudog-face*.webp, kudog-sit.webp) are renders of the same drawing, for small places.
 import { h, modal } from './ui.js';
+import { puppySVG } from './kudog-art.js';
 
-const SRC = '/kudog-sit.webp';
 const FACE = '/kudog-face.webp';
 
 // ---- timing helpers
@@ -64,69 +63,88 @@ const MOODS = {
     return { lid: w * (0.72 + 0.08 * Math.sin(2 * Math.PI * u / 3000)), head: w * (-3 - 2 * bump(nod, 0.55, 0.8)) + w * damp((nod - 0.8) * 4200, 1.2, 200, 80), headY: w * 1.2, earL: 8 * w, earR: 6 * w, breath: 1.6, hold: true };
   },
   wake: (u) => ({ ...hop(u, 2.5, 220), earL: damp(u - 150, -12, 220, 120), earR: damp(u - 200, -8, 240, 120), done: u > 900 }),
+  bark: (u) => {
+    const b = bump(u, 120, 420) + bump(u, 620, 900);
+    return { mouth: b > 0.15 ? 'bark' : 'happy', headY: -2.5 * b, head: -3 * b, earL: -10 * b, earR: -8 * b, y: -1.2 * b, done: u > 1200 };
+  },
+  proud: (u) => ({ mouth: 'proud', lid: 0.42 * easeOut(u / 400), head: -4 * easeOut(u / 500), headY: -1.5, wag: 2, hold: true }),
+  held: () => ({ hold: true }),
 };
+MOODS.cheer = MOODS.excited;
+// The mouth and eyelids that go with each mood, and how fast the tail wags (1 = calm).
+const LOOK = {
+  idle: { mouth: 'happy', wag: 1 }, listening: { mouth: 'smile', wag: 1.3 }, thinking: { mouth: 'think', wag: 0.4 },
+  happy: { mouth: 'happy', wag: 2.4 }, excited: { mouth: 'happy', wag: 3 }, cheer: { mouth: 'happy', wag: 3 },
+  concerned: { mouth: 'worry', wag: 0.5, brows: 1 }, tilt: { mouth: 'happy', wag: 1.6 }, pet: { mouth: 'happy', wag: 3 },
+  sleepy: { mouth: 'smile', wag: 0.2 }, wake: { mouth: 'smile', wag: 1 }, bark: { mouth: 'happy', wag: 2.4 }, proud: { mouth: 'proud', wag: 2 }, held: { mouth: 'smile', wag: 0.8 },
+};
+let nextId = 0;
 
 export function kudog2D({ size = 96, label = 'Pet KUDOG', onPet } = {}) {
-  const pic = h('i', { class: 'kd-l', style: `background-image:url(${SRC})` });
-  const whole = h('i', { class: 'kd-whole', style: 'transform-origin:50% 88%' }, pic);
-  const el = h('button', { type: 'button', class: 'kd', style: `width:${size}px;height:${size}px`, 'aria-label': label, title: label, on: { click: () => { mood('pet'); onPet?.(); } } }, whole);
+  const el = h('button', { type: 'button', class: 'kd kd-art', style: `width:${size}px;height:${Math.round(size * 1.15)}px`, 'aria-label': label, title: label, on: { click: () => { mood('pet'); onPet?.(); } } });
+  el.innerHTML = puppySVG({ uid: `kp${++nextId}` });
+  const $ = (c) => el.querySelector(c);
+  const P = { all: $('.kp-all'), head: $('.kp-head'), earL: $('.kp-earL'), earR: $('.kp-earR'), tail: $('.kp-tail'), lidL: $('.kp-lidL'), lidR: $('.kp-lidR'), tag: $('.kp-tag'), pupils: [...el.querySelectorAll('.kp-pupils')], browL: $('.kp-browL'), browR: $('.kp-browR') };
+  const mouths = Object.fromEntries([...el.querySelectorAll('.kp-m')].map((m) => [m.classList[1].slice(5), m]));
+  P.all.style.transformBox = 'view-box'; P.all.style.transformOrigin = '200px 440px';
+  for (const b of [P.browL, P.browR]) { b.style.transformBox = 'view-box'; }
+  P.browL.style.transformOrigin = '146px 98px'; P.browR.style.transformOrigin = '254px 98px';
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let cur = 'idle', since = 0, prev = null, raf = 0, last = {};
+  let cur = 'idle', since = 0, prev = null, raf = 0, last = {}, shown = '', nextBlink = 2500, look = { x: 0, y: 0, until: 0 };
   function pose(t) {
     const u = t - since; const m = MOODS[cur](u);
     if (m.done) { cur = 'idle'; since = t; prev = last; return pose(t); }
     const br = Math.sin(2 * Math.PI * t / (3400 * (m.breath || 1)));
     const p = {
-      y: m.y || 0, rot: m.rot || 0, sx: (m.sx || 1) * (1 - 0.005 * br), sy: (m.sy || 1) * (1 + 0.01 * br),
-      head: (m.head || 0) + 0.8 * Math.sin(2 * Math.PI * t / 5300), headY: m.headY || 0,
+      y: m.y || 0, rot: m.rot || 0, sx: (m.sx || 1) * (1 - 0.006 * br), sy: (m.sy || 1) * (1 + 0.012 * br),
+      head: (m.head || 0) + 1.2 * Math.sin(2 * Math.PI * t / 5300), headY: (m.headY || 0) + 0.6 * br,
+      earL: m.earL || 0, earR: m.earR || 0, lid: m.lid || 0,
     };
-    if (prev) { const k = easeOut((t - since) / 260); if (k >= 1) prev = null; else for (const key of Object.keys(p)) p[key] = prev[key] + (p[key] - prev[key]) * k; }
+    if (prev) { const k = easeOut((t - since) / 260); if (k >= 1) prev = null; else for (const key of Object.keys(p)) if (key in prev) p[key] = prev[key] + (p[key] - prev[key]) * k; }
+    p.mouth = m.mouth || LOOK[cur]?.mouth || 'happy'; p.wag = m.wag || LOOK[cur]?.wag || 1; p.worry = LOOK[cur]?.brows || 0;
     return p;
   }
-  function apply(p) {
-    // One picture, so the head's tilt and drop move the whole dog a little, around his paws.
-    whole.style.transform = `translateY(${p.y + p.headY * 0.6}%) rotate(${p.rot + p.head * 0.35}deg) scale(${p.sx},${p.sy})`;
+  function apply(p, t) {
+    P.all.style.transform = `translateY(${p.y * 4}px) rotate(${p.rot}deg) scale(${p.sx},${p.sy})`;
+    P.head.style.transform = `translateY(${p.headY * 3}px) rotate(${-5 + p.head}deg)`;
+    // Floppy ears: they trail the head a little (follow-through) and lift on the moods.
+    const lag = 1.6 * Math.sin(2 * Math.PI * (t - 180) / 5300);
+    P.earL.style.transform = `rotate(${-p.earL * 0.8 + lag}deg)`; P.earR.style.transform = `rotate(${p.earR * 0.8 + lag}deg)`;
+    P.tail.style.transform = `rotate(${(6 + 5 * p.wag) * Math.sin(2 * Math.PI * t / (900 / Math.max(0.4, p.wag)))}deg)`;
+    P.tag.style.transform = `rotate(${-p.head * 0.8 + 2 * Math.sin(2 * Math.PI * t / 2400)}deg)`;
+    // Blink every few seconds, never while the lids are already lowered.
+    let lid = p.lid; const b = t - nextBlink;
+    if (b > 0 && b < 170) lid = Math.max(lid, Math.sin(Math.PI * b / 170)); else if (b >= 170) nextBlink = t + 2600 + Math.random() * 3200;
+    P.lidL.style.transform = P.lidR.style.transform = `scaleY(${Math.min(1, lid)})`;
+    if (t > look.until) look = { x: Math.random() < 0.6 ? 0 : (Math.random() - 0.5) * 6, y: (Math.random() - 0.5) * 2, until: t + 1500 + Math.random() * 2500 };
+    for (const e of P.pupils) e.style.transform = `translate(${look.x}px,${look.y}px)`;
+    P.browL.style.transform = `rotate(${-10 * p.worry}deg) translateY(${-2 * p.worry}px)`; P.browR.style.transform = `rotate(${10 * p.worry}deg) translateY(${-2 * p.worry}px)`;
+    if (p.mouth !== shown) { for (const [k, g] of Object.entries(mouths)) g.style.display = k === p.mouth ? '' : 'none'; shown = p.mouth; }
   }
-  const frame = (t) => { last = pose(t); apply(last); raf = requestAnimationFrame(frame); };
+  const frame = (t) => { last = pose(t); apply(last, t); raf = requestAnimationFrame(frame); };
   function mood(name) {
     if (!MOODS[name]) return;
     if (name === cur && MOODS[name](0).hold) return;
     const t = performance.now();
     if (cur === 'sleepy' && name !== 'sleepy' && name !== 'wake') { prev = last; cur = 'wake'; since = t; return; }
     prev = last; cur = name; since = t;
+    if (still) apply(pose(t), t);
   }
+  apply(pose(0), 0);
   return {
-    el, mood, state: () => cur,
+    el, mood, state: () => cur, ready: Promise.resolve(),
     start() { if (still || raf) return; since = performance.now(); raf = requestAnimationFrame(frame); },
     stop() { cancelAnimationFrame(raf); raf = 0; },
+    dispose() { cancelAnimationFrame(raf); raf = 0; },
   };
 }
 
-// ---- KUDOG in 3D everywhere he talks to the trainee (tour, cards, recaps, brags).
-// kudogPuppet() returns at once with the 2D puppet, loads the 3D dog (public/kudog3d.bundle.js) and, once its model is ready, swaps it in with
-// the same interface, carrying over the current mood. Without WebGL (or if the file cannot load) the 2D puppet stays.
-let load3d = null;
-const get3d = () => load3d || (load3d = import('/kudog3d.bundle.js'));
+// ---- KUDOG everywhere he talks to the trainee (tour, cards, recaps, brags): the animated drawing, in a box.
 export function kudogPuppet({ size = 96, label = 'Pet KUDOG', onPet, scale = 1.6 } = {}) {
-  const flat = kudog2D({ size, label, onPet });
-  const box = h('div', { class: 'kd-live', style: `width:${Math.round(size * scale)}px;height:${Math.round(size * scale)}px` }, flat.el);
-  let impl = flat, mood = 'idle', running = false;
-  get3d().then(async (mod) => {
-    const d3 = mod.createKudog3D({ label: `${label}. KUDOG, your virtual coach`, onPet });
-    // Swap only once the model has loaded, so the 2D puppet never gives way to an empty frame.
-    try { await d3.ready; } catch { d3.dispose?.(); return; }
-    if (!running && !box.isConnected) { d3.dispose?.(); return; }
-    d3.el.classList.add('kd-3d'); flat.stop(); flat.el.replaceWith(d3.el); impl = d3;
-    if (running) { d3.start(); d3.mood(mood); }
-  }).catch(() => {});
-  return {
-    el: box,
-    mood(m) { mood = m; impl.mood(m); },
-    state: () => impl.state(),
-    start() { running = true; impl.start(); },
-    stop() { running = false; impl.stop(); },
-  };
+  const dog = kudog2D({ size: Math.round(size * scale * 0.86), label, onPet });
+  const box = h('div', { class: 'kd-live', style: `width:${Math.round(size * scale)}px;height:${Math.round(size * scale)}px` }, dog.el);
+  return { el: box, mood: dog.mood, state: dog.state, start: dog.start, stop: dog.stop };
 }
 
 /** The round face used on the coach button. */

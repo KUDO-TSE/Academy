@@ -4,8 +4,7 @@
 // Design (Nov 2026): a modern assistant panel. A welcome screen with KUDOG in 3D and suggestion cards; once the chat
 // starts, KUDOG moves to the header as a live avatar. Messages stream in, each answer has its links as buttons and
 // follow-up suggestions; a composer that grows with the text; a second tab to write to the KUDO Trainer.
-// KUDOG is a three.js model (public/kudog3d.bundle.js, built from client-src/kudog3d.js), loaded when the panel first
-// opens; without WebGL he falls back to the 2D puppet (kudog.js).
+// KUDOG is the animated cartoon puppy from kudog.js (vector drawing in kudog-art.js), created when the panel first opens.
 import { h, api, icon } from './ui.js';
 import { kudog2D, kudogFace, kudogQuips } from './kudog.js';
 
@@ -48,15 +47,13 @@ export function coachWidget({ name = '' } = {}) {
   const history = [];
   let open = false, busy = false, started = false;
 
-  // ---- KUDOG himself: the 3D model when it loads, the 2D puppet otherwise.
+  // ---- KUDOG himself: the animated puppy.
   let pets = [];
   const onPet = () => { if (!started && !quips.busy()) quips.next(); const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; setTimeout(() => dog.mood('excited'), 300); } };
   let dog = { el: h('div', { class: 'kg-dog-wait' }, kudogFace()), mood() {}, state: () => 'idle', start() {}, stop() {} };
   let dogReady = null;
   const loadDog = () => dogReady || (dogReady = (async () => {
-    let d;
-    try { const mod = await import('/kudog3d.bundle.js'); d = mod.createKudog3D({ label: 'KUDOG, your virtual coach. Click to pet him.', onPet, closeUp: 'portrait' }); await d.ready; }
-    catch { d = kudog2D({ size: 160, label: 'Pet KUDOG', onPet }); d.el.classList.add('kg-2d'); }
+    const d = kudog2D({ size: 160, label: 'KUDOG, your virtual coach. Click to pet him.', onPet }); d.el.classList.add('kg-2d'); d.el.style.width = d.el.style.height = '';
     dog.el.replaceWith(d.el); dog = d; if (open) { dog.start(); dog.mood(busy ? 'thinking' : 'happy'); }
   })());
   let napTimer = 0;
