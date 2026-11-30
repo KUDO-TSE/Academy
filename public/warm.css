@@ -1049,3 +1049,23 @@ body.warm .kg-joke{font-family:var(--hand);font-size:23px;font-weight:600;line-h
 @media (min-width:901px){body.warm .kg-stage-in .kq-main{max-width:min(calc(470px / var(--kz,1)),98%)}}
 /* The main bubble may be wider than the scaled scene: centred on KUDOG, it can spill over the scene's sides. */
 @media (min-width:901px){body.warm .kg-stage-in .kq-main{left:50%;right:auto;margin:0;translate:-50% 0;max-width:calc(470px / var(--kz,1))}}
+
+/* My Courses: Your three focus areas, about the program (what and why, and the week), as tall as the Weekly challenge. */
+body.warm .fc-plan .fc-list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+body.warm .fc-plan .fc-list li{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:12px;background:#FCFAF7;border-radius:14px;padding:10px 12px}
+body.warm .fc-plan .fc-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--coat-tint);color:var(--coat-ink);font-weight:900;font-size:14px}
+body.warm .fc-plan .fc-t{display:grid;gap:1px;min-width:0}
+body.warm .fc-plan .fc-t b{font-size:15px;font-weight:900;color:var(--ink)}
+body.warm .fc-plan .fc-t span{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.warm .fc-plan .fc-wk{font:inherit;font-size:13px;font-weight:800;color:var(--coat-ink);background:var(--coat-tint);border:0;border-radius:99px;padding:5px 11px;white-space:nowrap}
+body.warm .fc-plan button.fc-wk{cursor:pointer}
+body.warm .fc-plan button.fc-wk:hover{background:#FBE0C4}
+body.warm .fc-plan details{margin-top:10px !important;font-size:13.5px}
+body.warm .fc-plan details summary{color:var(--coat-ink);font-weight:800;cursor:pointer}
+body.warm .training-top{align-items:stretch}
+body.warm .training-top>.card{height:auto;margin:0}
+body.warm .fc-plan .fc-list{margin-top:14px;gap:6px}
+body.warm .fc-plan .fc-list li{padding:7px 12px}
+body.warm .fc-plan details{margin-top:8px !important}
+body.warm .training-top>.challenge{align-self:stretch}
+@media (max-width:640px){body.warm .fc-plan .fc-t span{white-space:normal}}

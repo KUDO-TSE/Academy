@@ -70,6 +70,16 @@ function warmUp() {
   return d;
 }
 
+// Why a module is a focus, in a few plain words: the reason that speaks to the trainee most, never a score.
+function whyShort(reason = '') {
+  const r = String(reason);
+  if (r.includes('clients bring you most')) return 'The scenario your clients bring you most';
+  if (r.includes('find hard')) return 'You said you find it hard';
+  if (r.includes('Tier 1')) return 'A top priority for your team';
+  if (r.includes('rated yourself')) return 'Trickier than you expected at your assessment';
+  return 'One of your biggest gaps at your initial assessment';
+}
+
 // The trainee keeps the first two focus areas and may choose the third. The KUDO Trainer approves the change.
 function focusChoice() {
   const box = h('div');
@@ -150,16 +160,18 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
   const training = [
     readOnly ? null : h('div', { class: 'group-line' }, groupNext()),
     h('div', { class: `training-top ${readOnly ? 'solo' : ''}` },
-        h('section', { class: 'card focus-card' }, h('h2', null, 'Your three focus areas'), h('p', { class: 'sub keep' }, plan.focusPinned ? 'Chosen with your KUDO Trainer' : 'Picked from your results, your clients and the team priorities'),
-          plan.focus.length ? plan.focus.map((s2) => { const l = st.levels.find((x) => x.scenario === s2);
-            // The same level bar as My Readiness in details on Home: coloured by how close the level is to its target.
-            // Same row as My Readiness in details on Home: name and level on one line, the bar under it, why it is a focus below.
-            const dv = l.baseline != null ? l.now - l.baseline : 0;
-            return h('div', { class: 'focus-why lvl-row focus' }, h('div', { class: 'lvl-top' }, h('b', { class: 'lvl-name' }, l.short || l.label), h('span', { class: 'lvl-nums' }, h('b', null, `${l.now}%`), dv ? h('span', { class: dv > 0 ? 'up' : 'down' }, `${dv > 0 ? '+' : ''}${dv}`) : null)),
-              h('div', { class: `lvl-track b-${l.band?.key || 'none'}`, role: 'img', 'aria-label': `${l.label}: ${l.now}% now, started at ${l.baseline}%, target ${l.target}%` },
-                h('i', { class: 'lvl-fill', style: `width:${l.now}%` }), l.baseline != null ? h('i', { class: 'lvl-start', style: `left:${l.baseline}%` }) : null, h('i', { class: 'lvl-tgt', style: `left:${l.target}%` })), h('span', { class: 'fw-why' }, `Because ${plan.focusReasons[s2]}.`)); })
-            : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
-          plan.tip ? h('div', { class: 'tip' }, h('b', null, 'How you like to learn: '), plan.tip) : null,
+        // Your three focus areas: what they are and why, and where they sit in the program. No scores here: the
+        // results live on Home and My Progress; this page is about the program.
+        h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'Your three focus areas'),
+          h('p', { class: 'sub' }, plan.focusPinned ? 'Chosen with your KUDO Trainer. They come first in your program, with extra practice, an explain-it recording and spaced reviews.' : 'Picked from your initial assessment, your clients and your team\'s priorities. They come first in your program, with extra practice, an explain-it recording and spaced reviews.'),
+          plan.focus.length ? h('ol', { class: 'fc-list' }, plan.focus.map((s2, k) => {
+            const l = st.levels.find((x) => x.scenario === s2) || { short: s2 };
+            const mod = st.items.find((i) => i.scenario === s2 && COURSE_KINDS.has(i.kind) && i.week);
+            const go = mod && !readOnly ? () => { try { sessionStorage.setItem('academy.course', mod.module); } catch { /* storage off */ } focusStep('lesson'); location.hash = itemHref(mod); } : null;
+            return h('li', null, h('span', { class: 'fc-n', 'aria-hidden': 'true' }, String(k + 1)),
+              h('div', { class: 'fc-t' }, h('b', null, l.short || l.label), h('span', null, whyShort(plan.focusReasons?.[s2]))),
+              mod ? (go ? h('button', { type: 'button', class: 'fc-wk', on: { click: go }, 'aria-label': `${l.short || l.label}: week ${mod.week}, open the course` }, `Week ${mod.week}`) : h('span', { class: 'fc-wk' }, `Week ${mod.week}`)) : null);
+          })) : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
           readOnly ? null : focusChoice()),
       readOnly ? null : challengeCard()),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
