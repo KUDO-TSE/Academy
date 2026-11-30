@@ -217,7 +217,10 @@ export function challengeCard() {
     const me = document.body.dataset.me === '1' ? 'me-' : '';
     const head = [h('h2', null, 'Weekly challenge'), h('p', { class: 'sub' }, 'Twelve questions a week, the same for every trainee. Most correct answers wins, the fastest time breaks a tie. It never changes your score.')];
     const pl = c.standing?.place;
-    const figure = h('div', { class: 'wc-fig' }, h('span', null, c.doneThisWeek ? 'Your place' : 'Taken this week'), h('b', null, c.doneThisWeek ? (pl ? `${ord(pl.rank)} of ${pl.of}` : 'Done') : String(c.standing?.rows?.length || 0)));
+    // Your live place in this week's ranking (a test account sees where it would stand, without taking a place).
+    const st = c.standing || {}, n = (st.rows || []).length;
+    const live = pl ? `${ord(pl.rank)} of ${pl.of}` : st.test ? `${ord(st.test.wouldBe)} of ${n + 1}` : `1st of ${Math.max(1, n)}`;
+    const figure = h('div', { class: 'wc-fig' }, h('span', null, c.doneThisWeek ? (st.final ? 'Your final place' : 'Your place right now') : 'Taken this week'), h('b', null, c.doneThisWeek ? live : String(n)));
     box.replaceChildren(...head, kudogNote(c.doneThisWeek ? (pl && pl.rank <= 3 ? 'On the podium this week!' : 'Done for this week, good human!') : !c.open ? 'Closed for this week: see who won!' : 'Twelve questions, same for everyone. Up for it?'),
       h('div', { class: 'wc-row' }, figure, h('a', { class: `btn ${c.doneThisWeek || !c.open ? '' : 'continue'}`, href: `#${me}challenge` }, c.doneThisWeek || !c.open ? 'See the standing' : 'Take the challenge')));
   })().catch(() => box.replaceChildren(h('div', { class: 'muted' }, 'The weekly challenge could not load.')));
