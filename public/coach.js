@@ -80,7 +80,7 @@ export function coachWidget({ name = '' } = {}) {
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(fitStage).observe(stage);
   // Now and then, while the welcome screen shows, KUDOG cracks a joke in a bubble (petting him asks for the next one).
-  const quips = kudogQuips(stageIn, { bark: () => dog.mood('bark') });
+  const quips = kudogQuips(stageIn, { bark: () => dog.mood('bark'), act: (m) => dog.mood(m), free: () => dog.whenFree?.() || Promise.resolve() });
   let quipTimer = 0;
   const quipLoop = (ms) => { clearTimeout(quipTimer); quipTimer = setTimeout(() => { if (open && !started && !busy) quips.next(); quipLoop(30000); }, ms); };
   const welcome = h('div', { class: 'kg-welcome' }, stage,

@@ -148,13 +148,14 @@ export function kudog2D({ size = 96, label = 'Pet KUDOG', onPet } = {}) {
 // Moods pick a clip: a happy answer is a wink, a celebration a jump and spin, a pet a wave, a bark a surprised "oh!",
 // thinking his paw on his chin; listening or waiting is sitting calmly, sleepy is lying down. With reduced motion, or without video, he is a still picture.
 const FILM = '/kudog/film/';
-// The clips: what each one is, and where it goes when it ends. Loops hold until the mood changes.
-//   hello: sits and waves (first film), then the lap, the play bow, lying down and resting: the greeting of the chat panel.
-//   sit: sitting, calm, facing you (the idle pose). think: paw on his chin, looking up. wink: a happy wink.
-//   celebrate: a jump and a spin. wave: sits and waves, winking. surprise: a quick "oh!". rest: lying down, resting.
-const CLIPS = { hello: { next: 'play' }, play: { next: 'bow' }, bow: { next: 'settle' }, settle: { next: 'rest' }, rest: { loop: true },
-  sit: { loop: true }, think: { loop: true }, wink: { next: 'sit' }, celebrate: { next: 'sit' }, wave: { next: 'sit' }, surprise: { next: 'sit' } };
-const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', thinking: 'think', sleepy: 'rest', wake: 'wave', happy: 'wink', proud: 'wink', tilt: 'wave', pet: 'wave', excited: 'celebrate', cheer: 'celebrate', bark: 'surprise' };
+// Every clip starts and ends on the same pose (sitting, facing you): a move only gives way to the next one at its end,
+// so two different poses are never blended. 'sit' is the calm loop and can be left at any moment.
+//   hello: talks, winks, waves and lowers his paw (opening the chat). talk: talks (a bubble, a fact). think: paw on
+//   chin. wink: a happy wink. celebrate: jumps and spins. surprise: "oh!" (his Woof). rest: lying down (sign-out page only).
+const CLIPS = { sit: { loop: true }, hello: {}, talk: {}, think: {}, wink: {}, celebrate: {}, surprise: {}, rest: { loop: true } };
+const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', sleepy: 'sit', thinking: 'think', talking: 'talk', happy: 'wink', proud: 'wink', excited: 'celebrate', cheer: 'celebrate', wake: 'hello', tilt: 'hello', pet: 'hello', hello: 'hello', bark: 'surprise' };
+// Moods that keep going while they last (he thinks again until the answer comes).
+const REPEAT = new Set(['thinking']);
 
 // One layer: a hidden video and the canvas it is drawn on, colour and transparency put back together.
 function alphaLayer() {
@@ -208,43 +209,57 @@ export function kudogFilm({ label = 'Pet KUDOG', onPet, cls = '', first = null, 
   const layers = still ? [] : [alphaLayer(), alphaLayer()];
   const poster = h('img', { class: 'kf-poster', src: `${FILM}${first === 'rest' ? 'rest' : 'sit'}.webp`, alt: '' });
   const el = h('button', { type: 'button', class: `kd kd-film ${cls}`, 'aria-label': label, title: label, on: { click: () => { mood('pet'); onPet?.(); } } }, poster, ...layers.map((l) => l.c));
-  let front = 0, clip = null, cur = 'idle', running = false, intro = false, pending = null, token = 0;
+  let front = 0, clip = null, cur = 'idle', running = false, token = 0, busy = false, want = null, waiters = [];
+  const freed = () => { if (busy || want) return; const w = waiters; waiters = []; w.forEach((f) => f()); };
+  // Play a clip on the hidden layer; once its first frame is drawn, fade it in over the visible one (both on the same
+  // pose, so the fade is invisible) and pause the old one.
   const show = (name) => {
     if (still) return;
-    const t = ++token, back = layers[1 - front], c = CLIPS[name], v = back.v;
+    const t = ++token, L = layers[1 - front], v = L.v, c = CLIPS[name];
+    clip = name; busy = !c.loop;
     v.loop = !!c.loop; v.onended = null;
-    const want = `${FILM}${name}.mp4`;
-    if (!v.src.endsWith(want)) v.src = want; else v.currentTime = 0;
+    const src = `${FILM}${name}.mp4`;
+    if (!v.src.endsWith(src)) v.src = src; else v.currentTime = 0;
+    const swap = () => {
+      if (t !== token) return;
+      L.c.classList.add('on'); layers[front].c.classList.remove('on'); poster.classList.add('off');
+      const old = layers[front]; setTimeout(() => { if (t === token) { old.v.pause(); old.halt(); } }, 260);
+      front = 1 - front;
+    };
     v.play().then(() => {
       if (t !== token) return;
-      back.run(); back.c.classList.add('on'); layers[front].c.classList.remove('on'); poster.classList.add('off');
-      const old = layers[front]; setTimeout(() => { if (t === token) { old.v.pause(); old.halt(); } }, 320);
-      front = 1 - front; clip = name;
-      v.onended = () => {
-        if (t !== token) return;
-        if (intro && name === 'settle') intro = false;
-        if (!intro && pending) { const p = pending; pending = null; const w = MOOD_CLIP[p] || 'sit'; show(CLIPS[w].loop ? w : (c.next || 'sit')); if (!CLIPS[w].loop) setTimeout(() => mood(p), 400); return; }
-        if (c.next) show(c.next);
-      };
-    }).catch(() => { /* autoplay refused: the still stays */ });
+      L.run();
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => requestAnimationFrame(swap)); else setTimeout(swap, 60);
+    }).catch(() => { busy = false; });
+    v.onended = () => { if (t !== token) return; busy = false; next(); freed(); };
   };
+  // What to play when a move ends: the wanted mood (once, or again while it lasts), otherwise the calm loop.
+  function next() {
+    const m = want || cur; want = null;
+    const name = MOOD_CLIP[m] || 'sit';
+    if (CLIPS[name].loop) { if (clip !== name) show(name); return; }
+    show(name);
+    if (!REPEAT.has(m)) cur = 'idle';
+  }
   function mood(m) {
-    cur = m; const want = MOOD_CLIP[m] || 'rest';
+    if (!MOOD_CLIP[m]) return;
+    cur = m;
     if (still || !running) return;
-    if (intro) { if (want !== 'rest') pending = m; return; }
-    if (want === clip) return;
-    // A calm pose waits for a move to finish (the move ends in sitting); a move starts at once.
-    if (CLIPS[want].loop && clip && !CLIPS[clip].loop) { pending = m; return; }
-    show(want);
+    const name = MOOD_CLIP[m];
+    if (busy) { want = m; return; }          // a move is playing: the new one follows as soon as it is back on the pose
+    if (name === clip && CLIPS[name].loop) return;
+    show(name);
+    if (!CLIPS[name].loop && !REPEAT.has(m)) cur = 'idle';
   }
   return {
     el, mood, ready: Promise.resolve(), state: () => cur,
+    /** Resolves when he is back on his calm pose (no move playing or waiting), so a bubble can start with his move. */
+    whenFree: () => (still || !running || (!busy && !want) ? Promise.resolve() : new Promise((r) => waiters.push(r))),
     start() {
       if (running) return; running = true; if (still) return;
-      // The full greeting (the reference film) only where asked: the first time the chat panel opens.
-      if (first) show(first); else if (greet) { greet = false; intro = true; show('hello'); } else show('sit');
+      if (first) show(first); else if (greet) { greet = false; show('hello'); } else show('sit');
     },
-    stop() { running = false; token++; for (const l of layers) { l.v.pause(); l.halt(); } },
+    stop() { running = false; token++; busy = false; want = null; freed(); for (const l of layers) { l.v.pause(); l.halt(); } },
     dispose() { this.stop(); for (const l of layers) { l.v.removeAttribute('src'); l.v.load(); } },
   };
 }
@@ -302,7 +317,7 @@ const FACTS = [
 const WOOF = [['Japanese', 'ワンワン (wan wan)'], ['French', 'Wouf wouf'], ['German', 'Wau wau'], ['Spanish', 'Guau guau'], ['Italian', 'Bau bau']];
 
 /** Speech bubbles on top of `host` (KUDOG's stage). `bark()` makes him bark. Returns { next, clear, busy }. */
-export function kudogQuips(host, { bark } = {}) {
+export function kudogQuips(host, { bark, act, free = () => Promise.resolve() } = {}) {
   const layer = h('div', { class: 'kq-layer', 'aria-hidden': 'true' });
   host.append(layer);
   // The Woof trick first, then jokes and facts taking turns, in a new order each visit.
@@ -314,15 +329,19 @@ export function kudogQuips(host, { bark } = {}) {
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   const clear = () => { timers.forEach(clearTimeout); timers = []; layer.replaceChildren(); showing = false; };
   const bubble = (text) => { const b = h('div', { class: 'kq kq-main' }, text); layer.replaceChildren(b); return b; };
-  function next() {
+  async function next() {
     if (showing) return;
-    const q = seq[i]; i = (i + 1) % seq.length; showing = true;
-    bubble(q.say);
+    showing = true;
+    await free(); // the bubble starts with his move, never in the middle of another one
+    if (!showing) return;
+    const q = seq[i]; i = (i + 1) % seq.length;
+    bubble(q.say); act?.(q.woof ? 'talking' : q.fact ? 'talking' : 'happy');
     // Long enough to read: about 4 seconds, plus a little per character for the facts.
     if (!q.woof) { later(Math.max(5200, 3500 + q.say.length * 55), clear); return; }
     later(1900, () => { bark?.(); bubble('Woof!'); });
     WOOF.forEach(([lang, w], k) => later(2500 + k * 520, () => layer.append(h('div', { class: `kq kq-lang kq-l${k}` }, h('b', null, lang), w))));
-    later(2500 + WOOF.length * 520 + 700, () => { layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.'); });
+    later(2600, () => act?.('talking'));
+    later(2500 + WOOF.length * 520 + 700, () => { layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.'); act?.('happy'); });
     later(10500, clear);
   }
   return { next, clear, busy: () => showing };
