@@ -942,3 +942,78 @@ body.warm .months .mo-open{margin-top:12px;font-size:14px !important;color:var(-
 body.warm .mp-tab b::before{display:none}
 body.warm .months .mo-foot{display:flex;flex-direction:column}
 body.warm .months .mo-open{align-self:flex-end}
+
+/* ---------- Sign-in and first password: the trainee pages' identity ---------- */
+body.warm .login-hero{background:var(--coat-tint)}
+body.warm .login-name span{font-family:var(--hand);font-weight:600;font-size:40px;color:var(--coat-ink);letter-spacing:0;transform:translateY(4px)}
+body.warm .login-hero h1{position:relative;font-family:var(--round);font-weight:900;font-size:46px;line-height:1.08;letter-spacing:-.02em;color:var(--ink);padding-bottom:18px;margin-bottom:18px}
+body.warm .login-hero h1::after{content:"";position:absolute;left:0;bottom:0;width:150px;height:13px;background:var(--coat);opacity:.85;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 12'%3E%3Cpath d='M3 8.5C22 4 48 3 70 4.5S108 7.5 129 3.5' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 12'%3E%3Cpath d='M3 8.5C22 4 48 3 70 4.5S108 7.5 129 3.5' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+body.warm .login-hero p{font-size:17px;line-height:1.6;color:var(--ink-2);max-width:520px}
+body.warm .login-mid{gap:56px}
+/* The glimpse: the status bar, then a white card with My Readiness and the three months */
+body.warm .lp-preview{padding:34px 56px 24px 0;max-width:640px}
+body.warm .lp-status{position:relative;display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:0;background:#fff;border-radius:22px;padding:16px 20px;box-shadow:0 1px 0 #EAD9C6}
+body.warm .lp-dog{position:relative;padding-right:18px}
+body.warm .lp-dog img{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:var(--coat-tint);box-shadow:0 0 0 3px #fff;display:block}
+body.warm .lp-dog span{position:absolute;left:58px;top:-34px;width:max-content;font-family:var(--hand);font-size:21px;font-weight:600;color:var(--coat-ink);transform:rotate(-2deg)}
+body.warm .lp-cell{display:grid;gap:2px;padding:0 18px;border-left:2px dotted #EAC9A6;align-content:center}
+body.warm .lp-cell span{font-size:12.5px;font-weight:700;color:var(--coat-ink)}
+body.warm .lp-cell b{font-size:17px;font-weight:900;color:var(--ink)}
+body.warm .lp-cell small{font-size:12px;color:var(--ink-3)}
+body.warm .lp-cell em{justify-self:start;font-style:normal;font-size:11.5px;font-weight:800;color:var(--leaf-ink);background:var(--leaf-tint);border-radius:99px;padding:2px 9px;margin-top:4px}
+body.warm .lp-bar{display:block;height:7px;border-radius:99px;background:#F5DCC0;overflow:hidden;margin-top:4px}
+body.warm .lp-bar>i{display:block;height:100%;border-radius:99px;background:var(--coat)}
+body.warm .lp-win{margin-top:14px;background:#fff;border-radius:22px;padding:20px 22px;box-shadow:0 1px 0 #EAD9C6;display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;color:var(--ink)}
+body.warm .lp-ready h3{font-size:15px;font-weight:900;margin:0 0 10px;color:var(--ink)}
+body.warm .lp-figs{display:flex;align-items:center;gap:10px}
+body.warm .lp-figs>div{display:grid}
+body.warm .lp-figs span{font-size:12px;font-weight:700;color:var(--ink-3)}
+body.warm .lp-figs b{font-size:28px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--ink-3)}
+body.warm .lp-figs .now b{font-size:38px;color:var(--coat-ink)}
+body.warm .lp-figs small{font-family:var(--hand);font-size:18px;color:var(--leaf-ink)}
+body.warm .lp-figs svg{color:var(--coat-ink);opacity:.9;margin-top:10px}
+body.warm .lp-months{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body.warm .lp-mo{background:#FCFAF7;border-radius:14px;padding:10px 12px;display:grid;gap:1px}
+body.warm .lp-mo.is-now{background:var(--coat-tint)}
+body.warm .lp-mo span{font-size:11.5px;font-weight:700;color:var(--coat-ink)}
+body.warm .lp-mo b{font-size:13px;font-weight:900;color:var(--ink)}
+body.warm .lp-mo .lp-bar{height:6px;background:#F1E6D9;margin-top:6px}
+body.warm .lp-mo.is-now .lp-bar{background:#F5DCC0}
+body.warm .lp-mo.is-past .lp-bar>i{background:#E9C9A4}
+body.warm .lp-card{right:-14px;bottom:-56px;transform:rotate(5deg);box-shadow:0 18px 36px rgba(138,74,18,.22)}
+/* The form */
+body.warm .login-panel{background:var(--ground)}
+body.warm .login-card{background:#fff;border-radius:24px;padding:36px 34px 30px;box-shadow:0 0 0 1px #EFE6DA;max-width:420px}
+body.warm .login-card h2{font-family:var(--round);font-size:var(--t-h2);font-weight:900;margin:0 0 6px;color:var(--ink)}
+body.warm .login-card .lead{font-size:15px;color:var(--ink-3);margin-bottom:24px}
+body.warm .login-card .f .l{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+body.warm .login-card input{height:48px;border-radius:14px;background:#FCFAF7;border:1px solid #EAD9C6;font-size:15px;color:var(--ink)}
+body.warm .login-card input:focus{outline:0;border-color:var(--coat);box-shadow:0 0 0 3px var(--coat-tint);background:#fff}
+body.warm .login-card input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px #FCFAF7 inset}
+body.warm .login-card .pw-show{color:var(--coat-ink);font-weight:800}
+body.warm .login-card .btn.primary{height:50px;border-radius:99px;background:var(--coat);border-color:var(--coat);color:#2A1A0A;font-weight:900;font-size:16px;margin-top:10px}
+body.warm .login-card .btn.primary:hover{background:var(--coat-hi);border-color:var(--coat-hi)}
+body.warm .login-help{font-size:13.5px;color:var(--ink-3)}
+body.warm .login-help b{color:var(--ink-2)}
+body.warm .login-foot{font-size:12.5px;color:var(--ink-3)}
+@media (max-width:1180px){body.warm .login-hero h1{font-size:38px}}
+@media (max-width:860px){
+  body.warm .login-name span{font-size:30px}
+  body.warm .login-hero h1{font-size:30px;padding-bottom:14px}
+  body.warm .login-hero h1::after{width:110px;height:10px}
+  body.warm .login-hero p{font-size:15px}
+  body.warm .login-card{padding:26px 22px 24px;box-shadow:none;background:transparent}
+}
+body.warm .lp-preview{padding:34px 110px 0 0}
+body.warm .lp-win{grid-template-columns:1fr;gap:16px}
+body.warm .lp-ready{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+body.warm .lp-ready h3{align-self:flex-start}
+body.warm .lp-card{top:8px;bottom:auto;right:-6px;transform:rotate(6deg)}
+body.warm .login-mid{gap:28px}
+body.warm .lp-win{padding:16px 20px;gap:12px}
+body.warm .lp-status{padding:12px 18px}
+body.warm .lp-cell>*,body.warm .lp-mo>*,body.warm .lp-ready h3,body.warm .lp-figs span{white-space:nowrap}
+@media (max-width:1180px){body.warm .lp-preview{padding-right:0;max-width:470px}}
+@media (max-width:1000px){body.warm .lp-preview{display:none}}

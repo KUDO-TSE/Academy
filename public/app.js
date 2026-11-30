@@ -50,22 +50,24 @@ function runTour() {
 }
 
 // ------------------------------------------------------------ Login
-// The left half of the sign-in screens: what the Academy is, and a glimpse of it (illustrative data).
+// The left half of the sign-in screens: what the Academy is, and a glimpse of it (illustrative data), drawn like the
+// trainee pages: the status bar with KUDOG, My Readiness from the starting point to now, and the three months.
 function brandHero(title, text, { preview = true } = {}) {
-  const tick = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const tags = { 1: 'Kick-off', 5: '1:1 Teams', 6: 'Mid-point', 11: 'Mock call', 12: 'Retest' };
-  const route = h('div', { class: 'lp-route' }, Array.from({ length: 12 }, (_, k) => { const w = k + 1;
-    return h('div', { class: `lp-stop ${w < 4 ? 'done' : w === 4 ? 'now' : ''}` }, h('span', { class: `lp-tag ${tags[w] ? '' : 'none'} ${w === 12 ? 'key' : ''} ${w === 1 ? 'met' : ''}` }, tags[w] || '·'),
-      w < 4 ? h('span', { class: 'lp-node' }, svg(tick)) : h('span', { class: 'lp-node' }, String(w))); }));
   const card = { key: 'first-step', set: 'Journey', tier: 'bronze', title: 'First step', glyph: 'step', earned: true };
+  const arrow = '<svg viewBox="0 0 40 20" width="34" height="17" aria-hidden="true"><path d="M2 12.4c3.6-1.6 7.8-2.7 12.4-2.6 5.2.1 9.4 1.2 14.6.4 2.2-.3 4-.8 5.6-1.4M29.4 4.6c2.4 1.3 4.4 2.7 5.9 4.4M35.3 9.1c-2.3 1.2-4.2 2.9-6.2 5.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const month = (n, weeks, state, w) => h('div', { class: `lp-mo is-${state}` }, h('span', null, `Month ${n}`), h('b', null, weeks), h('i', { class: 'lp-bar' }, h('i', { style: `width:${w}%` })));
   const win = preview ? h('div', { class: 'lp-preview', 'aria-hidden': 'true' },
+    h('div', { class: 'lp-status' },
+      h('div', { class: 'lp-dog' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'Steady paws, right on pace.')),
+      h('div', { class: 'lp-cell' }, h('span', null, 'Where you are'), h('b', null, 'Week 6 of 12'), h('small', null, 'Month 2')),
+      h('div', { class: 'lp-cell' }, h('span', null, 'Completed'), h('b', null, '22 of 53 steps'), h('i', { class: 'lp-bar' }, h('i', { style: 'width:42%' })), h('em', null, 'On pace'))),
     h('div', { class: 'lp-win' },
-      h('div', { class: 'lp-win-h' }, h('b', null, 'Your 12 weeks'), h('span', null, 'Week 4 of 12: Month 1')),
-      route,
-      h('div', { class: 'lp-phases' }, h('span', { style: 'grid-column:span 4' }, 'Month 1'), h('span', { style: 'grid-column:span 4' }, 'Month 2'), h('span', { style: 'grid-column:span 4' }, 'Month 3')),
-      h('div', { class: 'lp-stats' },
-        h('div', null, h('span', null, 'Readiness'), h('b', null, '58%', h('em', null, ' → 80% target')), h('i', { class: 'lp-bar' }, h('i', { style: 'width:58%' }), h('u', { style: 'left:80%' }))),
-        h('div', null, h('span', null, 'This week'), h('b', null, '3 steps', h('em', null, ', about 55 min')), h('span', { class: 'lp-next' }, 'Next: Practise a Teams setup')))),
+      h('div', { class: 'lp-ready' }, h('h3', null, 'My Readiness'),
+        h('div', { class: 'lp-figs' },
+          h('div', null, h('span', null, 'Starting point'), h('b', null, '60%')),
+          svg(arrow),
+          h('div', { class: 'now' }, h('span', null, 'Now'), h('b', null, '73%'), h('small', null, '+13 points')))),
+      h('div', { class: 'lp-months' }, month(1, 'Weeks 1 to 4', 'past', 100), month(2, 'Weeks 5 to 8', 'now', 30), month(3, 'Weeks 9 to 12', 'next', 0))),
     h('div', { class: 'lp-card' }, cardArt(card, { size: 132 }))) : null;
   return h('div', { class: 'login-hero' },
     h('div', { class: 'login-name', role: 'img', 'aria-label': 'KUDO Academy' }, h('img', { src: '/kudo-logo-navy.png', alt: '' }), h('span', null, 'Academy')),
@@ -83,7 +85,7 @@ function loginScreen() {
     catch (ex) { err.replaceChildren(h('div', { class: 'err', role: 'alert' }, ex.message)); btn.disabled = false; pw.value = ''; pw.focus(); }
   } } },
   h('label', { class: 'f' }, h('span', { class: 'l' }, 'Email'), email), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Password'), h('span', { class: 'pw-wrap' }, pw, show)), err, btn);
-  return h('div', { class: 'login' }, brandHero('Become the person clients trust with KUDO', 'Your own 12-week plan: learn each scenario, practise it on real client situations and prove it with your KUDO Trainer.'),
+  return h('div', { class: 'login' }, brandHero('Become the person clients trust with KUDO', 'Your own 12-week program, designed by your KUDO Trainer: learn each module, practise it on real client situations and prove it, with KUDOG cheering you on.'),
     h('div', { class: 'login-panel' }, h('div', { class: 'login-card' }, h('h2', null, 'Sign in'), h('p', { class: 'lead' }, 'Use your KUDO email to open your program'), form,
       h('p', { class: 'login-help' }, h('b', null, 'First time here? '), 'Use the password you were given. You will choose your own right after.')),
       h('div', { class: 'login-foot' }, 'KUDO Academy, internal training for KUDO teams')));
