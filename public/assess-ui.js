@@ -269,40 +269,69 @@ function missedCount(data) {
 
 /** Hall of Fame: KUDOG's kennel. Every weekly champion gets a gold bone medal hung on its front, newest first; a
  *  blank bone waits for this week's name, and KUDOG peeks out of the door. */
-// KUDOG's kennel, drawn in SVG: a shingled gable roof with fascia boards and a ridge cap, a hanging wooden sign, and
-// (in warm.css) a planked wall with corner posts, an arched door with trim, a plinth, a bowl and a ground shadow.
-function kennelRoof() {
-  const W = 440, H = 132, top = 8, eave = 112, ox = 2; // ridge at (W/2, top); eaves at x = ox and W - ox
-  const yAt = (x) => top + (eave - top) * Math.abs(x - W / 2) / (W / 2 - ox);
-  let shingles = '';
-  for (let row = 0, y = top + 14; y < eave + 4; row++, y += 13) {
-    const off = row % 2 ? 11 : 0;
-    for (let x = -22 + off; x < W + 22; x += 22) {
-      const shade = ['#B4472A', '#A8402A', '#BD5030', '#9F3B24'][(row * 7 + Math.round(x / 22) * 3) % 4];
-      shingles += `<path d="M${x} ${y - 13}h22v9a11 6 0 0 1-22 0z" fill="${shade}"/><path d="M${x + 1} ${y - 4}a10 5.5 0 0 0 20 0" fill="none" stroke="#7E2E1B" stroke-opacity=".55" stroke-width="1.2"/>`;
-    }
-  }
-  return `<svg class="kn-roofsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <defs><clipPath id="kn-clip"><path d="M${W / 2} ${top}L${W - ox} ${eave}L${ox} ${eave}z"/></clipPath>
-      <linearGradient id="kn-fas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C08A"/><stop offset="1" stop-color="#C89660"/></linearGradient>
-      <linearGradient id="kn-sign" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5A2E"/><stop offset="1" stop-color="#6B4220"/></linearGradient></defs>
-    <path d="M${W / 2} ${top}L${W - ox} ${eave}L${ox} ${eave}z" fill="#8E3620"/>
-    <g clip-path="url(#kn-clip)">${shingles}</g>
-    <path d="M${ox - 2} ${eave + 1}L${W / 2} ${top - 3}L${W - ox + 2} ${eave + 1}" fill="none" stroke="url(#kn-fas)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="M${ox - 2} ${eave + 1}L${W / 2} ${top - 3}L${W - ox + 2} ${eave + 1}" fill="none" stroke="#7A4E24" stroke-opacity=".5" stroke-width="1.2" transform="translate(0 4.5)"/>
-    <rect x="${W / 2 - 7}" y="${top - 8}" width="14" height="12" rx="3" fill="#C89660"/>
-    <rect x="${ox - 6}" y="${eave - 2}" width="${W - 2 * ox + 12}" height="12" rx="3" fill="#5C3416"/>
-    <g transform="translate(${W / 2} ${yAt(W / 2) + 54})">
-      <path d="M-46 -14L-20 -38M46 -14L20 -38" stroke="#4A2A10" stroke-width="2"/><circle cx="0" cy="-40" r="3.2" fill="#3A220E"/>
-      <path d="M-20 -38H20" stroke="#4A2A10" stroke-width="0"/>
-      <rect x="-70" y="-16" width="140" height="34" rx="5" fill="url(#kn-sign)" stroke="#4A2A10" stroke-width="1.5"/>
-      <path d="M-64 -5h128M-64 6h128" stroke="#5A3517" stroke-opacity=".45" stroke-width="1"/>
-      <circle cx="-61" cy="1" r="2.2" fill="#C9A56A"/><circle cx="61" cy="1" r="2.2" fill="#C9A56A"/>
-      <text x="0" y="8" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="600" fill="#FFE6B8">Champions</text>
-    </g>
-  </svg>`;
+// KUDOG's kennel, an original illustration in SVG (3/4 view): a garden island with grass, bushes and daisies, a plank
+// kennel with a red standing-seam roof, a window, a hanging "Champions" sign under a bone, KUDOG in the arched door, his
+// red bowl and a potted plant. The champions' gold bone medals hang on the wooden wall under it (warm.css).
+function kennelScene() {
+  const daisy = (x, y, r = 4.2) => `<g transform="translate(${x} ${y})">${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse rx="${r * 0.55}" ry="${r}" transform="rotate(${a}) translate(0 ${-r * 0.9})" fill="#fff"/>`).join('')}<circle r="${r * 0.55}" fill="#F2C230"/></g>`;
+  const tuft = (x, y, s = 1) => `<path d="M${x} ${y}q${-3 * s} ${-9 * s} ${-7 * s} ${-12 * s}q${5 * s} ${3 * s} ${7 * s} ${9 * s}q${1 * s} ${-8 * s} ${5 * s} ${-13 * s}q${-1 * s} ${7 * s} ${0} ${13 * s}q${3 * s} ${-6 * s} ${8 * s} ${-9 * s}q${-4 * s} ${5 * s} ${-5 * s} ${12 * s}z" fill="#3F8F2E"/>`;
+  const planks = (x1, x2, y1, y2, n) => Array.from({ length: n }, (_, i) => { const y = y1 + ((y2 - y1) * (i + 1)) / (n + 1); return `<path d="M${x1} ${y}H${x2}" stroke="#B9895A" stroke-width="1.6"/><circle cx="${x1 + 5}" cy="${y - 4}" r="1.3" fill="#B07E4F"/><circle cx="${x2 - 5}" cy="${y - 4}" r="1.3" fill="#B07E4F"/>`; }).join('');
+  const sidePlanks = Array.from({ length: 6 }, (_, i) => { const t = (i + 1) / 7; const yl = 142 + (236 - 142) * t, yr = 122 + (214 - 122) * t; return `<path d="M262 ${yl}L334 ${yr}" stroke="#A9784A" stroke-width="1.6"/>`; }).join('');
+  const seams = Array.from({ length: 5 }, (_, i) => { const t = (i + 1) / 6; const x1 = 192 + (266 - 192) * t, y1 = 70 + (50 - 70) * t, x2 = 270 + (350 - 270) * t, y2 = 156 + (134 - 156) * t; return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#B8272A" stroke-width="2.4"/><path d="M${x1 + 1.5} ${y1}L${x2 + 1.5} ${y2}" stroke="#F06A64" stroke-width="1"/>`; }).join('');
+  return `<svg class="kn-scene" viewBox="0 0 440 300" aria-hidden="true">
+  <defs>
+    <linearGradient id="kg-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBC796"/><stop offset="1" stop-color="#DDB27C"/></linearGradient>
+    <linearGradient id="kg-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D1A06B"/><stop offset="1" stop-color="#C18E59"/></linearGradient>
+    <linearGradient id="kg-roof" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F0504A"/><stop offset="1" stop-color="#D3312F"/></linearGradient>
+    <radialGradient id="kg-door" cx=".5" cy=".8" r=".8"><stop offset="0" stop-color="#5A3218"/><stop offset="1" stop-color="#2E180A"/></radialGradient>
+    <clipPath id="kg-doorclip"><path d="M168 236V196a24 24 0 0 1 48 0V236z"/></clipPath>
+    <clipPath id="kg-frontclip"><path d="M122 236V146L192 82L262 146V236z"/></clipPath>
+  </defs>
+  <ellipse cx="220" cy="262" rx="206" ry="36" fill="#4E8F2A"/>
+  <ellipse cx="220" cy="254" rx="206" ry="36" fill="#7DC447"/>
+  <ellipse cx="200" cy="248" rx="150" ry="20" fill="#8BCF52" opacity=".6"/>
+  <g fill="#3F8F2E"><circle cx="70" cy="226" r="26"/><circle cx="96" cy="214" r="22"/><circle cx="52" cy="238" r="18"/><circle cx="370" cy="214" r="28"/><circle cx="396" cy="230" r="20"/><circle cx="346" cy="230" r="18"/></g>
+  <g fill="#5CAE3C"><circle cx="78" cy="220" r="15"/><circle cx="378" cy="208" r="16"/></g>
+  <path d="M30 222c8-26 20-40 34-48M60 230c2-30 10-48 24-58" stroke="#3F8F2E" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g fill="#5CAE3C"><ellipse cx="44" cy="186" rx="9" ry="4" transform="rotate(-40 44 186)"/><ellipse cx="62" cy="176" rx="9" ry="4" transform="rotate(30 62 176)"/><ellipse cx="74" cy="196" rx="9" ry="4" transform="rotate(-35 74 196)"/><ellipse cx="84" cy="180" rx="8" ry="4" transform="rotate(40 84 180)"/></g>
+  <path d="M400 230c-4-30 2-52 12-66M412 232c4-24 14-40 24-48M388 232c-10-22-12-38-8-54" stroke="#3F8F2E" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <!-- kennel: side, front, planks -->
+  <path d="M262 146L336 124V214L262 236z" fill="url(#kg-side)"/>${sidePlanks}
+  <path d="M262 146L336 124V214L262 236z" fill="none" stroke="#9C6B3C" stroke-width="1.5"/>
+  <path d="M122 236V146L192 82L262 146V236z" fill="url(#kg-front)"/>
+  <g clip-path="url(#kg-frontclip)">${planks(122, 262, 82, 236, 8)}</g>
+  <path d="M122 236V146L192 82L262 146V236z" fill="none" stroke="#B5844F" stroke-width="1.5"/>
+  <!-- roof: right plane with seams, the left edge in thickness -->
+  <path d="M192 70L266 50L352 132L270 156z" fill="url(#kg-roof)"/>${seams}
+  <path d="M192 70L266 50L352 132L270 156z" fill="none" stroke="#A82224" stroke-width="1.5"/>
+  <path d="M110 154L192 70L270 156L262 163L192 84L120 160z" fill="#E43C3A"/>
+  <path d="M110 154L192 70L270 156" fill="none" stroke="#FF7A70" stroke-width="2" stroke-opacity=".7"/>
+  <path d="M120 160L192 84L262 163" fill="none" stroke="#9E1F22" stroke-width="2"/>
+  <path d="M188 66L266 46L270 52L192 72z" fill="#F46660"/>
+  <!-- window -->
+  <rect x="130" y="166" width="28" height="28" rx="2" fill="#F7EBDD" stroke="#9C6B3C" stroke-width="2"/>
+  <path d="M130 180h28M144 166v28" stroke="#9C6B3C" stroke-width="2"/>
+  <g fill="#5B4A73"><rect x="133" y="169" width="9" height="9"/><rect x="146" y="169" width="9" height="9"/><rect x="133" y="182" width="9" height="9"/><rect x="146" y="182" width="9" height="9"/></g>
+  <!-- door with KUDOG -->
+  <path d="M164 237V196a28 28 0 0 1 56 0V237z" fill="#C28A55"/>
+  <path d="M168 236V196a24 24 0 0 1 48 0V236z" fill="url(#kg-door)"/>
+  <image href="/kudog-face.webp" x="168" y="184" width="48" height="56" preserveAspectRatio="xMidYMin slice" clip-path="url(#kg-doorclip)"/>
+  <!-- bone, rope and sign -->
+  <path d="M172 104h40" stroke="none"/>
+  <g transform="translate(192 98)"><circle cx="-11" cy="-3" r="4" fill="#F6EEDC"/><circle cx="-11" cy="3" r="4" fill="#F6EEDC"/><circle cx="11" cy="-3" r="4" fill="#F6EEDC"/><circle cx="11" cy="3" r="4" fill="#F6EEDC"/><rect x="-11" y="-3" width="22" height="6" fill="#F6EEDC"/></g>
+  <path d="M192 104L170 118M192 104L214 118" stroke="#6B4A2A" stroke-width="1.4"/>
+  <g transform="translate(192 130)"><rect x="-36" y="-13" width="72" height="27" rx="3" fill="#B47A45" stroke="#8A5A2E" stroke-width="1.5" transform="rotate(-2)"/>
+    <text x="0" y="5" text-anchor="middle" font-family="Caveat, cursive" font-size="17" font-weight="700" fill="#FFF1D8" transform="rotate(-2)">Champions</text></g>
+  <!-- potted plant, bowl, daisies, grass -->
+  <g transform="translate(118 238)"><path d="M-12 -14h24l-3 16h-18z" fill="#C8643A"/><rect x="-13" y="-16" width="26" height="5" rx="1.5" fill="#D9774A"/>
+    <g fill="#4FA23A"><ellipse cx="-6" cy="-26" rx="4" ry="11" transform="rotate(-25 -6 -26)"/><ellipse cx="6" cy="-27" rx="4" ry="12" transform="rotate(22 6 -27)"/><ellipse cx="0" cy="-30" rx="3.5" ry="12"/></g></g>
+  <g transform="translate(250 262)"><ellipse cx="0" cy="4" rx="26" ry="6" fill="rgba(0,0,0,.18)"/><path d="M-22 -8h44l-5 12a4 4 0 0 1-4 3h-26a4 4 0 0 1-4-3z" fill="#E03634"/><ellipse cx="0" cy="-8" rx="22" ry="5" fill="#F25450"/><ellipse cx="0" cy="-8" rx="17" ry="3.4" fill="#7A4A26"/>
+    <g fill="#A8692F"><circle cx="-8" cy="-9" r="2"/><circle cx="-2" cy="-10" r="2"/><circle cx="5" cy="-9" r="2"/><circle cx="10" cy="-8.5" r="1.8"/></g></g>
+  ${tuft(150, 268)}${tuft(300, 250, 0.9)}${tuft(330, 272)}${tuft(96, 262, 0.8)}${tuft(214, 280, 0.8)}
+  ${daisy(70, 254)}${daisy(92, 274, 3.6)}${daisy(140, 282)}${daisy(198, 288, 3.4)}${daisy(300, 280)}${daisy(352, 262, 3.8)}${daisy(388, 252)}${daisy(330, 244, 3.2)}${daisy(52, 266, 3.2)}
+</svg>`;
 }
-const BOWL = '<svg class="kn-bowl" viewBox="0 0 60 30" aria-hidden="true"><ellipse cx="30" cy="27" rx="26" ry="3" fill="rgba(0,0,0,.18)"/><path d="M6 10h48l-5 15a3 3 0 0 1-3 2H14a3 3 0 0 1-3-2z" fill="#3D6FA8"/><path d="M6 10h48" stroke="#5B8BC4" stroke-width="4" stroke-linecap="round"/><path d="M15 18h30" stroke="#FFFFFF" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/><text x="30" y="21.5" text-anchor="middle" font-family="Nunito, sans-serif" font-size="7" font-weight="900" fill="#FFFFFF" fill-opacity=".9">KUDOG</text></svg>';
+
 
 function hallCard(hall = [], st = {}) {
   const winners = hall.map((w) => ({ week: w.week, ...(w.podium.find((r) => r.rank === 1) || {}) })).filter((w) => w.name);
@@ -317,11 +346,10 @@ function hallCard(hall = [], st = {}) {
     h('h2', null, 'Hall of Fame'),
     h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal on KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
     h('div', { class: 'kennel' },
-      svg(kennelRoof()),
+      svg(kennelScene()),
+      // The medals hang on the kennel's own wood, on a row of nails.
       h('div', { class: 'kn-wall' },
-        h('ol', { class: 'hof-bones', 'aria-label': 'Weekly champions, newest first' }, blank, ...winners.map(bone)),
-        h('div', { class: 'kn-front', 'aria-hidden': 'true' }, h('div', { class: 'kn-door' }, h('span', { class: 'kn-dark' }, h('img', { src: '/kudog-face.webp', alt: '' }))), svg(BOWL))),
-      h('div', { class: 'kn-base', 'aria-hidden': 'true' })));
+        h('ol', { class: 'hof-bones', 'aria-label': 'Weekly champions, newest first' }, blank, ...winners.map(bone)))));
 }
 
 /** The weekly challenge page: this week's run (Quick Learns, start, timed questions, result), the live standing and
