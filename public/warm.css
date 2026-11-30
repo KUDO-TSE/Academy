@@ -1506,3 +1506,17 @@ body.warm .fc-plan .fc-list li.is-link{cursor:pointer}
 body.warm .fc-plan .fc-list li{transition:transform var(--hv-dur) var(--hv-ease),box-shadow var(--hv-dur) var(--hv-ease)}
 body.warm .fc-plan .fc-list li.is-link:is(:hover,:focus-within){transform:translateY(-3px);box-shadow:var(--hv-shadow)}
 @media (prefers-reduced-motion:reduce){body.warm .fc-plan .fc-list li.is-link:is(:hover,:focus-within){transform:none}}
+
+/* This week's standing: the dog-show podium (assess-ui.js podiumViz) and rosettes in the list. */
+body.warm .wc-standing .pz{display:block!important;margin:4px -6px 2px;max-width:none}
+body.warm .wc-standing .pz-scene{display:block;width:100%;height:auto}
+body.warm .wc-standing .pz .hf-spark path{transform-box:fill-box;transform-origin:center;animation:hf-tw 2.6s ease-in-out infinite}
+body.warm .wc-standing .pz .hf-spark path:nth-child(2){animation-delay:.8s}body.warm .wc-standing .pz .hf-spark path:nth-child(3){animation-delay:1.5s}
+body.warm .wc-table li{grid-template-columns:34px minmax(0,1fr) 84px 46px 44px}
+body.warm .wc-pl.ro{width:34px;height:34px;display:grid;place-items:center;background:none!important;box-shadow:none!important}
+body.warm .wc-pl.ro svg{display:block;overflow:visible}
+body.warm .wc-bar{height:6px;border-radius:99px;background:#F1E9DF;overflow:hidden}
+body.warm .wc-bar i{display:block;height:100%;border-radius:99px;background:var(--coat)}
+body.warm .wc-table li.is-you .wc-bar{background:#fff}
+@media (max-width:520px){body.warm .wc-table li{grid-template-columns:34px minmax(0,1fr) 44px 40px}body.warm .wc-bar{display:none}}
+@media (prefers-reduced-motion:reduce){body.warm .wc-standing .pz .hf-spark path{animation:none}}

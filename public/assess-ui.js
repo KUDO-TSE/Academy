@@ -205,19 +205,57 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
 
 
 // ------------------------------------------------------------------ the podium: the week's top three, always on show
-const TROPHY = (fill) => `<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M10 5h12v7a6 6 0 01-12 0V5z" fill="${fill}"/><path d="M10 8H6.5a3.5 3.5 0 004 5M22 8h3.5a3.5 3.5 0 01-4 5" fill="none" stroke="${fill}" stroke-width="2.2" stroke-linecap="round"/><path d="M14.5 18h3v4h-3z" fill="${fill}"/><rect x="10.5" y="22" width="11" height="4" rx="1.5" fill="${fill}"/><path d="M13 7.5v4" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-const MEDAL = { 1: '#D9A322', 2: '#A9B2BD', 3: '#C07F45' };
-/** Gold, silver and bronze on their steps (second, first, third), with this week's names. An empty step invites. */
+// ---- This week's standing, as a dog show: the top three get a gold, silver or bronze rosette, standing on podium
+// blocks made of the same wood as KUDOG's kennel, under bunting. Names and scores are carved into the blocks.
+const ROSETTE = { 1: ['#FFE68C', '#F2BC3A', '#A8740C'], 2: ['#F5F7FA', '#C5CDD6', '#7D8894'], 3: ['#F7C796', '#D08A4B', '#8A4E22'] };
+export function rosette(cx, cy, r, rank, uid = 'r') {
+  const [l, m, d] = ROSETTE[rank], id = `${uid}${rank}`;
+  const n = 20, pts = Array.from({ length: n * 2 }, (_, i) => { const a = (i / (n * 2)) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r * 0.84 : r; return [cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]; });
+  const pleat = `M${pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}Z`;
+  const tail = (sx) => `<path d="M${cx + sx * r * 0.18} ${cy + r * 0.3}L${cx + sx * r * 0.62} ${cy + r * 1.55}L${cx + sx * r * 0.42} ${cy + r * 1.38}L${cx + sx * r * 0.26} ${cy + r * 1.6}L${cx - sx * r * 0.12} ${cy + r * 0.5}Z" fill="${m}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  return `<defs><radialGradient id="${id}" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="${l}"/><stop offset=".6" stop-color="${m}"/><stop offset="1" stop-color="${d}"/></radialGradient></defs>
+    ${tail(-1)}${tail(1)}
+    <path d="${pleat}" fill="${m}" stroke="${d}" stroke-width="1.2" stroke-linejoin="round"/>
+    <circle cx="${cx}" cy="${cy}" r="${r * 0.7}" fill="${d}" opacity=".9"/>
+    <circle cx="${cx}" cy="${cy}" r="${r * 0.6}" fill="url(#${id})"/>
+    <path d="M${cx - r * 0.36} ${cy - r * 0.3}A${r * 0.48} ${r * 0.48} 0 0 1 ${cx + r * 0.2} ${cy - r * 0.44}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="${Math.max(1.2, r * 0.07)}" stroke-linecap="round"/>
+    <text x="${cx}" y="${cy + r * 0.24 + 1}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${r * 0.68}" fill="#fff" fill-opacity=".55">${rank}</text>
+    <text x="${cx}" y="${cy + r * 0.24}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${r * 0.68}" fill="${d}">${rank}</text>`;
+}
+// Text carved into wood or metal: a light edge under a dark cut.
+const carve = (x, y, t, { size = 14, fill = '#5A3616', light = '#F7DDB4', font = 'Nunito, Arial, sans-serif', weight = 900, anchor = 'middle' } = {}) =>
+  `<text x="${x}" y="${y + 1}" text-anchor="${anchor}" font-family="${font}" font-weight="${weight}" font-size="${size}" fill="${light}">${xmlEsc(t)}</text><text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${font}" font-weight="${weight}" font-size="${size}" fill="${fill}">${xmlEsc(t)}</text>`;
+
+/** The podium: second, first, third, each on its block, with this week's names. An empty block invites. */
 export function podiumViz(rows = []) {
-  const spot = (r) => {
-    const x = rows.find((y) => y.rank === r);
-    return h('div', { class: `pz-spot r${r} ${x ? '' : 'free'} ${x?.you ? 'is-you' : ''}` },
-      svg(TROPHY(x ? MEDAL[r] : '#E6DDD2')),
-      h('b', { class: 'pz-name' }, x ? (x.you ? 'You' : x.name) : 'Free spot'),
-      h('span', { class: 'pz-sc' }, x ? `${Math.round(x.correct)}/${x.total}` : '\u00a0'),
-      h('span', { class: 'pz-step' }, String(r)));
+  const B = { 1: { x: 152, w: 136, top: 158 }, 2: { x: 16, w: 132, top: 196 }, 3: { x: 292, w: 132, top: 220 } };
+  const R = { 1: 40, 2: 34, 3: 32 }, base = 282;
+  const block = (rank) => {
+    const b = B[rank], x = rows.find((y) => y.rank === rank), cx = b.x + b.w / 2, hgt = base - b.top;
+    const planks = Array.from({ length: Math.floor(hgt / 19) }, (_, i) => `<path d="M${b.x + 2} ${b.top + 14 + i * 19}H${b.x + b.w - 2}" stroke="#C49564" stroke-width="1.4"/>`).join('');
+    const name = x ? (x.you ? 'You' : fitName(x.name, 13)) : null;
+    const ny = b.top + Math.min(38, hgt * 0.52);
+    return `<g class="pz-b r${rank}">
+      <path d="M${b.x - 4} ${b.top}L${b.x + 6} ${b.top - 9}H${b.x + b.w + 6}L${b.x + b.w - 4 + 8} ${b.top}Z" fill="#F4D7A8" stroke="#B5844F" stroke-width="1.4"/>
+      <rect x="${b.x - 4}" y="${b.top}" width="${b.w + 8}" height="${hgt}" fill="url(#pz-wood)" stroke="#B5844F" stroke-width="1.6"/>
+      <g clip-path="url(#pz-c${rank})">${planks}</g>
+      <clipPath id="pz-c${rank}"><rect x="${b.x - 4}" y="${b.top}" width="${b.w + 8}" height="${hgt}"/></clipPath>
+      ${x ? `${carve(cx, ny, name, { size: rank === 1 ? 21 : 19, fill: x.you ? '#8A4A12' : '#4E2F12' })}${hgt > 50 ? carve(cx, ny + 22, `${Math.round(x.correct)}/${x.total} in ${clock(x.seconds)}`, { size: 14, weight: 800, fill: '#7A5230' }) : ''}`
+        : carve(cx, ny + 2, 'Your name here?', { size: 21, weight: 700, font: 'Caveat, cursive', fill: '#8A5A2E' })}
+      ${x ? rosette(cx, b.top - 9 - R[rank] * 1.25, R[rank], rank, 'pz') : `<g opacity=".7"><circle cx="${cx}" cy="${b.top - 9 - R[rank] * 1.25}" r="${R[rank]}" fill="rgba(255,255,255,.5)" stroke="#C9A77E" stroke-width="2" stroke-dasharray="5 4"/>${carve(cx, b.top - 9 - R[rank] * 1.25 + 8, '?', { size: 24, font: 'Caveat, cursive', fill: '#A77745' })}</g>`}
+    </g>`;
   };
-  return h('div', { class: 'pz', role: 'img', 'aria-label': `This week's top three: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${r}: ${x ? x.name : 'free'}`; }).join(', ')}` }, spot(2), spot(1), spot(3));
+  const flags = Array.from({ length: 14 }, (_, i) => { const t = (i + 0.5) / 14, x = 8 + 424 * t, y = (1 - t) * (1 - t) * 12 + 2 * (1 - t) * t * 44 + t * t * 12; const c = ['#E8913F', '#7DB547', '#F6E3C8', '#F2BC3A'][i % 4]; return `<path d="M${x - 11} ${y}L${x + 11} ${y + 0.5}L${x} ${y + 22}Z" fill="${c}" stroke="rgba(110,70,30,.25)" stroke-width="1"/>`; }).join('');
+  const lead = rows.find((y) => y.rank === 1);
+  const label = `This week's top three: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
+  return h('div', { class: 'pz', role: 'img', 'aria-label': label }, svg(`<svg class="pz-scene" viewBox="0 0 440 310" aria-hidden="true">
+    <defs><linearGradient id="pz-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFCB98"/><stop offset="1" stop-color="#DDAF78"/></linearGradient></defs>
+    <path d="M8 12Q220 76 432 12" fill="none" stroke="#8A5A2E" stroke-width="1.6"/>${flags}
+    <ellipse cx="220" cy="296" rx="216" ry="14" fill="#4E8F2A"/><ellipse cx="220" cy="290" rx="216" ry="14" fill="#7DC447"/>
+    ${block(2)}${block(3)}${block(1)}
+    ${lead ? `<g class="hf-spark">${star(168, 76, 9)}${star(276, 88, 7, 0.85)}${star(262, 58, 5, 0.7)}</g>` : ''}
+    <g fill="#3F8F2E">${[[30, 296], [110, 302], [410, 296], [340, 302], [220, 304]].map(([x, y]) => `<path d="M${x} ${y}q-2 -8 -6 -11q5 3 6 8q1 -7 4 -11q-1 6 0 11q3 -5 7 -8q-4 5 -5 11z"/>`).join('')}</g>
+  </svg>`));
 }
 
 // ------------------------------------------------------------------ weekly challenge (My courses)
@@ -237,13 +275,13 @@ function standingCard(initial) {
   const card = h('section', { class: 'card wc-standing' });
   const draw = (st) => {
     const rows = st.rows || [];
-    const medal = (r) => h('span', { class: `wc-pl ${r <= 3 ? `p${r}` : ''}` }, String(r));
+    const medal = (r) => (r <= 3 ? h('span', { class: `wc-pl ro p${r}`, 'aria-label': ord(r) }, svg(`<svg viewBox="0 0 40 46" width="30" height="34" aria-hidden="true">${rosette(20, 17, 15, r, `t${r}`)}</svg>`)) : h('span', { class: 'wc-pl' }, String(r)));
     card.replaceChildren(...[
       h('h2', null, st.final ? 'This week\'s final results' : 'This week\'s standing'),
       h('p', { class: 'sub' }, 'Live until Sunday at 8:00 (Paris time), when the results are final and the top three get a card in My Collection. It updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear.'),
       podiumViz(rows),
       rows.length ? h('ol', { class: 'wc-table', 'aria-label': 'Standing this week' }, rows.map((r) => h('li', { class: r.you ? 'is-you' : '' },
-        medal(r.rank), h('span', { class: 'wc-name' }, who(r)), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
+        medal(r.rank), h('span', { class: 'wc-name' }, who(r)), h('span', { class: 'wc-bar', 'aria-hidden': 'true' }, h('i', { style: `width:${r.total ? Math.round((r.correct / r.total) * 100) : 0}%` })), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
         : kudogNote('Nobody has played yet this week. First paw on the board?'),
       st.testView ? h('p', { class: 'wc-test' }, 'Test view: you see test accounts here. Real trainees never do, and test accounts never take a place in their ranking.') : null
     ].filter(Boolean));
@@ -278,6 +316,16 @@ function missedCount(data) {
 // wall is full, older champions go to the list under the kennel.
 const xmlEsc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fitName = (t, n) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+// A name engraved into a gold medal: a dark cut with a bright edge under it, sized to fit the bar of the bone.
+// The recess the name is cut into: a slightly darker panel, shadowed along its top edge, lit along its bottom one.
+const recess = (w, hgt) => `<rect x="${-w / 2}" y="${-hgt / 2}" width="${w}" height="${hgt}" rx="${hgt * 0.32}" fill="#E3AA2C"/>`
+  + `<path d="M${-w / 2 + hgt * 0.3} ${-hgt / 2 + 1}H${w / 2 - hgt * 0.3}" stroke="#A8730C" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`
+  + `<path d="M${-w / 2 + hgt * 0.3} ${hgt / 2 - 0.8}H${w / 2 - hgt * 0.3}" stroke="#FFF0A8" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>`;
+const engrave = (x, y, name, width, max) => {
+  const t = fitName(name, 14), size = Math.min(max, (width / Math.max(4, t.length)) * 1.85);
+  return `<text x="${x}" y="${y + 0.9}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${size.toFixed(1)}" letter-spacing=".3" fill="#FFF3B8">${xmlEsc(t)}</text>`
+    + `<text x="${x}" y="${y}" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-weight="900" font-size="${size.toFixed(1)}" letter-spacing=".3" fill="#7A4A06" stroke="#5C3604" stroke-width=".35" paint-order="stroke">${xmlEsc(t)}</text>`;
+};
 const WALL = { A: [300, 232], B: [574, 192], C: [574, 404], D: [300, 446] };
 const wallAt = (u, v) => { const l = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; const top = l(WALL.A, WALL.B, u), bot = l(WALL.D, WALL.C, u); return l(top, bot, v); };
 const WALL_TILT = (Math.atan2(WALL.B[1] - WALL.A[1], WALL.B[0] - WALL.A[0]) * 180) / Math.PI;
@@ -304,12 +352,12 @@ function hallScene(winners, st) {
     if (!w) return g(`<circle cx="0" cy="-24" r="3" fill="#6E4A2A"/><circle cx="-0.8" cy="-24.8" r="1" fill="#C79A6A"/>
       <g opacity=".75">${bone(76, 30, 'rgba(255,236,200,.35)', '#A77745', 0.9)}</g>
       <text x="0" y="7" text-anchor="middle" font-family="Caveat, cursive" font-size="22" font-weight="700" fill="#8A5A2E">?</text>`);
-    return g(`<path d="M-15 -26L0 -18L15 -26" stroke="#C8352F" stroke-width="4.5" fill="none" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3" fill="#5E3E22"/>
+    return g(`<path d="M-14 -12L0 -27L14 -12" stroke="#C8352F" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 -12L0 -27L14 -12" stroke="#E85A50" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="0" cy="-26" r="3" fill="#5E3E22"/>
       <ellipse cx="3" cy="5" rx="42" ry="17" fill="rgba(70,40,10,.22)"/>
       ${bone(80, 31, 'url(#hf-gold)', '#9A6A10', 1.3)}
-      <path d="M-24 -8H24" stroke="#FFF6C8" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
-      <text x="0" y="4.5" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="900" fill="#6B3F08">${xmlEsc(fitName(w.name, 10))}</text>
-      <text x="0" y="30" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="9.5" font-weight="800" fill="#5E3A18">${xmlEsc(w.when)}</text>`);
+      ${recess(56, 16)}
+      ${engrave(0, 4.3, w.name, 50, 11.5)}
+      ${carve(0, 30, w.when, { size: 9.5, weight: 800, fill: '#5E3A18', light: '#E9C08A' })}`);
   };
   const wall = HALL_SLOTS.map((p, i) => slot(p, rest[i])).join('');
   // Place of honour, under the gable: the newest champion, on a red ribbon, with sparkles.
@@ -317,8 +365,8 @@ function hallScene(winners, st) {
       <path d="M198 166L160 226M198 166L236 226" stroke="#C8352F" stroke-width="7" stroke-linecap="round"/><path d="M198 166L160 226M198 166L236 226" stroke="#E85A50" stroke-width="2.5" stroke-linecap="round"/>
       <circle cx="198" cy="166" r="5" fill="#5E3E22"/>
       <ellipse cx="202" cy="260" rx="82" ry="26" fill="rgba(70,40,10,.2)"/>
-      <g transform="translate(198 250)">${bone(152, 56, 'url(#hf-gold)', '#9A6A10', 1.6)}<path d="M-48 -15H44" stroke="#FFF6C8" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
-        <text x="0" y="7" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="19" font-weight="900" fill="#6B3F08">${xmlEsc(fitName(champ.label, 14))}</text></g>
+      <g transform="translate(198 250)">${bone(152, 56, 'url(#hf-gold)', '#9A6A10', 1.6)}${recess(100, 28)}
+        ${engrave(0, 6.8, champ.name, 90, 18)}</g>
       <g transform="translate(198 304) rotate(-1.5)"><rect x="-84" y="-13" width="168" height="25" rx="4" fill="#8F5A2C" stroke="#6E4120" stroke-width="1.6"/>
         <text x="0" y="5" text-anchor="middle" font-family="Caveat, cursive" font-size="16.5" font-weight="700" fill="#FFEFD2">Champion, week of ${xmlEsc(champ.when)}</text></g>
       <g class="hf-spark">${star(112, 252, 11)}${star(286, 238, 9)}${star(276, 280, 7, 0.85)}${star(120, 284, 6, 0.8)}${star(246, 196, 5, 0.7)}</g>
@@ -383,10 +431,6 @@ function hallCard(hall = [], st = {}) {
     h('h2', null, 'Hall of Fame'),
     h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal nailed to KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
     h('div', { class: 'hf-wrap' }, svg(hallScene(shown, st))),
-    h('div', { class: 'wc-figs hf-figs' },
-      fig('Champions so far', String(winners.length)),
-      fig('Your medals', String(mine), mine ? 'hl' : ''),
-      fig('Next medal', `${new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short' }).format(new Date(st.final && st.nextOpensAt ? Date.parse(st.nextOpensAt) + (6 * 24 + 8) * 3600000 : Date.parse(st.closesAt)))}, 8:00`)),
     kudogNote(say),
     earlier.length ? h('details', { class: 'hf-earlier' }, h('summary', null, `Earlier champions (${earlier.length})`),
       h('ul', null, earlier.map((w) => h('li', { class: w.you ? 'is-you' : '' }, h('b', null, who(w)), h('span', null, `Week of ${w.when}`))))) : null);
