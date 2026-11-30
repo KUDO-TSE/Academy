@@ -1,5 +1,5 @@
 import { h, api, toast, fmtDate, mark, modal } from './ui.js';
-import { cheer, kudogSays } from './kudog.js';
+import { cheer, kudogSays, kudogFilm } from './kudog.js';
 
 const CERT = [[1, 'Guessing'], [2, 'Fairly sure'], [3, 'Certain']];
 const pctOf = (a, b) => Math.round((a / b) * 100);
@@ -285,18 +285,26 @@ function missedCount(data) {
 // medal (public/hall/medal-tag.webp) hangs on its hook with their initials engraved; hover or focus shows the medal
 // up close with the full name. The newest one is also shown large, its name engraved, under the kennel.
 // Hook points measured on the render (539 x 535), in percent.
-export const HALL_HOOKS_AT = [[35.2, 39.6, 8.4], [25.6, 39.8, 7.6], [45.0, 39.5, 7.6],
-  ...[48.8, 59.0, 69.0].flatMap((y) => [[70.0, y, 6.4], [77.9, y, 6.4], [85.0, y, 6.4]])];
+// [x, y of the hook, medal width, extra hang length] in percent. Neighbours hang at different lengths so the medals
+// can be big enough for a first name and initial without covering each other.
+export const HALL_HOOKS_AT = [[35.2, 39.6, 14, 7], [25.6, 39.8, 12.5, 0], [45.0, 39.5, 12.5, 0],
+  ...[48.8, 59.0, 69.0].flatMap((y) => [[70.0, y, 10.5, 0], [77.9, y, 10.5, 3.2], [85.0, y, 10.5, 0]])];
 export const HALL_HOOKS = HALL_HOOKS_AT.length;
-const initials = (n) => n.replace(/\(.*\)/, '').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 function hallStage(winners) {
   const medal = (w, k) => {
-    const [x, y, wd] = HALL_HOOKS_AT[k];
-    return h('button', { type: 'button', class: `hm ${k === 0 ? 'newest' : ''} ${k > 2 ? 'side' : ''} ${w.you ? 'is-you' : ''}`, style: `left:${x}%;top:${y}%;width:${wd}%;animation-delay:${(k * 0.37).toFixed(2)}s`, 'aria-label': `${w.label}, champion of the week of ${w.when}` },
-      h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('span', { class: 'hm-ini' }, initials(w.name)),
+    const [x, y, wd, drop] = HALL_HOOKS_AT[k];
+    const [first, ...rest] = w.name.split(' ');
+    return h('button', { type: 'button', class: `hm ${k === 0 ? 'newest' : ''} ${k > 2 ? 'side' : ''} ${w.you ? 'is-you' : ''}`, style: `left:${x}%;top:${y}%;width:${wd}%;--drop:${drop};animation-delay:${(k * 0.37).toFixed(2)}s;z-index:${drop ? 3 : 2}`, 'aria-label': `${w.label}, champion of the week of ${w.when}` },
+      drop ? h('i', { class: 'hm-cord', 'aria-hidden': 'true' }) : null,
+      h('span', { class: 'hm-tag' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('span', { class: 'hm-name' }, h('b', { class: 'eng' }, first), rest.length ? h('b', { class: 'eng' }, rest.join(' ')) : null)),
       h('span', { class: 'hm-pop', role: 'tooltip' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('b', { class: 'eng' }, w.name), h('small', { class: 'eng' }, w.when)));
   };
-  return h('div', { class: 'hof-stage' }, h('img', { class: 'hof-img', src: '/hall/kennel.webp', alt: '' }), ...winners.slice(0, HALL_HOOKS).map(medal));
+  // KUDOG sits by his kennel, breathing; click him and he waves.
+  const dog = kudogFilm({ label: 'KUDOG, keeper of the Hall of Fame', cls: 'hof-dog', first: 'sit' });
+  setTimeout(() => dog.start(), 0);
+  return h('div', { class: 'hof-scene' },
+    h('div', { class: 'hof-stage' }, h('img', { class: 'hof-img', src: '/hall/kennel.webp', alt: '' }), ...winners.slice(0, HALL_HOOKS).map(medal)),
+    dog.el);
 }
 function champMedal(w) {
   return h('div', { class: 'hof-champ' },

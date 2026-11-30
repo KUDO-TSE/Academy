@@ -1626,14 +1626,19 @@ body.warm .wc-pl.ro.p3 b{color:#4A2208}
 body.warm .wc-table li{grid-template-columns:42px minmax(0,1fr) 84px 46px 44px}
 
 /* Hall of Fame */
-body.warm .hof-stage{position:relative;max-width:460px;margin:4px auto 0;aspect-ratio:539/535;container-type:inline-size}
+body.warm .hof-stage{position:relative;width:80%;aspect-ratio:539/535;container-type:inline-size}
 body.warm .hof-img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
-body.warm .hm{position:absolute;transform:translate(-50%,-6%);padding:0;border:0;background:none;cursor:pointer;aspect-ratio:405/312;transform-origin:50% 0;animation:hm-sway 5.5s ease-in-out infinite}
-body.warm .hm img{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(90,50,10,.4))}
-body.warm .hm.side{transform:translate(-50%,-6%) scaleX(.9)}
-body.warm .hm-ini{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:clamp(7px,2.3cqw,11px);line-height:1}
-body.warm .hm.newest .hm-ini{font-size:clamp(8px,2.6cqw,12px)}
-body.warm .hm.is-you img{filter:drop-shadow(0 0 5px rgba(255,200,90,.95)) drop-shadow(0 3px 2px rgba(90,50,10,.4))}
+body.warm .hm{position:absolute;transform:translate(-50%,calc(-6% + var(--drop,0) * 1cqw));padding:0;border:0;background:none;cursor:pointer;aspect-ratio:405/312;transform-origin:50% 0;animation:hm-sway 5.5s ease-in-out infinite}
+body.warm .hm-tag{position:absolute;inset:0;display:block}
+body.warm .hm-tag img{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 2px rgba(90,50,10,.4))}
+body.warm .hm-cord{position:absolute;left:50%;top:calc(-1 * var(--drop) * 1cqw - 2%);height:calc(var(--drop) * 1cqw + 6%);width:2px;margin-left:-1px;background:linear-gradient(#8A6A2A,#C9A04A);border-radius:2px}
+body.warm .hm:has(.hm-cord) .hm-tag{top:0}
+body.warm .hm.side{transform:translate(-50%,calc(-6% + var(--drop,0) * 1cqw)) scaleX(.92)}
+body.warm .hm-name{position:absolute;left:14%;right:14%;top:40%;display:grid;justify-items:center;line-height:1.02}
+body.warm .hm-name b{display:block;max-width:100%;white-space:nowrap;overflow:hidden;font-size:clamp(7px,2.3cqw,12px)}
+body.warm .hm.newest .hm-name b{font-size:clamp(8px,2.6cqw,13px)}
+body.warm .hm.side .hm-name b{font-size:clamp(7px,2cqw,11px)}
+body.warm .hm.is-you .hm-tag img{filter:drop-shadow(0 0 5px rgba(255,200,90,.95)) drop-shadow(0 3px 2px rgba(90,50,10,.4))}
 @keyframes hm-sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
 body.warm .hm-pop{position:absolute;left:50%;bottom:calc(100% + 6px);width:150px;transform:translateX(-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .18s cubic-bezier(.2,.8,.2,1),transform .18s cubic-bezier(.2,.8,.2,1);z-index:5;display:block;aspect-ratio:405/312;filter:drop-shadow(0 10px 18px rgba(80,45,10,.35))}
 body.warm .hm-pop img{position:absolute;inset:0;width:100%;height:100%;filter:none}
@@ -1653,3 +1658,8 @@ body.warm .hof-champ-t span:first-child{font-family:var(--hand);font-size:20px;c
 body.warm .hof-champ-t b{font-size:20px;font-weight:900;color:var(--ink)}
 body.warm .hof-champ-t span:last-child{font-size:13px;color:var(--ink-3)}
 @media (prefers-reduced-motion:reduce){body.warm .hm,body.warm .pz-spark{animation:none}body.warm .pz-spark{display:none}}
+
+/* KUDOG sits by his kennel (Hall of Fame). */
+body.warm .hof-scene{position:relative;margin:4px 0 0}
+body.warm .hof-dog{position:absolute!important;right:-12%;bottom:10%;width:56%;aspect-ratio:960/640;height:auto}
+body.warm .hof-dog .kf-v,body.warm .hof-dog .kf-poster{object-fit:contain;object-position:50% 100%}
