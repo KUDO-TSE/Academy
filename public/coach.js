@@ -156,8 +156,11 @@ export function coachWidget({ name = '' } = {}) {
   let unread = 0, kindSel = 'question';
   const KLABEL = { question: 'Question', remark: 'Remark', observation: 'Observation' };
   const thread = h('div', { class: 'kg-thread' });
-  const kinds = h('div', { class: 'kg-kinds', role: 'radiogroup', 'aria-label': 'Type of message' }, Object.entries(KLABEL).map(([k, l]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(k === kindSel), on: { click: (e) => { kindSel = k; kinds.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b === e.currentTarget))); } } }, l)));
-  const msg = h('textarea', { rows: 2, maxlength: 2000, placeholder: 'Write to your KUDO Trainer. They see it on their board and reply here.', 'aria-label': 'Your message to your KUDO Trainer', on: { input: () => { grow(msg); msgBtn.disabled = !msg.value.trim(); } } });
+  const KPH = { question: 'Ask your KUDO Trainer anything KUDOG could not answer…', remark: 'Share a remark about a course, a lesson or the Academy…', observation: 'Tell your KUDO Trainer what you noticed with a client…' };
+  const KICON = { question: 'msg', remark: 'star', observation: 'user' };
+  const setKind = (k) => { kindSel = k; kinds.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.k === k))); msg.placeholder = KPH[k]; };
+  const kinds = h('div', { class: 'kg-kinds', role: 'radiogroup', 'aria-label': 'Type of message' }, Object.entries(KLABEL).map(([k, l]) => h('button', { type: 'button', role: 'radio', 'data-k': k, 'aria-checked': String(k === kindSel), on: { click: () => { setKind(k); msg.focus(); } } }, icon(KICON[k]), l)));
+  const msg = h('textarea', { rows: 2, maxlength: 2000, placeholder: 'Ask your KUDO Trainer anything KUDOG could not answer…', 'aria-label': 'Your message to your KUDO Trainer', on: { input: () => { grow(msg); msgBtn.disabled = !msg.value.trim(); } } });
   const msgBtn = h('button', { type: 'submit', class: 'kg-send', disabled: true, 'aria-label': 'Send to your KUDO Trainer' }, ic('send'));
   const note = h('div', { class: 'kg-note', role: 'status' });
   const loadMsgs = async () => {
@@ -165,18 +168,26 @@ export function coachWidget({ name = '' } = {}) {
     thread.replaceChildren(...(r.messages.length ? [...r.messages].reverse().flatMap((m) => [
       h('div', { class: 'kg-row me' }, h('div', { class: 'kg-col' }, h('div', { class: 'kg-bubble' }, h('span', { class: 'kg-kind' }, KLABEL[m.kind]), h('p', null, m.text)),
         h('div', { class: 'kg-tools' }, h('time', null, new Date(m.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })), h('span', { class: `kg-st ${m.status}` }, m.status === 'open' ? 'Waiting for a reply' : m.status === 'answered' ? 'Answered' : 'Seen')))),
-      m.reply ? h('div', { class: 'kg-row trainer' }, h('span', { class: 'kg-av t', 'aria-hidden': 'true' }, 'KT'), h('div', { class: 'kg-col' }, h('div', { class: 'kg-bubble' }, h('span', { class: 'kg-kind' }, 'Your KUDO Trainer'), h('p', null, m.reply)))) : null,
-    ].filter(Boolean)) : [h('div', { class: 'kg-empty' }, h('b', null, 'No messages yet'), h('p', null, 'Ask a question, share a remark or something you noticed with a client. Your KUDO Trainer replies here.'))]));
+      m.reply ? h('div', { class: 'kg-row trainer' }, h('span', { class: 'kg-av t kg-t-kt sm', 'aria-hidden': 'true' }, 'KT'), h('div', { class: 'kg-col' }, h('div', { class: 'kg-bubble' }, h('span', { class: 'kg-kind' }, 'Your KUDO Trainer'), h('p', null, m.reply)))) : null,
+    ].filter(Boolean)) : [h('div', { class: 'kg-starts' }, [
+      ['question', 'Ask a question', 'Something KUDOG could not answer', 'I am not sure how to '],
+      ['remark', 'Share a remark', 'About a course, a lesson or the Academy', 'In the course '],
+      ['observation', 'Report an observation', 'Something you noticed with a client', 'With a client, I noticed that '],
+    ].map(([k, t, d, start]) => h('button', { type: 'button', class: 'kg-start', on: { click: () => { setKind(k); msg.value = start; grow(msg); msgBtn.disabled = false; msg.focus(); msg.setSelectionRange(start.length, start.length); } } },
+      h('span', { class: 'kg-sugg-i' }, icon(KICON[k])), h('span', null, h('b', null, t), h('small', null, d)))))]));
     tScroll.scrollTop = tScroll.scrollHeight;
   };
   const sendMsg = async () => {
     if (!msg.value.trim()) return;
-    try { await api('POST', '/api/me/trainer-messages', { kind: kindSel, text: msg.value, page: location.hash.slice(1) }); msg.value = ''; grow(msg); msgBtn.disabled = true; flash('Sent. Your KUDO Trainer will reply here.'); loadMsgs(); } catch (e) { flash(e.message || 'Could not send'); }
+    try { await api('POST', '/api/me/trainer-messages', { kind: kindSel, text: msg.value, page: location.hash.slice(1) }); msg.value = ''; grow(msg); msgBtn.disabled = true; flash('Sent! Your KUDO Trainer will reply right here.'); loadMsgs(); } catch (e) { flash(e.message || 'Could not send'); }
   };
   const flash = (t) => { note.textContent = t; note.classList.add('on'); setTimeout(() => note.classList.remove('on'), 4000); };
-  const tScroll = h('div', { class: 'kg-scroll' }, h('div', { class: 'kg-t-intro' }, h('b', null, 'Your KUDO Trainer'), h('p', null, 'For anything KUDOG cannot answer: a question, a remark or an observation. Replies come back here.')), thread);
+  const tScroll = h('div', { class: 'kg-scroll' }, h('div', { class: 'kg-t-hero' },
+    h('div', { class: 'kg-t-faces', 'aria-hidden': 'true' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', { class: 'kg-t-kt' }, 'KT')),
+    h('h3', null, 'Your KUDO Trainer'),
+    h('p', { class: 'kg-t-hand' }, 'Some things are best asked to a human. Your KUDO Trainer reads every message and replies right here.')), thread);
   const trainerView = h('div', { class: 'kg-view kg-trainer', hidden: true }, tScroll,
-    h('form', { class: 'kg-composer', on: { submit: (e) => { e.preventDefault(); sendMsg(); } } }, note, kinds, h('div', { class: 'kg-box' }, msg, msgBtn)));
+    h('form', { class: 'kg-composer kg-t-comp', on: { submit: (e) => { e.preventDefault(); sendMsg(); } } }, note, h('div', { class: 'kg-box kg-tbox' }, kinds, h('div', { class: 'kg-tline' }, msg, msgBtn))));
   const coachView = h('div', { class: 'kg-view kg-coach' }, scroller, downBtn, composer);
 
   // ---- Panel
@@ -189,7 +200,7 @@ export function coachWidget({ name = '' } = {}) {
     if (v === 'trainer') { loadMsgs().then(() => { if (unread) api('POST', '/api/me/trainer-messages/seen').then(() => { unread = 0; badge(); }).catch(() => {}); }).catch(() => {}); setTimeout(() => msg.focus(), 50); }
     else setTimeout(() => input.focus(), 50);
   }
-  function toTrainer(prefill) { view('trainer'); if (prefill) { msg.value = prefill; grow(msg); msgBtn.disabled = false; kindSel = 'question'; kinds.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', String(i === 0))); } }
+  function toTrainer(prefill) { view('trainer'); if (prefill) { msg.value = prefill; grow(msg); msgBtn.disabled = false; setKind('question'); } }
   const headAv = h('div', { class: 'kg-head-av' });
   const panel = h('section', { class: 'kg-panel is-wide', hidden: true, role: 'dialog', 'aria-label': 'KUDOG, your virtual coach', 'data-view': 'coach', on: { pointermove: () => awake() } },
     h('header', { class: 'kg-head' }, headAv,
