@@ -54,7 +54,7 @@ export function coachWidget({ name = '' } = {}) {
   let dogReady = null;
   const loadDog = () => dogReady || (dogReady = (async () => {
     const d = kudogFilm({ label: 'KUDOG, your virtual coach. Click to pet him.', onPet, cls: 'kg-film', greet: true });
-    dog.el.replaceWith(d.el); dog = d; if (open) { dog.start(); dog.mood(busy ? 'thinking' : 'happy'); }
+    dog.el.replaceWith(d.el); dog = d; if (open) { dog.start(); if (busy) dog.mood('thinking'); }
   })());
   let napTimer = 0;
   const awake = () => { clearTimeout(napTimer); if (dog.state() === 'sleepy') dog.mood('idle'); napTimer = setTimeout(() => { if (open && !busy) dog.mood('sleepy'); }, 75000); };

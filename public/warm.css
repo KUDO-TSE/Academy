@@ -1576,8 +1576,14 @@ body.warm .ps-figs2 .rd-fig.now b{font-size:42px}
 body.warm .ps-gain .bg-row{display:flex;align-items:baseline;gap:10px;margin-top:2px}
 body.warm .ps-gain .bg-name{font-size:20px;font-weight:900;color:var(--ink)}
 body.warm .ps-gain .bg-up{font-family:var(--hand);font-size:28px;font-weight:600;color:var(--leaf-ink);line-height:1}
-body.warm .ps-gain .bg-track{display:block;width:100%;max-width:220px;height:18px;margin:6px 0 2px}
+body.warm .ps-gain .bg-track{display:block;width:100%;max-width:230px;height:auto;margin:8px 0 0}
 body.warm .ps-gain .bg-from{font-size:13px;color:var(--ink-3);font-variant-numeric:tabular-nums}
 body.warm .ps-gain .bg-none{font-family:var(--hand);font-size:19px;color:var(--coat-ink)}
 body.warm .ps-card.with-figs{grid-template-columns:minmax(0,1fr) 270px}
 @media (max-width:900px){body.warm .ps-card .ps-figs2{grid-template-columns:1fr 1fr;border-left:0;border-top:2px dotted #EADCCB;padding:18px 0 0}}
+
+/* KUDOG breathes all the time, whatever clip is playing: a slow rise of the chest from his paws, so he never looks
+   like a still picture. The same layer carries every clip, so a switch never breaks the rhythm. */
+.kd-film .kf-body{position:absolute;inset:0;display:block;transform-origin:50% 96%;animation:kf-breathe 3.8s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes kf-breathe{0%,100%{transform:scale(1,1)}45%{transform:scale(1.006,1.018)}55%{transform:scale(1.006,1.018)}}
+@media (prefers-reduced-motion:reduce){.kd-film .kf-body{animation:none}}
