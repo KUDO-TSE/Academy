@@ -1,4 +1,4 @@
-import { h, api, toast, fmtDate, mark, modal } from './ui.js';
+import { h, api, toast, fmtDate, mark, modal, svg } from './ui.js';
 import { cheer, kudogSays, kudogFilm } from './kudog.js';
 
 const CERT = [[1, 'Guessing'], [2, 'Fairly sure'], [3, 'Certain']];
@@ -209,12 +209,22 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
  *  the name floating in the light while the week is open. Warm stage, KUDO orange light, places engraved in the metal. */
 // ---- This week's live standing: the rendered podium (public/hall/podium.webp, laurels and confetti), each of this
 // week's top three floating just above their stand, bobbing gently. Stand tops measured on the render, in percent.
-const STANDS = { 1: { x: 50.2, top: 42.5 }, 2: { x: 18.6, top: 52.2 }, 3: { x: 80.5, top: 56.6 } };
+const STANDS = { 1: { x: 50.2, top: 43 }, 2: { x: 18.8, top: 52.6 }, 3: { x: 81.4, top: 57 } };
 export function podiumViz(rows = []) {
+  // Each of the top three gets a small player card above their stand: a round badge with their initials in the stand's
+  // metal, the name, then the score and the time as two quiet facts. Yours says "You" in KUDOG's hand.
+  const ini = (n) => n.replace(/\(.*\)/, '').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const tick = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const clk = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5.6v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const who = (rank) => {
     const c = STANDS[rank], x = rows.find((y) => y.rank === rank);
-    return h('div', { class: `pz-who r${rank} ${x ? '' : 'free'} ${x?.you ? 'is-you' : ''}`, style: `left:${c.x}%;top:${c.top}%;animation-delay:${rank * 0.6}s` },
-      x ? [h('b', null, x.you ? 'You' : x.name), h('span', null, `${Math.round(x.correct)}/${x.total} · ${clock(x.seconds)}`)] : h('em', null, 'Free spot'));
+    if (!x) return h('div', { class: `pz-who r${rank} free`, style: `left:${c.x}%;top:${c.top}%` }, h('em', null, 'Free spot'));
+    const fact = (ic, t, lab) => h('span', { class: 'pz-f', title: lab }, svg(ic), t);
+    return h('div', { class: `pz-who r${rank} ${x.you ? 'is-you' : ''}`, style: `left:${c.x}%;top:${c.top}%;animation-delay:${rank * 0.6}s` },
+      h('span', { class: 'pz-av', 'aria-hidden': 'true' }, ini(x.name)),
+      h('b', { class: 'pz-n' }, x.name),
+      x.you ? h('span', { class: 'pz-you' }, 'You!') : null,
+      h('span', { class: 'pz-fs' }, fact(tick, `${Math.round(x.correct)}/${x.total}`, 'Correct answers'), fact(clk, clock(x.seconds), 'Time')));
   };
   const label = `This week's top three, live: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
   return h('div', { class: 'pz pz-stage', role: 'img', 'aria-label': label },

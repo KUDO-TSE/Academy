@@ -1678,3 +1678,21 @@ body.warm .pz-stage .pz-who.free::after{display:none}
 body.warm .pz-stage .pz-who em{font-family:var(--hand);font-style:normal;font-size:20px;font-weight:600;color:#8A4A12}
 @keyframes pz-bob{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @media (prefers-reduced-motion:reduce){body.warm .pz-stage .pz-who{animation:none}}
+
+/* This week's standing: a player card above each stand (badge in the stand's metal, name, score and time). */
+body.warm .wc-standing .pz.pz-stage{max-width:none;width:calc(100% + 24px);margin:0 -12px 6px}
+body.warm .pz-stage .pz-who{width:max-content;max-width:31%;min-width:96px;padding:0 12px 9px;border-radius:16px;background:#FFFDF9;box-shadow:0 1px 0 #F0E3D2,0 12px 22px -12px rgba(138,74,18,.5);gap:3px;margin-top:-2.4%}
+body.warm .pz-stage .pz-who::after{bottom:-5px;background:#FFFDF9}
+body.warm .pz-stage .pz-av{width:34px;height:34px;margin-top:-17px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;letter-spacing:.02em;color:#5C3A06;border:3px solid #FFFDF9;box-shadow:0 3px 8px -3px rgba(90,55,10,.5);background:radial-gradient(circle at 35% 30%,#FFF0B8,#F3C64E 55%,#C58F1C)}
+body.warm .pz-stage .pz-who.r2 .pz-av{color:#3E4650;background:radial-gradient(circle at 35% 30%,#FFFFFF,#D7DDE4 55%,#98A3AE)}
+body.warm .pz-stage .pz-who.r3 .pz-av{color:#4A2208;background:radial-gradient(circle at 35% 30%,#FBD9B8,#DE9A5C 55%,#AD6A33)}
+body.warm .pz-stage .pz-who.r1 .pz-av{width:40px;height:40px;margin-top:-20px;font-size:14px}
+body.warm .pz-stage .pz-who .pz-n{font-size:clamp(13px,3.4cqw,16px);font-weight:900;color:#2B1A0E;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.warm .pz-stage .pz-who.r1 .pz-n{font-size:clamp(14px,3.9cqw,18px)}
+body.warm .pz-stage .pz-you{font-family:var(--hand);font-size:18px;line-height:.9;color:var(--coat-ink);margin-top:-2px}
+body.warm .pz-stage .pz-who.is-you{background:#FFF3E4}
+body.warm .pz-stage .pz-who.is-you::after{background:#FFF3E4}
+body.warm .pz-stage .pz-fs{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}
+body.warm .pz-stage .pz-f{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;background:#F6EEE4;color:#6E4A26;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.warm .pz-stage .pz-f:first-child{background:#EAF4DC;color:#4E7A1C}
+body.warm .pz-stage .pz-f svg{flex:none}
