@@ -213,39 +213,90 @@ export function challengeCard() {
   const box = h('div', { class: 'card challenge' }, h('div', { class: 'muted' }, 'Loading…'));
   (async () => {
     const c = await api('GET', '/api/me/challenge');
-    // Like the other cards: the title (details behind the "?"), KUDOG's handwritten note, then the figure and the button.
+    // An entry to My Weekly Challenge: KUDOG's line, your place this week, and the way in.
     const me = document.body.dataset.me === '1' ? 'me-' : '';
-    const head = [h('h2', null, 'Weekly challenge'), h('p', { class: 'sub' }, 'Four mixed questions from what you have already studied, about two minutes a week. They never change your score. Weeks active never resets: a busy week costs nothing.')];
-    const fig = h('div', { class: 'wc-fig' }, h('span', null, 'Weeks active'), h('b', null, c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive)));
-    if (c.doneThisWeek) {
-      box.replaceChildren(...head, kudogNote('Done for this week, good human! A new one opens on Monday.'),
-        h('div', { class: 'wc-row' }, fig, h('a', { class: 'btn', href: `#${me}challenge` }, 'See the questions to review')));
-      return;
-    }
-    box.replaceChildren(...head, kudogNote('Four questions, two minutes. Your score never moves!'),
-      h('div', { class: 'wc-row' }, fig, h('a', { class: 'btn continue', href: `#${me}challenge` }, 'Take this week\'s challenge')));
+    const head = [h('h2', null, 'Weekly challenge'), h('p', { class: 'sub' }, 'Twelve questions a week, the same for every trainee. Most correct answers wins, the fastest time breaks a tie. It never changes your score.')];
+    const pl = c.standing?.place;
+    const figure = h('div', { class: 'wc-fig' }, h('span', null, c.doneThisWeek ? 'Your place' : 'Taken this week'), h('b', null, c.doneThisWeek ? (pl ? `${ord(pl.rank)} of ${pl.of}` : 'Done') : String(c.standing?.rows?.length || 0)));
+    box.replaceChildren(...head, kudogNote(c.doneThisWeek ? (pl && pl.rank <= 3 ? 'On the podium this week!' : 'Done for this week, good human!') : 'Twelve questions, same for everyone. Up for it?'),
+      h('div', { class: 'wc-row' }, figure, h('a', { class: `btn ${c.doneThisWeek ? '' : 'continue'}`, href: `#${me}challenge` }, c.doneThisWeek ? 'See the standing' : 'Take the challenge')));
   })().catch(() => box.replaceChildren(h('div', { class: 'muted' }, 'The weekly challenge could not load.')));
   return box;
 }
 
-/** The weekly challenge page: this week's four questions, then the questions missed in the initial assessment. */
+// ------------------------------------------------------------------ My Weekly Challenge (its own page)
+const ord = (n) => `${n}${(n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')}`;
+const clock = (s) => (s == null ? '–' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+const fig = (label, value, cls = '') => h('div', { class: `wc-fig ${cls}` }, h('span', null, label), h('b', null, value));
+
+/** The live standing of the week: place, name, score, time; your row stands out. Refreshes itself while on screen. */
+function standingCard(initial) {
+  const card = h('section', { class: 'card wc-standing' });
+  const draw = (st) => {
+    const rows = st.rows || [];
+    const medal = (r) => h('span', { class: `wc-pl ${r <= 3 ? `p${r}` : ''}` }, String(r));
+    card.replaceChildren(...[
+      h('h2', null, 'This week\'s standing'),
+      h('p', { class: 'sub' }, 'Live: it updates every 30 seconds. Most correct answers first; the fastest time breaks a tie. Test accounts never appear. On Monday the top three get a card in My Collection.'),
+      rows.length ? h('ol', { class: 'wc-table', 'aria-label': 'Standing this week' }, rows.map((r) => h('li', { class: r.you ? 'is-you' : '' },
+        medal(r.rank), h('span', { class: 'wc-name' }, r.you ? `${r.name} (you)` : r.name), h('span', { class: 'wc-score' }, `${Math.round(r.correct)}/${r.total}`), h('span', { class: 'wc-time' }, clock(r.seconds)))))
+        : kudogNote('Nobody has played yet this week. First paw on the board?'),
+      st.test ? h('p', { class: 'wc-test' }, `Test account: ${Math.round(st.test.correct)}/${st.test.total} in ${clock(st.test.seconds)}, not ranked.`) : null,
+      st.podium?.length ? h('div', { class: 'wc-podium' }, h('h3', null, 'Last week\'s podium'),
+        h('ol', null, st.podium.map((r) => h('li', { class: r.you ? 'is-you' : '' }, medal(r.rank), h('span', null, r.you ? `${r.name} (you)` : r.name))))) : null].filter(Boolean));
+  };
+  draw(initial);
+  const timer = setInterval(async () => {
+    if (!card.isConnected) { clearInterval(timer); return; }
+    try { draw(await api('GET', '/api/me/challenge/standing')); } catch { /* keep the last one */ }
+  }, 30000);
+  return card;
+}
+
+/** The weekly challenge page: this week's run (start, timed questions, result), the live standing, and the questions
+ *  from the initial assessment to review. */
 export async function challengeView() {
-  const me = document.body.dataset.me === '1' ? 'me-' : '';
   const [c, data] = await Promise.all([api('GET', '/api/me/challenge'), api('GET', '/api/me').catch(() => null)]);
-  const facts = kudogNote('Four questions, two minutes. Your score never moves!');
-  const streak = h('div', { class: 'streak', title: 'Weeks with a challenge done. It never resets: a busy week costs nothing.' }, h('b', null, c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : c.weeksActive), h('span', null, c.weeksSoFar ? 'weeks active so far' : 'weeks active'));
-  const body = h('div', { class: 'ch-page-body' });
-  // Only point to the questions to review when there are some (results question by question, at least one missed).
-  const lastLive = data?.rounds.filter((r) => r.kind === 'live' && data.scores.some((x) => x.round_id === r.id)).at(-1);
-  const toReview = lastLive ? data.questions.filter((q) => q.round_id === lastLive.id && !q.correct).length : 0;
-  if (c.doneThisWeek) body.append(h('div', { class: 'ok' }, `Done for this week. A new challenge opens on Monday.${toReview ? ' Meanwhile, go through the questions to review below.' : ''}`));
-  else body.append(checkForm(c.items, { url: '/api/me/challenge', onResult: (r, items) => { body.replaceChildren(resultView({ ...r, passed: true, counts: false }, items, { baseline: true }), h('div', { class: 'ok', style: 'margin-top:8px' }, 'Done for this week. A new challenge opens on Monday.')); body.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }));
-  const challenge = h('section', { class: 'card challenge ch-page' },
-    h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'This week\'s questions'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'Four mixed questions from what you have already studied. Mixing topics is what makes it stick.')), streak),
-    facts, body);
-  return h('div', { class: 'page lesson' }, h('a', { href: `#${me}training`, class: 'muted back-link' }, 'Back to My Courses'),
-    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'Weekly challenge'), h('p', null, 'A short weekly workout, then the questions from your initial assessment to go through again.'))),
-    h('div', { class: 'stack' }, challenge, data ? questionsToReview(data) : null));
+  let standing = standingCard(c.standing);
+  const run = h('section', { class: 'card wc-run' });
+  const place = (st) => (st?.place ? `${ord(st.place.rank)} of ${st.place.of}` : st?.test ? 'Not ranked' : '–');
+  const figs = (x) => h('div', { class: 'wc-figs' }, ...x);
+  const replaceStanding = (st) => { const s2 = standingCard(st); standing.replaceWith(s2); standing = s2; };
+
+  const showDone = (info, result = null) => {
+    const r = info.run || { correct: result?.correct, total: result?.total, seconds: null };
+    const top = info.standing?.place?.rank;
+    run.replaceChildren(h('h2', null, 'This week\'s challenge'),
+      kudogNote(top === 1 ? 'Top of the board! Hold on to it until Sunday.' : top && top <= 3 ? 'On the podium! Keep an eye on the board.' : 'Done for this week, good human! A new one opens on Monday.'),
+      figs([fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig('Your place', place(info.standing), 'hl')]),
+      ...(result ? [h('details', { class: 'wc-answers' }, h('summary', null, 'See your answers'), resultView({ ...result, passed: true, counts: false }, result.items, { baseline: true }))] : []));
+  };
+  const showRun = async () => {
+    run.replaceChildren(h('div', { class: 'muted' }, 'Loading the questions…'));
+    let s;
+    try { s = await api('POST', '/api/me/challenge/start'); } catch (e) { run.replaceChildren(h('div', { class: 'err' }, e.message)); return; }
+    // The clock runs on the server from the first time the questions were shown; this one only shows it.
+    const t0 = Date.now() - Math.max(0, (new Date(s.now).getTime() - new Date(s.startedAt).getTime()));
+    const tick = h('b', null, '0:00');
+    const iv = setInterval(() => { if (!tick.isConnected) { clearInterval(iv); return; } tick.textContent = clock(Math.floor((Date.now() - t0) / 1000)); }, 500);
+    run.replaceChildren(h('div', { class: 'wc-runhead' }, h('h2', null, 'This week\'s challenge'), h('div', { class: 'wc-clock', role: 'timer', 'aria-label': 'Time so far' }, h('span', null, 'Time'), tick)),
+      checkForm(s.items, { url: '/api/me/challenge', certainty: false, submitLabel: 'Send my answers', onResult: (r, items) => {
+        clearInterval(iv); showDone(r, { ...r, items }); replaceStanding(r.standing); cheer(r.standing?.place?.rank <= 3 ? 'pass' : 'step');
+      } }));
+  };
+
+  if (c.doneThisWeek) showDone(c);
+  else {
+    run.replaceChildren(h('h2', null, 'This week\'s challenge'),
+      kudogNote(c.started ? 'You started this one: your clock is still running!' : 'Twelve questions, one per module, the same for everyone. Ready, steady, woof!'),
+      figs([fig('Questions', String(c.n)), fig('Weeks active', c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive)), fig('Taken this week', String(c.standing?.rows?.length || 0))]),
+      h('div', { class: 'wc-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'),
+        h('span', { class: 'wc-hint' }, 'The clock starts when the questions show. One run counts per week.')));
+  }
+  return h('div', { class: 'page wc-page stack' },
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Weekly Challenge'), h('p', null, 'Every week, twelve questions from across your program, the same for every trainee. Most correct answers wins, the fastest time breaks a tie. It never changes your score.'))),
+    h('div', { class: 'wc-grid' }, run, standing),
+    data ? questionsToReview(data) : null);
 }
 
 /** The questions missed in the knowledge test, with the correct answer. */

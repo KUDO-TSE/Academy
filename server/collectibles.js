@@ -12,6 +12,7 @@ import { SCENARIOS } from './scenarios.js';
 import { MODULES, MODULE_BY_KEY } from './curriculum.js';
 import { loadContext, liveState, PHASES, targetFor } from './engine.js';
 import { SANDBOX } from './sandboxes.js';
+import { podiumsOf } from './challenge.js';
 
 const SANDBOX_N = Object.keys(SANDBOX).length;
 // Modules that are not one of the 12 scenarios get a Topic card.
@@ -46,6 +47,10 @@ export const CATALOG = [
   { key: 'comeback', set: 'Craft', tier: 'silver', title: 'Comeback', earn: 'Answer every question right in a spaced review of questions you once missed.', glyph: 'loop' },
   { key: 'teacher', set: 'Craft', tier: 'silver', title: 'Teacher', earn: 'Complete a teach-back with a colleague.', glyph: 'people' },
   { key: 'curious', set: 'Craft', tier: 'gold', title: 'Curious mind', earn: 'Ask a question in a session that your KUDO Trainer adds to the Academy.', glyph: 'bulb' },
+  // Weekly challenge: the podium of a finished week (challenge.js). Test accounts never rank.
+  { key: 'wk-1', set: 'Challenge', tier: 'gold', title: 'Weekly champion', earn: 'Finish first in a weekly challenge: most correct answers, then the fastest time.', glyph: 'trophy' },
+  { key: 'wk-2', set: 'Challenge', tier: 'silver', title: 'Runner-up', earn: 'Finish second in a weekly challenge.', glyph: 'medal' },
+  { key: 'wk-3', set: 'Challenge', tier: 'bronze', title: 'Third place', earn: 'Finish third in a weekly challenge.', glyph: 'medal' },
   // Habit
   { key: 'regular-3', set: 'Habit', tier: 'bronze', title: 'Regular', earn: 'Be active 3 weeks (weekly challenge). Weeks do not need to be in a row.', glyph: 'cal3' },
   { key: 'regular-6', set: 'Habit', tier: 'silver', title: 'Steady', earn: 'Be active 6 weeks. Weeks do not need to be in a row.', glyph: 'cal6' },
@@ -91,6 +96,10 @@ export async function earnedNow(uid) {
     const own = pct(firstCheck(m.key)), into = m.merged ? pct(firstCheck(m.merged)) : null;
     if ((own != null && own >= targetFor(m.depth, target)) || (into != null && into >= targetFor(MODULE_BY_KEY[m.merged].depth, target))) got.add(`tp-${m.key}`);
   }
+
+  // Weekly challenge podiums
+  const pod = await podiumsOf(uid);
+  for (const k of [1, 2, 3]) if (pod[k]) got.add(`wk-${k}`);
 
   // Hands-on
   const records = runs.filter((r) => r.record);

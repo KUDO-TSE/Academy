@@ -231,9 +231,20 @@ test('programme: built automatically, approved by an admin, graded on the server
   assert.equal(ex.status, 200); assert.ok(ex.json.points.length > 2);
   assert.equal((await ann('POST', '/api/me/modules/teams/feedback', { clear: 5, relevant: 4, confidence: 9 })).status, 400);
   assert.equal((await ann('POST', '/api/me/modules/teams/feedback', { clear: 5, relevant: 4, confidence: 3, comment: 'Good' })).status, 200);
-  const ch = await ann('GET', '/api/me/challenge'); assert.equal(ch.json.items.length, 4);
-  const chDone = await ann('POST', '/api/me/challenge', { answers: ch.json.items.map(shownRight) });
+  // Weekly challenge: looking at it never starts the clock; starting shows the week's 12 questions, the same set for
+  // everyone; one run counts, and the live standing ranks real trainees by score, then time.
+  const ch = await ann('GET', '/api/me/challenge'); assert.equal(ch.json.items, undefined); assert.equal(ch.json.started, false); assert.equal(ch.json.n, 12);
+  assert.equal((await ann('POST', '/api/me/challenge', { answers: [] })).status, 400, 'no answers before the start');
+  const chs = await ann('POST', '/api/me/challenge/start'); assert.equal(chs.json.items.length, 12);
+  assert.equal(new Set(chs.json.items.map((x) => x.module)).size, 12, 'one question per module');
+  const chs2 = await ann('POST', '/api/me/challenge/start'); assert.deepEqual(chs2.json.items.map((x) => x.id).sort(), chs.json.items.map((x) => x.id).sort(), 'same set on every start');
+  assert.equal(chs2.json.startedAt, chs.json.startedAt, 'reopening keeps the clock');
+  const chDone = await ann('POST', '/api/me/challenge', { answers: chs.json.items.map(shownRight) });
+  assert.equal(chDone.status, 200); assert.equal(chDone.json.correct, 12); assert.equal(chDone.json.doneThisWeek, true);
   assert.equal(chDone.json.weeksActive, 1); assert.ok(chDone.json.weeksSoFar >= 1); assert.equal(chDone.json.streak, undefined, 'no streak that resets');
+  assert.ok(chDone.json.standing.rows.some((r) => r.you && r.rank >= 1 && !/@/.test(r.name)), 'in the standing, by first name and initial');
+  assert.equal((await ann('POST', '/api/me/challenge/start')).status, 400, 'one run a week');
+  assert.equal((await ann('POST', '/api/me/challenge', { answers: chs.json.items.map(shownRight) })).status, 400, 'no second run');
   // Trainees can tick lessons but not sessions with Jack.
   assert.equal((await ann('POST', '/api/me/items/kickoff/done', {})).status, 400);
   const lesson = p.json.state.items.find((i) => i.kind === 'lesson');

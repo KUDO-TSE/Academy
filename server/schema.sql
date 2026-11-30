@@ -398,3 +398,17 @@ CREATE TABLE IF NOT EXISTS user_visits (
   requests INT NOT NULL DEFAULT 1
 );
 CREATE INDEX IF NOT EXISTS user_visits_user ON user_visits (user_id, last_seen_at DESC);
+
+-- The weekly challenge competition: one run per trainee per week (Monday, UTC), timed from the moment the questions
+-- are shown. Ranked by correct answers, then time. Test accounts can play but never rank.
+CREATE TABLE IF NOT EXISTS challenge_runs (
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  week DATE NOT NULL,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  finished_at TIMESTAMPTZ,
+  correct REAL,
+  total INT,
+  seconds INT,
+  PRIMARY KEY (user_id, week)
+);
+CREATE INDEX IF NOT EXISTS challenge_runs_week ON challenge_runs (week, finished_at);

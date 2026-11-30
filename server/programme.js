@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { q, audit } from './db.js';
 import { SCENARIOS, SCENARIO_KEYS } from './scenarios.js';
 import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, SOURCE_DECISIONS, ACADEMY_FOLDER } from './curriculum.js';
-import { POOLS, draw, drawMixed, publicItem, grade, walk, walkthroughIntro, itemById } from './assess.js';
+import { POOLS, draw, publicItem, grade, walk, walkthroughIntro, itemById } from './assess.js';
 import { EXPLAIN, RUBRIC, SURVEY, WALKTHROUGHS, PRACTICE } from './curriculum-extra.js';
 import { CASES } from './curriculum-bank.js';
 import { faqFor } from './sessions.js';
@@ -33,6 +33,7 @@ export function vimeoEmbed(url) {
 import { enqueue } from './autoreview.js';
 import { SANDBOX, SANDBOX_SIGNS } from './sandboxes.js';
 import { STORIES } from './stories.js';
+import { CH_N, weekOf, weekSet, setFor, runOf, startRun, finishRun, standing } from './challenge.js';
 import { DEMO_FILTER, resetDemo, createDemo } from './demo.js';
 const AUTO = () => process.env.AUTO_REVIEW !== 'off';
 import { loadContext, refreshPlan, refreshAll, approvePlan, diffPlans, liveState, buildPlan, getSettings, PASS, PHASES, computeLevels, personalPriority, explainScore } from './engine.js';
@@ -322,7 +323,7 @@ meProgramme.post('/survey', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Weekly challenge: four questions mixed from modules the trainee has already started. Interleaved retrieval; it does not change levels.
+// Weekly challenge: weeks active so far (the competition itself is in challenge.js). It never changes levels.
 async function challengeState(uid) {
   const r = await q("SELECT created_at FROM quiz_attempts WHERE user_id=$1 AND kind='challenge' ORDER BY created_at DESC", [uid]);
   const wk = (d) => { const x = new Date(d); const day = (x.getUTCDay() + 6) % 7; x.setUTCHours(0, 0, 0, 0); x.setUTCDate(x.getUTCDate() - day); return x.getTime(); };
@@ -335,23 +336,40 @@ async function challengeState(uid) {
   const weeksSoFar = start ? Math.min(12, Math.max(1, Math.floor((thisWeek - start) / (7 * 864e5)) + 1)) : null;
   return { doneThisWeek: weeks[0] === thisWeek, weeksActive: Math.min(inPlan.length, 12), weeksSoFar, total: r.rowCount };
 }
+// The weekly challenge competition (challenge.js): the same 12 questions for everyone this week, one timed run each.
+// GET gives the state without the questions (so looking at the page never starts the clock); start shows them.
+async function challengeInfo(uid) {
+  const [state, run, st] = await Promise.all([challengeState(uid), runOf(uid), standing(uid)]);
+  return { ...state, n: CH_N, week: st.week, started: !!run && !run.finished_at, run: run?.finished_at ? { correct: Number(run.correct), total: run.total, seconds: run.seconds } : null, doneThisWeek: !!run?.finished_at, standing: st };
+}
 meProgramme.get('/challenge', async (req, res, next) => {
+  try { res.json(await challengeInfo(req.user.id)); } catch (e) { next(e); }
+});
+meProgramme.post('/challenge/start', async (req, res, next) => {
   try {
-    const uid = req.user.id;
-    const touched = await q("SELECT DISTINCT split_part(item_key,'.',1) AS k FROM plan_progress WHERE user_id=$1 UNION SELECT DISTINCT module_key FROM quiz_attempts WHERE user_id=$1 AND kind IN ('check','scenario')", [uid]);
-    let keys = touched.rows.map((r) => r.k).filter((k) => POOLS[k]);
-    if (keys.length < 2) keys = ['platform', 'ai', 'hi', 'teams'];
-    res.json({ ...(await challengeState(uid)), items: drawMixed(keys, 4, { reserve: await reserveOpen() }).map(publicItem) });
+    const run = await startRun(req.user.id);
+    if (run.finished_at) return bad(res, 'You have already taken this week\'s challenge. A new one opens on Monday.');
+    res.json({ items: setFor(weekOf(), req.user.id).map(publicItem), startedAt: run.started_at, now: new Date().toISOString(), n: CH_N });
   } catch (e) { next(e); }
 });
 meProgramme.post('/challenge', async (req, res, next) => {
   try {
-    const ans = validAnswers(req.body, () => true);
-    if (!ans || ans.length !== 4) return bad(res, 'Answer all four questions.');
-    const g = grade(ans);
+    const week = weekOf(), ids = new Set(weekSet(week).map((x) => x.id));
+    const run = await runOf(req.user.id, week);
+    if (!run) return bad(res, 'Start the challenge first.');
+    if (run.finished_at) return bad(res, 'You have already taken this week\'s challenge. A new one opens on Monday.');
+    const ans = validAnswers(req.body, (x) => ids.has(x.id));
+    if (!ans || ans.length !== ids.size) return bad(res, 'Answer every question.');
+    const g = grade(ans, (x) => ids.has(x.id));
+    if (g.error) return bad(res, g.error);
+    await finishRun(req.user.id, g, week);
     await q("INSERT INTO quiz_attempts (user_id,module_key,correct,total,knowledge,cbm,kind,answers) VALUES ($1,'challenge',$2,$3,$4,$5,'challenge',$6)", [req.user.id, g.correct, g.total, g.knowledge, g.cbm, compact(g)]);
-    res.json({ ...g, ...(await challengeState(req.user.id)) });
+    await audit(req, 'challenge.done', null, `${g.correct}/${g.total}`);
+    res.json({ ...g, ...(await challengeInfo(req.user.id)) });
   } catch (e) { next(e); }
+});
+meProgramme.get('/challenge/standing', async (req, res, next) => {
+  try { res.json(await standing(req.user.id)); } catch (e) { next(e); }
 });
 
 // Trainee choice: keep the first two focus scenarios and choose the third from the next two in priority. The change

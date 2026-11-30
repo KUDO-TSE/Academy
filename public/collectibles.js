@@ -4,9 +4,11 @@ import { h, api, svg } from './ui.js';
 import { kudogPuppet, kudogSays } from './kudog.js';
 
 // Each set's colours; a theme can re-point them (--set-<name>-1 / -2), the admin side keeps these.
-const SET = { Journey: ['var(--set-journey-1,var(--primary-600))', 'var(--set-journey-2,var(--primary))'], Scenarios: ['var(--set-modules-1,var(--primary))', 'var(--set-modules-2,var(--teal))'], Topics: ['var(--set-topics-1,var(--c-24566b))', 'var(--set-topics-2,var(--c-3e8fa8))'], 'Hands-on': ['var(--set-hands-1,var(--c-1f6b4e))', 'var(--set-hands-2,var(--c-38a06f))'], Craft: ['var(--set-craft-1,var(--c-b8492a))', 'var(--set-craft-2,var(--coral))'], Habit: ['var(--set-habit-1,var(--c-b8860b))', 'var(--set-habit-2,var(--amber))'] };
+const SET = { Journey: ['var(--set-journey-1,var(--primary-600))', 'var(--set-journey-2,var(--primary))'], Scenarios: ['var(--set-modules-1,var(--primary))', 'var(--set-modules-2,var(--teal))'], Topics: ['var(--set-topics-1,var(--c-24566b))', 'var(--set-topics-2,var(--c-3e8fa8))'], 'Hands-on': ['var(--set-hands-1,var(--c-1f6b4e))', 'var(--set-hands-2,var(--c-38a06f))'], Craft: ['var(--set-craft-1,var(--c-b8492a))', 'var(--set-craft-2,var(--coral))'], Habit: ['var(--set-habit-1,var(--c-b8860b))', 'var(--set-habit-2,var(--amber))'], Challenge: ['var(--set-habit-1,#A9790F)', 'var(--set-habit-2,#E3B23C)'] };
+// Weekly challenge podium cards take the colour of their medal.
+const PODIUM = { 'wk-1': ['#A9790F', '#E3B23C'], 'wk-2': ['#6E7885', '#B9C1CB'], 'wk-3': ['#8C5A2B', '#C98B4E'] };
 // Display names: the Scenarios set holds one card per module, as on My progress.
-const SET_NAME = { Scenarios: 'Modules' };
+const SET_NAME = { Scenarios: 'Modules', Challenge: 'Weekly Challenge' };
 const TIER = { bronze: ['var(--c-c07a45)', 'Bronze'], silver: ['var(--c-b9c4cb)', 'Silver'], gold: ['var(--c-f2c94c)', 'Gold'] };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -16,6 +18,7 @@ const G = {
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   build: '<rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8.5" y="5" width="7" height="7" rx="1"/>',
   broaden: '<circle cx="12" cy="12" r="2.5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.5 5.5l3 3M15.5 15.5l3 3M5.5 18.5l3-3M15.5 8.5l3-3"/>',
+  medal: '<path d="M8 3l3.2 6M16 3l-3.2 6"/><circle cx="12" cy="15" r="5.5"/><path d="M12 12.5v5"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 01-8 0V4zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8.5 20h7M10 17h4"/>',
   handshake: '<path d="M3 11l4-4 4 3 3-2 7 4M7 7l-3 6 5 5 2-1 2 2 3-1 3-4M11 14l2 2M13 12l2 2"/>',
   cap: '<path d="M2.5 9.5L12 5l9.5 4.5L12 14 2.5 9.5zM6.5 11.5V16c1.5 1.5 3.5 2 5.5 2s4-.5 5.5-2v-4.5M21 9.5v5"/>',
@@ -59,7 +62,7 @@ const G = {
 export function cardArt(c, { earned = c.earned, size = 168 } = {}) {
   // Locked month cards: one face for all three months (a theme can re-point it with --mt-1 / --mt-2).
   const MT = { 'phase-1': ['var(--mt-1,#F1F8FD)', 'var(--mt-2,#DCEEFA)'], 'phase-2': ['var(--mt-1,#FFF9EC)', 'var(--mt-2,#FBEBC4)'], 'phase-3': ['var(--mt-1,#EFF8F3)', 'var(--mt-2,#D3EEDF)'] };
-  const [c1, c2] = earned ? SET[c.set] : MT[c.key] || ['var(--n-50)', 'var(--n-150)'];
+  const [c1, c2] = earned ? (PODIUM[c.key] || SET[c.set]) : MT[c.key] || ['var(--n-50)', 'var(--n-150)'];
   const fg = earned ? 'var(--white)' : 'var(--n-400)', fgt = earned ? 'var(--white)' : 'var(--n-500)';
   const [ring] = earned ? TIER[c.tier] : ['var(--border)'];
   const id = `g${c.key.replace(/[^a-z0-9]/gi, '')}${earned ? 'e' : 'l'}`;
@@ -84,8 +87,8 @@ const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', mon
 /** The "My Collection" page. */
 export async function collectionView() {
   const d = await api('GET', '/api/me/collectibles');
-  const sets = ['Journey', 'Scenarios', 'Topics', 'Hands-on', 'Craft', 'Habit'];
-  const intro = { Journey: 'Milestones of your Learning program, one per month. "First step" is yours from your first connection; every other card is earned by working in the Academy.', Scenarios: 'One card per module. Your level combines your initial assessment results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast and flawless.', Craft: 'Work done well: tests, decisions, explanations, honest judgement, progress.', Habit: 'Steady practice over your Learning program.' };
+  const sets = ['Journey', 'Scenarios', 'Topics', 'Hands-on', 'Craft', 'Challenge', 'Habit'];
+  const intro = { Journey: 'Milestones of your Learning program, one per month. "First step" is yours from your first connection; every other card is earned by working in the Academy.', Scenarios: 'One card per module. Your level combines your initial assessment results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast and flawless.', Craft: 'Work done well: tests, decisions, explanations, honest judgement, progress.', Challenge: 'The podium of My Weekly Challenge: finish first, second or third in a week (most correct answers, then the fastest time).', Habit: 'Steady practice over your Learning program.' };
   const pct = Math.round((d.earned / d.total) * 100);
   const bySet = sets.map((st) => { const cs = d.cards.filter((c) => c.set === st); return { st, cs, got: cs.filter((c) => c.earned).length }; });
   let filter = 'all';

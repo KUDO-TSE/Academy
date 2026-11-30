@@ -1098,3 +1098,46 @@ body.warm .challenge .wc-row .btn{white-space:nowrap;padding:0 18px;min-height:4
 @media (max-width:1100px){body.warm .challenge .wc-row{flex-wrap:wrap}}
 body.warm .training-top .challenge{gap:0}
 body.warm .challenge .wc-fig span{white-space:nowrap}
+
+/* ---------- My Weekly Challenge ---------- */
+
+body.warm .wc-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:1000px){body.warm .wc-grid{grid-template-columns:minmax(0,1fr)}}
+body.warm .wc-grid>.card{margin:0}
+body.warm .wc-figs{display:flex;flex-wrap:wrap;gap:0;margin:18px 0 4px}
+body.warm .wc-figs .wc-fig{padding:0 22px;border-left:2px dotted #EAC9A6}
+body.warm .wc-figs .wc-fig:first-child{padding-left:0;border-left:0}
+body.warm .wc-fig{display:grid;gap:2px}
+body.warm .wc-fig span{font-size:13.5px;font-weight:700;color:var(--coat-ink);white-space:nowrap}
+body.warm .wc-fig b{font-size:24px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
+body.warm .wc-fig.hl b{color:var(--coat-ink)}
+body.warm .wc-go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px}
+body.warm .wc-hint{font-size:13.5px;color:var(--ink-3)}
+body.warm .wc-runhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+body.warm .wc-clock{display:grid;justify-items:end;background:var(--coat-tint);border-radius:14px;padding:6px 14px}
+body.warm .wc-clock span{font-size:12px;font-weight:700;color:var(--coat-ink)}
+body.warm .wc-clock b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink)}
+body.warm .wc-answers{margin-top:18px}
+body.warm .wc-answers summary{color:var(--coat-ink);font-weight:800;cursor:pointer}
+/* The standing */
+body.warm .wc-table{list-style:none;margin:14px 0 0;padding:0;display:grid}
+body.warm .wc-table li{display:grid;grid-template-columns:32px 1fr auto 52px;align-items:center;gap:12px;padding:9px 10px;border-radius:12px;border-top:1px solid #F1E9DF;font-size:15px}
+body.warm .wc-table li:first-child{border-top:0}
+body.warm .wc-table li.is-you{background:var(--coat-tint);border-color:transparent}
+body.warm .wc-table li.is-you+li{border-color:transparent}
+body.warm .wc-name{font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.warm .wc-score{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+body.warm .wc-time{color:var(--ink-3);font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
+body.warm .wc-pl{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:900;color:var(--ink-3);background:#F4EEE6}
+body.warm .wc-pl.p1{background:linear-gradient(135deg,#E3B23C,#A9790F);color:#fff}
+body.warm .wc-pl.p2{background:linear-gradient(135deg,#C9D0D8,#7D8794);color:#fff}
+body.warm .wc-pl.p3{background:linear-gradient(135deg,#D79A5C,#8C5A2B);color:#fff}
+body.warm .wc-test{font-size:13.5px;color:var(--ink-3);margin-top:10px}
+body.warm .wc-podium{margin-top:20px;padding-top:16px;border-top:1px solid #F1E9DF}
+body.warm .wc-podium h3{font-size:var(--t-h3);font-weight:800;margin:0 0 10px}
+body.warm .wc-podium ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px}
+body.warm .wc-podium li{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink)}
+body.warm .wc-back{margin:0}
+body.warm .wc-back a{color:var(--coat-ink);font-weight:800}
+body.warm .wc-runhead{position:sticky;top:0;z-index:2;background:#fff;padding:8px 0;margin-top:-8px}
+@media (min-width:1001px){body.warm .wc-standing{position:sticky;top:16px}}
