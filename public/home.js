@@ -167,8 +167,7 @@ export function levelsCard(levels) {
       h('div', { class: 'lv-hand-wrap' },
         svg('<svg class="lv-arrow" viewBox="0 0 60 96" preserveAspectRatio="none" aria-hidden="true"><path d="M11 71c1.6-3.4 4.1-7.6 5.3-12.9 1.5-6.4.2-11.8 1.9-18.1 1.3-5 3.4-10.3 7.7-14.3 4.6-4.2 10.7-6.3 16.6-7.3 3.7-.6 7.2-.6 10.4-.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M46.2 11.6c2.4 1 4.6 2.6 7.2 4.4M53.4 16.1c-2.9.9-5.1 2.6-7.7 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'),
         h('h2', { class: 'lv-hand', 'aria-label': `My Readiness in details: the average of my ${levels.length} modules` }, `the average of my ${levels.length} modules, in details`),
-        h('p', { class: 'sub' }, 'Your Now readiness, module by module: it is the average of these modules. Each module: where you started, where you are now and your target. Focus modules come first.')),
-      h('div', { class: 'lvl-key', 'aria-hidden': 'true' }, h('span', null, h('i', { class: 'k-start' }), 'Start'), h('span', null, h('i', { class: 'k-tgt' }), 'Target'))),
+        h('p', { class: 'sub' }, 'Your Now readiness, module by module: it is the average of these modules. On each bar, the circle is where you started, the bar is where you are now and the flag is your target. Focus modules come first.'))),
     // No colour legend: the bar's colour follows how close the module is to its target (lime reached, blue close, tan on the way, rose far).
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
       const b = l.band?.key || 'none', dv = l.baseline != null ? l.now - l.baseline : 0;
