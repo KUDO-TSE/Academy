@@ -62,18 +62,17 @@ export function resultsView(data, live = null) {
   const spRow = (r) => {
     const rd = reading(r.self, r.live), cls = r.live == null ? 'todo' : r.live >= 80 ? 'pass' : 'below';
     return h('li', { class: `lg-row sp-row ${cls}` },
-      h('div', { class: 'lg-score' }, r.live == null ? h('b', null, '–') : h('b', null, `${Math.round(r.live)}`, h('small', null, '%')), h('span', null, r.c?.total ? `${r.c.correct} of ${r.c.total}` : 'Test')),
+      h('div', { class: 'lg-score' }, r.live == null ? h('b', null, '–') : h('b', null, `${Math.round(r.live)}`, h('small', null, '%')), null),
       h('div', { class: 'lg-t' }, h('b', null, r.label), rd ? h('span', { class: `sp-note n-${rd.cls}` }, NOTE[rd.label]) : null),
-      mtrack(r.self, r.live, { tips: { from: r.self != null ? `How you rated yourself: ${Math.round(r.self)}%` : null, to: r.live != null ? `Your knowledge test: ${Math.round(r.live)}%${r.c?.total ? ` (${r.c.correct} of ${r.c.total})` : ''}` : null }, fromLabel: r.self != null ? `You: ${Math.round(r.self)}%` : null, toLabel: r.live != null ? `${Math.round(r.live)}%` : null, tone: r.live == null ? null : r.live >= 80 ? '#4E7A1C' : '#B3403A' }));
+      mtrack(r.self, r.live, { tips: { from: r.self != null ? `How you rated yourself: ${Math.round(r.self)}%` : null, to: r.live != null ? `Your knowledge test: ${Math.round(r.live)}%${r.c?.total ? `` : ''}` : null }, fromLabel: r.self != null ? `You: ${Math.round(r.self)}%` : null, toLabel: r.live != null ? `${Math.round(r.live)}%` : null, tone: r.live == null ? null : r.live >= 80 ? '#4E7A1C' : '#B3403A' }));
   };
   const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) : (() => {
-    const ready = rows.filter((r) => r.live != null && r.live >= 80).sort((a, b) => b.live - a.live), work = rows.filter((r) => !(r.live != null && r.live >= 80)).sort((a, b) => (a.live ?? -1) - (b.live ?? -1));
-    const grp = (t, sub, rs, n) => (rs.length ? h('div', { class: `lg-group sp-g ${n}` }, h('div', { class: 'lg-gh' }, h('h3', null, t), h('span', null, sub)), h('ol', { class: 'lg-rows' }, rs.map(spRow))) : null);
+    const ordered = [...rows].sort((a, b) => (b.live ?? -1) - (a.live ?? -1));
     return h('section', { class: `card ${inCard ? 'sp-section' : 'sp-card'} sp-v2` },
       h('h2', null, 'My Starting Point: Self Assessment and Test Results'),
       h('p', { class: 'sub keep' }, live ? `Your ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}, next to how you rated yourself. These stay as your baseline record.` : 'Self Assessment and knowledge test, your baseline record.'),
       kudogNote('Each line is one module: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
-      grp('Already strong', '80% or more on the test', ready, 'm3'), grp('To work on', 'Under 80%: your program puts these first', work, 'm1'));
+      h('ol', { class: 'lg-rows' }, ordered.map(spRow)));
   })());
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'), h('p', null, showLive ? 'Your scores course by course, month by month, and your starting point.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
