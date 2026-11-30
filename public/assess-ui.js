@@ -267,23 +267,25 @@ function missedCount(data) {
   return live ? data.questions.filter((x) => x.round_id === live.id && !x.correct).length : 0;
 }
 
-/** Hall of Fame: a perpetual plaque, as offices keep for an award given again and again: one engraved brass nameplate
- *  per week, for the winner only, newest first, with the next blank plate waiting for a name. */
+/** Hall of Fame: KUDOG's kennel. Every weekly champion gets a gold bone medal hung on its front, newest first; a
+ *  blank bone waits for this week's name, and KUDOG peeks out of the door. */
 function hallCard(hall = [], st = {}) {
   const winners = hall.map((w) => ({ week: w.week, ...(w.podium.find((r) => r.rank === 1) || {}) })).filter((w) => w.name);
   const nextWeek = st.final ? st.nextOpensAt : st.closesAt;
-  const plate = (w) => h('li', { class: `hof-plate ${w.you ? 'is-you' : ''}` },
-    h('span', { class: 'hof-wk' }, `Week of ${pweek(w.week)}`),
+  const bone = (w) => h('li', { class: `hof-bone ${w.you ? 'is-you' : ''}`, title: `${Math.round(w.correct)}/${w.total} in ${clock(w.seconds)}` }, h('span', { class: 'hof-in' },
     h('b', { class: 'hof-name' }, who(w)),
-    h('span', { class: 'hof-sc' }, `${Math.round(w.correct)}/${w.total} in ${clock(w.seconds)}`));
+    h('span', { class: 'hof-wk' }, `Week of ${pweek(w.week)}`)));
+  const blank = h('li', { class: 'hof-bone blank' }, h('span', { class: 'hof-in' },
+    h('b', { class: 'hof-name' }, 'Your name here?'),
+    h('span', { class: 'hof-wk' }, st.final ? 'Next challenge on Monday' : `Hung on ${pday(nextWeek).replace(/^\w+ /, '')}`)));
   return h('section', { class: 'card wc-hall' },
     h('h2', null, 'Hall of Fame'),
-    h('p', { class: 'sub' }, 'The winner of every week of the program, engraved for good. Results are final on Sunday at 8:00 (Paris time).'),
-    h('div', { class: 'hof-board' },
-      h('div', { class: 'hof-crest', 'aria-hidden': 'true' }, svg(TROPHY('#E8C25A')), h('span', null, 'Weekly champions')),
-      h('ol', { class: 'hof-plates' },
-        h('li', { class: 'hof-plate blank' }, h('span', { class: 'hof-wk' }, st.final ? `Next: week of ${pday(nextWeek).replace(/^\w+ /, '')}` : 'This week'), h('b', { class: 'hof-name' }, 'Your name here?'), h('span', { class: 'hof-sc' }, st.final ? 'Opens on Monday' : `Engraved on ${pday(nextWeek)}`)),
-        ...winners.map(plate))));
+    h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal on KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
+    h('div', { class: 'kennel' },
+      h('div', { class: 'kn-roof', 'aria-hidden': 'true' }, h('span', null, 'Champions')),
+      h('div', { class: 'kn-wall' },
+        h('ol', { class: 'hof-bones', 'aria-label': 'Weekly champions, newest first' }, blank, ...winners.map(bone)),
+        h('div', { class: 'kn-door', 'aria-hidden': 'true' }, h('img', { src: '/kudog-face.webp', alt: '' })))));
 }
 
 /** The weekly challenge page: this week's run (Quick Learns, start, timed questions, result), the live standing and
