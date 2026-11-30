@@ -266,7 +266,6 @@ function standingCard(initial) {
 
 // Dates of the challenge, on Paris time (it opens on Monday and closes on Sunday at 8:00).
 const pday = (iso) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso));
-const pweek = (w) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long' }).format(new Date(`${w}T00:00:00Z`));
 
 /** The questions missed in the initial assessment, counted for the Quick Learns link. */
 function missedCount(data) {
@@ -294,7 +293,7 @@ function hallStage(winners) {
   const medal = (w, k) => {
     const [x, y, wd, drop] = HALL_HOOKS_AT[k];
     const [first, ...rest] = w.name.split(' ');
-    return h('button', { type: 'button', class: `hm ${k === 0 ? 'newest' : ''} ${k > 2 ? 'side' : ''} ${w.you ? 'is-you' : ''}`, style: `left:${x}%;top:${y}%;width:${wd}%;--drop:${drop};animation-delay:${(k * 0.37).toFixed(2)}s;z-index:${drop ? 3 : 2}`, 'aria-label': `${w.label}, champion of the week of ${w.when}` },
+    return h('button', { type: 'button', class: `hm ${k === 0 ? 'newest' : ''} ${k > 2 ? 'side' : ''} ${w.you ? 'is-you' : ''}`, style: `left:${x}%;top:${y}%;width:${wd}%;--drop:${drop};animation-delay:${(k * 0.37).toFixed(2)}s;z-index:${drop ? 3 : 2}`, 'aria-label': `${w.label}, winner of ${w.when}` },
       drop ? h('i', { class: 'hm-cord', 'aria-hidden': 'true' }) : null,
       h('span', { class: 'hm-tag' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('span', { class: 'hm-name' }, h('b', { class: 'eng' }, first), rest.length ? h('b', { class: 'eng' }, rest.join(' ')) : null)),
       h('span', { class: 'hm-pop', role: 'tooltip' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('b', { class: 'eng' }, w.name)));
@@ -309,12 +308,19 @@ function hallStage(winners) {
 function champMedal(w) {
   return h('div', { class: 'hof-champ' },
     h('div', { class: 'hof-big' }, h('img', { src: '/hall/medal.webp', alt: '' }), h('b', { class: 'eng' }, w.name)),
-    h('div', { class: 'hof-champ-t' }, h('span', null, 'Newest medal on the Hall of Fame'), h('b', null, w.label), h('span', null, `Champion of the week of ${w.when}`)));
+    h('div', { class: 'hof-champ-t' }, h('span', null, 'Newest medal on the Hall of Fame'), h('b', null, w.label), h('span', null, `Winner of ${w.when}`)));
 }
 
+// A challenge week, named by the month it starts in, each month divided into 4 weeks counted from the 1st:
+// days 1 to 7 are week 1, 8 to 14 week 2, 15 to 21 week 3, 22 to the end week 4 (the Monday the week starts on).
+function monthWeek(week) {
+  const d = new Date(`${week}T00:00:00Z`), n = Math.min(4, Math.ceil(d.getUTCDate() / 7));
+  const month = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', month: 'long' }).format(d);
+  return `${month}'s ${['first', 'second', 'third', 'fourth'][n - 1]} week`;
+}
 function hallCard(hall = [], st = {}) {
   const winners = hall.map((w) => ({ week: w.week, ...(w.podium.find((r) => r.rank === 1) || {}) })).filter((w) => w.name)
-    .map((w) => ({ ...w, label: w.test ? `${w.name} (test)` : w.name, when: pweek(w.week) }));
+    .map((w) => ({ ...w, label: w.test ? `${w.name} (test)` : w.name, when: monthWeek(w.week) }));
   const shown = winners.slice(0, HALL_HOOKS), earlier = winners.slice(shown.length);
   const mine = winners.filter((w) => w.you).length, free = Math.max(0, HALL_HOOKS - winners.length);
   const say = mine ? `Your name is on my kennel${mine > 1 ? ` ${mine} times` : ''}, for good. I am so proud of you! Woof!`
@@ -328,7 +334,7 @@ function hallCard(hall = [], st = {}) {
     shown[0] ? champMedal(shown[0]) : null,
     kudogNote(say),
     earlier.length ? h('details', { class: 'hf-earlier' }, h('summary', null, `Earlier champions (${earlier.length})`),
-      h('ul', null, earlier.map((w) => h('li', { class: w.you ? 'is-you' : '' }, h('b', null, who(w)), h('span', null, `Week of ${w.when}`))))) : null);
+      h('ul', null, earlier.map((w) => h('li', { class: w.you ? 'is-you' : '' }, h('b', null, who(w)), h('span', null, w.when))))) : null);
 }
 
 /** The weekly challenge page: this week's run (Quick Learns, start, timed questions, result), the live standing and
