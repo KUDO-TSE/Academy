@@ -68,6 +68,11 @@ export function resultsView(data, live = null) {
   };
   const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) : (() => {
     const ordered = [...rows].sort((a, b) => (b.live ?? -1) - (a.live ?? -1));
+    // On My Results the starting point is folded: the page is about the tests you take now; open it to look back.
+    if (inCard) return h('details', { class: 'card sp-section sp-v2 sp-fold' },
+      h('summary', null, h('span', { class: 'sp-fold-t' }, h('h2', null, 'My Starting Point'), h('span', null, 'Your Self Assessment and initial knowledge test, kept as your baseline')), h('span', { class: 'sp-fold-go', 'aria-hidden': 'true' }, 'Open')),
+      kudogNote('Each line is one module: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
+      h('ol', { class: 'lg-rows' }, ordered.map(spRow)));
     return h('section', { class: `card ${inCard ? 'sp-section' : 'sp-card'} sp-v2` },
       h('h2', null, 'My Starting Point: Self Assessment and Test Results'),
       h('p', { class: 'sub keep' }, live ? `Your ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}, next to how you rated yourself. These stay as your baseline record.` : 'Self Assessment and knowledge test, your baseline record.'),
@@ -75,7 +80,7 @@ export function resultsView(data, live = null) {
       h('ol', { class: 'lg-rows' }, ordered.map(spRow)));
   })());
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'), h('p', null, showLive ? 'Your scores course by course, month by month, and your starting point.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'), h('p', null, showLive ? 'The tests you take in the Academy, course by course. Your starting point is at the bottom.' : live ? `${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}` : 'Your test results will show here once they are in.'))),
     showLive ? academyResults(spCard(true)) : null,
     showLive ? null : spCard(false));
 }

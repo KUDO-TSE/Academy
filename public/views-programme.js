@@ -1,5 +1,5 @@
 import { h, api, toast, fmtDate, svg, tipI, metaRow, mark } from './ui.js';
-import { monthsCard, monthPlan, readinessLevelsCard, isStarted, courseLabel, COURSE_KINDS } from './home.js';
+import { monthPlan, isStarted, courseLabel, COURSE_KINDS, thisWeekCard, readinessGlance } from './home.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
@@ -124,7 +124,7 @@ export function statusBar(data, { route = '' } = {}) {
   const here = href && href.replace(/^#/, '') === route; // already on that course: the button scrolls to the step
   const name = next ? (next.title.includes(': ') ? next.title.slice(next.title.indexOf(': ') + 2) : next.title) : '';
   const me = document.body.dataset.me === '1' ? 'me-' : '';
-  const go = (e) => { if (!next) return; focusStep(next.kind); if (here) { e.preventDefault(); document.getElementById(`step-${next.kind}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+  const go = (e) => { if (!next) return; focusStep(next.kind); if (here) { e.preventDefault(); dispatchEvent(new CustomEvent('academy:go-step', { detail: next.kind })); } };
   // KUDOG coaches from the status bar: one handwritten line, from the trainee's own pace.
   // A different line each day (the same all day, so it does not jump between pages), and his face to match:
   // happy on pace, kind and encouraging when behind, proud when everything is done.
@@ -154,7 +154,6 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
       h('div', { class: 'card empty' }, h('b', null, 'Your program is being finalised'), 'Your KUDO Trainer is reviewing the plan built from your initial assessment results. It will appear here as soon as it is approved. Meanwhile, your results are under My Results.'));
   }
   const { plan, state: st, settings } = data;
-  const paceChip = { on: ['green', 'On pace'], close: ['amber', 'Slightly behind pace'], behind: ['coral', 'Behind pace'] }[st.progress.pace];
   // Your steps only (the KUDO Trainer's sessions are theirs to book): the same count as the 12-week map.
   const mySteps = st.items.filter((i) => (i.owner || 'you') === 'you'), myDone = mySteps.filter((i) => i.done).length;
 
@@ -163,8 +162,9 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
     // Home uses the same page header as every page; the status bar under it (added by the router) carries the next step.
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, `${data.user?.firstVisit ? 'Welcome' : 'Welcome back'}, ${first(data.user?.name) || 'there'}`), h('p', null, settings.goal || 'Your custom program to become a KUDO Champion.'))),
     data.message ? h('div', { class: 'hero-msg card' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
-    monthsCard({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, pace: paceChip, onOpen: readOnly ? () => {} : null, completion: true, ring: false }),
-    readinessLevelsCard({ progression: st.progression || [], start: st.readiness.start, now: st.readiness.now, levels: st.levels, startedOn: st.started_on, weeks: st.weeks }),
+    // Home is about this week: the week's steps, then the readiness as one figure (the detail lives in My Progress).
+    thisWeekCard({ items: st.items, week: st.week, weeks: st.weeks, phases: data.phases, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
+    readinessGlance({ start: st.readiness.start, now: st.readiness.now, levels: st.levels }),
     data.shared?.length ? h('div', { class: 'card' }, h('h2', null, 'Notes from your KUDO Trainer sessions'), data.shared.map((n) => h('div', { class: 'note-box' }, h('b', null, n.title), h('div', null, n.text), h('div', { class: 'when' }, fmtDate(n.on))))) : null,
   ];
 
@@ -267,7 +267,17 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     return h('div', { class: 'step-head' }, h('div', null, h('h2', null, `Step ${num(k)}: ${title}`), sub ? h('div', { class: 'step-sub' }, sub) : null), admin ? null : chip);
   };
   const stepCard = (k, cls, ...body) => { const card = h('div', { class: `card step-card ${cls || ''}`, id: `step-${k}` }, ...body); (steps[k] = steps[k] || {}).card = card; return card; };
-  const goTo = (k, { flash = true } = {}) => { const c = steps[k]?.card; if (!c) return; c.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (flash) { c.classList.remove('step-flash'); void c.offsetWidth; c.classList.add('step-flash'); } };
+  // One step at a time (trainees): the tracker shows which step is open; the other cards wait, hidden.
+  let shownStep = null;
+  const showStep = (k) => {
+    if (admin || baseline || !steps[k]?.card) return;
+    shownStep = k;
+    for (const kk of Object.keys(steps)) if (steps[kk].card) steps[kk].card.hidden = kk !== k;
+    tracker.querySelectorAll('.mtrack-step').forEach((b) => { const on = b.dataset.k === k; b.classList.toggle('is-open', on); b.setAttribute('aria-pressed', String(on)); });
+  };
+  const goTo = (k, { flash = true } = {}) => { const c = steps[k]?.card; if (!c) return; showStep(k);
+    const top = !admin && !baseline ? tracker : c; top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    if (flash) { c.classList.remove('step-flash'); void c.offsetWidth; c.classList.add('step-flash'); } };
 
   // The step tracker, sticky at the top of the page.
   const tracker = h('nav', { class: 'mtrack', 'aria-label': 'Steps in this course' });
@@ -279,7 +289,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     tracker.replaceChildren(
       h('div', { class: 'mtrack-sum' }, pl.length ? (done === pl.length ? h('b', null, 'Course complete') : h('span', null, h('b', null, `${done} of ${pl.length}`), ` planned steps done${kinds.length > pl.length ? `, plus ${kinds.length - pl.length} optional` : ''}`)) : h('span', { class: 'muted' }, 'Not in your plan: every step is optional')),
       h('ol', { class: 'mtrack-steps' }, kinds.map((k) => { const st = stateOf(k);
-        return h('li', null, h('button', { type: 'button', class: `mtrack-step ${st}`, 'aria-current': st === 'next' ? 'step' : null, on: { click: () => goTo(k) } },
+        return h('li', null, h('button', { type: 'button', class: `mtrack-step ${st}${k === shownStep ? ' is-open' : ''}`, 'data-k': k, 'aria-pressed': String(k === shownStep), 'aria-current': st === 'next' ? 'step' : null, on: { click: () => goTo(k, { flash: false }) } },
           h('span', { class: 'mtrack-dot', 'aria-hidden': 'true' }, st === 'done' || st === 'extra' ? check() : String(num(k))),
           h('span', { class: 'mtrack-l' }, STEP_NAME[k], st === 'optional' || st === 'extra' ? h('em', { class: 'mtrack-opt' }, 'optional') : null, h('span', { class: 'sr' }, `, ${STATE_CHIP[st][1]}`)))); })));
     for (const k of kinds) {
@@ -422,15 +432,22 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
     baseline ? null : h('div', { class: 'grid g-8-4' },
-      h('div', { class: 'stack' }, lessonCard, practiceCard),
+      // Trainees: every step in the work column, one shown at a time. The admin preview keeps the full layout.
+      admin ? h('div', { class: 'stack' }, lessonCard, practiceCard) : h('div', { class: 'stack' }, lessonCard, practiceCard, walkCard, explainBox, checkCard),
       h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h2', null, 'By the end you can'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o)))),
         h('div', { class: 'card' }, h('h2', null, 'Go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
           m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'chip res-k' }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null)))),
         h('div', { class: 'card' }, h('h2', null, 'When to hand over'), h('ul', { class: 'esc' }, m.escalate.map((e) => h('li', null, e)))))),
-    walkCard, explainBox, checkCard, fbBox,
+    admin || baseline ? [walkCard, explainBox, checkCard] : null, fbBox,
   );
   paint();
+  if (!admin && !baseline) {
+    showStep(nextOpen() || kinds[0]);
+    // The status bar's "Go to this step" on this page.
+    const onGo = (e) => { if (!page.isConnected) { removeEventListener('academy:go-step', onGo); return; } goTo(e.detail, { flash: true }); };
+    addEventListener('academy:go-step', onGo);
+  }
   // Opened on a given step (from the plan, or back from a sandbox): go straight there.
   if (!admin && !baseline) {
     let want = null; try { want = sessionStorage.getItem('academy.focusStep'); sessionStorage.removeItem('academy.focusStep'); } catch { /* none */ }

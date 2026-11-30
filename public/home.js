@@ -2,6 +2,7 @@
 // steps), Your readiness (from the starting point, test by test) and Your level (scenario by scenario).
 import { h, icon, svg, fmtDate } from './ui.js';
 import { small } from './charts.js';
+import { kudogNote } from './assess-ui.js';
 
 const tick = (s = 14) => svg(`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`);
 export const weeksLabel = (p) => (p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]} to ${p.weeks[1]}`);
@@ -399,4 +400,36 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   draw();
   if (focus) setTimeout(() => { const row = body.querySelector(`[data-mod="${CSS.escape(focus)}"]`); if (!row) return; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('ct-flash'); setTimeout(() => row.classList.remove('ct-flash'), 3400); }, 350);
   return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, "My Learning program, month by month"), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
+}
+
+/** Home: this week only. The week's steps (and anything left from earlier weeks), the KUDO Trainer's session if one is
+ *  planned, and a way to the whole program. */
+export function thisWeekCard({ items, week, weeks = 12, hrefFor = () => null, onStep = () => {} }) {
+  const late = items.filter((i) => mine(i) && !i.done && i.week && i.week < week);
+  const now = items.filter((i) => mine(i) && i.week === week);
+  const trainer = items.filter((i) => !mine(i) && i.week === week);
+  const left = now.filter((i) => !i.done), minsLeft = left.reduce((t, i) => t + (i.minutes || 0), 0);
+  const note = !now.length && !late.length ? 'A lighter week: nothing planned. Catch your breath or get ahead in My Courses.'
+    : !left.length && !late.length ? 'Everything for this week is done. Good dog! I mean, good job.'
+      : late.length ? `Let's start with what is left from earlier, then this week's steps. About ${mins(minsLeft + late.reduce((t, i) => t + (i.minutes || 0), 0))} in all.`
+        : `About ${mins(minsLeft)} of work this week, at your own pace.`;
+  return h('section', { class: 'card tw-card' },
+    h('div', { class: 'tw-head' }, h('h2', null, `This week: week ${week} of ${weeks}`),
+      h('a', { class: 'tw-all', href: '#training' }, 'Your whole program')),
+    kudogNote(note),
+    // The same rows as My Courses (month-plan styles them), so a course looks the same on both pages.
+    late.length ? h('div', { class: 'tw-sec month-plan' }, h('h3', null, 'Left from earlier weeks'), planRows(late, { hrefFor, onStep, strong: true })) : null,
+    now.length ? h('div', { class: 'tw-sec month-plan' }, late.length ? h('h3', null, 'This week') : null, planRows(now, { hrefFor, onStep, strong: !late.length })) : null,
+    trainer.length ? h('ul', { class: 'tw-trainer' }, trainer.map((it) => h('li', null, h('b', null, it.title), h('span', null, it.done ? 'Done' : (/KUDO Trainer/.test(it.title) ? 'They book the time with you.' : 'With your KUDO Trainer, who books the time with you.'))))) : null);
+}
+
+/** Home: My Readiness as one figure, pointing to My Progress for the detail. */
+export function readinessGlance({ start, now, levels = [] }) {
+  const tg = levels.length ? Math.round(levels.reduce((t, l) => t + (l.target || 0), 0) / levels.length) : null;
+  const gain = start != null && now != null ? Math.round(now - start) : null;
+  return h('a', { class: 'card rg-card', href: '#progress' },
+    h('div', { class: 'rg-fig' }, h('span', { class: 'rg-k' }, 'My Readiness'), h('b', null, now != null ? `${Math.round(now)}%` : '–')),
+    h('div', { class: 'rg-t' }, gain != null ? h('span', { class: 'rg-gain' }, `${gain >= 0 ? '+' : ''}${gain} points since your initial assessment`) : null,
+      tg != null ? h('span', null, `Your target: ${tg}%`) : null),
+    h('span', { class: 'rg-go' }, 'See My Progress'));
 }
