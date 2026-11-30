@@ -1665,7 +1665,7 @@ body.warm .hof-dog{position:absolute!important;right:-12%;bottom:10%;width:56%;a
 body.warm .hof-dog .kf-v,body.warm .hof-dog .kf-poster{object-fit:contain;object-position:50% 100%}
 
 /* This week's standing on the podium render: names float just above their stand. */
-body.warm .wc-standing .pz.pz-stage{aspect-ratio:532/437;max-width:440px}
+body.warm .wc-standing .pz.pz-stage{aspect-ratio:513/417;max-width:440px}
 body.warm .pz-stage .pz-who{position:absolute;transform:translate(-50%,-100%);width:max-content;max-width:40%;margin-top:-1.5%;display:grid;justify-items:center;gap:0;padding:5px 10px 6px;border-radius:12px;background:rgba(255,253,249,.92);box-shadow:0 8px 18px -8px rgba(138,74,18,.45);text-align:center;animation:pz-bob 3.6s cubic-bezier(.45,0,.55,1) infinite;z-index:1}
 body.warm .pz-stage .pz-who::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:inherit;transform:rotate(45deg);border-radius:2px}
 body.warm .pz-stage .pz-who b{font-size:clamp(12px,3.6cqw,16px);font-weight:900;color:#2B1A0E;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
