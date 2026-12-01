@@ -9,7 +9,7 @@ const SET = { Journey: ['var(--set-journey-1,var(--primary-600))', 'var(--set-jo
 // Weekly challenge podium cards take the colour of their medal.
 const PODIUM = { 'wk-1': ['#A9790F', '#E3B23C'], 'wk-2': ['#6E7885', '#B9C1CB'], 'wk-3': ['#8C5A2B', '#C98B4E'] };
 // Display names: the Scenarios set holds one card per module, as on My progress.
-const SET_NAME = { Scenarios: 'Modules', Challenge: 'Weekly Challenge' };
+const SET_NAME = { Scenarios: 'Courses', Challenge: 'Weekly Challenge' };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Simple line glyphs on a 24 by 24 grid (white strokes). Generic symbols only: no product or company logos.
@@ -106,7 +106,7 @@ export function cardArt(c, { earned = c.earned, size = 168 } = {}) {
 export async function collectionView() {
   const d = await api('GET', '/api/me/collectibles');
   const sets = ['Journey', 'Scenarios', 'Topics', 'Hands-on', 'Craft', 'Challenge', 'Habit'];
-  const intro = { Journey: 'The milestones of your Program, from your first connection to KUDO Champion.', Scenarios: 'One card per module. Your level combines your initial assessment results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast, flawless and all of them.', Craft: 'Work done well: tests passed first time, perfect scores, best calls, clear explanations, honest judgement, progress.', Challenge: 'My Weekly Challenge: make the podium (most correct answers, then the fastest time), keep coming back to it, win it again and again.', Habit: 'Steady practice over your Program: come back every week, and keep the streak going.' };
+  const intro = { Journey: 'The milestones of your Program, from your first connection to KUDO Champion.', Scenarios: 'One card per course. Your readiness combines your initial assessment results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast, flawless and all of them.', Craft: 'Work done well: tests passed first time, perfect scores, best calls, clear explanations, honest judgement, progress.', Challenge: 'My Weekly Challenge: make the podium (most correct answers, then the fastest time), keep coming back to it, win it again and again.', Habit: 'Steady practice over your Program: come back every week, and keep the streak going.' };
   const pct = Math.round((d.earned / d.total) * 100);
   const bySet = sets.map((st) => { const cs = d.cards.filter((c) => c.set === st); return { st, cs, got: cs.filter((c) => c.earned).length }; });
   // My Collection is a card binder: an index tab per set; opening a tab turns the binder to that set's pages. The
@@ -323,7 +323,7 @@ export function collectionStrip() {
     const latest = d.cards.filter((c) => c.earned).sort((a, b) => new Date(b.earned_at) - new Date(a.earned_at)).slice(0, 4);
     const next = d.cards.filter((c) => !c.earned && c.set !== 'Habit').slice(0, 1)[0];
     box.replaceChildren(h('div', { class: 'card coll-strip' },
-      h('div', null, h('h2', null, 'Your collection'), h('p', { class: 'sub', style: 'margin:2px 0 8px' }, `${d.earned} of ${d.total} cards collected.${next ? ` Next up: ${next.title} (${next.earn.replace(/\.$/, '').toLowerCase()}).` : ''}`),
+      h('div', null, h('h2', null, 'My Collection'), h('p', { class: 'sub', style: 'margin:2px 0 8px' }, `${d.earned} of ${d.total} cards collected.${next ? ` Next up: ${next.title} (${next.earn.replace(/\.$/, '').toLowerCase()}).` : ''}`),
         h('a', { class: 'btn sm', href: '#collection' }, 'See all cards')),
       h('div', { class: 'coll-mini' }, latest.map((c) => cardArt(c, { size: 84 })))));
   })().catch(() => {});

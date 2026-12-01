@@ -10,7 +10,7 @@ import { PASS, explainScore } from './engine.js';
 import { POOLS } from './assess.js';
 
 const STEP = ['lesson', 'practice', 'scenario', 'explain', 'check'];
-const LABEL = { lesson: 'Lesson', practice: 'Practice task', scenario: 'Decide walkthrough', explain: 'Explain it', check: 'Course test' };
+const LABEL = { lesson: 'Lesson', practice: 'Practice task', scenario: 'Decide', explain: 'Explain it', check: 'Course test' };
 
 /** The recap of one module for one trainee, or null when the module is not in their plan. */
 export async function moduleRecap(uid, key, prog = null) {
@@ -63,12 +63,12 @@ recapRouter.get('/recaps/pending', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 recapRouter.get('/modules/:key/recap', async (req, res, next) => {
-  try { const r = await moduleRecap(req.user.id, req.params.key); return r ? res.json({ recap: r }) : res.status(404).json({ error: 'Not in your plan.' }); } catch (e) { next(e); }
+  try { const r = await moduleRecap(req.user.id, req.params.key); return r ? res.json({ recap: r }) : res.status(404).json({ error: 'Not in your Program.' }); } catch (e) { next(e); }
 });
 recapRouter.post('/recaps/:key/seen', async (req, res, next) => {
   try {
     const r = await moduleRecap(req.user.id, req.params.key);
-    if (!r?.complete) return res.status(409).json({ error: 'This module is not complete yet.' });
+    if (!r?.complete) return res.status(409).json({ error: 'This course is not complete yet.' });
     await q('INSERT INTO module_recaps (user_id,module_key,overall,shown_at) VALUES ($1,$2,$3,now()) ON CONFLICT (user_id,module_key) DO UPDATE SET shown_at=now()', [req.user.id, req.params.key, r.overall]);
     res.json({ ok: true });
   } catch (e) { next(e); }

@@ -9,8 +9,8 @@ import { kudogPuppet } from './kudog.js';
 const TRAINEE = [
   { title: 'Woof! I am KUDOG', text: 'Your virtual coach, all the way through the KUDO Academy. This is your personal 12-week program to master the KUDO client scenarios: what to set up yourself, what to hand over, and how to explain it to a client. It is self-paced within each week. Five quick stops and you are ready.', center: true, mood: 'excited' },
   { route: 'programme', sel: '.hh-cards', title: 'Home: where you start', text: 'The bar at the top takes you straight back to your course. These four cards open My Courses, My Results, My Progress and My Weekly Challenge: point at one and I will tell you what is inside.' },
-  { route: 'training', sel: '.month-plan', title: 'My Courses: your whole program', text: 'Three months, week by week. Every course works the same way, one step at a time: Learn, Practise, Decide, Explain it, then Prove it with the course test, where your first attempt counts.' },
-  { route: 'progress', sel: '.ps-card', title: 'See yourself grow', text: 'My Progress shows how far each module has moved since your initial assessment, and My Results has every test you take. Point at any dot for details.' },
+  { route: 'training', sel: '.month-plan', title: 'My Courses: your whole Program', text: 'Three months, week by week. Every course works the same way, one step at a time: Learn, Practice, Decide, Explain it, then Prove it with the course test, where your first attempt counts.' },
+  { route: 'progress', sel: '.ps-card', title: 'See yourself grow', text: 'My Progress shows how far each course has moved since your initial assessment, and My Results has every test you take. Point at any dot for details.' },
   { route: 'programme', sel: '.co-fab', title: 'Ask me anything', text: 'Click me any time: what is next, your sessions, your scores. Cards, the Weekly Challenge and KUDO News are in the menu when you want them. This tour is there too, under Guided tour.' },
 ];
 
@@ -24,7 +24,7 @@ const ADMIN = [
   { route: 'releases', sel: '.nav a[data-r="imports"]', title: 'Imports: the Academy keeps learning', text: 'Three tabs. Results & rosters loads assessment rounds from CSV. Sessions takes your 1:1 and group recordings: the Academy finds the questions people asked and helps you turn them into FAQ entries and check questions. Release notes takes each KUDO release: it finds the lessons and questions the change affects, drafts the updates, and you apply them, or undo.' },
   { route: 'feedback', sel: '.nav a[data-r="feedback"]', title: 'Feedback and question quality', text: 'What trainees say about each module, which questions work and which need fixing, and how often the automatic review agrees with you.' },
   { route: 'curriculum', sel: '.nav a[data-r="curriculum"]', title: 'Curriculum', text: 'Every module, its lesson, questions and walkthrough. New questions are marked "New: to check". Paste each module\'s explainer video link here so it plays inside the lesson.' },
-  { route: 'try', sel: '.nav a[data-r="try"]', title: 'Try as a trainee', text: 'Step into a test trainee to see and take the program exactly as trainees do. Test trainees never count in any team figure.' },
+  { route: 'try', sel: '.nav a[data-r="try"]', title: 'Try as a trainee', text: 'Step into a test trainee to see and take the Program exactly as trainees do. Test trainees never count in any team figure.' },
   { route: 'board', sel: '.nav a[data-r="users"]', title: 'Users & access', text: 'Who can sign in. Add people, reset passwords and create test trainees that never count in team results.' },
   { route: 'board', sel: '.nav .tour-link', title: 'That is the tour', text: 'Open it again from here at any time. Trainees get their own tour the first time they sign in.' },
 ];

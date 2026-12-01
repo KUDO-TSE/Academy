@@ -230,7 +230,7 @@ export async function plansView() {
   draw();
   const visible = () => list.filter((p) => (!region || p.region === region) && (!team || p.team === team));
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Training plans'), h('p', null, 'Give the same session or resource to several people at once. For a full personalised plan per person, use Imports › Training plans.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Training plans'), h('p', null, 'Give the same session or resource to several people at once. For a full personalized plan per person, use Imports › Training plans.'))),
     h('div', { class: 'grid g2' },
       h('div', { class: 'card' }, h('h2', null, 'Choose people'), h('div', { class: 'row', style: 'margin:12px 0' },
         select([['', 'All regions'], ...META.regions.map((r) => [r, r])], '', { style: 'width:auto', 'aria-label': 'Region', on: { change: (e) => { region = e.target.value; draw(); } } }),

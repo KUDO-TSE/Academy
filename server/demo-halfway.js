@@ -158,7 +158,8 @@ export async function seedVisits(id) {
 async function seedChallengeRuns(id, email) {
   const { weekOf, addDays, CH_N } = await import('./challenge.js');
   const k = [...String(email)].reduce((t, c) => t + c.charCodeAt(0), 0);
-  const cur = weekOf(), withThisWeek = String(email).toLowerCase() !== HALFWAY_EMAIL;
+  // This week's run: only the three extra test players (Lena, Tomas, Priya). The showcase trainees have it still to take.
+  const cur = weekOf(), withThisWeek = HALFWAY_TRIO.some((x) => x[0] === String(email).toLowerCase());
   for (let back = withThisWeek ? 0 : 1; back <= 3; back++) {
     const week = addDays(cur, -7 * back), correct = 7 + ((k + back * 5) % 6), seconds = 140 + ((k * 7 + back * 37) % 260);
     const at = new Date(Math.min(Date.now() - 600e3, new Date(`${addDays(week, 2)}T10:00:00Z`).getTime() + (k % 5) * 3600e3));
@@ -188,6 +189,12 @@ export async function ensureHalfwayTrio() {
 
 /** The showcase test trainees, created once (flag demo_showcase_2026). */
 export async function ensureShowcase() {
+  // Once: the showcase trainees were first created with this week's challenge already taken; it is theirs to take.
+  if (!(await q("SELECT 1 FROM app_settings WHERE key='demo_showcase_open_week'")).rowCount) {
+    const { weekOf } = await import('./challenge.js');
+    await q('DELETE FROM challenge_runs WHERE week=$1 AND user_id IN (SELECT id FROM users WHERE is_demo AND lower(email) = ANY($2))', [weekOf(), SHOWCASE.map((x) => x[0])]);
+    await q("INSERT INTO app_settings (key,value) VALUES ('demo_showcase_open_week',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
+  }
   if ((await q("SELECT 1 FROM app_settings WHERE key='demo_showcase_2026'")).rowCount) return;
   for (const [email, name] of SHOWCASE) if (!(await q('SELECT 1 FROM users WHERE lower(email)=$1', [email])).rowCount) await createHalfway(email, name);
   await q("INSERT INTO app_settings (key,value) VALUES ('demo_showcase_2026',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);

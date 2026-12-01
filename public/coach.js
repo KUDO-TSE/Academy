@@ -9,11 +9,11 @@ import { h, api, icon, firstName } from './ui.js';
 import { kudogFilm, kudogFace, kudogQuips } from './kudog.js';
 
 const SUGGEST = [
-  ['plan', 'What\'s next in my program?'], ['user', 'When is my next 1:1 with my KUDO Trainer?'], ['team', 'When is the next group session, and what is the topic?'],
+  ['plan', 'What\'s next in my Program?'], ['user', 'When is my next 1:1 with my KUDO Trainer?'], ['team', 'When is the next group session, and what is the topic?'],
   ['chart', 'How is my score evaluated?'], ['trend', 'How have I progressed this month?'], ['target', 'Where are my biggest gaps?'],
 ];
 // Suggestions follow the page you are on: the first ones are about what you are looking at.
-const ASK = { next: ['plan', 'What\'s next in my program?'], one: ['user', 'When is my next 1:1 with my KUDO Trainer?'], group: ['team', 'When is the next group session, and what is the topic?'],
+const ASK = { next: ['plan', 'What\'s next in my Program?'], one: ['user', 'When is my next 1:1 with my KUDO Trainer?'], group: ['team', 'When is the next group session, and what is the topic?'],
   score: ['chart', 'How is my score evaluated?'], month: ['trend', 'How have I progressed this month?'], gaps: ['target', 'Where are my biggest gaps?'],
   focus: ['target', 'Why were my focus areas picked?'], sandbox: ['plan', 'How does the sandbox work?'], cards: ['star', 'How do I earn more cards?'] };
 const BY_PAGE = { programme: ['next', 'one', 'month'], training: ['next', 'focus', 'one'], module: ['score', 'sandbox', 'next'], results: ['gaps', 'score', 'month'],
@@ -74,7 +74,7 @@ export function coachWidget({ name = '' } = {}) {
   // The welcome: who KUDOG is, what he is for, then a dog joke, a new one each time the panel opens.
   const welcomeText = () => 'Ask me anything about the KUDO Academy, I\'m here to support you.';
 
-  const JOKES = ['What are we dogging about today?', 'Let\'s Dog n Roll!', 'Paws for a second: what can I fetch for you?', 'I\'m all ears. Literally.', 'Sit. Stay. Ask away.', 'Ready when you are. My tail already is.', 'No question is too ruff for me.', 'Let\'s get this pawty started!', 'Treats are optional. Questions are welcome.', 'Fetching answers is my favourite game.'];
+  const JOKES = ['What are we dogging about today?', 'Let\'s Dog n Roll!', 'Paws for a second: what can I fetch for you?', 'I\'m all ears. Literally.', 'Sit. Stay. Ask away.', 'Ready when you are. My tail already is.', 'No question is too ruff for me.', 'Let\'s get this pawty started!', 'Treats are optional. Questions are welcome.', 'Fetching answers is my favorite game.'];
   let lastJoke = -1;
   const joke = h('span', { class: 'kg-joke' });
   // The joke is simply the next line of the same paragraph.
@@ -110,7 +110,7 @@ export function coachWidget({ name = '' } = {}) {
   scroller.addEventListener('scroll', () => { downBtn.hidden = nearBottom(); });
   ['wheel', 'touchmove', 'keydown'].forEach((ev) => scroller.addEventListener(ev, () => setTimeout(() => { pinned = nearBottom(); }, 60), { passive: true }));
 
-  const input = h('textarea', { rows: 1, placeholder: 'Ask KUDOG anything about your program', maxlength: 500, 'aria-label': 'Your question',
+  const input = h('textarea', { rows: 1, placeholder: 'Ask KUDOG anything about your Program', maxlength: 500, 'aria-label': 'Your question',
     on: { keydown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input.value); } }, input: () => { grow(input); awake(); sendBtn.disabled = !input.value.trim() || busy; count.textContent = input.value.length > 400 ? `${input.value.length} / 500` : ''; if (!busy) dog.listen?.(!!input.value.trim()); }, focus: () => awake(), blur: () => { if (!input.value.trim()) dog.listen?.(false); } } });
   const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = `${Math.min(140, ta.scrollHeight)}px`; ta.style.overflowY = ta.scrollHeight > 140 ? 'auto' : 'hidden'; };
   const sendBtn = h('button', { type: 'submit', class: 'kg-send', disabled: true, 'aria-label': 'Send' }, ic('send'));
@@ -218,7 +218,7 @@ export function coachWidget({ name = '' } = {}) {
   const headAv = h('div', { class: 'kg-head-av' });
   const panel = h('section', { class: 'kg-panel is-wide', hidden: true, role: 'dialog', 'aria-label': 'KUDOG, your virtual coach', 'data-view': 'coach', on: { pointermove: () => awake() } },
     h('header', { class: 'kg-head' }, headAv,
-      h('div', { class: 'kg-id' }, h('b', null, 'KUDOG'), h('span', { class: 'kg-status' }, h('i', { 'aria-hidden': 'true' }), 'Online, knows your program')),
+      h('div', { class: 'kg-id' }, h('b', null, 'KUDOG'), h('span', { class: 'kg-status' }, h('i', { 'aria-hidden': 'true' }), 'Online, knows your Program')),
       h('div', { class: 'kg-actions' },
         h('button', { type: 'button', class: 'kg-ibtn', 'aria-label': 'Close', title: 'Close', on: { click: () => toggle(false) } }, ic('close')))),
     h('div', { class: 'kg-tabs', role: 'tablist' }, tabC, tabT),

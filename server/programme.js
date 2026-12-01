@@ -180,7 +180,7 @@ meProgramme.get('/sandbox/:key', async (req, res, next) => {
 meProgramme.get('/modules/:key', async (req, res, next) => {
   try {
     const key = req.params.key, uid = req.user.id;
-    if (key === 'baseline') return res.json({ key, title: 'Baseline check', summary: 'One question per scenario. It replaces estimates with real answers so your plan is aimed at the right gaps.', check: BASELINE.map(publicItem), attempts: (await q("SELECT correct::float AS correct,total,created_at FROM quiz_attempts WHERE user_id=$1 AND module_key='baseline' ORDER BY created_at DESC", [uid])).rows });
+    if (key === 'baseline') return res.json({ key, title: 'Baseline check', summary: 'One question per course. It replaces estimates with real answers so your Program is aimed at the right gaps.', check: BASELINE.map(publicItem), attempts: (await q("SELECT correct::float AS correct,total,created_at FROM quiz_attempts WHERE user_id=$1 AND module_key='baseline' ORDER BY created_at DESC", [uid])).rows });
     const m = MODULE_BY_KEY[key]; if (!m) return res.status(404).json({ error: 'Not found.' });
     const { quiz, ...rest } = m; void quiz;
     const [at, prog, fb, subs] = await Promise.all([
@@ -460,7 +460,7 @@ meProgramme.post('/items/:key/done', async (req, res, next) => {
     const key = req.params.key;
     const p = await programmeFor(req.user.id);
     const it = p.state?.items.find((i) => i.key === key);
-    if (!it) return res.status(404).json({ error: 'Not in your plan.' });
+    if (!it) return res.status(404).json({ error: 'Not in your Program.' });
     if (!SELF_TICK.includes(it.kind)) return bad(res, 'This one is completed automatically.');
     const note = String(req.body?.note || '').slice(0, 2000) || null;
     await q(`INSERT INTO plan_progress (user_id,item_key,status,note) VALUES ($1,$2,'done',$3)

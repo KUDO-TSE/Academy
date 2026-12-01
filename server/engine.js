@@ -22,9 +22,9 @@ export const DEFAULT_SETTINGS = {
   target: 80,
 };
 export const PHASES = [
-  { n: 1, name: 'Month 1', short: 'Month 1', weeks: [1, 4], aim: 'The KUDO Meeting Platform and your focus modules.' },
-  { n: 2, name: 'Month 2', short: 'Month 2', weeks: [5, 8], aim: 'Four more modules, by priority, with spaced reviews of your focus modules.' },
-  { n: 3, name: 'Month 3', short: 'Month 3', weeks: [9, 12], aim: 'The last four modules, a mock client call, final reviews and the retest.' },
+  { n: 1, name: 'Month 1', short: 'Month 1', weeks: [1, 4], aim: 'The KUDO Meeting Platform and your focus courses.' },
+  { n: 2, name: 'Month 2', short: 'Month 2', weeks: [5, 8], aim: 'Four more courses, by priority, with spaced reviews of your focus courses.' },
+  { n: 3, name: 'Month 3', short: 'Month 3', weeks: [9, 12], aim: 'The last four courses, a mock client call, final reviews and the retest.' },
 ];
 const clamp = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 const round = (n) => Math.round(n);
@@ -32,7 +32,7 @@ export const band = (v, target = 80) => (v == null ? { key: 'none', label: 'No d
 const PREF_TIP = {
   'Short Videos': 'Start with the explainer video, then read the lesson.',
   'Written Guides & Articles': 'Start with the lesson, then the Help Center articles.',
-  'Practising real scenarios / Roleplay with a colleague': 'Do the practice task first with a colleague, then read the lesson to fill the gaps.',
+  'Practicing real scenarios / Roleplay with a colleague': 'Do the practice task first with a colleague, then read the lesson to fill the gaps.',
   'Live Sessions': 'Ask your KUDO Trainer for a live walkthrough of this scenario at the next team session.',
   '1:1 Coaching': 'Bring your questions to your coaching session with your KUDO Trainer.',
 };
@@ -115,7 +115,7 @@ export function computeLevels(u, ctx, { forPlanning = false } = {}) {
   // Explain-it recordings of record count like a test: the automatic score, replaced by the KUDO Trainer's when they review it.
   for (const sb of ctx.subs.get(u.id) || []) if ((sb.kind || 'explain') === 'explain' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'explain', sb });
   // Practise counts too: the written or recorded practice task of record, and each sandbox exercise's first run.
-  for (const sb of ctx.subs.get(u.id) || []) if (sb.kind === 'practice' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'practice', module: sb.module_key, score: explainScore(sb.rubric), what: 'Practise', reviewed: sb.status === 'reviewed' });
+  for (const sb of ctx.subs.get(u.id) || []) if (sb.kind === 'practice' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'practice', module: sb.module_key, score: explainScore(sb.rubric), what: 'Practice', reviewed: sb.status === 'reviewed' });
   for (const r of ctx.sbx?.get(u.id) || []) if (SANDBOX[r.scenario] && r.score != null && after(r.created_at)) events.push({ at: r.created_at, type: 'practice', module: SANDBOX[r.scenario], score: r.score, what: 'Sandbox' });
   events.sort((x, y) => new Date(x.at) - new Date(y.at));
   for (const e of events) {
@@ -138,14 +138,14 @@ export function computeLevels(u, ctx, { forPlanning = false } = {}) {
       const w = a.kind === 'scenario' ? 0.4 : 0.6;
       const from = per[s].est;
       per[s].est = (1 - w) * per[s].est + w * sc; per[s].source = 'check';
-      per[s].note = a.kind === 'scenario' ? `Updated by your ${short(s)} decision walkthrough` : `Updated by your ${MODULE_BY_KEY[a.module_key].title} check`;
-      per[s].history.push({ at: a.created_at, what: a.kind === 'scenario' ? 'Walkthrough' : 'Course test', v: round(per[s].est), from: round(from), score: round(sc), module: a.module_key, kind: a.kind });
+      per[s].note = a.kind === 'scenario' ? `Updated by your ${short(s)} Decide exercise` : `Updated by your ${MODULE_BY_KEY[a.module_key].title} course test`;
+      per[s].history.push({ at: a.created_at, what: a.kind === 'scenario' ? 'Decide' : 'Course test', v: round(per[s].est), from: round(from), score: round(sc), module: a.module_key, kind: a.kind });
     } else if (e.type === 'explain' && !forPlanning) {
       const sb = e.sb, s = MODULE_BY_KEY[sb.module_key]?.scenario; if (!s) continue;
       const sc = explainScore(sb.rubric); if (sc == null) continue;
       const from = per[s].est, reviewed = sb.status === 'reviewed';
       per[s].est = 0.5 * per[s].est + 0.5 * sc; per[s].source = 'check';
-      per[s].note = `Updated by your ${MODULE_BY_KEY[sb.module_key].title} explain-it${reviewed ? ', reviewed by your KUDO Trainer' : ''}`;
+      per[s].note = `Updated by your ${MODULE_BY_KEY[sb.module_key].title} Explain it${reviewed ? ', reviewed by your KUDO Trainer' : ''}`;
       per[s].history.push({ at: sb.created_at, what: 'Explain it', v: round(per[s].est), from: round(from), score: round(sc), module: sb.module_key, kind: 'explain', reviewed });
     } else if (e.type === 'practice' && !forPlanning) {
       const s = MODULE_BY_KEY[e.module]?.scenario; if (!s || e.score == null) continue;
@@ -217,17 +217,17 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   };
   const moduleItems = (mkey, { phase, week, full, focusItem = false, s = null }) => {
     const m = MODULE_BY_KEY[mkey];
-    const why = s ? `In your plan because ${reasonFor(s)}.` : null;
-    if (!full) { add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Quick check: ${m.title}`, why: s ? `Your estimate is ${levels.per[s].est}%, so a check is enough to confirm it.` : 'A short check to confirm what you know.', minutes: 10 }); return; }
-    const practiceFirst = s && (priBy[s]?.over || pref === 'Practising real scenarios / Roleplay with a colleague');
+    const why = s ? `In your Program because ${reasonFor(s)}.` : null;
+    if (!full) { add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Prove it: ${m.title}`, why: s ? `Your estimate is ${levels.per[s].est}%, so a check is enough to confirm it.` : 'A short check to confirm what you know.', minutes: 10 }); return; }
+    const practiceFirst = s && (priBy[s]?.over || pref === 'Practicing real scenarios / Roleplay with a colleague');
     const lesson = { key: `${mkey}.lesson`, kind: 'lesson', module: mkey, scenario: s, phase, week, title: `Learn: ${m.title}`, why, tip, minutes: m.minutes, mandatory: true };
-    const practice = { key: `${mkey}.practice`, kind: 'practice', module: mkey, scenario: s, phase, week, title: `Practise: ${m.title}`, why: practiceFirst && priBy[s]?.over ? 'Try it first: doing the task shows where the gaps are before you read.' : 'Do it, then submit it in the lesson (written or recorded). It is reviewed within a minute and signed off when it passes.', minutes: 30, mandatory: true, signoff: focusItem };
+    const practice = { key: `${mkey}.practice`, kind: 'practice', module: mkey, scenario: s, phase, week, title: `Practice: ${m.title}`, why: practiceFirst && priBy[s]?.over ? 'Try it first: doing the task shows where the gaps are before you read.' : 'Do it, then submit it in the lesson (written or recorded). It is reviewed within a minute and signed off when it passes.', minutes: 30, mandatory: true, signoff: focusItem };
     // Every module is a full course: the lesson and the practice task (practice first for the over-confident), then
     // the walkthrough when the module has one, the explain-it when the module has one, and the course test. Every step is mandatory.
     if (practiceFirst) add(practice), add(lesson); else add(lesson), add(practice);
     if (WALKTHROUGHS[mkey]) add({ key: `${mkey}.scenario`, kind: 'scenario', module: mkey, scenario: s, phase, week, title: `Decide: ${WALKTHROUGHS[mkey].title}`, why: 'A realistic client situation. Your choices get feedback straight away.', minutes: 10, mandatory: true });
     if (EXPLAIN[mkey]) add({ key: `${mkey}.explain`, kind: 'explain', module: mkey, scenario: s, phase, week, title: `Explain it: ${m.title}`, why: 'Record yourself (or write it) explaining this to a client. It is reviewed automatically and your KUDO Trainer spot-checks it.', minutes: 15, mandatory: true });
-    add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Prove it: ${m.title}`, why: `Your first attempt is the score we keep (aim for ${Math.round(PASS * 100)}%). Retake it afterwards as often as you like to practise.`, minutes: 10, mandatory: true });
+    add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Prove it: ${m.title}`, why: `Your first-attempt score is the one that counts (aim for ${Math.round(PASS * 100)}%). Retake it afterwards as often as you like to practice.`, minutes: 10, mandatory: true });
   };
 
   // ---- The modules, spread evenly over the three months (November 2026: 12 modules, four a month, one a week). Every module is a full course: learn, practise,
@@ -236,7 +236,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   // by personal priority. The kick-off, the baseline and the missed questions sit in week 1 beside the first module.
   add({ key: 'kickoff', kind: 'one_to_one', phase: 1, week: 1, title: 'Kick-off with your KUDO Trainer', why: 'Agree your goal and walk through this plan together.', owner: 'jack', minutes: 30, mandatory: true });
   const estimatedFocus = focus.some((s) => ['self', 'estimated', 'none'].includes(levels.per[s].source));
-  if (!levels.hasPerScenarioTest || estimatedFocus) add({ key: 'baseline', kind: 'baseline', phase: 1, week: 1, title: 'Baseline check: one question per scenario', why: 'You have no per-scenario test result yet, so this short check replaces the estimate and sharpens your plan.', minutes: 15, mandatory: true });
+  if (!levels.hasPerScenarioTest || estimatedFocus) add({ key: 'baseline', kind: 'baseline', phase: 1, week: 1, title: 'Baseline check: one question per course', why: 'You have no test result per course yet, so this short check replaces the estimate and sharpens your Program.', minutes: 15, mandatory: true });
   if (missed.length) add({ key: 'missed', kind: 'missed', phase: 1, week: 1, title: `Revisit the ${missed.length} question${missed.length > 1 ? 's' : ''} you missed in your initial assessment`, why: 'Answer each one out loud before revealing the answer: retrieval makes it stick.', minutes: 20, mandatory: true });
   const tgt = (s) => targetFor(depthOf(s), target);
   // Every module a trainee takes (curriculum.js, TRAINEE_MODULES), a new one included: the Platform, the focus, the
@@ -272,7 +272,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
 
   // Fixed points: the mid-point review halfway, a spaced review three weeks after each focus course, then in week 11 a
   // final review of each focus scenario before the mock client call, and in week 12 the survey and the retest.
-  add({ key: 'midpoint', kind: 'one_to_one', phase: phaseOfWeek(6), week: 6, title: 'Mid-point check-in with your KUDO Trainer', why: 'Review progress and adjust the second half of your plan.', owner: 'jack', minutes: 20, mandatory: true });
+  add({ key: 'midpoint', kind: 'one_to_one', phase: phaseOfWeek(6), week: 6, title: 'Mid-point check-in with your KUDO Trainer', why: 'Review progress and adjust the second half of your Program.', owner: 'jack', minutes: 20, mandatory: true });
   focus.forEach((s) => {
     const mk = MODULE_FOR_SCENARIO[s], wk = Math.min(CONTENT_WEEKS, (weekOf(`${mk}.check`) || weekOf(`${mk}.lesson`) || 5) + 3);
     add({ key: `review.${mk}`, kind: 'review', module: mk, scenario: s, phase: phaseOfWeek(wk), week: wk, title: `Spaced review: ${short(s)}`, why: 'Weeks after learning it, retrieve it again. This is what makes it last.', minutes: 10, mandatory: true });
@@ -280,7 +280,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   });
   const lead = focus[0];
   add({ key: 'mock', kind: 'one_to_one', phase: 3, week: 11, title: `Mock client call with your KUDO Trainer${lead ? `: ${short(lead)}` : ''}`, why: 'Your KUDO Trainer plays the client. You set up the scenario, answer the hard questions and say when you would hand over.', owner: 'jack', minutes: 30, mandatory: true });
-  add({ key: 'survey', kind: 'survey', phase: 3, week: 12, title: 'Tell us how the program worked for you', why: 'Ten questions. Your answers shape the next round of the Academy.', minutes: 5 });
+  add({ key: 'survey', kind: 'survey', phase: 3, week: 12, title: 'Tell us how the Program worked for you', why: 'Ten questions. Your answers shape the next round of the Academy.', minutes: 5 });
   add({ key: 'retest', kind: 'milestone', phase: 3, week: 12, title: 'Retest: the January knowledge test', why: 'Same format as your initial assessment, so your progress is measured like for like.', owner: 'jack', minutes: 45, mandatory: true });
   const phases = PHASES;
 
@@ -394,7 +394,10 @@ export function liveState(u, planRow, ctx) {
     const rec = it.kind === 'check' ? recorded(it.module) : it.kind === 'review' ? recorded(it.module, it.key) : null;
     // Every scored step shows its score as soon as the system has it: no need to wait for the KUDO Trainer.
     const score = rec ? round((rec.correct / rec.total) * 100) : stepScore(it, attempts, subs);
-    return { ...it, done, how, note: p?.note || null, signed_off: !!p?.signed_off_at, best: score, recorded: score, below: score != null && score < PASS * 100 };
+    // Plans approved before the naming review keep their old words: show today's names.
+    const title = String(it.title || '').replace(/^Practise: /, 'Practice: ').replace(/^Quick check: /, 'Prove it: ');
+    const why = it.why ? String(it.why).replace('Your first attempt is the score we keep', 'Your first-attempt score is the one that counts').replace(/^In your plan because/, 'In your Program because').replace(/\bpractise\b/g, 'practice') : it.why;
+    return { ...it, title, why, done, how, note: p?.note || null, signed_off: !!p?.signed_off_at, best: score, recorded: score, below: score != null && score < PASS * 100 };
   });
   const week = start ? clamp(Math.floor((Date.now() - start.getTime()) / (7 * 864e5)) + 1, 1, WEEKS) : 1;
   const mine = items.filter((i) => i.owner === 'you');

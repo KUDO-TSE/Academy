@@ -34,7 +34,7 @@ export const MODULES = [
         'On Zoom and the external meeting platforms, a KUDO bot joins the meeting. AI Translation works on all of them. Human Interpretation works on Zoom and Microsoft Teams (since May 2026, switched on account by account) and on Webex (all clients since November 2026); on ON24 it is a beta KUDO switches on by request.',
       ] },
       { title: 'The two AI types', points: [
-        'AI Speech & Captions: one speaker, many listeners (keynotes, webinars, town halls). AI voice, captions, multilingual recordings and the AI customisation tools. About 90% of clients use it.',
+        'AI Speech & Captions: one speaker, many listeners (keynotes, webinars, town halls). AI voice, captions, multilingual recordings and the AI customization tools. About 90% of clients use it.',
         'AI Captions Only: discussions where speed matters more than voice. Lower latency, captions and transcripts, no AI speech.',
         'The rule: one speaker to many listeners, Speech & Captions. Everyone talks and speed matters, Captions Only. The type is chosen when the meeting is created.',
       ] },
@@ -62,7 +62,7 @@ export const MODULES = [
     ],
     quiz: [
       { q: 'A client runs a keynote with one speaker and 400 listeners who want to hear a translated voice. Which AI type fits?', o: ['AI Captions Only', 'AI Speech & Captions', 'Human Interpretation only', 'Meet Now on the speaker\'s phone'], a: 1, why: 'One speaker to many listeners who want a voice is the AI Speech & Captions case. Captions Only gives text, no AI speech.' },
-      { q: 'Which decision cannot be changed once an AI meeting has started?', o: ['The translation languages', 'The speaker languages', 'The Host', 'The meeting links shared'], a: 1, why: 'Speaker languages (and AI customisation) are locked once live. Translation languages can still be updated.' },
+      { q: 'Which decision cannot be changed once an AI meeting has started?', o: ['The translation languages', 'The speaker languages', 'The Host', 'The meeting links shared'], a: 1, why: 'Speaker languages (and AI customization) are locked once live. Translation languages can still be updated.' },
       { q: 'Who operates the live meeting (recording, ending it, managing participants)?', o: ['The Client account', 'The Host', 'Any Viewer', 'The interpreter'], a: 1, why: 'The Host is the live operator. They join from an email link and are separate from the Client account.' },
       { q: 'How long are KUDO recordings and transcripts kept?', o: ['7 days', '30 days', '90 days', 'Forever'], a: 1, why: 'They are permanently deleted after 30 days, so the habit is to download them on event day.' },
       { q: 'A full-day event has a lunch break. What is the standard way to handle it in KUDO?', o: ['Press Pause', 'Leave the meeting running', 'One session per content block', 'Restart the stopped meeting after lunch'], a: 2, why: 'KUDO has no pause, and a stopped AI meeting cannot be restarted. Plan one session per block.' },
@@ -122,7 +122,7 @@ export const MODULES = [
     learn: [guide('Product 01 KUDO Platform (setup, live, post-meeting)'), hc('40522205896087', 'Schedule and Configure a KUDO AI Meeting'), hc('28327799023127', 'Advanced Settings for KUDO Meetings'), hc('40843242019095', 'Download KUDO Recordings and Transcripts'), hc('360049665174', 'Is KUDO compatible with all browsers?')],
     practice: [
       'Create a meeting with two speaker languages, three translation languages, a Host and Automatic Recording on.',
-      'Run it with a colleague as Host: add a translation language live, then find the recording under Content, Recordings & transcripts afterwards. Or practise it in the sandbox.',
+      'Run it with a colleague as Host: add a translation language live, then find the recording under Content, Recordings & transcripts afterwards. Or practice it in the sandbox.',
     ],
     escalate: [
       'Recording missing after 20 minutes and a refresh: Technical Support, with the meeting ID and end time.',
@@ -165,7 +165,7 @@ export const MODULES = [
       ] },
       { title: 'Live changes', points: [
         'Translation languages can be added live: Edit meeting, Update, then Restart translation service.',
-        'Speaker languages and AI customisation are locked during the live session.',
+        'Speaker languages and AI customization are locked during the live session.',
         'A stopped AI meeting can never be restarted.',
         'Choose the voice variant where relevant, such as European or Latin American Spanish.',
       ] },
@@ -180,7 +180,7 @@ export const MODULES = [
       { q: 'How many speaker languages can be set for Automatic Language Detection?', o: ['Up to 3', 'Up to 10', 'Up to 32', 'Unlimited'], a: 1, why: 'Up to ten speaker languages are chosen when scheduling, and only those are detected.' },
       { q: 'The client forgot to set up Automatic Language Detection and the meeting is live. What now?', o: ['Switch it on in Translation Settings', 'Create a new session', 'Restart the translation service', 'Ask the Host to enable it'], a: 1, why: 'It cannot be switched on later. Create a new session.' },
       { q: 'Which factor has the biggest effect on AI translation quality?', o: ['The number of attendees', 'The quality of the captured audio', 'The meeting name', 'The number of translation languages'], a: 1, why: 'Clean audio matters most: good mic, natural pace, no background noise, no overlapping speakers.' },
-      { q: 'What can still be changed once the AI meeting is live?', o: ['Speaker languages', 'AI customisation', 'Translation languages', 'The AI type'], a: 2, why: 'Translation languages can be updated live. Speaker languages and AI customisation are locked.' },
+      { q: 'What can still be changed once the AI meeting is live?', o: ['Speaker languages', 'AI customization', 'Translation languages', 'The AI type'], a: 2, why: 'Translation languages can be updated live. Speaker languages and AI customization are locked.' },
     ],
   },
   {
@@ -604,7 +604,7 @@ export const MODULES = [
         'Copy Widget Code, choose Broadcasting (not Real Time) and place it inside the page body.',
         'Up to 9 video tiles and 50 audio language streams. Only add languages that will be used.',
       ] },
-      { title: 'Limits and live behaviour', points: [
+      { title: 'Limits and live behavior', points: [
         'Only on .com and .eu servers. No sign language on the HLS widget. Interpreters must publish within 15 minutes of the broadcast start.',
         'Start the meeting, have participants and interpreters join with mics on, then Start Broadcast.',
         'A channel idle for 50 seconds switches viewers to the Floor. If everyone stops publishing for 1 minute, the broadcast stops.',

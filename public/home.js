@@ -11,7 +11,7 @@ export const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 
 const KIND = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Prove it', review: 'Review', baseline: 'Baseline', missed: 'Revisit', teach: 'Teach-back', pair: 'Pairing', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone' };
 const KIND_CHIP = { lesson: 'blue', practice: 'amber', check: 'green', review: 'green', scenario: 'grey', explain: 'grey', baseline: 'green' };
 const mine = (i) => (i.owner || 'you') === 'you';
-const STEP = { lesson: 'Learn', practice: 'Practise', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
+const STEP = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 export const COURSE_KINDS = new Set(['lesson', 'practice', 'scenario', 'explain', 'check']);
 /** A week's steps as courses: the steps of one module make one all-in-one course; anything else stands alone. */
 // A spaced review is a short recall, not a course: a light row ("Quick review: RTMP, 10 min") with a quiet link.
@@ -28,7 +28,7 @@ function courseGroups(its) {
   for (const it of its) {
     if (it.module && COURSE_KINDS.has(it.kind)) {
       let g = byMod.get(it.module);
-      if (!g) { g = { title: it.title.replace(/^(Learn|Practise|Decide|Explain it|Check|Quick check):\s*/, ''), items: [] }; byMod.set(it.module, g); out.push(g); }
+      if (!g) { g = { title: it.title.replace(/^(Learn|Practi[cs]e|Decide|Explain it|Prove it|Check|Quick check):\s*/, ''), items: [] }; byMod.set(it.module, g); out.push(g); }
       g.items.push(it);
     } else out.push({ title: it.title, items: [it] });
   }
@@ -155,7 +155,7 @@ export function readinessCard({ progression = [], start, now, target = null, sta
   const diff = now - start;
   const recent = pts.slice(1).reverse().slice(0, compact ? 1 : 3);
   return h('section', { class: `card readiness-card ${compact ? 'compact' : ''} ${cls}` },
-    h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My Readiness'), compact ? null : h('p', { class: 'sub' }, `My Readiness is the average of your ${linked ? `${linked} ` : ''}module levels. Starting point: where you began, from your Self Assessment & Knowledge test. Now: where you are today, with the points gained since. What moved it lately: your latest test results and how each one changed a module. On the right, each module in details: the circle is where you started, the bar is where you are now and the flag is your target. It moves each time a test result changes a module.`))),
+    h('div', { class: 'rd-head' }, h('div', null, h('h2', null, 'My readiness'), compact ? null : h('p', { class: 'sub' }, `My readiness is the average of your ${linked ? `${linked} ` : ''}course readiness. Starting point: where you began, from your Self Assessment & Knowledge test. Now: where you are today, with the points gained since. What moved it lately: your latest test results and how each one changed a module. On the right, each module in details: the circle is where you started, the bar is where you are now and the flag is your target. It moves each time a test result changes a module.`))),
     h('div', { class: 'rd-figs' },
       h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${start}%`), h('small', null, compact ? 'Self Assessment & test' : ['Self Assessment &', h('br'), 'Knowledge test'])),
       h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${now}%`), h('small', { class: diff > 0 ? 'up' : diff < 0 ? 'down' : '' }, diff ? `${diff > 0 ? '+' : ''}${diff} points` : 'No change yet'))),
@@ -178,8 +178,8 @@ export function levelsCard(levels) {
       // The detail opens with a handwritten heading; on Home an arrow drawn from the Now figure lands on it.
       h('div', { class: 'lv-hand-wrap' },
         svg('<svg class="lv-arrow" viewBox="0 0 60 96" preserveAspectRatio="none" aria-hidden="true"><path d="M11 71c1.6-3.4 4.1-7.6 5.3-12.9 1.5-6.4.2-11.8 1.9-18.1 1.3-5 3.4-10.3 7.7-14.3 4.6-4.2 10.7-6.3 16.6-7.3 3.7-.6 7.2-.6 10.4-.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M46.2 11.6c2.4 1 4.6 2.6 7.2 4.4M53.4 16.1c-2.9.9-5.1 2.6-7.7 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'),
-        h('h2', { class: 'lv-hand', 'aria-label': `My Readiness in details: the average of my ${levels.length} modules` }, `the average of my ${levels.length} modules, in details`),
-        h('p', { class: 'sub' }, 'Your Now readiness, module by module: it is the average of these modules. On each bar, the circle is where you started, the bar is where you are now and the flag is your target. Focus modules come first.'))),
+        h('h2', { class: 'lv-hand', 'aria-label': `My readiness in detail: the average of my ${levels.length} courses` }, `the average of my ${levels.length} courses, in detail`),
+        h('p', { class: 'sub' }, 'Your readiness now, course by course: it is the average of these courses. On each bar, the circle is where you started, the bar is where you are now and the flag is your target. Focus courses come first.'))),
     // No colour legend: the bar's colour follows how close the module is to its target (lime reached, blue close, tan on the way, rose far).
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
       const b = l.band?.key || 'none', dv = l.baseline != null ? l.now - l.baseline : 0;
@@ -210,7 +210,7 @@ const MOD_ABOUT = {
   onsite: 'serve a room through the Mobile Link', meetnow: 'translate on the go with Meet Now', widget: 'embed the Widget on event platforms',
   hybrid: 'connect a venue\'s sound system', rtmp: 'stream each language live', hls: 'broadcast to a client\'s web page',
 };
-/** A month told as the next chapter of the program: what you will learn to do, in the order of its weeks. */
+/** A month told as the next chapter of the Program: what you will learn to do, in the order of its weeks. */
 export function monthRecap(its, { levels = [], modules = [], n = 1, last = 3 } = {}) {
   const lessons = its.filter((i) => mine(i) && i.kind === 'lesson').sort((a, b) => a.week - b.week);
   const about = [...new Set(lessons.map((i) => MOD_ABOUT[i.module] || nameFor(i, levels, modules)).filter(Boolean))];
@@ -226,7 +226,7 @@ export function monthRecap(its, { levels = [], modules = [], n = 1, last = 3 } =
 export function monthsCard({ items, week, phases, levels = [], modules = [], title = "My Program", pace = null, onOpen = null, completion = false, ring = true }) {
   const cur = monthOfWeek(phases, week);
   const all = items.filter(mine), allDone = all.filter((i) => i.done).length, allPct = all.length ? Math.round((allDone / all.length) * 100) : 0;
-  // Home: the program's completion sits in the same card as the three months it sums up.
+  // Home: the Program's completion sits in the same card as the three months it sums up.
   // The completion ring; on Home the status bar above already shows the steps done and the pace (ring: false).
   const done = completion && ring ? h('div', { class: 'mo-done' },
     h('span', { class: 'mo-done-k' }, "My Program's completion"),
@@ -325,7 +325,7 @@ export function courseList(its, { hrefFor = () => null, onStep = () => {}, stron
 /** A week's courses in My Courses, laid out like My Results per course so the two pages read the same way: the
  *  figure on the left (the course test score once taken, otherwise the steps done), the course and what is next, the
  *  steps as keys (a tick when done, the score when there is one, the next step outlined), and one button. */
-const KEY_STEPS = [['lesson', 'Learn'], ['practice', 'Practise'], ['scenario', 'Decide'], ['explain', 'Explain it'], ['check', 'Prove it']];
+const KEY_STEPS = [['lesson', 'Learn'], ['practice', 'Practice'], ['scenario', 'Decide'], ['explain', 'Explain it'], ['check', 'Prove it']];
 export function planRows(its, { hrefFor = () => null, onStep = () => {}, strong = false } = {}) {
   const groups = courseGroups(its), open = groups.filter((g) => g.items.some((i) => !i.done));
   const lead = open.find((g) => isStarted(g.items)) || open[0];
@@ -400,11 +400,11 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   };
   draw();
   if (focus) setTimeout(() => { const row = body.querySelector(`[data-mod="${CSS.escape(focus)}"]`); if (!row) return; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('ct-flash'); setTimeout(() => row.classList.remove('ct-flash'), 3400); }, 350);
-  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, 'My Program'), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
+  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, 'My Program'), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practice, decide, explain and prove.')), tabs, body);
 }
 
 /** Home: this week only. The week's steps (and anything left from earlier weeks), the KUDO Trainer's session if one is
- *  planned, and a way to the whole program. */
+ *  planned, and a way to the whole Program. */
 export function thisWeekCard({ items, week, weeks = 12, hrefFor = () => null, onStep = () => {} }) {
   const late = items.filter((i) => mine(i) && !i.done && i.week && i.week < week);
   const now = items.filter((i) => mine(i) && i.week === week);
@@ -418,7 +418,7 @@ export function thisWeekCard({ items, week, weeks = 12, hrefFor = () => null, on
   const total = minsLeft + late.reduce((t, i) => t + (i.minutes || 0), 0);
   return h('section', { class: 'card tw-card' },
     h('div', { class: 'tw-head' }, h('div', { class: 'tw-tt' }, h('h2', null, 'This week\'s courses'), h('span', { class: 'tw-wk' }, `Week ${week} of ${weeks}${total ? `, about ${mins(total)} of work` : ''}`)),
-      h('a', { class: 'tw-all', href: '#training' }, 'Your whole program')),
+      h('a', { class: 'tw-all', href: '#training' }, 'Your whole Program')),
     kudogNote(note),
     // The same rows as My Courses (month-plan styles them), so a course looks the same on both pages.
     late.length ? h('div', { class: 'tw-sec month-plan' }, h('h3', null, 'Left from earlier weeks'), planRows(late, { hrefFor, onStep, strong: true })) : null,
@@ -431,7 +431,7 @@ export function readinessGlance({ start, now, levels = [] }) {
   const tg = levels.length ? Math.round(levels.reduce((t, l) => t + (l.target || 0), 0) / levels.length) : null;
   const gain = start != null && now != null ? Math.round(now - start) : null;
   return h('a', { class: 'card rg-card', href: '#progress' },
-    h('div', { class: 'rg-fig' }, h('span', { class: 'rg-k' }, 'My Readiness'), h('b', null, now != null ? `${Math.round(now)}%` : '–')),
+    h('div', { class: 'rg-fig' }, h('span', { class: 'rg-k' }, 'My readiness'), h('b', null, now != null ? `${Math.round(now)}%` : '–')),
     h('div', { class: 'rg-t' }, gain != null ? h('span', { class: 'rg-gain' }, `${gain >= 0 ? '+' : ''}${gain} points since your initial assessment`) : null,
       tg != null ? h('span', null, `Your target: ${tg}%`) : null),
     h('span', { class: 'rg-go' }, 'See My Progress'));
@@ -479,7 +479,7 @@ export function weekRecapCard(api) {
 const DOORS = [
   ['training', 'plan', 'My Courses', 'Want to see your course for this week, or your entire training program?'],
   ['results', 'chart', 'My Results', 'Every test you have taken, course by course, and how it went.'],
-  ['progress', 'trend', 'My Progress', 'How far you have come since your initial assessment, module by module.'],
+  ['progress', 'trend', 'My Progress', 'How far you have come since your initial assessment, course by course.'],
   ['challenge', 'cup', 'My Weekly Challenge', 'A weekly competition open to all trainees: test your knowledge against the others. Win a week and your name goes up on my kennel!'],
 ];
 export function homeHub({ name, firstVisit = false, readOnly = false, st = null, api = null }) {
@@ -536,12 +536,12 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
 
 /** One plain line per Home card, from the trainee's own data: where they are, in a sentence. The figure is in plain
  *  type (handwriting is KUDOG speaking, never a number). */
-const SNAP_STEP = { lesson: 'Learn', practice: 'Practise', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
+const SNAP_STEP = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 function homeSnaps({ st, api }) {
   const line = (t) => h('p', { class: 'hh-line' }, t);
   const items = st?.items || [];
   const next = items.find((i) => mine(i) && !i.done && COURSE_KINDS.has(i.kind) && i.week <= (st?.week || 1)) || items.find((i) => mine(i) && !i.done && COURSE_KINDS.has(i.kind));
-  const course = next ? (next.title || '').replace(/^(Learn|Practise|Decide|Explain it|Prove it|Course test):\s*/i, '').replace(/:.*$/, '') : '';
+  const course = next ? (next.title || '').replace(/^(Learn|Practi[cs]e|Decide|Explain it|Prove it|Course test):\s*/i, '').replace(/:.*$/, '') : '';
   const courses = line(next ? `${SNAP_STEP[next.kind]} is next in ${course}.` : 'Every course on your side is done for now.');
   const results = line('Your latest test will show up here.');
   if (api) api('GET', '/api/me/activity', undefined, { background: true }).then((d) => {

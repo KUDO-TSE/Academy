@@ -54,7 +54,7 @@ function runTour() {
 // The left half of the sign-in screens, in the Academy's identity: the name, the promise, and the Program in four
 // moments drawn by KUDOG himself (the same scenes as the Home doors). No made-up figures.
 const LOGIN_MOMENTS = [['training', 'Learn', 'A course a week, chosen for you'], ['results', 'Prove', 'Show what you know, test by test'],
-  ['progress', 'Grow', 'Watch your level climb'], ['challenge', 'Compete', 'A weekly challenge with everyone']];
+  ['progress', 'Grow', 'Watch your readiness climb'], ['challenge', 'Compete', 'A weekly challenge with everyone']];
 function brandHero(title, text, { preview = true } = {}) {
   const moments = preview ? h('ol', { class: 'lg-moments', 'aria-label': 'Your Program' }, LOGIN_MOMENTS.map(([img, k, line], i) =>
     h('li', { class: 'lg-mo', style: `--i:${i}` }, h('img', { src: `/home/${img}.webp`, alt: '', loading: 'eager' }), h('b', null, k), h('span', null, line)))) : null;
@@ -74,7 +74,7 @@ function loginScreen() {
     catch (ex) { err.replaceChildren(h('div', { class: 'err', role: 'alert' }, ex.message)); btn.disabled = false; pw.value = ''; pw.focus(); }
   } } },
   h('label', { class: 'f' }, h('span', { class: 'l' }, 'Email'), email), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Password'), h('span', { class: 'pw-wrap' }, pw, show)), err, btn);
-  return h('div', { class: 'login' }, brandHero('Become the person clients trust with KUDO', 'Your own 12-week Program, built by your KUDO Trainer around your clients. Learn each course, practise it on real client situations, explain it and prove it.'),
+  return h('div', { class: 'login' }, brandHero('Become the person clients trust with KUDO', 'Your own 12-week Program, built by your KUDO Trainer around your clients. Learn each course, practice it on real client situations, explain it and prove it.'),
     h('div', { class: 'login-panel' }, h('div', { class: 'login-card' },
       h('div', { class: 'lg-dog', 'aria-hidden': 'true' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'Woof! Good to see you.')),
       h('h2', null, 'Sign in'), h('p', { class: 'lead' }, 'Use your KUDO email to open your Program.'), form,
@@ -96,7 +96,7 @@ function changePasswordScreen(forced) {
   const form = h('form', { novalidate: true, on: { submit: (e) => { e.preventDefault(); submitPassword(f, err, async () => { me = (await api('GET', '/api/auth/me')).user; toast('Password updated'); render(); }); } } },
     h('label', { class: 'f' }, h('span', { class: 'l' }, 'Current (generic) password'), f.cur), h('label', { class: 'f' }, h('span', { class: 'l' }, 'New password'), f.n1), h('div', { class: 'hint' }, 'At least 10 characters, with a letter and a number.'),
     h('label', { class: 'f' }, h('span', { class: 'l' }, 'Repeat new password'), f.n2), err, h('button', { class: 'btn primary block', type: 'submit' }, 'Save and continue'));
-  return h('div', { class: 'login' }, brandHero(`Welcome, ${firstName(me.name)}`, 'One quick step before you start: choose your own password.', { preview: false }),
+  return h('div', { class: 'login' }, brandHero(`Welcome, ${firstName(me.name)}!`, 'One quick step before you start: choose your own password.', { preview: false }),
     h('div', { class: 'login-panel' }, h('div', { class: 'login-card' }, h('h2', null, 'Choose your password'), h('p', { class: 'lead' }, 'You signed in with the generic password. Set your own so only you can open your account.'), form,
       h('p', { class: 'muted small', style: 'margin-top:14px' }, h('a', { href: '#', on: { click: (e) => { e.preventDefault(); logout(); } } }, 'Sign out')))));
 }

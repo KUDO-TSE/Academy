@@ -138,7 +138,7 @@ export const SCENARIOS = {
         { id: 'site', key: true, q: 'Who can change your event page, and can it take embed code?', a: 'Our site builder has an embed element. We gave you access: it is the "Client website" tab.', note: 'The page has an embed element; access in the "Client website" tab', why: 'The broadcast code goes on their page: you need to know who puts it there and how.' },
         { id: 'ai', key: true, q: 'Interpreters, or AI speech translation?', a: 'AI speech translation: it is in our plan and fine for this audience.', note: 'AI speech translation', why: 'It decides the meeting type, and whether interpreters must be booked days ahead.' },
         { id: 'budget', q: 'What is your budget for this event?', a: 'That is already agreed with our account manager.', why: 'Pricing is the account manager\'s: it does not change the set-up.' },
-        { id: 'brand', q: 'Should the player match your brand colours?', a: 'Not important today.', why: 'It does not change what you build.' },
+        { id: 'brand', q: 'Should the player match your brand colors?', a: 'Not important today.', why: 'It does not change what you build.' },
       ],
       options: [
         { id: 'iframe', label: 'The KUDO language widget next to their own video', why: 'The widget adds languages next to a video the client already streams. They have none.' },
@@ -176,7 +176,7 @@ export const SCENARIOS = {
         { id: 'lang', key: true, q: 'Which languages do viewers need?', a: 'The ones already set for Day 2: English, Spanish and Japanese.', note: 'English, Spanish and Japanese, already set on Day 2', why: 'The widget offers the session\'s languages: they must be right before the day.' },
         { id: 'test', key: true, q: 'Can your AV operator and web team join one test together before Day 2?', a: 'Yes, tomorrow at 8:00.', note: 'Joint test with the AV operator and the web team, tomorrow 8:00', why: 'One full test with the AV operator, the web team and KUDO at the same time catches what separate tests miss.' },
         { id: 'budget', q: 'What is your budget for this event?', a: 'That is agreed with our account manager.', why: 'Pricing is the account manager\'s: it does not change the set-up.' },
-        { id: 'brand', q: 'Should the widget match your brand colours?', a: 'Nice to have, not important.', why: 'It does not change what you build.' },
+        { id: 'brand', q: 'Should the widget match your brand colors?', a: 'Nice to have, not important.', why: 'It does not change what you build.' },
       ],
       options: [
         { id: 'hls', label: 'HLS broadcast: the KUDO broadcasting code on their page', why: 'They already stream their own video in their own player. The widget adds languages next to it.' },
@@ -394,7 +394,7 @@ export function sandboxView(key, { onExit } = {}) {
       h('button', { class: 'btn sm', type: 'button', on: { click: hint } }, 'Hint'),
       sc.reply ? h('button', { class: 'btn sm', type: 'button', on: { click: () => { replyPanel.hidden = !replyPanel.hidden; drawReply(); } } }, 'Reply to the client') : null,
       h('button', { class: 'btn sm primary', type: 'button', on: { click: () => finish() } }, 'I am done'),
-      h('button', { class: 'btn sm sbx-leave', type: 'button', on: { click: async () => { if (await kudogConfirm({ title: 'Leave the sandbox?', text: 'Your run is not saved: if you leave now, you start this exercise again from the beginning next time.', say: 'Sure you want to go? You were doing well!', yes: 'Leave without saving', no: 'Keep practising' })) { clearInterval(tick); onExit?.(); } } } }, 'Leave')));
+      h('button', { class: 'btn sm sbx-leave', type: 'button', on: { click: async () => { if (await kudogConfirm({ title: 'Leave the sandbox?', text: 'Your run is not saved: if you leave now, you start this exercise again from the beginning next time.', say: 'Sure you want to go? You were doing well!', yes: 'Leave without saving', no: 'Keep practicing' })) { clearInterval(tick); onExit?.(); } } } }, 'Leave')));
   root.append(bar, hintBox, callBox, taskBox, replyPanel, h('div', { class: 'sbx-browser' }, h('div', { class: 'sbx-tabs-wrap' }), h('div', { class: 'sbx-url' }, ic('lock', 13), h('span', { class: 'sbx-url-t' }), h('span', { class: 'sbx-note' }, 'Replica for training, test data only')), app));
 
   // Navigation. Entering a screen the scenario does not need is a detour (silent).
@@ -1855,7 +1855,7 @@ export function report(sc, r, events, saved, onExit) {
       h('div', { class: 'sr-t' },
         h('span', { class: 'sr-k' }, `Sandbox, scenario ${sc.num}`),
         h('h1', null, sc.title),
-        h('p', { class: 'sr-rec' }, saved?.record ? 'This first run is your result of record.' : saved ? 'This run is practice: your first run stays your result of record.' : ''),
+        h('p', { class: 'sr-rec' }, saved?.record ? 'This is your first attempt: this score is the one that counts.' : saved ? 'This run is practice: your first-attempt score stays the one that counts.' : ''),
         kudogNote(say),
         h('div', { class: 'sr-acts' }, h('a', { class: 'btn primary', href: `#module-${sc.module}` }, 'Back to the course'), h('button', { class: 'btn', type: 'button', on: { click: () => onExit?.(true) } }, 'Try again')))),
     h('section', { class: 'card sr-parts' }, h('h2', null, 'What made your score'),

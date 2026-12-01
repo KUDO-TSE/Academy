@@ -30,7 +30,7 @@ export const CATALOG = [
   { key: 'graduate', set: 'Journey', tier: 'gold', title: 'Graduate', earn: 'Take the retest at the end of your Program.', glyph: 'cap' },
   { key: 'halfway', set: 'Journey', tier: 'silver', title: 'Halfway there', earn: 'Have your mid-point check-in with your KUDO Trainer.', glyph: 'compass' },
   { key: 'on-target', set: 'Journey', tier: 'gold', title: 'On target', earn: 'Reach your target on all three of your focus areas.', glyph: 'target' },
-  { key: 'champion', set: 'Journey', tier: 'gold', title: 'KUDO Champion', earn: 'Reach your target on every one of the 12 modules.', glyph: 'crown' },
+  { key: 'champion', set: 'Journey', tier: 'gold', title: 'KUDO Champion', earn: 'Reach your target on every one of the 12 courses.', glyph: 'crown' },
   // Scenarios: the 12 client scenarios
   ...SCENARIOS.map((s) => ({ key: `sc-${s.key}`, set: 'Scenarios', tier: 'gold', title: s.short, earn: `Reach your target on ${s.label}.`, glyph: `sc-${s.key}`, scenario: s.key })),
   // Topics: the cross-cutting modules
@@ -41,15 +41,15 @@ export const CATALOG = [
   { key: 'sbx-pass', set: 'Hands-on', tier: 'silver', title: 'Clean run', earn: 'Pass a sandbox exercise (80% or more) on your first run.', glyph: 'check' },
   { key: 'sbx-pace', set: 'Hands-on', tier: 'silver', title: 'Expert pace', earn: 'Pass a sandbox exercise in the expert\'s time or faster.', glyph: 'stopwatch' },
   { key: 'sbx-flawless', set: 'Hands-on', tier: 'gold', title: 'Flawless', earn: 'Score 100% on a sandbox exercise on your first run: no hint, no mistake.', glyph: 'diamond' },
-  { key: 'sbx-five', set: 'Hands-on', tier: 'silver', title: 'Well practised', earn: 'Pass 5 different sandbox exercises.', glyph: 'cursor' },
+  { key: 'sbx-five', set: 'Hands-on', tier: 'silver', title: 'Well practiced', earn: 'Pass 5 different sandbox exercises.', glyph: 'cursor' },
   { key: 'sbx-flawless3', set: 'Hands-on', tier: 'gold', title: 'Triple flawless', earn: 'Score 100% on 3 different sandbox exercises on your first run: no hint, no mistake.', glyph: 'diamond' },
   { key: 'sbx-all', set: 'Hands-on', tier: 'gold', title: 'Sandbox master', earn: `Pass every sandbox exercise in the Academy: the ${SANDBOX_N} live today and each new one as it is added. This card stays yours only while you have passed them all.`, glyph: 'grid', live: true },
   // Craft: work done well
   { key: 'sharp', set: 'Craft', tier: 'silver', title: 'Sharp', earn: 'Pass 5 course tests on your first attempt.', glyph: 'pencil' },
   { key: 'razor', set: 'Craft', tier: 'gold', title: 'Razor sharp', earn: 'Pass 10 course tests on your first attempt.', glyph: 'pencil' },
   { key: 'perfect-test', set: 'Craft', tier: 'gold', title: 'Perfect score', earn: 'Score 100% on a course test on your first attempt.', glyph: 'star' },
-  { key: 'climber', set: 'Craft', tier: 'silver', title: 'Climber', earn: 'Raise one module 15 points or more above your initial assessment level through Academy tests.', glyph: 'trend' },
-  { key: 'best-calls', set: 'Craft', tier: 'silver', title: 'Best calls', earn: 'Make the best call at every step of a decision walkthrough.', glyph: 'compass' },
+  { key: 'climber', set: 'Craft', tier: 'silver', title: 'Climber', earn: 'Raise one course 15 points or more above your initial assessment through Academy tests.', glyph: 'trend' },
+  { key: 'best-calls', set: 'Craft', tier: 'silver', title: 'Best calls', earn: 'Make the best call at every step of a Decide exercise.', glyph: 'compass' },
   { key: 'clear-voice', set: 'Craft', tier: 'silver', title: 'Clear voice', earn: 'Get a Solid result on a recorded or written explanation.', glyph: 'mic' },
   { key: 'self-aware', set: 'Craft', tier: 'silver', title: 'Self-aware', earn: 'Score 80% or more on a course test with your certainty well judged.', glyph: 'target' },
   { key: 'comeback', set: 'Craft', tier: 'silver', title: 'Comeback', earn: 'Answer every question right in a spaced review of questions you once missed.', glyph: 'loop' },
@@ -186,7 +186,7 @@ export async function syncCollection(uid) {
 }
 
 // ---- Rarity: how hard a card is to obtain, never how many trainees hold it. Each card is scored on four aspects:
-//   effort (1 easy, 2 takes real effort, 3 hard to accomplish), time (1 a day, 2 a few weeks, 3 most of the program),
+//   effort (1 easy, 2 takes real effort, 3 hard to accomplish), time (1 a day, 2 a few weeks, 3 most of the Program),
 //   the cards (or milestones) it needs first, and luck or competition (a podium, someone else's decision).
 // Score = effort + time + number of cards needed first + luck. 2-3 Common, 4 Uncommon, 5-6 Rare, 7-8 Epic, 9+ Legendary.
 const DIFF = {
@@ -199,7 +199,7 @@ const DIFF = {
   sharp: { e: 2, t: 2 }, climber: { e: 3, t: 2 }, 'best-calls': { e: 3, t: 1 }, 'clear-voice': { e: 2, t: 1 }, 'self-aware': { e: 2, t: 1 },
   comeback: { e: 2, t: 2 }, teacher: { e: 2, t: 1, x: 1, xWhy: 'it needs a colleague' }, curious: { e: 2, t: 1, x: 2, xWhy: 'your KUDO Trainer decides to add your question' },
   'wk-1': { e: 3, t: 1, x: 3, xWhy: 'only one trainee wins each week' }, 'wk-2': { e: 3, t: 1, x: 2, xWhy: 'only one trainee finishes second each week' }, 'wk-3': { e: 3, t: 1, x: 1, xWhy: 'only three trainees make the podium each week' },
-  halfway: { e: 1, t: 2, need: ['phase-1'] }, 'on-target': { e: 3, t: 2 }, champion: { e: 3, t: 3, need: ['on-target'], x: 2, xWhy: 'Every one of the 12 modules must be at target' },
+  halfway: { e: 1, t: 2, need: ['phase-1'] }, 'on-target': { e: 3, t: 2 }, champion: { e: 3, t: 3, need: ['on-target'], x: 2, xWhy: 'Every one of the 12 courses must be at target' },
   'sbx-five': { e: 2, t: 2, need: ['sbx-pass'] }, 'sbx-flawless3': { e: 3, t: 2, need: ['sbx-flawless'], x: 1, xWhy: 'not a single hint or mistake, three times' },
   razor: { e: 3, t: 2, need: ['sharp'] }, 'perfect-test': { e: 3, t: 1, x: 1, xWhy: 'no room for a single mistake' },
   'wk-perfect': { e: 3, t: 1 }, 'wk-pod3': { e: 3, t: 2, x: 1, xWhy: 'only three trainees make the podium each week' },

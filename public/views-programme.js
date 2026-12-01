@@ -9,7 +9,7 @@ import { cheer } from './kudog.js';
 
 
 // ------------------------------------------------------------------ shared bits
-export const KIND_LABEL = { scenario: 'Decision walkthrough', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Check', review: 'Spaced review', baseline: 'Baseline check', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone', missed: 'Review', teach: 'Teach-back' };
+export const KIND_LABEL = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Course test', review: 'Spaced review', baseline: 'Baseline check', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone', missed: 'Review', teach: 'Teach-back' };
 export const DEPTH_LABEL = { know: 'Know', setup: 'Set up', handover: 'Hand over' };
 const check = () => svg('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
 // The first name only: "Lena Moreau (test)" is Lena; the built-in test trainees ("Test Trainee (Halfway)") go by
@@ -59,8 +59,8 @@ function videoBlock(m, admin) {
 function warmUp() {
   const items = [
     { t: 'mcq', q: 'How long is the Academy program?', o: ['6 weeks', '12 weeks', '6 months', 'One year'], a: 1, why: 'Twelve weeks, in three months of four weeks' },
-    { t: 'multi', q: 'Which of these are in every course?', pick: 2, o: ['Learn', 'Practise', 'A holiday week', 'An exam board'], a: [0, 1], why: 'Every course is all-in-one: learn, practise, decide, explain and check' },
-    { t: 'order', q: 'Put the steps of a course in order', steps: ['Learn', 'Practise', 'Explain it', 'Check'], why: 'Learn it, practise it, explain it, then prove it with the check' },
+    { t: 'multi', q: 'Which of these are in every course?', pick: 2, o: ['Learn', 'Practice', 'A holiday week', 'An exam board'], a: [0, 1], why: 'Every course is all-in-one: learn, practice, decide, explain and prove' },
+    { t: 'order', q: 'Put the steps of a course in order', steps: ['Learn', 'Practice', 'Explain it', 'Prove it'], why: 'Learn it, practice it, explain it, then prove it with the course test' },
   ];
   const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
   const box = h('div');
@@ -141,11 +141,11 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
   if (data.status === 'pending' || data.status === 'none') {
     return h('div', { class: 'page' }, banner,
       h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first(data.user?.name)}`), h('p', null, 'Your personal Academy program'))),
-      h('div', { class: 'card empty' }, h('b', null, 'Your program is being finalised'), 'Your KUDO Trainer is reviewing the plan built from your initial assessment results. It will appear here as soon as it is approved. Meanwhile, your results are under My Results.'));
+      h('div', { class: 'card empty' }, h('b', null, 'Your Program is being finalized'), 'Your KUDO Trainer is reviewing the Program built from your initial assessment results. It will appear here as soon as it is approved. Meanwhile, your results are under My Results.'));
   }
   const { plan, state: st } = data;
 
-  // ---- Home: the page header, the status bar (where you are, what is done, what is next), then the program and levels.
+  // ---- Home: the page header, the status bar (where you are, what is done, what is next), then the Program and levels.
   const home = [
     // Home: KUDOG's welcome as the page header (the router adds the status bar, with the next step, right under it),
     // then four doors into the Academy. KUDOG says what is behind each one.
@@ -160,10 +160,10 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
   const training = [
     readOnly ? null : h('div', { class: 'group-line' }, groupNext()),
     h('div', { class: 'training-top solo' },
-        // Your three focus areas: what they are and why, and where they sit in the program. No scores here: the
-        // results live on Home and My Progress; this page is about the program.
+        // Your three focus areas: what they are and why, and where they sit in the Program. No scores here: the
+        // results live on Home and My Progress; this page is about the Program.
         h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'My focus areas'),
-          h('p', { class: 'sub' }, plan.focusPinned ? 'Chosen with your KUDO Trainer.' : 'Picked from your initial assessment, your clients and your team\'s priorities.', ' They come first in your program, with extra practice, an explain-it recording and spaced reviews.'),
+          h('p', { class: 'sub' }, plan.focusPinned ? 'Chosen with your KUDO Trainer.' : 'Picked from your initial assessment, your clients and your team\'s priorities.', ' They come first in your Program, with extra practice and spaced reviews.'),
           kudogNote(plan.focusPinned ? 'Your KUDO Trainer and I picked these. They come first, with extra practice:' : 'I picked these for you. They come first, with extra practice:'),
           plan.focus.length ? h('ol', { class: 'fc-list' }, plan.focus.map((s2, k) => {
             const l = st.levels.find((x) => x.scenario === s2) || { short: s2 };
@@ -173,7 +173,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
             return h('li', { class: go ? 'is-link' : '', on: go ? { click: (e) => { if (!e.target.closest('button')) go(); } } : null }, h('span', { class: 'fc-n', 'aria-hidden': 'true' }, String(k + 1)),
               h('div', { class: 'fc-t' }, h('b', null, l.short || l.label), h('span', null, whyShort(plan.focusReasons?.[s2]))),
               mod ? (go ? h('button', { type: 'button', class: 'fc-wk', on: { click: go }, 'aria-label': `${l.short || l.label}: week ${mod.week}, open the course` }, `Week ${mod.week}`, CHEV()) : h('span', { class: 'fc-wk' }, `Week ${mod.week}`)) : null);
-          })) : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
+          })) : h('div', { class: 'muted' }, 'You are already at target on every course: your Program keeps it sharp and proves it.'),
           ),
       ),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
@@ -214,7 +214,7 @@ function lessonBody(m, onePage) {
 // ------------------------------------------------------------------ module / lesson page
 // The five steps of a module, in the order the plan gives them. "Prove it" (the scored check) comes last.
 const STEP_ORDER = ['lesson', 'practice', 'scenario', 'explain', 'check'];
-const STEP_NAME = { lesson: 'Learn', practice: 'Practise', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
+const STEP_NAME = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 // Said to screen readers only: the tracker shows the state with colour and the tick.
 const STATE_CHIP = { done: ['green', 'Done'], next: ['blue', 'Up next'], todo: ['grey', 'To do'] };
 
@@ -393,7 +393,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           m.caseStudy?.mistakes?.length ? h('div', { class: 'mistakes' }, h('h3', null, 'Common mistakes'), h('ul', null, m.caseStudy.mistakes.map((x) => h('li', null, x)))) : null
           ]),
           lessonMark, nextBar('lesson')) : null;
-  const practiceCard = has.practice ? stepCard('practice', 'practice-card', stepHead('practice', 'Practise'),
+  const practiceCard = has.practice ? stepCard('practice', 'practice-card', stepHead('practice', 'Practice'),
           practiceItem?.done ? h('div', { class: 'ok', style: 'margin-bottom:8px' }, practiceItem.signed_off ? 'Practice passed and signed off' : 'Practice done') : null,
           admin ? h('div', null, h('div', { class: 'explain-prompt' }, m.practiceFull.prompt), h('div', { class: 'muted small' }, `Format: ${{ write: 'written', speak: 'spoken', steps: 'step-by-step account' }[m.practiceFull.type]}. Reviewed automatically.`), h('b', null, 'Key points'), h('ul', null, m.practiceFull.points.map((p) => h('li', null, p))))
             : SANDBOX_FOR[m.key] && !sbxReplaces(m.key) ? h('div', null, sandboxBlock(m.key), h('h3', { class: 'sbx-then' }, 'Then the written task'), explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }))
@@ -401,9 +401,9 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
             : SANDBOX_FOR[m.key] ? sandboxBlock(m.key)
             : explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }),
           nextBar('practice')) : null;
-  const checkCard = stepCard('check', 'check-card', baseline ? h('div', { class: 'step-head' }, h('h2', null, 'Baseline: one question per module')) : stepHead('check', 'Prove it', null),
-      last && !baseline ? h('span', { class: 'chip blue' }, `Recorded score ${Math.round((last.correct / last.total) * 100)}%, ${fmtDate(last.created_at)}`) : null,
-      h('p', { class: 'sub' }, baseline ? 'No pass mark: answer honestly, it aims your plan at the right gaps.' : last ? 'Your recorded score is from your first attempt. Retakes are for practice: a new mix of questions each time, and they do not change your score.' : `Your first attempt is the score we keep, so take your time (aim for ${Math.round((m.pass || 0.8) * 100)}%). After that, retake it as often as you like to practise.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
+  const checkCard = stepCard('check', 'check-card', baseline ? h('div', { class: 'step-head' }, h('h2', null, 'Baseline check: one question per course')) : stepHead('check', 'Prove it', null),
+      last && !baseline ? h('span', { class: 'chip blue' }, `First-attempt score ${Math.round((last.correct / last.total) * 100)}%, ${fmtDate(last.created_at)}`) : null,
+      h('p', { class: 'sub' }, baseline ? 'No pass mark: answer honestly, it aims your Program at the right gaps.' : last ? 'This is your first-attempt score, the one that counts. Retakes are for practice: a new mix of questions each time, and they do not change it.' : `Your first-attempt score is the one that counts, so take your time (aim for ${Math.round((m.pass || 0.8) * 100)}%). After that, retake it as often as you like to practice.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
 
   const page = h('div', { class: 'page lesson' },
     h('a', { href: admin ? '#curriculum' : '#training', class: 'muted back-link' }, admin ? 'Back to Curriculum' : 'Back to My Courses'),
@@ -411,8 +411,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       firstWk && !admin ? h('span', { class: `chip mchip m${firstWk.phase || Math.ceil(firstWk.week / 4)}` }, `Month ${firstWk.phase || Math.ceil(firstWk.week / 4)}, week ${firstWk.week}`) : null,
       h('h1', null, m.title), h('p', null, m.summary),
       h('div', { class: 'lesson-meta' }, metaRow([m.depth ? `${DEPTH_LABEL[m.depth]} depth` : null, m.minutes ? `about ${m.minutes} min` : null, m.delivery && m.delivery !== 'both' ? (m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation') : null]),
-        m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this module: Set up (you do it yourself), Hand over (you prepare it and pass it on), Know (you can explain it).')) : null),
-      why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Spaced review: ' : 'Why it is in your plan: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
+        m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this course: Set up (you do it yourself), Hand over (you prepare it and pass it on), Know (you can explain it).')) : null),
+      why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Spaced review: ' : 'Why it is in your Program: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
     baseline ? null : h('div', { class: 'grid g-8-4' },
@@ -478,7 +478,7 @@ function sandboxBlock(moduleKey) { return h('div', { class: 'stack' }, ...SANDBO
 function sandboxOne(key, replaced) {
   const sc = SANDBOXES[key];
   const last = h('div', { class: 'muted small' });
-  // Before the first run: the orange call to action. Once taken: done, the score of record, and a quiet "Practise again".
+  // Before the first run: the orange call to action. Once taken: done, the score of record, and a quiet "Practice again".
   const go = h('a', { class: 'btn primary', href: `#sandbox-${key}` }, 'Open the sandbox');
   const entry = h('div', { class: 'sbx-entry' });
   api('GET', `/api/me/sandbox/${key}`).then(({ runs }) => {
@@ -486,16 +486,16 @@ function sandboxOne(key, replaced) {
     const rec = runs.find((r) => r.record) || runs[runs.length - 1], extra = runs.length - 1, pass = rec.score >= 80;
     entry.classList.add('is-taken');
     last.className = 'sbx-done';
-    last.replaceChildren(mark(true), h('b', null, 'Done'), h('span', { class: `sbx-score${pass ? '' : ' is-low'}`, title: 'Your first run is your result of record: it counts in your score.' }, `${rec.score}%`),
+    last.replaceChildren(mark(true), h('b', null, 'Done'), h('span', { class: `sbx-score${pass ? '' : ' is-low'}`, title: 'Your first-attempt score: the one that counts.' }, `${rec.score}%`),
       h('span', { class: 'muted' }, pass ? 'Passed' : 'Below 80%', extra ? `, ${extra} practice run${extra > 1 ? 's' : ''} since, best ${Math.max(...runs.map((r) => r.score))}%` : ''));
     go.className = 'btn btn-again';
-    go.textContent = 'Practise again';
-    go.title = 'A practice run: your score of record stays the same.';
+    go.textContent = 'Practice again';
+    go.title = 'A practice run: your first-attempt score stays the same.';
   }).catch(() => {});
   entry.append(
     h('div', null, h('h3', null, `Sandbox: ${sc.title}`), h('p', { class: 'sbx-req', title: sc.brief ? sc.brief.opening : sc.request }, sc.brief ? `The client: “${sc.brief.opening}”` : sc.request),
-      h('div', { class: 'sbx-meta' }, metaRow([`Scenario ${sc.num}`, sc.brief ? 'starts with a client call' : null, 'scored, your first run counts']),
-        tipI((sc.brief ? 'You first talk to the client: ask what decides the set-up, then choose the solution and build it. ' : '') + 'Everything you click is recorded: you get a score (outcome, path, time' + (sc.brief ? ', plus the client call and your choice' : '') + '), your path next to the expert\'s, and what you missed. Your first run is your result of record' + (sc.replaces ? '; passing it (80%) signs this practice off.' : replaced ? '.' : '. The written task below is still part of this step.'))), last),
+      h('div', { class: 'sbx-meta' }, metaRow([`Scenario ${sc.num}`, sc.brief ? 'starts with a client call' : null, 'scored, your first attempt counts']),
+        tipI((sc.brief ? 'You first talk to the client: ask what decides the set-up, then choose the solution and build it. ' : '') + 'Everything you click is recorded: you get a score (outcome, path, time' + (sc.brief ? ', plus the client call and your choice' : '') + '), your path next to the expert\'s, and what you missed. Your first attempt is the score that counts' + (sc.replaces ? '; passing it (80%) signs this practice off.' : replaced ? '.' : '. The written task below is still part of this step.'))), last),
     go);
   return entry;
 }

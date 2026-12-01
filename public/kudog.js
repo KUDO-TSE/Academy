@@ -300,7 +300,7 @@ const QUIPS = [
   { say: 'I speak fluent Woof. The interpreters handle every other language.' },
   { say: 'Mic on, mic off… paws off the mute button!' },
   { say: 'I never drop a relay. I fetch it.' },
-  { say: 'My favourite language channel? The one with the treats.' },
+  { say: 'My favorite language channel? The one with the treats.' },
   { say: 'Headset on, tail on: ready for my next meeting.' },
   { say: 'Interpreters work in pairs. So do my ears.' },
   { say: 'Zero language barriers. Plenty of belly rubs.' },

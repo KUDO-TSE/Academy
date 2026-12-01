@@ -26,24 +26,24 @@ export function homeView(data, ctx = {}) {
   const first = firstName(data.user.name);
 
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first}`), h('p', null, 'Your Academy results, progress and training plan. Only you and the Academy team can see this.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first}`), h('p', null, 'Your Academy results, progress and Program. Only you and the Academy team can see this.'))),
     h('div', { class: 'grid g4' },
       kpi('Knowledge test', lo ? (lo.total ? `${lo.correct}/${lo.total}` : pct(lo.pct)) : 'None', lo ? `${pct(lo.pct)}, ${live.round.label}` : 'Not taken yet'),
       kpi('Self assessment', so ? pct(so.pct) : 'None', so ? self.round.label : 'Not completed yet'),
-      kpi('Training plan', data.plan.length ? `${done}/${data.plan.length}` : 'None', data.plan.length ? 'items completed' : 'Your plan is on its way'),
+      kpi('My Program', data.plan.length ? `${done}/${data.plan.length}` : 'None', data.plan.length ? 'items completed' : 'Your Program is on its way'),
       kpi('Next due', open[0]?.due_date ? fmtDate(open[0].due_date) : 'None', open[0] ? open[0].title : 'Nothing scheduled', true),
     ),
     h('div', { class: 'grid g-8-4', style: 'margin-top:16px' },
-      h('div', { class: 'card' }, h('h2', null, 'Self rating vs knowledge test'), h('p', { class: 'sub' }, 'How you rated yourself next to what you scored, by module'),
+      h('div', { class: 'card' }, h('h2', null, 'Self rating vs knowledge test'), h('p', { class: 'sub' }, 'How you rated yourself next to what you scored, course by course'),
         legend(), self || live ? pairedBars(rows.filter((r) => r.self != null || r.live != null).map((r) => ({ ...r, label: r.short }))) : h('div', { class: 'empty' }, 'Your results will appear here once they are loaded.')),
       h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h2', null, 'Where to focus'), h('p', { class: 'sub' }, 'Your three lowest test areas'),
           withLive.length ? withLive.slice(0, 3).map((r) => h('div', { style: 'margin-bottom:12px' }, h('div', { class: 'row spread' }, h('b', null, r.short), h('span', { class: 'chip coral' }, pct(r.live))), h('div', { class: 'bar dark', style: 'margin-top:6px' }, h('i', { style: `width:${r.live}%` })))) : h('div', { class: 'muted' }, 'Shown once your test results are in.')),
         h('div', { class: 'card' }, h('h2', null, 'Your strengths'), h('p', { class: 'sub' }, 'Your three highest test areas'),
           withLive.length ? withLive.slice(-3).reverse().map((r) => h('div', { class: 'row spread', style: 'margin-bottom:8px' }, h('b', null, r.short), h('span', { class: 'chip green' }, pct(r.live)))) : h('div', { class: 'muted' }, 'Shown once your test results are in.')))),
-    data.notes.length ? h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Notes from the Academy team'), h('p', { class: 'sub' }, 'Shared with you by your coach'),
+    data.notes.length ? h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Notes from your KUDO Trainer'), h('p', { class: 'sub' }, 'Shared with you by your coach'),
       data.notes.map((n) => h('div', { class: 'note-box' }, h('div', null, n.body), h('div', { class: 'when' }, fmtDate(n.created_at))))) : null,
-    open.length ? h('div', { class: 'card', style: 'margin-top:16px' }, h('div', { class: 'row spread' }, h('h2', null, 'Coming up'), h('a', { href: '#plan' }, 'See full plan')),
+    open.length ? h('div', { class: 'card', style: 'margin-top:16px' }, h('div', { class: 'row spread' }, h('h2', null, 'Coming up'), h('a', { href: '#plan' }, 'See my Program')),
       open.slice(0, 3).map((p) => h('div', { class: 'row spread', style: 'padding:10px 0;border-top:1px solid var(--border-soft)' }, h('div', null, h('b', null, p.title), h('div', { class: 'muted small' }, metaRow([KIND[p.kind], p.scenario ? shortOf(data, p.scenario) : null]))), h('span', { class: 'chip' }, p.due_date ? fmtDate(p.due_date) : `Month ${p.month}`)))) : null,
   );
 }
@@ -70,13 +70,13 @@ export function resultsView(data, live = null) {
     const ordered = [...rows].sort((a, b) => (b.live ?? -1) - (a.live ?? -1));
     // On My Results the starting point is folded: the page is about the tests you take now; open it to look back.
     if (inCard) return h('details', { class: 'card sp-section sp-v2 sp-fold' },
-      h('summary', null, h('span', { class: 'sp-fold-t' }, h('h2', null, 'My Starting Point'), h('span', null, 'Your Self Assessment and initial knowledge test, kept as your baseline')), h('span', { class: 'sp-fold-go', 'aria-hidden': 'true' }, 'Open')),
-      kudogNote('Each line is one module: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
+      h('summary', null, h('span', { class: 'sp-fold-t' }, h('h2', null, 'My starting point'), h('span', null, 'Your Self Assessment and initial knowledge test, kept as your baseline')), h('span', { class: 'sp-fold-go', 'aria-hidden': 'true' }, 'Open')),
+      kudogNote('Each line is one course: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
       h('ol', { class: 'lg-rows' }, ordered.map(spRow)));
     return h('section', { class: `card ${inCard ? 'sp-section' : 'sp-card'} sp-v2` },
-      h('h2', null, 'My Starting Point: Self Assessment and Test Results'),
+      h('h2', null, 'My starting point: Self Assessment and knowledge test results'),
       h('p', { class: 'sub keep' }, live ? `Your ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}, next to how you rated yourself. These stay as your baseline record.` : 'Self Assessment and knowledge test, your baseline record.'),
-      kudogNote('Each line is one module: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
+      kudogNote('Each line is one course: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
       h('ol', { class: 'lg-rows' }, ordered.map(spRow)));
   })());
   return h('div', { class: 'page' },
@@ -129,7 +129,7 @@ export function planView(data, { readOnly = false, onChange } = {}) {
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses')),
       total ? h('div', { class: 'row' }, h('div', { class: 'ring', style: `--p:${p100}`, role: 'img', 'aria-label': `${p100}% complete` }, h('b', null, `${p100}%`)), h('div', { class: 'muted' }, `${done} of ${total} done`)) : null),
-    total ? h('div', { class: 'grid g3' }, [1, 2, 3].map(col)) : empty('Your plan is on its way', 'Your Academy team is preparing a plan customised to your results. It will appear here.'));
+    total ? h('div', { class: 'grid g3' }, [1, 2, 3].map(col)) : empty('Your Program is on its way', 'Your KUDO Trainer is preparing a Program built around your results. It will appear here.'));
 }
 
 function planItem(data, p, { readOnly, onChange }) {
@@ -157,7 +157,7 @@ function academyResults(startingPoint = null) {
     // My results per course: one visual tile per course, grouped by month like My courses.
     const passPct = Math.round(d.pass * 100);
     const plan = prog?.state?.items || [], phases = prog?.phases || [];
-    const STEPS = [['lesson', 'Learn'], ['practice', 'Practise'], ['scenario', 'Decide'], ['explain', 'Explain it'], ['check', 'Prove it']];
+    const STEPS = [['lesson', 'Learn'], ['practice', 'Practice'], ['scenario', 'Decide'], ['explain', 'Explain it'], ['check', 'Prove it']];
     const COURSE = new Set(STEPS.map((x) => x[0]));
     const meOf = () => (document.body.dataset.me === '1' ? 'me-' : '');
     // Straight into the course (and, for a retake, onto its Prove it step).
@@ -250,9 +250,9 @@ function academyResults(startingPoint = null) {
     const table = h('section', { class: 'ledger' },
       summary,
       h('section', { class: 'card month-plan plan-weeks lg-card lg-months' },
-        h('div', { class: 'sec-head' }, h('h2', null, 'Results course by course'), h('p', { class: 'sub' }, 'Pick a month to see its courses week by week. The figure is your course test, where your first attempt counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
+        h('div', { class: 'sec-head' }, h('h2', null, 'Results course by course'), h('p', { class: 'sub' }, 'Pick a month to see its courses week by week. The figure is your course test, where your first-attempt score counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
         phases.length ? [tabs, body] : null,
-        extra.length ? h('div', { class: 'lg-group m0' }, h('div', { class: 'lg-gh' }, h('h3', null, 'Not in your plan'), h('span', null, 'Optional courses you completed')), h('ol', { class: 'lg-rows' }, extra.map(tile))) : null),
+        extra.length ? h('div', { class: 'lg-group m0' }, h('div', { class: 'lg-gh' }, h('h3', null, 'Not in your Program'), h('span', null, 'Optional courses you completed')), h('ol', { class: 'lg-rows' }, extra.map(tile))) : null),
       startingPoint);
     box.replaceChildren(table);
   }).catch((e) => box.replaceChildren(failed(e)));
@@ -299,18 +299,18 @@ function progressSummary(d, figs = null) {
   const gains = tested.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 2);
   const pace = d.plan?.pace;
   const tone = !tested.length ? 'start' : dv > 0 && pace !== 'behind' ? 'good' : dv < 0 || pace === 'behind' ? 'warn' : 'flat';
-  const verdict = !tested.length ? 'You are at the start: no test has moved your level yet.'
-    : dv >= 8 ? (pace === 'behind' ? 'Strong results, but you are behind on your plan.' : 'You are making strong progress.')
-    : dv > 0 ? (pace === 'behind' ? 'Steady progress, but you are behind on your plan.' : 'You are making steady progress.')
-    : dv === 0 ? 'Your level is holding steady.' : 'Your level has dipped a little since your initial assessment.';
+  const verdict = !tested.length ? 'You are at the start: no test has moved your readiness yet.'
+    : dv >= 8 ? (pace === 'behind' ? 'Strong results, but you are behind on your Program.' : 'You are making strong progress.')
+    : dv > 0 ? (pace === 'behind' ? 'Steady progress, but you are behind on your Program.' : 'You are making steady progress.')
+    : dv === 0 ? 'Your readiness is holding steady.' : 'Your readiness has dipped a little since your initial assessment.';
   // Key figures in the colours used across the Academy: readiness blue, gains and targets reached green, drops coral,
   // pace green (on pace) or amber (behind). Written as {colour|text} and turned into coloured spans below.
   const lines = [];
   lines.push(`Your readiness is {b|${now}%}${dv ? `, ${dv > 0 ? `{g|up ${dv} point${dv === 1 ? '' : 's'}}` : `{r|down ${-dv} point${dv === -1 ? '' : 's'}}`} from ${start}% at your initial assessment` : ', the same as at your initial assessment'}${target ? (now >= target ? `, and {g|above your ${target}% target}.` : `. Your target is {n|${target}%}.`) : '.'}`);
-  if (tested.length) lines.push(`Tests have moved your level in ${tested.length} of ${sc.length} modules so far${gains.length ? `, with your biggest gains in ${list(gains.map((x) => `{g|${name(x)} +${x.delta}}`))}` : ''}.`);
-  else lines.push('Your level starts moving with the Prove it step of your first course.');
-  if (reached.length) lines.push(`You have reached your target in {g|${reached.length === sc.length ? 'every module' : `${reached.length} module${reached.length > 1 ? 's' : ''}`}}${reached.length <= 3 && reached.length < sc.length ? `: ${list(reached.map(name))}` : ''}.`);
-  if (d.plan) lines.push(`On your plan, you are in week ${d.plan.week} of ${d.plan.weeks} with ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? '{g|on pace}' : pace === 'close' ? '{a|slightly behind pace}' : '{a|behind pace}: catch up on this week\'s courses first'}.`);
+  if (tested.length) lines.push(`Tests have moved your readiness in ${tested.length} of ${sc.length} courses so far${gains.length ? `, with your biggest gains in ${list(gains.map((x) => `{g|${name(x)} +${x.delta}}`))}` : ''}.`);
+  else lines.push('Your readiness starts moving with the Prove it step of your first course.');
+  if (reached.length) lines.push(`You have reached your target in {g|${reached.length === sc.length ? 'every course' : `${reached.length} course${reached.length > 1 ? 's' : ''}`}}${reached.length <= 3 && reached.length < sc.length ? `: ${list(reached.map(name))}` : ''}.`);
+  if (d.plan) lines.push(`In your Program, you are in week ${d.plan.week} of ${d.plan.weeks} with ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? '{g|on pace}' : pace === 'close' ? '{a|slightly behind pace}' : '{a|behind pace}: catch up on this week\'s courses first'}.`);
   const rich = (t) => t.split(/(\{[bgran]\|[^}]*\})/).map((x) => { const m = x.match(/^\{([bgran])\|([^}]*)\}$/); return m ? h('b', { class: `ps-${m[1]}` }, m[2]) : x; });
   // One card: KUDOG's summary, then My Readiness and the biggest gain beside it.
   return h('div', { class: `card ps-card ps-${tone} ${figs ? 'with-figs' : ''}` },
@@ -334,7 +334,7 @@ function progressLive() {
     const gx = (v) => (8 + v * 1.84).toFixed(1);
     const gTrack = gain ? svg(`<svg class="bg-track" viewBox="0 0 200 40" role="img" aria-label="${gain.short}: ${gain.start}% at your initial assessment, ${gain.now}% now"><line x1="8" y1="9" x2="192" y2="9" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/><line x1="${gx(gain.start)}" y1="9" x2="${gx(gain.now)}" y2="9" stroke="#7DB547" stroke-width="6" stroke-linecap="round"/><circle cx="${gx(gain.start)}" cy="9" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/><circle cx="${gx(gain.now)}" cy="9" r="6.5" fill="#4E7A1C"/><text x="${gx(gain.start)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="700" fill="#8A7A6C">${gain.start}%</text><text x="${gx(gain.now)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="900" fill="#4E7A1C">${gain.now}%</text></svg>`) : null;
     const head = h('div', { class: 'ps-figs ps-figs2' },
-      h('div', { class: 'ps-ready' }, h('span', { class: 'ps-k' }, 'My Readiness'),
+      h('div', { class: 'ps-ready' }, h('span', { class: 'ps-k' }, 'My readiness'),
         h('div', { class: 'rd-figs' },
           h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${d.overall.start}%`)),
           h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${d.overall.now}%`), h('small', { class: dOverall > 0 ? 'up' : dOverall < 0 ? 'down' : '' }, dOverall ? `${signed(dOverall)} points` : 'No change yet')))),
@@ -344,7 +344,7 @@ function progressLive() {
     // My modules: one row per module (initial assessment circle, today's dot, target flag), the gain in KUDOG's hand.
     // Clicking a row opens its story right under it: each test that moved it, as a step down a timeline.
     const STEPN = { Walkthrough: 'Decide' };
-    const STEPI = { 'Course test': 'check', 'Explain it': 'msg', Decide: 'flag', Walkthrough: 'flag', Practise: 'board', Sandbox: 'board' };
+    const STEPI = { 'Course test': 'check', 'Explain it': 'msg', Decide: 'flag', Walkthrough: 'flag', Practise: 'board', Practice: 'board', Sandbox: 'board' };
     const BANDN = { ready: 'Target reached, well done!', nearly: 'Nearly there!', developing: 'On its way.', gap: 'Plenty of room to grow, one step at a time.' };
     const byGain = [...sc].sort((a, b) => (b.tests ? 1 : 0) - (a.tests ? 1 : 0) || b.delta - a.delta);
     let openK = null; // nothing open at first: the trainee picks a module to see its story
@@ -374,11 +374,11 @@ function progressLive() {
     }));
     draw();
     const chart = h('section', { class: 'card mm-card' },
-      h('h2', null, 'My modules since my initial assessment'),
-      h('p', { class: 'sub' }, 'Each module from your initial assessment (circle) to now (dot), against your target (flag). Open a module to see each test that moved it.'),
-      kudogNote('From where you started to where you are now. Point at any dot and I\'ll tell you more, or open a module to see its story.'),
+      h('h2', null, 'My courses since my initial assessment'),
+      h('p', { class: 'sub' }, 'Each course from your initial assessment (circle) to now (dot), against your target (flag). Open a course to see each test that moved it.'),
+      kudogNote('From where you started to where you are now. Point at any dot and I\'ll tell you more, or open a course to see its story.'),
       list,
-      d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your level moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
+      d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your readiness moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
     box.replaceChildren(progressSummary(d, head), chart);
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;
