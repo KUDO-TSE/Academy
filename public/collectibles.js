@@ -305,6 +305,15 @@ export async function collectionView() {
     setTimeout(done, T + 30);
   }
   front.addEventListener('click', openBinder);
+  // A click anywhere outside the open binder closes it (not on a card taken out of it, a pop-up, KUDOG's chat or
+  // the menu, which have their own job). The listener goes with the page.
+  const outside = (e) => {
+    if (!binder.isConnected) { document.removeEventListener('pointerdown', outside, true); return; }
+    if (binder.classList.contains('is-closed') || binder.contains(e.target)) return;
+    if (e.target.closest?.('.overlay, [role="dialog"], [role="alertdialog"], .bd-fly, .tour-layer, .kg')) return;
+    closeBinder();
+  };
+  document.addEventListener('pointerdown', outside, true);
   const page = h('div', { class: 'page coll-page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection')),
       h('div', { class: 'bd-total', role: 'group', 'aria-label': `${d.earned} of ${d.total} cards collected` },
