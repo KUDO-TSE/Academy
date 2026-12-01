@@ -1,6 +1,6 @@
 // Collectibles: the trainee's card collection, the card art (original, drawn in code) and the reveal when a new
 // card is earned. Cards reward real milestones; locked cards show exactly how to earn them.
-import { h, api, svg } from './ui.js';
+import { h, api, svg, modal } from './ui.js';
 import { kudogPuppet, kudogSays } from './kudog.js';
 
 // Each set's colours; a theme can re-point them (--set-<name>-1 / -2), the admin side keeps these.
@@ -91,36 +91,76 @@ export async function collectionView() {
   const intro = { Journey: 'Milestones of your Learning program, one per month. "First step" is yours from your first connection; every other card is earned by working in the Academy.', Scenarios: 'One card per module. Your level combines your initial assessment results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast and flawless.', Craft: 'Work done well: tests, decisions, explanations, honest judgement, progress.', Challenge: 'The podium of My Weekly Challenge: finish first, second or third in a week (most correct answers, then the fastest time).', Habit: 'Steady practice over your Learning program.' };
   const pct = Math.round((d.earned / d.total) * 100);
   const bySet = sets.map((st) => { const cs = d.cards.filter((c) => c.set === st); return { st, cs, got: cs.filter((c) => c.earned).length }; });
-  // My Collection is a card binder: an index tab per set; opening a tab turns the binder to that set's pages, where
-  // every card has its sleeve (earned cards in colour, the others greyed, with how to earn them).
-  const pocket = (c) => h('div', { class: `coll-card bd-pocket ${c.earned ? 'earned' : 'locked'}${c.isNew ? ' is-new' : ''}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, tabindex: 0, 'data-set': c.set },
-    h('div', { class: 'bd-sleeve' }, cardArt(c, { size: 132 })),
-    h('div', { class: 'coll-meta' }, c.earned ? [h('span', { class: 'muted small' }, `Earned ${fmt(c.earned_at)}`, c.live ? ', kept while every new exercise is passed' : ''), rarityLine(c), d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'link-btn brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.bragged ? h('span', { class: 'muted small' }, ' Bragged.') : null]
-      : [h('span', { class: 'small' }, h('b', null, 'How to earn: '), c.earn, c.progress ? h('div', { class: 'muted small' }, c.progress) : null), rarityLine(c)]));
-  const grid = h('div', { class: 'bd-book', role: 'tabpanel' });
-  const start = bySet.find((x) => x.cs.some((c) => c.isNew)) || bySet[0];
-  let cur = start.st;
-  const tabs = h('div', { class: 'bd-tabs', role: 'tablist', 'aria-label': 'Sections of my binder' }, bySet.map(({ st, cs, got }, k) =>
-    h('button', { type: 'button', role: 'tab', class: `bd-tab t${k} ${got === cs.length ? 'is-full' : ''}`, 'data-set': st, 'aria-selected': String(st === cur), on: { click: () => open(st) } },
-      h('span', null, SET_NAME[st] || st), h('b', null, `${got}/${cs.length}`))));
-  function open(st, first = false) {
-    const back = bySet.findIndex((x) => x.st === st) < bySet.findIndex((x) => x.st === cur);
-    cur = st;
-    tabs.querySelectorAll('.bd-tab').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.set === st)));
-    const { cs, got } = bySet.find((x) => x.st === st);
-    const half = Math.floor(cs.length / 2), left = cs.slice(0, half), right = cs.slice(half);
-    const pct2 = cs.length ? Math.round((got / cs.length) * 100) : 0;
-    grid.replaceChildren(
-      h('div', { class: 'bd-page bd-left' },
-        h('div', { class: 'bd-head' }, h('h2', null, SET_NAME[st] || st), h('span', { class: 'bd-count' }, got === cs.length ? 'Complete!' : `${got} of ${cs.length}`)),
-        h('span', { class: 'bar bd-bar' }, h('i', { style: `width:${pct2}%` })),
-        h('p', { class: 'bd-intro' }, intro[st]),
-        h('div', { class: 'bd-pockets' }, left.map(pocket))),
-      h('div', { class: 'bd-rings', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
-      h('div', { class: 'bd-page bd-right' }, h('div', { class: 'bd-pockets' }, right.map(pocket))));
-    if (!first) { grid.classList.remove('turn-fwd', 'turn-back'); void grid.offsetWidth; grid.classList.add(back ? 'turn-back' : 'turn-fwd'); }
+  // My Collection is a card binder: an index tab per set; opening a tab turns the binder to that set's pages. The
+  // binder never changes size: every page holds six sleeves (two rows of three), empty sleeves included, and a set
+  // fills the left page first. Take a card out of its sleeve (click) to see it big, with its story.
+  const PER = 6;
+  const detail = (c) => {
+    const body = h('div', { class: 'bd-detail' }, h('div', { class: 'bd-detail-art' }, cardArt(c, { size: 200 })),
+      h('div', { class: 'coll-meta bd-detail-t' }, c.earned ? [h('p', null, `Earned ${fmt(c.earned_at)}`, c.live ? ', kept while every new exercise is passed.' : '.'), rarityLine(c),
+        d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary sm brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.bragged ? h('p', { class: 'muted small' }, 'Bragged.') : null]
+        : [h('p', null, h('b', null, 'How to earn: '), c.earn), c.progress ? h('p', { class: 'muted small' }, c.progress) : null, rarityLine(c)]));
+    modal(c.title, body, { cls: 'bd-modal' });
+  };
+  const pocket = (c) => c ? h('button', { type: 'button', class: `coll-card bd-pocket ${c.earned ? 'earned' : 'locked'}${c.isNew ? ' is-new' : ''}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, 'data-set': c.set, 'aria-label': `${c.title}${c.earned ? '' : ', locked'}. Open the card`, on: { click: () => detail(c) } },
+    h('span', { class: 'bd-sleeve' }, cardArt(c, { size: 120 })),
+    h('span', { class: 'bd-lab' }, c.earned ? `Earned ${new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'To earn'))
+    : h('span', { class: 'bd-pocket is-empty', 'aria-hidden': 'true' }, h('span', { class: 'bd-sleeve' }), h('span', { class: 'bd-lab' }, ' '));
+  const sleeves = (list) => h('div', { class: 'bd-pockets' }, Array.from({ length: PER }, (_, k) => pocket(list[k])));
+  // No index on top: you leaf through the binder. "Next page" (in KUDOG's hand) at the bottom right turns the right
+  // page over the rings, a real leaf with the next set's left page on its back; "Previous page" at the bottom left
+  // turns back. One set per spread.
+  const grid = h('div', { class: 'bd-book' });
+  const say = h('p', { class: 'sr', 'aria-live': 'polite' });
+  let idx = Math.max(0, bySet.findIndex((x) => x.cs.some((c) => c.isNew))), busy = false;
+  const turn = (dir) => h('button', { type: 'button', class: `bd-turn ${dir}`, on: { click: () => flip(dir === 'next' ? 1 : -1) } },
+    dir === 'next' ? ['Next page', h('span', { 'aria-hidden': 'true' }, ' →')] : [h('span', { 'aria-hidden': 'true' }, '← '), 'Previous page']);
+  const leftPage = (i) => {
+    const { st, cs, got } = bySet[i];
+    return h('div', { class: 'bd-page bd-left' },
+      h('div', { class: 'bd-head' }, h('h2', null, SET_NAME[st] || st), h('span', { class: 'bd-count' }, got === cs.length ? 'Complete!' : `${got} of ${cs.length}`)),
+      sleeves(cs.slice(0, PER)),
+      i > 0 ? turn('prev') : null,
+      h('span', { class: 'bd-folio' }, String(i * 2 + 1)));
+  };
+  const rightPage = (i) => {
+    const { st, cs } = bySet[i];
+    return h('div', { class: 'bd-page bd-right' },
+      h('p', { class: 'bd-intro' }, intro[st]),
+      sleeves(cs.slice(PER, PER * 2)),
+      i < bySet.length - 1 ? turn('next') : h('span', { class: 'bd-turn is-end' }, 'The end, for now!'),
+      h('span', { class: 'bd-folio' }, String(i * 2 + 2)));
+  };
+  const rings = () => h('div', { class: 'bd-rings', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+  const render = () => { grid.replaceChildren(leftPage(idx), rings(), rightPage(idx)); say.textContent = `${SET_NAME[bySet[idx].st] || bySet[idx].st}, page ${idx * 2 + 1}`; };
+  function flip(step) {
+    const to = idx + step;
+    if (busy || to < 0 || to >= bySet.length) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(max-width: 860px)').matches || !Element.prototype.animate;
+    if (still) { idx = to; render(); grid.querySelector(step > 0 ? '.bd-left' : '.bd-right')?.scrollIntoView({ block: 'nearest' }); return; }
+    busy = true;
+    const fwd = step > 0;
+    const oldPage = grid.querySelector(fwd ? '.bd-right' : '.bd-left');
+    // Under the leaf: the page that is uncovered as it turns. On the leaf: the page you turn (front) and, on its
+    // back, the page that lands on the other side.
+    const under = fwd ? rightPage(to) : leftPage(to);
+    const front = oldPage.cloneNode(true), back = fwd ? leftPage(to) : rightPage(to);
+    const r = oldPage.getBoundingClientRect(), g = grid.getBoundingClientRect();
+    oldPage.replaceWith(under);
+    const shadeF = h('span', { class: 'bd-shade' }), shadeB = h('span', { class: 'bd-shade' });
+    const leaf = h('div', { class: `bd-leaf ${fwd ? 'fwd' : 'back'}`, style: `left:${r.left - g.left}px;top:${r.top - g.top}px;width:${r.width}px;height:${r.height}px;transform-origin:${fwd ? '-32px' : `${r.width + 32}px`} 50%` },
+      h('div', { class: 'bd-face front' }, front, shadeF), h('div', { class: 'bd-face back' }, back, shadeB));
+    const cast = h('span', { class: `bd-cast ${fwd ? 'on-right' : 'on-left'}` });
+    under.append(cast);
+    grid.append(leaf);
+    const T = 1000, ease = 'cubic-bezier(.45,.05,.3,1)';
+    leaf.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${fwd ? -90 : 90}deg) translateZ(18px)`, offset: 0.5 }, { transform: `rotateY(${fwd ? -180 : 180}deg)` }], { duration: T, easing: ease });
+    shadeF.animate([{ opacity: 0 }, { opacity: 0.45 }], { duration: T / 2, easing: 'ease-in', fill: 'forwards' });
+    shadeB.animate([{ opacity: 0.45 }, { opacity: 0.45, offset: 0.5 }, { opacity: 0 }], { duration: T, easing: 'ease-out', fill: 'forwards' });
+    cast.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: T, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => { idx = to; render(); busy = false; grid.querySelector(fwd ? '.bd-right .bd-turn' : '.bd-left .bd-turn')?.focus({ preventScroll: true }); }, T + 20);
   }
-  open(cur, true);
+  render();
   // Rarity is live, like the weekly challenge standing: refresh it every minute while the page is open.
   const live = setInterval(async () => {
     if (!grid.isConnected) { clearInterval(live); return; }
@@ -134,7 +174,7 @@ export async function collectionView() {
       h('div', { class: 'bd-total', role: 'group', 'aria-label': `${d.earned} of ${d.total} cards collected` },
         h('div', { class: 'csn-fig' }, h('b', null, String(d.earned)), h('span', null, `of ${d.total} cards collected`)),
         h('span', { class: 'bar' }, h('i', { style: `width:${pct}%` })))),
-    h('section', { class: 'binder' }, tabs, h('div', { class: 'bd-cover' }, grid)));
+    h('section', { class: 'binder', 'aria-label': 'My card binder' }, say, h('div', { class: 'bd-cover' }, ['tl', 'tr', 'bl', 'br'].map((k) => h('span', { class: `bd-corner ${k}`, 'aria-hidden': 'true' })), grid)));
   if (d.cards.some((c) => c.isNew)) api('POST', '/api/me/collectibles/seen').catch(() => {});
   return page;
 }

@@ -2020,67 +2020,129 @@ body.warm .hh-card:is(:hover,:focus-visible) .hh-scene{transform:translateY(-3px
   body.warm .hh-line b{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){body.warm .hh-card:is(:hover,:focus-visible) .hh-scene{transform:none}}
-/* ---- My Collection: a card binder ---- */
+/* ---- My Collection: a leather card binder with gold fittings. Its size never changes: every page has six
+   sleeves, empty ones included, and the text areas have fixed heights. ---- */
 body.warm .coll-page .page-head{align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
 body.warm .bd-total{display:grid;gap:6px;min-width:220px}
 body.warm .bd-total .csn-fig{display:flex;align-items:baseline;gap:8px}
 body.warm .bd-total .csn-fig b{font-size:30px;font-weight:900;color:#8A4A12;line-height:1}
 body.warm .bd-total .csn-fig span{font-size:14px;font-weight:700;color:var(--ink-3)}
-body.warm .bd-total .bar,body.warm .bd-bar{display:block;height:8px;border-radius:99px;background:#F1E6D8;overflow:hidden}
-body.warm .bd-total .bar i,body.warm .bd-bar i{display:block;height:100%;border-radius:99px;background:var(--coat)}
-body.warm .binder{margin-top:8px}
-/* Index tabs, sticking out of the top of the binder */
-body.warm .bd-tabs{display:flex;gap:4px;padding:0 26px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
+body.warm .bd-total .bar,body.warm .bd-bar{display:block;height:7px;border-radius:99px;background:#EDE1CF;overflow:hidden}
+body.warm .bd-total .bar i,body.warm .bd-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#C9962E,#E9C86A)}
+body.warm .binder{--gold:linear-gradient(135deg,#FBEBB5 0%,#E2B758 28%,#A8771F 52%,#E9C86A 74%,#FFF1C4 100%);--leather:#4A2412;margin-top:10px;max-width:1080px}
+/* Index tabs: leather, with gold-foil names */
+body.warm .bd-tabs{display:flex;gap:5px;padding:0 34px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
 body.warm .bd-tabs::-webkit-scrollbar{display:none}
-body.warm .bd-tab{flex:none;display:flex;align-items:baseline;gap:8px;padding:10px 16px 12px;margin-bottom:-6px;border:0;border-radius:14px 14px 0 0;font:inherit;font-size:14.5px;font-weight:800;color:#5A3A1E;cursor:pointer;background:var(--tab,#F6D9B4);box-shadow:inset 0 -6px 8px -6px rgba(90,50,20,.25);transition:transform var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease)}
-body.warm .bd-tab b{font-size:12.5px;font-weight:800;opacity:.75}
-body.warm .bd-tab.t0{--tab:#F6D9B4}body.warm .bd-tab.t1{--tab:#F3E3B5}body.warm .bd-tab.t2{--tab:#DDEBC5}body.warm .bd-tab.t3{--tab:#CFE6E0}
-body.warm .bd-tab.t4{--tab:#E8DCEB}body.warm .bd-tab.t5{--tab:#F6CFB9}body.warm .bd-tab.t6{--tab:#EAE0D3}
-body.warm .bd-tab:is(:hover,:focus-visible){transform:translateY(-3px)}
-body.warm .bd-tab[aria-selected="true"]{background:#FFFCF6;color:var(--ink);transform:translateY(-4px);box-shadow:0 -2px 10px -4px rgba(90,50,20,.3)}
-body.warm .bd-tab.is-full::after{content:"✓";color:var(--leaf-ink);font-weight:900}
-/* The binder: a leather cover, two pages and the rings */
-body.warm .bd-cover{position:relative;padding:16px;border-radius:24px;background:linear-gradient(135deg,#9A5A2C,#7A4220);box-shadow:0 2px 0 #5E3418,0 26px 40px -26px rgba(70,35,10,.7)}
-body.warm .bd-cover::before{content:"";position:absolute;inset:7px;border-radius:19px;border:2px dashed rgba(255,226,190,.35);pointer-events:none}
-body.warm .bd-book{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);perspective:1800px}
-body.warm .bd-page{position:relative;padding:24px 22px 26px;background:#FFFCF6;min-height:420px}
-body.warm .bd-left{border-radius:14px 0 0 14px;background:linear-gradient(90deg,#FFFCF6 85%,#F3EADC)}
-body.warm .bd-right{border-radius:0 14px 14px 0;background:linear-gradient(270deg,#FFFCF6 85%,#F3EADC)}
-body.warm .bd-rings{display:flex;flex-direction:column;justify-content:space-around;align-items:center;background:linear-gradient(90deg,#F3EADC,#E6D8C4 50%,#F3EADC)}
-body.warm .bd-rings i{display:block;width:58px;height:20px;border-radius:12px;border:5px solid #C8CDD3;border-top-color:#EEF1F4;box-shadow:0 2px 3px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.6)}
+body.warm .bd-tab{flex:none;display:flex;align-items:baseline;gap:8px;padding:10px 16px 14px;margin-bottom:-8px;border:0;border-radius:12px 12px 0 0;font:inherit;font-size:14px;font-weight:800;letter-spacing:.01em;cursor:pointer;color:#F3D98F;background:var(--tab);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -8px 10px -8px rgba(0,0,0,.45);text-shadow:0 1px 0 rgba(0,0,0,.35);transition:transform var(--hv-dur) var(--hv-ease),filter var(--hv-dur) var(--hv-ease)}
+body.warm .bd-tab b{font-size:12px;font-weight:800;opacity:.8}
+body.warm .bd-tab.t0{--tab:linear-gradient(#A8693A,#8A5228)}body.warm .bd-tab.t1{--tab:linear-gradient(#7E3434,#642424)}
+body.warm .bd-tab.t2{--tab:linear-gradient(#4A6A42,#38532F)}body.warm .bd-tab.t3{--tab:linear-gradient(#36536D,#284055)}
+body.warm .bd-tab.t4{--tab:linear-gradient(#654466,#4E3250)}body.warm .bd-tab.t5{--tab:linear-gradient(#A55A2E,#86441F)}
+body.warm .bd-tab.t6{--tab:linear-gradient(#6E6A3C,#56522C)}
+body.warm .bd-tab:is(:hover,:focus-visible){transform:translateY(-3px);filter:brightness(1.08)}
+body.warm .bd-tab[aria-selected="true"]{transform:translateY(-6px);filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 -4px 12px -6px rgba(0,0,0,.5)}
+body.warm .bd-tab[aria-selected="true"] span{text-decoration:underline;text-decoration-color:rgba(243,217,143,.6);text-underline-offset:4px}
+body.warm .bd-tab.is-full::after{content:"★";color:#F3D98F;font-size:12px}
+/* The cover: dark leather with a grain, gold stitching and gold corners */
+body.warm .bd-cover{position:relative;padding:20px;border-radius:22px;background:
+  radial-gradient(120% 80% at 20% 0%,rgba(255,220,180,.16),transparent 55%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(160deg,#6A341A,#4A2412 55%,#3A1B0C);
+  box-shadow:0 2px 0 #2A1206,0 30px 50px -28px rgba(50,20,5,.85),inset 0 1px 0 rgba(255,220,180,.18)}
+body.warm .bd-cover::before{content:"";position:absolute;inset:8px;border-radius:16px;border:2px dashed rgba(226,183,88,.75);pointer-events:none}
+body.warm .bd-corner{position:absolute;width:46px;height:46px;background:var(--gold);z-index:3;box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.6);pointer-events:none}
+body.warm .bd-corner.tl{top:-3px;left:-3px;border-radius:22px 0 0 0;clip-path:polygon(0 0,100% 0,0 100%)}
+body.warm .bd-corner.tr{top:-3px;right:-3px;border-radius:0 22px 0 0;clip-path:polygon(0 0,100% 0,100% 100%)}
+body.warm .bd-corner.bl{bottom:-3px;left:-3px;border-radius:0 0 0 22px;clip-path:polygon(0 0,0 100%,100% 100%)}
+body.warm .bd-corner.br{bottom:-3px;right:-3px;border-radius:0 0 22px 0;clip-path:polygon(100% 0,0 100%,100% 100%)}
+/* The pages and the gold ring mechanism */
+body.warm .bd-book{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);perspective:2000px}
+body.warm .bd-page{position:relative;display:grid;grid-template-rows:92px auto;height:560px;padding:22px 24px 20px;background:#FFFCF5;box-shadow:inset 0 0 0 1px rgba(160,120,70,.12)}
+body.warm .bd-left{border-radius:12px 0 0 12px;background:linear-gradient(90deg,#FFFCF5 80%,#F1E6D3)}
+body.warm .bd-right{border-radius:0 12px 12px 0;background:linear-gradient(270deg,#FFFCF5 80%,#F1E6D3)}
+body.warm .bd-left>.bd-head,body.warm .bd-left>.bd-bar{grid-row:1}
+body.warm .bd-left{grid-template-rows:auto auto 1fr;row-gap:0}
+body.warm .bd-left .bd-head{height:44px}
+body.warm .bd-left .bd-bar{margin:4px 0 0;align-self:start}
+body.warm .bd-left .bd-pockets{margin-top:40px}
+body.warm .bd-right{grid-template-rows:92px 1fr}
+body.warm .bd-rings{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:space-around;align-items:center;background:linear-gradient(90deg,#3A1B0C,#5A2C15 50%,#3A1B0C)}
+body.warm .bd-rings::before{content:"";position:absolute;top:22px;bottom:22px;left:50%;width:18px;transform:translateX(-50%);border-radius:6px;background:var(--gold);box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.35)}
+body.warm .bd-rings i{position:relative;display:block;width:96px;height:30px;border-radius:16px;background:var(--gold);box-shadow:0 4px 6px -2px rgba(40,15,0,.55),inset 0 1px 0 rgba(255,255,255,.7)}
+body.warm .bd-rings i::after{content:"";position:absolute;inset:6px 7px;border-radius:11px;background:linear-gradient(90deg,#F1E6D3,#E6D7BF 50%,#F1E6D3);box-shadow:inset 0 2px 3px rgba(80,50,10,.45)}
 body.warm .bd-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-body.warm .bd-head h2{margin:0;font-size:24px}
-body.warm .bd-count{font-weight:900;color:#8A4A12}
-body.warm .bd-bar{margin:10px 0 12px}
-body.warm .bd-intro{margin:0 0 18px;font-size:14px;line-height:1.5;color:var(--ink-3);max-width:46ch}
-/* Sleeves: each card in its own clear pocket */
-body.warm .bd-pockets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 14px}
-body.warm .bd-pocket{display:grid;justify-items:center;align-content:start;gap:8px;text-align:center}
-body.warm .bd-sleeve{position:relative;padding:8px;border-radius:14px;background:rgba(240,230,216,.55);border:1px solid rgba(170,140,110,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
-body.warm .bd-sleeve::after{content:"";position:absolute;inset:8px;border-radius:12px;background:linear-gradient(120deg,rgba(255,255,255,.45) 0 18%,transparent 34% 100%);pointer-events:none}
-body.warm .bd-sleeve svg{display:block;transition:transform var(--hv-dur) var(--hv-ease)}
-body.warm .bd-pocket:is(:hover,:focus-visible) .bd-sleeve svg{transform:translateY(-6px) rotate(-1.5deg)}
-body.warm .bd-pocket .coll-meta{font-size:12.5px;line-height:1.4;max-width:170px}
-body.warm .bd-pocket.is-new .bd-sleeve{box-shadow:0 0 0 3px var(--coat),0 8px 18px -10px rgba(232,145,63,.8)}
+body.warm .bd-head h2{margin:0;font-size:24px;font-weight:900}
+body.warm .bd-count{font-weight:900;color:#8A6418}
+body.warm .bd-intro{margin:0;height:88px;overflow:hidden;font-size:13.5px;line-height:1.5;color:var(--ink-3);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+/* Sleeves: six per page, two rows of three; empty ones too, so the binder never changes size */
+body.warm .bd-pockets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:14px 12px;align-self:stretch}
+body.warm .bd-pocket{display:grid;grid-template-rows:1fr auto;justify-items:center;gap:6px;padding:0;border:0;background:none;font:inherit;cursor:pointer;min-width:0}
+body.warm .bd-pocket.is-empty{cursor:default}
+body.warm .bd-sleeve{position:relative;display:grid;place-items:center;width:100%;max-width:140px;height:100%;padding:8px;border-radius:10px;background:linear-gradient(180deg,rgba(236,224,206,.55),rgba(244,236,224,.35));border:1px solid rgba(160,125,85,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 1px 2px rgba(120,80,40,.08)}
+body.warm .bd-sleeve::before{content:"";position:absolute;left:8px;right:8px;top:14px;border-top:1px solid rgba(160,125,85,.25)}
+body.warm .bd-sleeve::after{content:"";position:absolute;inset:0;border-radius:10px;background:linear-gradient(115deg,rgba(255,255,255,.5) 0 14%,transparent 30% 100%);pointer-events:none}
+body.warm .bd-pocket.is-empty .bd-sleeve{border-style:dashed;background:rgba(244,236,224,.25)}
+body.warm .bd-sleeve svg{display:block;width:100%;max-width:112px;height:auto;transition:transform var(--hv-dur) var(--hv-ease),filter var(--hv-dur) var(--hv-ease)}
+body.warm .bd-pocket:not(.is-empty):is(:hover,:focus-visible) .bd-sleeve svg{transform:translateY(-8px) rotate(-1.5deg);filter:drop-shadow(0 8px 10px rgba(90,50,20,.25))}
+body.warm .bd-pocket:focus-visible{outline:none}
+body.warm .bd-pocket:focus-visible .bd-sleeve{box-shadow:0 0 0 3px #E2B758}
+body.warm .bd-lab{font-size:12px;font-weight:700;color:var(--ink-3);height:16px;line-height:16px;white-space:nowrap}
+body.warm .bd-pocket.earned .bd-lab{color:#8A6418}
+body.warm .bd-pocket.is-new .bd-sleeve{box-shadow:0 0 0 3px #E2B758,0 8px 18px -10px rgba(226,183,88,.9)}
+/* Taking a card out: the detail view */
+body.warm .bd-modal{max-width:520px}
+body.warm .bd-detail{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+body.warm .bd-detail-t{display:grid;gap:8px;font-size:14.5px;line-height:1.5}
+body.warm .bd-detail-t p{margin:0}
+@media (max-width:560px){body.warm .bd-detail{grid-template-columns:1fr;justify-items:center}}
 /* Turning the page */
-body.warm .bd-book.turn-fwd .bd-right{transform-origin:left center;animation:bd-fwd .55s cubic-bezier(.2,.8,.2,1)}
-body.warm .bd-book.turn-back .bd-left{transform-origin:right center;animation:bd-back .55s cubic-bezier(.2,.8,.2,1)}
+body.warm .bd-book.turn-fwd .bd-right{transform-origin:left center;animation:bd-fwd .6s cubic-bezier(.2,.8,.2,1)}
+body.warm .bd-book.turn-back .bd-left{transform-origin:right center;animation:bd-back .6s cubic-bezier(.2,.8,.2,1)}
 body.warm .bd-book.turn-fwd .bd-left,body.warm .bd-book.turn-back .bd-right{animation:bd-fade .35s ease-out}
-@keyframes bd-fwd{from{transform:rotateY(-75deg);opacity:.2}to{transform:none;opacity:1}}
-@keyframes bd-back{from{transform:rotateY(75deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes bd-fwd{from{transform:rotateY(-80deg);opacity:.15}to{transform:none;opacity:1}}
+@keyframes bd-back{from{transform:rotateY(80deg);opacity:.15}to{transform:none;opacity:1}}
 @keyframes bd-fade{from{opacity:.3}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){body.warm .bd-book[class*="turn-"] .bd-page{animation:none}body.warm .bd-pocket:is(:hover,:focus-visible) .bd-sleeve svg,body.warm .bd-tab:is(:hover,:focus-visible){transform:none}}
 @media (max-width:860px){
   body.warm .bd-book{grid-template-columns:1fr}
-  body.warm .bd-rings{flex-direction:row;justify-content:space-around;height:30px;background:#EFE4D4}
-  body.warm .bd-rings i{width:20px;height:40px;margin:-6px 0}
-  body.warm .bd-left{border-radius:14px 14px 0 0;background:#FFFCF6;min-height:0}
-  body.warm .bd-right{border-radius:0 0 14px 14px;background:#FFFCF6;min-height:0}
-  body.warm .bd-cover{padding:10px;border-radius:18px}
-  body.warm .bd-tabs{padding:0 12px}
-  body.warm .bd-pockets{grid-template-columns:repeat(2,minmax(0,1fr))}
-  body.warm .bd-page{padding:18px 14px}
+  body.warm .bd-page{height:auto}
+  body.warm .bd-rings{flex-direction:row;height:44px}
+  body.warm .bd-rings::before{top:50%;bottom:auto;left:18px;right:18px;width:auto;height:14px;transform:translateY(-50%)}
+  body.warm .bd-rings i{width:28px;height:64px;margin:-12px 0}
+  body.warm .bd-rings i::after{inset:7px 6px}
+  body.warm .bd-left{border-radius:12px 12px 0 0;background:#FFFCF5}
+  body.warm .bd-right{border-radius:0 0 12px 12px;background:#FFFCF5;grid-template-rows:auto 1fr}
+  body.warm .bd-left .bd-pockets{margin-top:20px}
+  body.warm .bd-intro{height:auto;-webkit-line-clamp:unset;margin-bottom:14px}
+  body.warm .bd-cover{padding:12px;border-radius:18px}
+  body.warm .bd-tabs{padding:0 14px}
+  body.warm .bd-page{padding:16px 12px}
+  body.warm .bd-sleeve{height:auto;aspect-ratio:3/4}
 }
-body.warm .bd-rings{position:relative;z-index:2;overflow:visible}
-body.warm .bd-rings i{width:78px;height:26px;margin:0 -16px;border-radius:14px;border:6px solid #BFC5CC;border-top-color:#F1F4F7;border-bottom-color:#9AA2AB;background:transparent;box-shadow:0 3px 4px -1px rgba(60,40,20,.35)}
-@media (max-width:860px){body.warm .bd-rings i{width:24px;height:46px;margin:-10px 0}}
+/* Leafing through: handwritten Next page / Previous page at the bottom corners, page numbers, and a real leaf that
+   turns over the rings (front: the page you turn; back: the page that lands on the other side). */
+body.warm .bd-page{padding-bottom:54px}
+body.warm .bd-turn{position:absolute;bottom:12px;padding:4px 8px;border:0;background:none;font-family:var(--hand);font-size:25px;line-height:1.1;color:#8A4A12;cursor:pointer;border-radius:10px;transition:color var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease)}
+body.warm .bd-turn span{display:inline-block;transition:transform var(--hv-dur) var(--hv-ease)}
+body.warm .bd-turn.next{right:18px}
+body.warm .bd-turn.prev{left:18px}
+body.warm .bd-turn:is(:hover,:focus-visible){background:rgba(226,183,88,.16)}
+body.warm .bd-turn.next:is(:hover,:focus-visible) span{transform:translateX(5px)}
+body.warm .bd-turn.prev:is(:hover,:focus-visible) span{transform:translateX(-5px)}
+body.warm .bd-turn.is-end{right:18px;cursor:default;color:var(--ink-3);font-size:22px}
+body.warm .bd-turn.is-end:hover{background:none}
+body.warm .bd-folio{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:#B9A58A;font-variant-numeric:tabular-nums}
+body.warm .bd-book{perspective:2400px;transform-style:preserve-3d}
+body.warm .bd-leaf{position:absolute;z-index:6;transform-style:preserve-3d;pointer-events:none}
+body.warm .bd-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+body.warm .bd-face.back{transform:rotateY(180deg)}
+body.warm .bd-face>.bd-page{height:100%;box-shadow:0 6px 18px rgba(40,15,0,.25)}
+body.warm .bd-leaf.fwd .bd-face.front>.bd-page,body.warm .bd-leaf.back .bd-face.back>.bd-page{border-radius:0 12px 12px 0}
+body.warm .bd-leaf.fwd .bd-face.back>.bd-page,body.warm .bd-leaf.back .bd-face.front>.bd-page{border-radius:12px 0 0 12px}
+body.warm .bd-shade{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(60,30,10,.55),rgba(60,30,10,.12) 40%,rgba(255,255,255,.08) 70%,rgba(60,30,10,.25))}
+body.warm .bd-cast{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;border-radius:inherit}
+body.warm .bd-cast.on-right{background:linear-gradient(90deg,rgba(60,30,10,.45),transparent 60%)}
+body.warm .bd-cast.on-left{background:linear-gradient(270deg,rgba(60,30,10,.45),transparent 60%)}
+@media (max-width:860px){body.warm .bd-page{padding-bottom:56px}body.warm .bd-folio{display:none}}
+body.warm .bd-left{grid-template-rows:92px 1fr}
+body.warm .bd-left .bd-pockets{margin-top:0}
