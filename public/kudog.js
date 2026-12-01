@@ -152,7 +152,7 @@ const FILM = '/kudog/film/';
 // so two different poses are never blended. 'sit' is the calm loop and can be left at any moment.
 //   hello: talks, winks, waves and lowers his paw (opening the chat). wave: raises his paw and waves happily, tail wagging,
 //   winking now and then (a pet, a greeting). talk: talks (a bubble, a fact). think: paw on
-//   chin. wink: a happy wink. celebrate: jumps and spins (repaired: coat recoloured where the film drifted, the frames where his head vanished cut). surprise: "oh!" (his Woof). rest: lying down (sign-out page only).
+//   chin. wink: a happy wink. celebrate: rears up, whips round in a spin and jumps (repaired: coat recoloured where the film drifted; the broken frames mid-spin replaced by two motion-blur frames, solid, never see-through). surprise: "oh!" (his Woof). rest: lying down (sign-out page only).
 const CLIPS = { sit: { loop: true }, hello: {}, wave: {}, talk: {}, think: {}, wink: {}, celebrate: {}, surprise: {}, rest: { loop: true } };
 const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', sleepy: 'sit', thinking: 'think', talking: 'talk', happy: 'wink', proud: 'wink', excited: 'celebrate', cheer: 'celebrate', wake: 'wave', tilt: 'wave', pet: 'wave', hello: 'hello', bark: 'surprise' };
 // Moods that keep going while they last (he thinks again until the answer comes).
