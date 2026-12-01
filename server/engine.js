@@ -275,8 +275,8 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   add({ key: 'midpoint', kind: 'one_to_one', phase: phaseOfWeek(6), week: 6, title: 'Mid-point check-in with your KUDO Trainer', why: 'Review progress and adjust the second half of your Program.', owner: 'jack', minutes: 20, mandatory: true });
   focus.forEach((s) => {
     const mk = MODULE_FOR_SCENARIO[s], wk = Math.min(CONTENT_WEEKS, (weekOf(`${mk}.check`) || weekOf(`${mk}.lesson`) || 5) + 3);
-    add({ key: `review.${mk}`, kind: 'review', module: mk, scenario: s, phase: phaseOfWeek(wk), week: wk, title: `Spaced review: ${short(s)}`, why: 'Weeks after learning it, retrieve it again. This is what makes it last.', minutes: 10, mandatory: true });
-    add({ key: `review.final.${mk}`, kind: 'review', module: mk, scenario: s, phase: 3, week: 12, title: `Final review: ${short(s)}`, why: 'One last retrieval before the mock call and the retest.', minutes: 10, mandatory: true });
+    add({ key: `review.${mk}`, kind: 'review', module: mk, scenario: s, phase: phaseOfWeek(wk), week: wk, title: `Refresher: ${short(s)}`, why: 'Weeks after the course, ten minutes to keep it fresh: recall its key points, answer a client, spot the slips and three questions. This is what makes it last.', minutes: 10, mandatory: true });
+    add({ key: `review.final.${mk}`, kind: 'review', module: mk, scenario: s, phase: 3, week: 12, title: `Final refresher: ${short(s)}`, why: 'One last refresher before the mock call and the retest.', minutes: 10, mandatory: true });
   });
   const lead = focus[0];
   add({ key: 'mock', kind: 'one_to_one', phase: 3, week: 11, title: `Mock client call with your KUDO Trainer${lead ? `: ${short(lead)}` : ''}`, why: 'Your KUDO Trainer plays the client. You set up the scenario, answer the hard questions and say when you would hand over.', owner: 'jack', minutes: 30, mandatory: true });
@@ -395,7 +395,7 @@ export function liveState(u, planRow, ctx) {
     // Every scored step shows its score as soon as the system has it: no need to wait for the KUDO Trainer.
     const score = rec ? round((rec.correct / rec.total) * 100) : stepScore(it, attempts, subs);
     // Plans approved before the naming review keep their old words: show today's names.
-    const title = String(it.title || '').replace(/^Practise: /, 'Practice: ').replace(/^Quick check: /, 'Prove it: ');
+    const title = String(it.title || '').replace(/^Practise: /, 'Practice: ').replace(/^Quick check: /, 'Prove it: ').replace(/^Spaced review: /, 'Refresher: ').replace(/^Final review: /, 'Final refresher: ');
     const why = it.why ? String(it.why).replace('Your first attempt is the score we keep', 'Your first-attempt score is the one that counts').replace(/^In your plan because/, 'In your Program because').replace(/\bpractise\b/g, 'practice') : it.why;
     return { ...it, title, why, done, how, note: p?.note || null, signed_off: !!p?.signed_off_at, best: score, recorded: score, below: score != null && score < PASS * 100 };
   });

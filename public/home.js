@@ -8,19 +8,20 @@ import { kudogFilm, kudogQuips } from './kudog.js';
 const tick = (s = 14) => svg(`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`);
 export const weeksLabel = (p) => (p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]} to ${p.weeks[1]}`);
 export const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`);
-const KIND = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Prove it', review: 'Review', baseline: 'Baseline', missed: 'Revisit', teach: 'Teach-back', pair: 'Pairing', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone' };
+const KIND = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Prove it', review: 'Refresher', baseline: 'Baseline', missed: 'Revisit', teach: 'Teach-back', pair: 'Pairing', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone' };
 const KIND_CHIP = { lesson: 'blue', practice: 'amber', check: 'green', review: 'green', scenario: 'grey', explain: 'grey', baseline: 'green' };
 const mine = (i) => (i.owner || 'you') === 'you';
 const STEP = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 export const COURSE_KINDS = new Set(['lesson', 'practice', 'scenario', 'explain', 'check']);
 /** A week's steps as courses: the steps of one module make one all-in-one course; anything else stands alone. */
-// A spaced review is a short recall, not a course: a light row ("Quick review: RTMP, 10 min") with a quiet link.
+// A refresher keeps a finished course fresh: a light row ("Refresher: RTMP", what it is, 10 min) with a quiet link.
 const isQuick = (g) => g.items.length === 1 && g.items[0].kind === 'review';
 function quickRow(g, done, href, onStep) {
-  const it = g.items[0], name = (it.title || '').replace(/^Spaced review:\s*/, '');
-  const what = h('span', { class: 'qr-t' }, h('b', null, `Quick review: ${name}`), h('span', null, done ? (it.recorded != null ? `Done, ${it.recorded}%` : 'Done') : `${it.minutes || 10} min`));
+  const it = g.items[0], name = (it.title || '').replace(/^(Spaced review|Final review|Refresher|Final refresher):\s*/, '');
+  const fin = /^Final/.test(it.title || '');
+  const what = h('span', { class: 'qr-t' }, h('b', null, `${fin ? 'Final refresher' : 'Refresher'}: ${name}`), h('span', null, done ? (it.recorded != null ? `Done, ${it.recorded}%` : 'Done') : `${it.minutes || 10} min to keep a course you finished fresh: its key points, a client, three questions`));
   return h('li', { class: `lg-row is-quick ${done ? 'is-done' : ''}` }, h('span', { class: 'qr-ic', 'aria-hidden': 'true' }, done ? '✓' : '↻'), what,
-    !done && href ? h('a', { class: 'qr-go', href, on: { click: () => onStep(it) } }, 'Start', h('span', { class: 'sr' }, ` the quick review of ${name}`)) : h('span'));
+    !done && href ? h('a', { class: 'qr-go', href, on: { click: () => onStep(it) } }, 'Start the refresher', h('span', { class: 'sr' }, ` of ${name}`)) : h('span'));
 }
 
 function courseGroups(its) {

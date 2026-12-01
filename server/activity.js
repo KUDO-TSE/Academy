@@ -31,7 +31,7 @@ export function trackVisit(req, _res, next) {
 const pct = (c, t) => (t ? Math.round((Number(c) / Number(t)) * 100) : null);
 const modTitle = (k) => (k === 'baseline' ? 'Baseline check' : MODULE_BY_KEY[k]?.title || k);
 const SBX_TITLE = { 'platform-1': 'Run a meeting, add a language live, find the recording', 'platform-2': 'Send the right link to each person', 'hi-1': 'Set up a Human Interpretation meeting', 'rtmp-1': 'Stream a meeting to YouTube (RTMP)', 'hls-1': 'Broadcast to the client\'s web page (HLS)', 'widget-1': 'Put the KUDO widget on an event page', 'ringcentral-1': 'Give the RingCentral producer the Widget ID', 'zoom-1': 'KUDO AI translation in Zoom', 'teams-1': 'Add KUDO to a Teams meeting', 'meet-1': 'KUDO AI translation in Google Meet', 'webex-1': 'KUDO AI translation in Webex' };
-const STEP_KIND = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it', review: 'Spaced review', baseline: 'Baseline check', missed: 'Missed questions', teach: 'Teach-back', pair: 'Pairing', one_to_one: 'With the KUDO Trainer', survey: 'Survey', milestone: 'Milestone' };
+const STEP_KIND = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it', review: 'Refresher', baseline: 'Baseline check', missed: 'Missed questions', teach: 'Teach-back', pair: 'Pairing', one_to_one: 'With the KUDO Trainer', survey: 'Survey', milestone: 'Milestone' };
 
 /** The whole log of one account: visits, totals and every activity, newest first. */
 export async function activityFor(uid) {
@@ -58,7 +58,7 @@ export async function activityFor(uid) {
     if (a.kind === 'challenge') ev.push({ at: a.created_at, type: 'challenge', title: 'Weekly challenge', detail: `${Number(a.correct)} of ${a.total} right`, score: p });
     else if (a.kind === 'spaced') ev.push({ at: a.created_at, type: 'test', title: 'Spaced practice', detail: 'Practice, not scored', score: p });
     else if (a.kind === 'scenario') ev.push({ at: a.created_at, type: 'test', title: modTitle(a.module_key), detail: `Decision walkthrough${a.counts === false ? ', practice' : ''}`, score: p, record: a.counts !== false, module: a.module_key });
-    else ev.push({ at: a.created_at, type: 'test', title: modTitle(a.module_key), detail: review ? 'Spaced review' : a.module_key === 'baseline' ? 'Baseline check' : a.counts === false ? 'Course test, retake (practice)' : 'Course test, first-attempt score', score: p, record: a.counts !== false && !review, module: a.module_key });
+    else ev.push({ at: a.created_at, type: 'test', title: modTitle(a.module_key), detail: review ? 'Refresher' : a.module_key === 'baseline' ? 'Baseline check' : a.counts === false ? 'Course test, retake (practice)' : 'Course test, first-attempt score', score: p, record: a.counts !== false && !review, module: a.module_key });
   }
   for (const s of subs.rows) {
     const r = s.rubric, sc = r ? Math.round((((r.accurate || 0) + (r.complete || 0) + (r.handover || 0)) / 9) * 100) : null;

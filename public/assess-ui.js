@@ -34,7 +34,7 @@ export function checkForm(items, { url, itemKey, onResult, submitLabel = 'Check 
     return h('fieldset', { class: 'qq' }, head, tag ? h('div', { class: 'muted small', style: 'margin:-2px 0 6px' }, tag) : null, body, cert);
   };
   box.append(isTest ? h('p', { class: 'quiz-note' }, 'Answer in one go: leaving or reloading the page gives you a new set of questions.') : '', ...items.map(renderItem),
-    certainty && items.some((x) => x.t === 'mcq') ? h('p', { class: 'muted small' }, 'Being honest about how sure you are pays: a certain wrong answer costs more than a guess, and lucky guesses only count half towards your readiness.') : null,
+    certainty && items.some((x) => x.t === 'mcq') ? h('p', { class: 'muted small' }, 'Being honest about how sure you are pays: a certain wrong answer costs more than a guess, and lucky guesses only count half towards your readiness.') : '',
     h('button', { class: 'btn primary', type: 'submit' }, submitLabel));
   box.addEventListener('submit', async (e) => {
     e.preventDefault();

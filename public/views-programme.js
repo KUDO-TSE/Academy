@@ -9,7 +9,7 @@ import { cheer } from './kudog.js';
 
 
 // ------------------------------------------------------------------ shared bits
-export const KIND_LABEL = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Course test', review: 'Spaced review', baseline: 'Baseline check', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone', missed: 'Review', teach: 'Teach-back' };
+export const KIND_LABEL = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Course test', review: 'Refresher', baseline: 'Baseline check', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone', missed: 'Review', teach: 'Teach-back' };
 export const DEPTH_LABEL = { know: 'Know', setup: 'Set up', handover: 'Hand over' };
 const check = () => svg('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
 // The first name only: "Lena Moreau (test)" is Lena; the built-in test trainees ("Test Trainee (Halfway)") go by
@@ -20,7 +20,7 @@ function itemHref(it) {
   if (it.kind === 'baseline') return '#module-baseline';
   if (it.kind === 'missed') return '#missed';
   if (it.kind === 'survey') return '#survey';
-  if (it.module) return `#module-${it.module}${it.kind === 'review' ? `~${it.key}` : ''}`;
+  if (it.module) return it.kind === 'review' ? `#refresh-${it.module}~${it.key}` : `#module-${it.module}`;
   return null;
 }
 /** Remember which step of a module to open on: the module page scrolls to it once drawn. */
@@ -423,7 +423,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       h('h1', null, m.title), h('p', null, m.summary),
       h('div', { class: 'lesson-meta' }, metaRow([m.depth ? `${DEPTH_LABEL[m.depth]} depth` : null, m.minutes ? `about ${m.minutes} min` : null, m.delivery && m.delivery !== 'both' ? (m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation') : null]),
         m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this course: Set up (you do it yourself), Hand over (you prepare it and pass it on), Know (you can explain it).')) : null),
-      why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Spaced review: ' : 'Why it is in your Program: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
+      why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Refresher: ' : 'Why it is in your Program: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
     baseline ? null : h('div', { class: 'grid g-8-4' },

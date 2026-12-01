@@ -8,6 +8,7 @@ import { boardView } from './views-board.js';
 import { sessionsView, sessionView } from './views-sessions.js';
 import { releasesView, releaseView } from './views-releases.js';
 import { collectionView, revealNew } from './collectibles.js';
+import { refresherView } from './refresher.js';
 import { startIdleWatch, restoreDrafts } from './idle.js';
 import { revealRecap } from './recap.js';
 import { coachWidget } from './coach.js';
@@ -136,7 +137,7 @@ function shell() {
 // ------------------------------------------------------------ Router
 const TRAINEE_ROUTES = { programme: null, training: null, collection: null, results: resultsView, progress: progressView, news: () => newsView(), activity: () => activityView() };
 const ADMIN_ROUTES = { try: () => P.tryView(me), board: boardView, overview: A.overviewView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: () => newsView(), activity: () => activityView() };
-const isTraineeDyn = (r) => r.startsWith('module-') || r.startsWith('sandbox-') || r === 'missed' || r === 'survey' || r === 'challenge';
+const isTraineeDyn = (r) => r.startsWith('module-') || r.startsWith('sandbox-') || r.startsWith('refresh-') || r === 'missed' || r === 'survey' || r === 'challenge';
 const isAdminDyn = (r) => r.startsWith('session-') || r.startsWith('release-') || r.startsWith('person-') || r.startsWith('preview') || r.startsWith('pview-') || r.startsWith('curriculum-');
 
 // An admin who is also on the team uses their own Academy under "me-" addresses. While they are there, in-page links
@@ -189,6 +190,7 @@ async function route() {
       else if (r === 'survey') view = await surveyView();
       else if (r === 'challenge') view = await challengeView();
       else if (r.startsWith('sandbox-')) { const key = r.slice(8); view = sandboxView(key, { onExit: (again) => { if (again) route(); else { try { sessionStorage.setItem('academy.focusStep', 'sandbox'); } catch { /* not kept */ } location.hash = `${meMode ? 'me-' : ''}module-${SANDBOXES[key]?.module || 'platform'}`; } } }); }
+      else if (r.startsWith('refresh-')) view = await refresherView(r.slice(8));
       else view = await moduleRoute(r.slice(7), { planItems: items, rerender });
     } else {
       const data = await api('GET', '/api/me');
