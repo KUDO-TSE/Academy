@@ -65,7 +65,8 @@ export function weekSet(week) {
 /** The same set, in this trainee's own order. */
 export const setFor = (week, uid) => shuffle(weekSet(week), seeded(`${week}-${uid}`));
 
-export const shortName = (name = '') => { const [f, ...r] = String(name).trim().split(/\s+/); const l = r.filter((x) => !/^\(.*\)$/.test(x)).at(-1); return l ? `${f} ${l[0].toUpperCase()}.` : f; };
+// First name and last initial ("Lena M."); the built-in test trainees ("Test Trainee (Halfway)") go by the word in brackets.
+export const shortName = (name = '') => { const tag = String(name).match(/^\s*test trainee\s*\(([^)]+)\)/i)?.[1]; if (tag) return tag; const [f, ...r] = String(name).trim().split(/\s+/); const l = r.filter((x) => !/^\(.*\)$/.test(x))[0]; return l ? `${f} ${l[0].toUpperCase()}.` : f; };
 
 export async function runOf(uid, week = weekOf()) {
   return (await q('SELECT started_at,finished_at,correct,total,seconds FROM challenge_runs WHERE user_id=$1 AND week=$2', [uid, week])).rows[0] || null;
