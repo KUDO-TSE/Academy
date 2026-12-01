@@ -1,7 +1,7 @@
 // Collectibles: the trainee's card collection, the card art (original, drawn in code) and the reveal when a new
 // card is earned. Cards reward real milestones; locked cards show exactly how to earn them.
-import { h, api, svg, firstName } from './ui.js';
-import { kudogPuppet, kudogSays } from './kudog.js';
+import { h, api, svg, firstName, modal } from './ui.js';
+import { kudogPuppet } from './kudog.js';
 import { kudogNote } from './assess-ui.js';
 import { wallSection } from './wall.js';
 
@@ -392,7 +392,7 @@ function confetti() {
 
 /** Brag about it: share one earned card on the Team wall, inside the Academy. KUDOG writes the announcement (a line
  *  at random, fitted to the card); the trainee sees it first, can ask for another line and add one of their own. */
-export function bragPanel(c, brag, { onDone } = {}) {
+export function bragPanel(c, brag, { onDone, head = true } = {}) {
   let line = null;
   const box = h('div', { class: 'brag' });
   const note = h('input', { type: 'text', maxlength: 140, 'aria-label': 'Your own line (optional)', placeholder: 'Add your own line (optional)' });
@@ -415,7 +415,7 @@ export function bragPanel(c, brag, { onDone } = {}) {
   } } }, 'Put it on the Team wall');
   const open = () => {
     box.replaceChildren(
-      h('div', { class: 'brag-head' }, h('b', null, 'What KUDOG will post on the Team wall'), h('button', { type: 'button', class: 'brag-shuffle', on: { click: load } }, '↻ Another line')),
+      h('div', { class: 'brag-head' }, head ? kudogNote(BRAG_SAY) : h('span'), h('button', { type: 'button', class: 'brag-shuffle', on: { click: load } }, '↻ Another line')),
       h('div', { class: 'brag-msg' }, h('img', { class: 'brag-face', src: '/kudog-face.webp', alt: '' }), h('div', null, h('b', null, 'KUDOG'), say)), note, err,
       h('div', { class: 'row', style: 'gap:8px;justify-content:center' }, post, h('button', { type: 'button', class: 'btn', on: { click: closed } }, 'Not this time')));
     load(); setTimeout(() => post.focus(), 50);
@@ -424,10 +424,18 @@ export function bragPanel(c, brag, { onDone } = {}) {
   closed();
   return box;
 }
+const BRAG_SAY = 'Let me brag about it on the Team wall for you!';
+// The brag pop-up: the card, then KUDOG offering to brag (he writes the post), then his post as it will appear.
 function bragModal(c, brag, from) {
+  const dog = kudogPuppet({ size: 88 });
   let close;
-  const panel = bragPanel(c, brag, { onDone: () => { from.replaceWith(h('p', { class: 'bd-q' }, 'It is on the Team wall.')); setTimeout(() => close?.(), 1800); } });
-  close = kudogSays({ title: `Brag about ${c.title}`, say: [`Show-off time! Let me tell everyone about ${c.title}.`, 'You see what I will write before it goes on the Team wall.'], mood: 'excited', body: h('div', null, h('div', { class: 'brag-card' }, cardArt(c, { size: 120 })), panel) });
+  const panel = bragPanel(c, brag, { head: false, onDone: () => { from.replaceWith(h('p', { class: 'bd-q' }, 'It is on the Team wall.')); setTimeout(() => close?.(), 1800); } });
+  const body = h('div', { class: 'brag-m' },
+    h('div', { class: 'brag-card' }, cardArt(c, { size: 120 })),
+    h('div', { class: 'kd-says brag-kd' }, dog.el, h('div', { class: 'kd-bubble' }, h('p', { class: 'brag-kd-say' }, BRAG_SAY))),
+    panel);
+  close = modal(`Brag about ${c.title}`, body, { cls: 'kd-modal brag-modal', onClose: () => dog.stop() });
+  dog.start(); setTimeout(() => dog.mood('excited'), 250);
   panel.querySelector('.brag-btn')?.click();
 }
 

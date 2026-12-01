@@ -3405,3 +3405,12 @@ body.warm .brag-say.is-new{animation:tw-in .26s cubic-bezier(.2,.8,.2,1)}
   body.warm .tw-go{margin-left:68px}
 }
 @media (prefers-reduced-motion:reduce){body.warm .tw-paw.pop svg,body.warm .brag-say.is-new{animation:none}body.warm .tw-tease:hover{transform:none}}
+
+/* Brag pop-up: KUDOG sits under the card and offers to brag; his post follows. */
+body.warm .brag-m .brag-card{margin:0 0 6px}
+body.warm .brag-kd{align-items:center;margin:6px 0 10px}
+body.warm .brag-kd .kd-bubble{flex:1}
+body.warm .brag-kd-say{margin:0;font-family:var(--hand);font-size:24px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
+body.warm .brag-head .kd-note{margin:0;font-size:20px}
+body.warm .brag-m .brag-head{justify-content:flex-end}
+body.warm .brag-m .brag{border-top:0;padding-top:0;margin-top:0}
