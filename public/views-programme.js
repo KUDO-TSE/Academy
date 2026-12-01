@@ -5,7 +5,7 @@ import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
 import { recapBanner, revealRecap } from './recap.js';
 import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, kudogNote } from './assess-ui.js';
-import { cheer } from './kudog.js';
+import { cheer, kudogConfirm } from './kudog.js';
 
 
 // ------------------------------------------------------------------ shared bits
@@ -444,6 +444,18 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     addEventListener('academy:go-step', onGo);
   }
   // Opened on a given step (from the plan, or back from a sandbox): go straight there.
+  // A course whose week has not come: KUDOG says so on arrival, once per visit of the course, and asks whether to
+  // start Learn now (yes: Learn opens; no: back to My Courses).
+  if (later) {
+    let seen = false; try { seen = sessionStorage.getItem(`academy.later.${m.key}`) === '1'; sessionStorage.setItem(`academy.later.${m.key}`, '1'); } catch { /* storage off */ }
+    if (!seen) setTimeout(async () => {
+      if (!page.isConnected) return;
+      const ok = await kudogConfirm({ title: 'Only Learn is open for now', mood: 'happy',
+        text: `At the moment, only Step 1, Learn, is open in this course. The other steps open in week ${m.opening.opensWeek}, when this course starts in your Program.`,
+        say: 'Would you like to start the Learn part now? Reading ahead is a great idea!', yes: 'Back to My Courses', no: 'Start Learn now' });
+      if (ok) location.hash = '#training'; else goTo('lesson');
+    }, 400);
+  }
   if (!admin && !baseline) {
     let want = null; try { want = sessionStorage.getItem('academy.focusStep'); sessionStorage.removeItem('academy.focusStep'); } catch { /* none */ }
     if (want === 'practice' || want === 'sandbox') { refresh({ advanceFrom: undefined }); }
