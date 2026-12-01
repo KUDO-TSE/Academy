@@ -3344,3 +3344,6 @@ body.warm .acct .menu{border-radius:18px;background:#FFFCF6;box-shadow:0 20px 40
 body.warm .acct .menu button{border-radius:12px;font-weight:700;color:var(--ink)}
 body.warm .acct .menu button:hover{background:#FBF6EF}
 body.warm .acct .menu button.out{color:#B4502D}
+
+/* A pop-up opened from a card in the binder (Brag to the team) sits above that card. */
+body.warm .bd-ov ~ .overlay{z-index:1400}
