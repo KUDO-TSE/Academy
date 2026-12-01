@@ -7,11 +7,12 @@ import { kudogPuppet } from './kudog.js';
 
 // ------------------------------------------------------------------ scripts
 const TRAINEE = [
-  { title: 'Woof! I am KUDOG', text: 'Your virtual coach, all the way through the KUDO Academy. This is your personal 12-week program to master the KUDO client scenarios: what to set up yourself, what to hand over, and how to explain it to a client. It is self-paced within each week. Five quick stops and you are ready.', center: true, mood: 'excited' },
+  { title: 'Woof! I am KUDOG', text: 'Your virtual coach, all the way through the KUDO Academy. This is your personal 12-week program to master the KUDO client scenarios: what to set up yourself, what to hand over, and how to explain it to a client. It is self-paced within each week. Six quick stops and you are ready.', center: true, mood: 'excited' },
   { route: 'programme', sel: '.hh-cards', title: 'Home: where you start', text: 'The bar at the top takes you straight back to your course. These four cards open My Courses, My Results, My Progress and My Weekly Challenge: point at one and I will tell you what is inside.' },
   { route: 'training', sel: '.month-plan', title: 'My Courses: your whole Program', text: 'Three months, week by week. Every course works the same way, one step at a time: Learn, Practice, Decide, Explain it, then Prove it with the course test, where your first attempt counts.' },
   { route: 'progress', sel: '.ps-card', title: 'See yourself grow', text: 'My Progress shows how far each course has moved since your initial assessment, and My Results has every test you take. Point at any dot for details.' },
-  { route: 'programme', sel: '.co-fab', title: 'Ask me anything', text: 'Click me any time: what is next, your sessions, your scores. Cards, the Weekly Challenge and KUDO News are in the menu when you want them. This tour is there too, under Guided tour.' },
+  { route: 'wall', sel: '.tw-page .page-head', title: 'The Team wall', text: 'Earn a card, open it in My Collection and tap Brag about it: I announce it here for every trainee. Send a Paw five when a colleague shares theirs. A dot in the menu tells you when something is new.' },
+  { route: 'programme', sel: '.co-fab', title: 'Ask me anything', text: 'Click me any time: what is next, your sessions, your scores. Cards, the Weekly Challenge, the Team wall and KUDO News are in the menu when you want them. This tour is there too, under Guided tour.' },
 ];
 
 const ADMIN = [

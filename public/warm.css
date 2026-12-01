@@ -3425,3 +3425,9 @@ body.warm .brag-head .kd-note{margin:0;font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){body.warm .brag-m .brag-hero svg{animation:none}}
 body.warm .brag-kd .kd-live{flex:none}
+
+/* Team wall page and its dot in the menu */
+body.warm .tw-page .tw{margin-top:6px}
+body.warm .tw-page .page-head .tw-intro{margin-top:8px}
+body.warm .nav a[data-r$="wall"]{position:relative}
+body.warm .tw-navdot{width:9px;height:9px;border-radius:50%;background:var(--coral);margin-left:auto;flex:none}

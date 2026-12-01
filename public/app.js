@@ -16,12 +16,13 @@ import { startTour, tourFor } from './tour.js';
 import { sandboxView, SCENARIOS as SANDBOXES } from './sandbox.js';
 import { newsView } from './views-news.js';
 import { activityView } from './views-activity.js';
+import { wallView, wallDot } from './wall.js';
 
 const root = document.getElementById('app');
 let me = null;
 
-const NAV_TRAINEE = [['programme', 'Home', 'home'], ['training', 'My Courses', 'plan'], ['results', 'My Results', 'chart'], ['progress', 'My Progress', 'trend'], ['challenge', 'My Weekly Challenge', 'cup'], ['collection', 'My Collection', 'star'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
-const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-collection', 'My Collection', 'star'], ['me-activity', 'My Activities', 'log']];
+const NAV_TRAINEE = [['programme', 'Home', 'home'], ['training', 'My Courses', 'plan'], ['results', 'My Results', 'chart'], ['progress', 'My Progress', 'trend'], ['challenge', 'My Weekly Challenge', 'cup'], ['wall', 'Team wall', 'team'], ['collection', 'My Collection', 'star'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
+const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-wall', 'Team wall', 'team'], ['me-collection', 'My Collection', 'star'], ['me-activity', 'My Activities', 'log']];
 const NAV_ADMIN = [['board', 'My board', 'board'], ['overview', 'Overview', 'home'], ['team', 'Team', 'team'], ['priorities', 'Priorities', 'target'], ['programme', 'Program', 'plan'], ['reviews', 'Reviews', 'inbox'], ['feedback', 'Feedback', 'msg'], ['curriculum', 'Curriculum', 'book'], ['news', 'KUDO News', 'news'], ['try', 'Try as a trainee', 'user'], ['SEP', 'Admin'], ['imports', 'Imports', 'upload'], ['users', 'Users & access', 'key'], ['audit', 'Activity log', 'log'], ['logic', 'Logic notes', 'info']];
 
 async function boot() {
@@ -127,7 +128,7 @@ function shell() {
   // Phones: the menu folds into a drawer behind a button; trainees also get a tab bar at the bottom.
   const toggle = h('button', { class: 'nav-toggle', type: 'button', 'aria-label': 'Menu', 'aria-expanded': 'false', on: { click: (e) => { e.stopPropagation(); const open = !document.body.classList.contains('nav-open'); document.body.classList.toggle('nav-open', open); toggle.setAttribute('aria-expanded', String(open)); } } },
     h('span'), h('span'), h('span'));
-  const traineeTabs = me.role !== 'admin' ? h('nav', { class: 'tabbar', 'aria-label': 'Main' }, NAV_TRAINEE.filter(([k]) => k !== 'news' && k !== 'activity' && k !== 'challenge').map(([k, l, ic]) => h('a', { href: `#${k}`, 'data-r': k }, icon(ic), h('span', null, l.replace(/^My (.)/, (_m, c) => c.toUpperCase()))))) : null;
+  const traineeTabs = me.role !== 'admin' ? h('nav', { class: 'tabbar', 'aria-label': 'Main' }, NAV_TRAINEE.filter(([k]) => k !== 'news' && k !== 'activity' && k !== 'challenge' && k !== 'wall').map(([k, l, ic]) => h('a', { href: `#${k}`, 'data-r': k }, icon(ic), h('span', null, l.replace(/^My (.)/, (_m, c) => c.toUpperCase()))))) : null;
   document.body.dataset.admin = me.role === 'admin' ? '1' : '';
   // Trainees get the warm design (warm.css); the admin side keeps ds.css.
   document.body.classList.toggle('warm', me.role !== 'admin');
@@ -135,7 +136,7 @@ function shell() {
 }
 
 // ------------------------------------------------------------ Router
-const TRAINEE_ROUTES = { programme: null, training: null, collection: null, results: resultsView, progress: progressView, news: () => newsView(), activity: () => activityView() };
+const TRAINEE_ROUTES = { programme: null, training: null, collection: null, wall: () => wallView(), results: resultsView, progress: progressView, news: () => newsView(), activity: () => activityView() };
 const ADMIN_ROUTES = { try: () => P.tryView(me), board: boardView, overview: A.overviewView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: () => newsView(), activity: () => activityView() };
 const isTraineeDyn = (r) => r.startsWith('module-') || r.startsWith('sandbox-') || r.startsWith('refresh-') || r === 'missed' || r === 'survey' || r === 'challenge';
 const isAdminDyn = (r) => r.startsWith('session-') || r.startsWith('release-') || r.startsWith('person-') || r.startsWith('preview') || r.startsWith('pview-') || r.startsWith('curriculum-');
@@ -210,6 +211,7 @@ async function route() {
     if (!main.dataset.quiet) { main.dataset.quiet = '1'; quiet(main); }
     main.scrollTop = 0;
     // KUDOG first congratulates a completed module (with its scores), then reveals any new card.
+    if (!isAdmin || meMode) wallDot();
     if ((!isAdmin || meMode) && r !== 'collection' && !r.startsWith('sandbox-')) revealRecap(() => revealNew()).then((shown) => { if (!shown) revealNew(); });
   } catch (e) {
     if (e.status === 401) { me = null; return render(); }
