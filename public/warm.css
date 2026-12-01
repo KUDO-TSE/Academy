@@ -3406,11 +3406,22 @@ body.warm .brag-say.is-new{animation:tw-in .26s cubic-bezier(.2,.8,.2,1)}
 }
 @media (prefers-reduced-motion:reduce){body.warm .tw-paw.pop svg,body.warm .brag-say.is-new{animation:none}body.warm .tw-tease:hover{transform:none}}
 
-/* Brag pop-up: KUDOG sits under the card and offers to brag; his post follows. */
-body.warm .brag-m .brag-card{margin:0 0 6px}
-body.warm .brag-kd{align-items:center;margin:6px 0 10px}
-body.warm .brag-kd .kd-bubble{flex:1}
-body.warm .brag-kd-say{margin:0;font-family:var(--hand);font-size:24px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
-body.warm .brag-head .kd-note{margin:0;font-size:20px}
-body.warm .brag-m .brag-head{justify-content:flex-end}
+/* Brag pop-up: the card is the hero (big, on the left); KUDOG, his offer and his post share one section beside it. */
+body.warm .kd-modal.brag-modal{max-width:840px}
+body.warm .brag-m{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:26px;align-items:center}
+body.warm .brag-m .brag-hero{margin:0;display:grid;place-items:center;padding:22px 10px;border-radius:24px;background:radial-gradient(closest-side,#FCE3C8,rgba(252,227,200,0))}
+body.warm .brag-m .brag-hero svg{width:100%;max-width:260px;height:auto;filter:drop-shadow(0 18px 26px rgba(90,50,20,.28));animation:brag-in .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes brag-in{from{opacity:0;transform:translateY(10px) rotate(-3deg) scale(.96)}to{opacity:1;transform:none}}
+body.warm .brag-box{padding:16px 18px 18px;border-radius:22px;background:#FBF6EF;display:grid;gap:12px}
+body.warm .brag-kd{align-items:center;gap:10px;margin:0}
+body.warm .brag-kd-say{margin:0;flex:1;font-family:var(--hand);font-size:24px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
 body.warm .brag-m .brag{border-top:0;padding-top:0;margin-top:0}
+body.warm .brag-m .brag-head{justify-content:flex-end}
+body.warm .brag-head .kd-note{margin:0;font-size:20px}
+@media (max-width:720px){
+  body.warm .brag-m{grid-template-columns:1fr;gap:14px}
+  body.warm .brag-m .brag-hero{padding:10px}
+  body.warm .brag-m .brag-hero svg{max-width:190px}
+}
+@media (prefers-reduced-motion:reduce){body.warm .brag-m .brag-hero svg{animation:none}}
+body.warm .brag-kd .kd-live{flex:none}

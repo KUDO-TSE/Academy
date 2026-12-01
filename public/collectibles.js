@@ -427,13 +427,15 @@ export function bragPanel(c, brag, { onDone, head = true } = {}) {
 const BRAG_SAY = 'Let me brag about it on the Team wall for you!';
 // The brag pop-up: the card, then KUDOG offering to brag (he writes the post), then his post as it will appear.
 function bragModal(c, brag, from) {
-  const dog = kudogPuppet({ size: 88 });
+  const dog = kudogPuppet({ size: 74 });
   let close;
   const panel = bragPanel(c, brag, { head: false, onDone: () => { from.replaceWith(h('p', { class: 'bd-q' }, 'It is on the Team wall.')); setTimeout(() => close?.(), 1800); } });
+  // The card is what the trainee looks at: big, on its own. KUDOG, his offer and his post share one section beside it.
   const body = h('div', { class: 'brag-m' },
-    h('div', { class: 'brag-card' }, cardArt(c, { size: 120 })),
-    h('div', { class: 'kd-says brag-kd' }, dog.el, h('div', { class: 'kd-bubble' }, h('p', { class: 'brag-kd-say' }, BRAG_SAY))),
-    panel);
+    h('div', { class: `brag-card brag-hero${c.shiny ? ' is-shiny' : ''}` }, cardArt(c, { size: 260 })),
+    h('section', { class: 'brag-box' },
+      h('div', { class: 'kd-says brag-kd' }, dog.el, h('p', { class: 'brag-kd-say' }, BRAG_SAY)),
+      panel));
   close = modal(`Brag about ${c.title}`, body, { cls: 'kd-modal brag-modal', onClose: () => dog.stop() });
   dog.start(); setTimeout(() => dog.mood('excited'), 250);
   panel.querySelector('.brag-btn')?.click();
