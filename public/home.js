@@ -4,7 +4,6 @@ import { h, icon, svg, fmtDate } from './ui.js';
 import { small } from './charts.js';
 import { kudogNote } from './assess-ui.js';
 import { kudogFilm, kudogQuips } from './kudog.js';
-import { mtrack } from './views-trainee.js';
 
 const tick = (s = 14) => svg(`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`);
 export const weeksLabel = (p) => (p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]} to ${p.weeks[1]}`);
@@ -524,10 +523,9 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
     h('a', { class: `card hh-card hh-${route}`, href: readOnly ? null : `#${route}`,
       on: { pointerenter: () => { hovering = true; quips.clear(); say(text, 'talking'); }, focus: () => { hovering = true; quips.clear(); say(text, 'talking'); },
         pointerleave: () => { hovering = false; rest(); }, blur: () => { hovering = false; rest(); } } },
-    h('b', { class: 'hh-t' }, title),
-    h('span', { class: 'sr' }, `. ${text}`),
-    snaps[route],
-    h('span', { class: 'hh-go' }, `See ${title}`))));
+    h('div', { class: 'hh-txt' }, h('b', { class: 'hh-t' }, title), h('span', { class: 'sr' }, `. ${text}`), snaps[route], h('span', { class: 'hh-go' }, `See ${title}`)),
+    // KUDOG's scene for this door (public/home/<page>.webp); the card simply goes without it until the render exists.
+    h('img', { class: 'hh-scene', src: `/home/${route}.webp`, alt: '', loading: 'lazy', on: { error: (e) => e.target.remove() } }))));
   setTimeout(() => dog.start(), 0);
   // The page header (the router puts the status bar right after it).
   const head = h('div', { class: 'page-head hh-head' }, dogWrap,
@@ -535,48 +533,30 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
   return [head, doors];
 }
 
-/** The live snapshot inside each Home card: a small, true preview of the page behind it, in the Academy's own
- *  visual language (the course's step dots, a test score, the readiness track, the podium). */
+/** One plain line per Home card, from the trainee's own data: where they are, in a sentence. The figure is in plain
+ *  type (handwriting is KUDOG speaking, never a number). */
 const SNAP_STEP = { lesson: 'Learn', practice: 'Practise', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 function homeSnaps({ st, api }) {
-  const box = (cls, ...kids) => h('div', { class: `hh-snap ${cls}` }, ...kids);
-  const quiet = (t) => h('span', { class: 'hh-q' }, t);
-  // My Courses: your current course and where you are in its steps.
+  const line = (t) => h('p', { class: 'hh-line' }, t);
   const items = st?.items || [];
   const next = items.find((i) => mine(i) && !i.done && COURSE_KINDS.has(i.kind) && i.week <= (st?.week || 1)) || items.find((i) => mine(i) && !i.done && COURSE_KINDS.has(i.kind));
-  const steps = next ? items.filter((i) => i.module === next.module && COURSE_KINDS.has(i.kind)) : [];
-  const courseName = next ? (next.title || '').replace(/^(Learn|Practise|Decide|Explain it|Prove it|Course test):\s*/i, '') : '';
-  const courses = next ? box('hh-s-course',
-    h('span', { class: 'hh-k' }, 'Your course now'), h('b', { class: 'hh-cn' }, courseName),
-    h('ol', { class: 'hh-dots' }, steps.map((it) => h('li', { class: it.done ? 'is-done' : it === next ? 'is-next' : '' },
-      h('i', { 'aria-hidden': 'true' }, it.done ? '✓' : ''), h('span', null, SNAP_STEP[it.kind]))))) : box('hh-s-course', quiet('Every course on your side is done for now.'));
-  // My Results: the latest test.
-  const results = box('hh-s-res', quiet('Your latest test shows up here.'));
+  const course = next ? (next.title || '').replace(/^(Learn|Practise|Decide|Explain it|Prove it|Course test):\s*/i, '').replace(/:.*$/, '') : '';
+  const courses = line(next ? `${SNAP_STEP[next.kind]} is next in ${course}.` : 'Every course on your side is done for now.');
+  const results = line('Your latest test will show up here.');
   if (api) api('GET', '/api/me/activity', undefined, { background: true }).then((d) => {
     const t = (d.events || []).filter((e) => e.type === 'test' && e.score != null).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
-    const n = (d.events || []).filter((e) => e.type === 'test' && e.score != null).length;
-    if (!t) return;
-    results.replaceChildren(h('span', { class: 'hh-k' }, 'Latest test'),
-      h('div', { class: 'hh-score' }, h('b', null, `${Math.round(t.score)}%`), h('span', null, h('b', null, t.title), h('span', null, `${t.detail || 'Test'}, ${new Date(t.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`))),
-      n > 1 ? quiet(`${n} tests taken so far`) : null);
+    if (t) results.replaceChildren(h('b', null, `${Math.round(t.score)}%`), ` on your latest test, ${t.title}.`);
   }).catch(() => {});
-  // My Progress: the readiness track, from your initial assessment to now, with your target.
-  const r = st?.readiness || {}, lv = st?.levels || [];
-  const tg = lv.length ? Math.round(lv.reduce((t, l) => t + (l.target || 0), 0) / lv.length) : null;
-  const progress = r.now != null ? box('hh-s-prog', h('span', { class: 'hh-k' }, 'My Readiness'),
-    mtrack(r.start != null ? Math.round(r.start) : null, Math.round(r.now), { target: tg, fromLabel: r.start != null ? `${Math.round(r.start)}%` : null, toLabel: `${Math.round(r.now)}%`, big: true }),
-    r.start != null ? h('span', { class: 'hh-gain' }, `${r.now - r.start >= 0 ? '+' : ''}${Math.round(r.now - r.start)} points since your initial assessment${tg != null ? `, target ${tg}%` : ''}`) : null)
-    : box('hh-s-prog', quiet('Your readiness appears after your initial assessment.'));
-  // My Weekly Challenge: the podium, and where you stand this week.
-  const chalText = h('div', { class: 'hh-ch-t' }, quiet('This week\'s challenge is open.'));
-  const challenge = box('hh-s-chal', h('img', { class: 'hh-podium', src: '/hall/podium.webp', alt: '' }), chalText);
-  if (api) api('GET', '/api/me/challenge/standing', undefined, { background: true }).then((s) => {
-    const me = (s.rows || []).find((x) => x.you);
+  const r = st?.readiness || {};
+  const progress = r.now == null ? line('Your readiness appears after your initial assessment.')
+    : h('p', { class: 'hh-line' }, h('b', null, `${Math.round(r.now)}%`), ' ready', r.start != null ? `, ${r.now - r.start >= 0 ? '+' : ''}${Math.round(r.now - r.start)} points since you started.` : '.');
+  const challenge = line('This week\'s challenge is open.');
+  if (api) api('GET', '/api/me/challenge/standing', undefined, { background: true }).then((x) => {
+    const me = (x.rows || []).find((y) => y.you);
     const ord = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
-    const closes = s.closesAt ? new Date(s.closesAt).toLocaleDateString('en-GB', { weekday: 'long' }) : null;
-    chalText.replaceChildren(
-      me ? h('b', { class: 'hh-place' }, `${ord(me.rank)} place${s.final ? '' : ' so far'}`) : h('b', { class: 'hh-place' }, s.open ? 'Not played yet' : 'Closed for this week'),
-      quiet(me ? `${me.correct} of ${me.total} correct, ${(s.rows || []).length} players` : s.open && closes ? `Open until ${closes} morning` : 'The next one opens on Monday'));
+    const closes = x.closesAt ? new Date(x.closesAt).toLocaleDateString('en-GB', { weekday: 'long' }) : null;
+    if (me) challenge.replaceChildren(h('b', null, ord(me.rank)), ` place ${x.final ? 'this week' : 'so far this week'}.`);
+    else challenge.replaceChildren(x.open ? `Not played yet. Open until ${closes || 'Sunday'} morning.` : 'Closed for this week. The next one opens on Monday.');
   }).catch(() => {});
   return { training: courses, results, progress, challenge };
 }
