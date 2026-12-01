@@ -290,8 +290,9 @@ export function mtrack(from, to, { target = null, fromLabel = null, toLabel = nu
     ${lab(from, fromLabel, '#6E655D', 700, fs)}${lab(to, toLabel, col, 900, ts)}</svg>`);
 }
 
-/** Where you stand, one story read top to bottom: KUDOG's line, then the overall readiness drawn exactly like the
- *  course rows below it (circle where you started, dot where you are now, flag at your target), then three facts. */
+/** Where you stand: KUDOG's line, then three panels drawn the same way, each with its small heading: My readiness
+ *  (starting point, a hand-drawn arrow, now, the points in KUDOG's hand), Biggest gain (the course, its points, its
+ *  track from circle to dot) and Courses at target (how many, one dot per course, and how many are tested). */
 function progressSummary(d) {
   const sc = d.scenarios;
   const { start, now, target } = d.overall, dv = now - start, tested = sc.filter((x) => x.tests);
@@ -301,31 +302,26 @@ function progressSummary(d) {
   const pts = (n) => `${n} point${n === 1 ? '' : 's'}`;
   const onTarget = target && now >= target;
   const say = !tested.length ? 'No test has moved your readiness yet. It starts with the Prove it step of your first course!'
-    : (dv > 0 ? `Up ${pts(dv)} since you started${onTarget ? ', and on target' : `, ${pts(target - now)} to your target`}. ${dv >= 8 ? 'Paw-some!' : 'Keep going!'}`
+    : (dv > 0 ? `Up ${pts(dv)} since you started${onTarget ? ', and on target' : target ? `, ${pts(target - now)} to your ${target}% target` : ''}. ${dv >= 8 ? 'Paw-some!' : 'Keep going!'}`
       : dv === 0 ? 'Holding steady. One good test and this starts moving!' : `A small dip of ${pts(-dv)}. Nothing serious: a quick review brings it back.`)
       + (behind ? ' This week\'s courses come first.' : '');
   const tone = !tested.length ? 'start' : dv < 0 ? 'down' : onTarget ? 'good' : 'up';
-  // The track: 0 to 100%. Labels sit above (now) and below (start, target), moved apart when they would touch.
-  const pos = (v) => `${Math.max(0, Math.min(100, v))}%`;
-  const lo = Math.min(start, now), hi = Math.max(start, now);
-  const tgtBelowShift = false; // start reads leftwards, target rightwards: they never meet
-  const track = h('div', { class: `ps3-track is-${tone}`, role: 'img', 'aria-label': `Readiness ${start}% at your initial assessment, ${now}% now${target ? `, target ${target}%` : ''}` },
-    h('div', { class: 'ps3-rail' }, h('i', { class: 'ps3-seg', style: `left:${pos(lo)};width:${hi - lo}%` })),
-    h('span', { class: 'ps3-start', style: `left:${pos(start)}` }),
-    target != null ? h('span', { class: 'ps3-flag', style: `left:${pos(target)}` }) : null,
-    h('span', { class: 'ps3-now', style: `left:${pos(now)}` }),
-    h('span', { class: `ps3-l ps3-l-now ${target != null && Math.abs(target - now) < 12 ? (target >= now ? 'to-left' : 'to-right') : ''}`, style: `left:${pos(now)}` }, h('small', null, 'Now'), h('b', null, `${now}%`)),
-    h('span', { class: 'ps3-l ps3-l-start', style: `left:${pos(start)}` }, `Started at ${start}%`),
-    target != null ? h('span', { class: `ps3-l ps3-l-tgt ${tgtBelowShift ? 'is-low' : ''}`, style: `left:${pos(target)}` }, `Target ${target}%`) : null);
-  const fact = (fig, line, cls = '') => h('div', { class: `ps3-fact ${cls}` }, h('b', null, fig), h('span', null, line));
-  return h('div', { class: `card ps3 ps3-${tone}` },
+  const gx = (v) => (8 + v * 1.84).toFixed(1);
+  const gTrack = gain ? svg(`<svg class="bg-track" viewBox="0 0 200 40" role="img" aria-label="${gain.short}: ${gain.start}% at your initial assessment, ${gain.now}% now"><line x1="8" y1="9" x2="192" y2="9" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/><line x1="${gx(gain.start)}" y1="9" x2="${gx(gain.now)}" y2="9" stroke="#7DB547" stroke-width="6" stroke-linecap="round"/><circle cx="${gx(gain.start)}" cy="9" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/><circle cx="${gx(gain.now)}" cy="9" r="6.5" fill="#4E7A1C"/><text x="${gx(gain.start)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="700" fill="#8A7A6C">${gain.start}%</text><text x="${gx(gain.now)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="900" fill="#4E7A1C">${gain.now}%</text></svg>`) : null;
+  const panel = (k, ...body) => h('div', { class: 'ps4-p' }, h('span', { class: 'ps-k' }, k), ...body);
+  return h('div', { class: `card ps4 ps4-${tone}` },
     h('h2', null, 'Where you stand'),
     h('div', { class: 'ps3-say' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('p', null, say)),
-    h('div', { class: 'ps3-chart' }, h('span', { class: 'ps3-k' }, 'My readiness, all courses together'), track),
-    h('div', { class: 'ps3-facts' },
-      fact(`${reached.length} of ${sc.length}`, 'courses at target', reached.length ? 'is-good' : ''),
-      fact(`${tested.length} of ${sc.length}`, 'courses tested so far'),
-      gain ? fact(`${gain.short} +${gain.delta}`, 'your biggest gain', 'is-good') : fact('None yet', 'your biggest gain shows here')));
+    h('div', { class: 'ps4-row' },
+      panel('My readiness', h('div', { class: 'rd-figs' },
+        h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${start}%`)),
+        h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${now}%`), h('small', { class: dv > 0 ? 'up' : dv < 0 ? 'down' : '' }, dv ? `${signed(dv)} points` : 'No change yet')))),
+      h('div', { class: 'ps4-p ps-gain' }, h('span', { class: 'ps-k' }, 'Biggest gain'), ...(gain ? [h('div', { class: 'bg-row' }, h('b', { class: 'bg-name' }, gain.short), h('span', { class: 'bg-up' }, `+${gain.delta}`)), gTrack]
+        : [h('span', { class: 'bg-none' }, 'Your first good test result shows here.')])),
+      panel('Courses at target',
+        h('div', { class: 'ps4-n' }, h('b', null, String(reached.length)), h('span', null, `of ${sc.length}`)),
+        h('div', { class: 'ps4-dots', role: 'img', 'aria-label': `${reached.length} of ${sc.length} courses at target` }, sc.map((x) => h('i', { class: x.now >= x.target ? 'on' : '', title: `${x.short}: ${x.now}%, target ${x.target}%` }))),
+        h('span', { class: 'ps4-sub' }, `${tested.length} tested in the Academy so far`))));
 }
 
 /** My progress: how the tests move each level, against the initial assessment. */
