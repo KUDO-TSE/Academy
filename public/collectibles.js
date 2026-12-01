@@ -10,7 +10,6 @@ const SET = { Journey: ['var(--set-journey-1,var(--primary-600))', 'var(--set-jo
 const PODIUM = { 'wk-1': ['#A9790F', '#E3B23C'], 'wk-2': ['#6E7885', '#B9C1CB'], 'wk-3': ['#8C5A2B', '#C98B4E'] };
 // Display names: the Scenarios set holds one card per module, as on My progress.
 const SET_NAME = { Scenarios: 'Modules', Challenge: 'Weekly Challenge' };
-const TIER = { bronze: ['var(--c-c07a45)', 'Bronze'], silver: ['var(--c-b9c4cb)', 'Silver'], gold: ['var(--c-f2c94c)', 'Gold'] };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Simple line glyphs on a 24 by 24 grid (white strokes). Generic symbols only: no product or company logos.
@@ -59,26 +58,42 @@ const G = {
   'sc-ai': '<path d="M10 3l1.6 4.4L16 9l-4.4 1.6L10 15l-1.6-4.4L4 9l4.4-1.6zM17.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/>',
 };
 
-/** One card as SVG. Earned cards are in colour; locked cards are grey, with a lock. */
+/** One card as SVG. Earned cards are in colour; locked cards are grey, with a lock. The ring and the label at the
+ *  bottom say how rare the card is (Common to Legendary). The hardest card of each set is its Shiny card: a holographic
+ *  foil that moves across it, a star and the word Shiny (a locked Shiny card shows a rainbow ring, to tease). */
+export const RAR_COL = { Common: '#CFC7BC', Uncommon: '#8DBE5E', Rare: '#5B93D3', Epic: '#A26BD6', Legendary: '#F2C94C' };
 export function cardArt(c, { earned = c.earned, size = 168 } = {}) {
   // Locked month cards: one face for all three months (a theme can re-point it with --mt-1 / --mt-2).
   const MT = { 'phase-1': ['var(--mt-1,#F1F8FD)', 'var(--mt-2,#DCEEFA)'], 'phase-2': ['var(--mt-1,#FFF9EC)', 'var(--mt-2,#FBEBC4)'], 'phase-3': ['var(--mt-1,#EFF8F3)', 'var(--mt-2,#D3EEDF)'] };
   const [c1, c2] = earned ? (PODIUM[c.key] || SET[c.set]) : MT[c.key] || ['var(--n-50)', 'var(--n-150)'];
   const fg = earned ? 'var(--white)' : 'var(--n-400)', fgt = earned ? 'var(--white)' : 'var(--n-500)';
-  const [ring] = earned ? TIER[c.tier] : ['var(--border)'];
-  const id = `g${c.key.replace(/[^a-z0-9]/gi, '')}${earned ? 'e' : 'l'}`;
+  const lab = c.rarity?.label || 'Common';
+  const id = `g${c.key.replace(/[^a-z0-9]/gi, '')}${earned ? 'e' : 'l'}${Math.random().toString(36).slice(2, 6)}`;
+  const shiny = !!c.shiny;
+  const ring = earned ? RAR_COL[lab] : shiny ? `url(#${id}h)` : 'var(--border)';
   const title = c.title.length > 20 ? `${c.title.slice(0, 19)}…` : c.title;
-  const sparkle = earned && c.tier === 'gold' ? '<path d="M128 26l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--white)" opacity=".9"/><path d="M30 56l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" fill="var(--white)" opacity=".7"/>' : '';
-  return svg(`<svg viewBox="0 0 160 214" width="${size}" height="${Math.round(size * 214 / 160)}" role="img" aria-label="${esc(c.title)}${earned ? '' : ' (locked)'}">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+  const star = (x, y, k, o) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -5l1.4 3.6 3.6 1.4-3.6 1.4L0 5l-1.4-3.6L-5 0l3.6-1.4z" fill="var(--white)" opacity="${o}"/>`;
+  const sparkle = earned && (lab === 'Epic' || lab === 'Legendary') ? `${star(130, 33, 1, 0.9)}${star(30, 60, 0.7, 0.7)}` : '';
+  const pillW = Math.round(16 + lab.length * 6.6), pill = earned ? lab : 'Locked', pw = earned ? pillW : 56;
+  const holo = `<linearGradient id="${id}h" x1="0" y1="0" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#FF7AB6"/><stop offset=".2" stop-color="#FFD36E"/><stop offset=".4" stop-color="#8AF5B0"/><stop offset=".6" stop-color="#6EC8FF"/><stop offset=".8" stop-color="#B58CFF"/><stop offset="1" stop-color="#FF7AB6"/>
+      ${earned ? '<animateTransform attributeName="gradientTransform" type="translate" values="-0.6 -0.6;0.6 0.6;-0.6 -0.6" dur="6s" repeatCount="indefinite"/>' : ''}</linearGradient>
+    <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      ${earned ? '<animateTransform attributeName="gradientTransform" type="translate" values="-1.2 0;1.2 0;1.2 0" keyTimes="0;.6;1" dur="3.6s" repeatCount="indefinite"/>' : ''}</linearGradient>`;
+  return svg(`<svg viewBox="0 0 160 214" width="${size}" height="${Math.round(size * 214 / 160)}" role="img" aria-label="${esc(c.title)}${shiny ? ', Shiny' : ''}, ${earned ? lab : 'locked'}">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>${shiny ? holo : ''}
+      <clipPath id="${id}c"><rect x="3" y="3" width="154" height="208" rx="16"/></clipPath></defs>
     <rect x="3" y="3" width="154" height="208" rx="16" fill="url(#${id})" stroke="${ring}" stroke-width="5"/>
+    ${shiny && earned ? `<g clip-path="url(#${id}c)"><rect x="3" y="3" width="154" height="208" fill="url(#${id}h)" opacity=".42" style="mix-blend-mode:overlay"/><rect x="-40" y="3" width="240" height="208" fill="url(#${id}g)" opacity=".5" transform="rotate(-20 80 107)" style="mix-blend-mode:soft-light"/></g>` : ''}
     <rect x="12" y="12" width="136" height="190" rx="11" fill="none" stroke="${fg}" stroke-opacity=".22"/>
-    <text x="20" y="32" font-size="11" font-weight="700" fill="${fgt}" fill-opacity=".9">${esc(c.set)}</text>
-    <circle cx="80" cy="92" r="40" fill="var(--white)" fill-opacity="${earned ? 0.16 : 0.7}" stroke="${ring}" stroke-width="3"/>
+    ${shiny ? `<g transform="translate(18 20)">${earned ? `<rect width="50" height="17" rx="8.5" fill="url(#${id}h)" stroke="var(--white)" stroke-opacity=".7"/>` : `<rect width="50" height="17" rx="8.5" fill="var(--white)" stroke="url(#${id}h)" stroke-width="1.5"/>`}<text x="25" y="12" font-size="10" font-weight="800" fill="var(--ink-900)" text-anchor="middle">✦ Shiny</text></g>`
+      : `<text x="20" y="32" font-size="11" font-weight="700" fill="${fgt}" fill-opacity=".9">${esc(SET_NAME[c.set] || c.set)}</text>`}
+    
+    <circle cx="80" cy="92" r="40" fill="var(--white)" fill-opacity="${earned ? 0.16 : 0.7}" stroke="${earned ? RAR_COL[lab] : 'var(--border)'}" stroke-width="3"/>
     <g transform="translate(56 68) scale(2)" fill="none" stroke="${fg}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="${earned ? 1 : 0.55}">${G[c.glyph] || G.spark}</g>
     ${earned ? '' : '<g transform="translate(104 116)"><circle r="13" fill="var(--n-500)"/><rect x="-6" y="-2" width="12" height="9" rx="2" fill="var(--white)"/><path d="M-3.5 -2v-3a3.5 3.5 0 017 0v3" fill="none" stroke="var(--white)" stroke-width="2"/></g>'}
     <text x="80" y="160" font-size="15" font-weight="800" fill="${fgt}" text-anchor="middle">${esc(title)}</text>
-    <rect x="52" y="174" width="56" height="18" rx="9" fill="${earned ? ring : 'var(--white)'}"/><text x="80" y="186.5" font-size="11" font-weight="700" fill="${earned && c.tier !== 'silver' ? 'var(--ink-900)' : 'var(--ink-900)'}" text-anchor="middle">${earned ? TIER[c.tier][1] : 'Locked'}</text>
+    <rect x="${80 - pw / 2}" y="174" width="${pw}" height="18" rx="9" fill="${earned ? RAR_COL[lab] : 'var(--white)'}"/><text x="80" y="186.5" font-size="11" font-weight="800" fill="var(--ink-900)" text-anchor="middle">${pill}</text>
     ${sparkle}
   </svg>`);
 }
@@ -101,18 +116,17 @@ export async function collectionView() {
     const src = from?.querySelector('.bd-sleeve svg');
     const still = !src || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
     // The card's story, in the Academy's voice: what it is, how it was earned (or how to earn it), when, how rare.
-    const TIER = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
     const lab = c.rarity?.label || null;
-    const cheer = !c.earned ? 'One more for the binder. You can do it!'
+    const cheer = c.shiny && c.earned ? 'A Shiny card! The hardest one of its set. I am so proud of you!' : c.shiny ? 'The Shiny card of this set. Hard to get, and worth it!' : !c.earned ? 'One more for the binder. You can do it!'
       : ['Legendary', 'Epic'].includes(lab) ? 'One of the rarest cards around. Paw-some!' : lab === 'Rare' ? 'Not many have this one. Good job!' : 'A fine card for your binder.';
     const info = h('div', { class: 'bd-detail-t' },
-      h('div', { class: 'bd-chips' }, h('span', { class: 'bd-chip' }, SET_NAME[c.set] || c.set), c.earned && TIER[c.tier] ? h('span', { class: `bd-chip tier-${c.tier}` }, TIER[c.tier]) : null,
+      h('div', { class: 'bd-chips' }, h('span', { class: 'bd-chip' }, SET_NAME[c.set] || c.set), c.shiny ? h('span', { class: 'bd-chip is-shiny' }, '✦ Shiny') : null,
         lab ? h('span', { class: `bd-chip rar-${lab.toLowerCase()}` }, lab) : null),
       h('h2', null, c.title),
       h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, c.earned ? 'How you earned it' : 'How to earn it'), h('p', null, c.earn)),
       !c.earned && c.progress ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Where you are'), h('p', null, c.progress)) : null,
       c.earned ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Earned on'), h('p', null, new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), c.live ? '. You keep it while every new exercise is passed.' : '')) : null,
-      c.rarity ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, `Why it is ${/^[AEIOU]/.test(lab) ? 'an' : 'a'} ${lab} card`), h('p', null, c.rarity.why)) : null,
+      c.rarity ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, `Why it is ${/^[AEIOU]/.test(lab) ? 'an' : 'a'} ${lab} card`), h('p', null, c.rarity.why, c.shiny ? ` It is the Shiny card of ${SET_NAME[c.set] || c.set}: the hardest one of the set.` : '')) : null,
       kudogNote(cheer),
       c.earned && d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.earned && c.bragged ? h('p', { class: 'bd-q' }, 'You bragged about it to the team.') : null);
     const slot = h('div', { class: 'bd-slot' });
@@ -173,7 +187,7 @@ export async function collectionView() {
     addEventListener('hashchange', () => { if (!closing) { closing = true; ov.remove(); fly?.remove(); } }, { once: true });
     setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
   };
-  const pocket = (c) => c ? h('button', { type: 'button', class: `coll-card bd-pocket ${c.earned ? 'earned' : 'locked'}${c.isNew ? ' is-new' : ''}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, 'data-set': c.set, 'aria-label': `${c.title}${c.earned ? '' : ', locked'}. Open the card`, on: { click: (e) => detail(c, e.currentTarget) } },
+  const pocket = (c) => c ? h('button', { type: 'button', class: `coll-card bd-pocket ${c.earned ? 'earned' : 'locked'}${c.shiny ? ' is-shiny' : ''}${c.isNew ? ' is-new' : ''}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, 'data-set': c.set, 'aria-label': `${c.title}${c.earned ? '' : ', locked'}. Open the card`, on: { click: (e) => detail(c, e.currentTarget) } },
     h('span', { class: 'bd-sleeve' }, cardArt(c, { size: 120 }), h('span', { class: 'bd-film', 'aria-hidden': 'true' })),
     h('span', { class: 'bd-lab' }, c.earned ? `Earned ${new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'To earn'))
     : h('span', { class: 'bd-pocket is-empty', 'aria-hidden': 'true' }, h('span', { class: 'bd-sleeve' }), h('span', { class: 'bd-lab' }, ' '));
@@ -311,7 +325,8 @@ export async function revealNew() {
     const show = () => {
       const c = fresh[i];
       const r = c.rarity;
-      line.textContent = r && ['Epic', 'Legendary'].includes(r.label) ? `Woof! ${c.title} is ${r.label === 'Epic' ? 'an Epic' : 'a Legendary'} card, one of the hardest to get. And it is yours!`
+      line.textContent = c.shiny ? `Woof woof! ${c.title} is the Shiny card of its set, the hardest one to get. And it is yours!`
+        : r && ['Epic', 'Legendary'].includes(r.label) ? `Woof! ${c.title} is ${r.label === 'Epic' ? 'an Epic' : 'a Legendary'} card, one of the hardest to get. And it is yours!`
         : r && r.label === 'Rare' ? `Woof! ${c.title} is a Rare card. Not easy to get. Good job!`
           : i ? `Another one! ${c.title} joins your collection.` : `Woof! A new card for your collection: ${c.title}.`;
       setTimeout(() => dog.mood('excited'), 200);

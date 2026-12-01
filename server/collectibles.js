@@ -175,9 +175,25 @@ export function difficultyOf(card) {
   const cap = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
   const why = [`${EFFORT[d.e]} ${TIME[d.t]}.`, need.length ? `You need ${list(need)} first.` : null, d.xWhy ? `${cap(d.xWhy)}.` : null].filter(Boolean).join(' ');
-  return { label: RARITY(score), score, why, aspects: { effort: d.e, time: d.t, needs: need, luck: d.x || 0 } };
+  // For ties inside a set (the shiny card): effort, then time, then the cards needed first, then the module's own
+  // target and course length (a deeper module with a longer course is harder to master).
+  const mod = card.scenario ? MODULE_BY_KEY[Object.values(MODULES).find((m) => m.scenario === card.scenario)?.key] : card.set === 'Topics' ? MODULE_BY_KEY[card.key.slice(3)] : null;
+  const fine = [score, d.e, d.t, need.length, mod ? targetFor(mod.depth || 'setup', 80) : 0, mod?.minutes || 0];
+  return { label: RARITY(score), score, why, fine, aspects: { effort: d.e, time: d.t, needs: need, luck: d.x || 0 } };
 }
-const withRarity = (cards) => cards.map((c) => ({ ...c, rarity: difficultyOf(c) }));
+// The hardest card of each set is its Shiny card (one per set), like a shiny card in a trading-card game.
+const SHINY = (() => {
+  const best = new Map();
+  for (const c of CATALOG) {
+    const f = difficultyOf(c).fine, cur = best.get(c.set);
+    const k = cur ? f.findIndex((v, i) => v !== cur.f[i]) : -1; // first aspect where they differ
+    const better = !cur || (k >= 0 && f[k] > cur.f[k]);
+    if (better) best.set(c.set, { key: c.key, f });
+  }
+  return new Set([...best.values()].map((x) => x.key));
+})();
+export const isShiny = (key) => SHINY.has(key);
+const withRarity = (cards) => cards.map((c) => { const { fine, ...r } = difficultyOf(c); void fine; return { ...c, rarity: r, shiny: SHINY.has(c.key) || undefined }; });
 
 export const collectiblesRouter = Router();
 collectiblesRouter.get('/collectibles', async (req, res, next) => {
@@ -193,7 +209,6 @@ collectiblesRouter.post('/collectibles/seen', async (req, res, next) => {
 // ---- Brag to the team: a trainee posts one earned card to the team's Slack channel, once per card.
 // SLACK_WEBHOOK_URL (a Slack incoming webhook, added by the owner in Railway) turns it on; SLACK_CHANNEL_NAME only
 // labels the button. Test accounts and admins stepping into a test trainee never post.
-const TIER_LABEL = { bronze: ['Bronze', ':3rd_place_medal:'], silver: ['Silver', ':2nd_place_medal:'], gold: ['Gold', ':1st_place_medal:'] };
 export const BRAG_LINES = [
   (n, c) => `Breaking news from the KUDO Academy: *${n}* just earned *${c}*. Autographs available on request.`,
   (n, c) => `Not to brag, but *${n}* is bragging: *${c}* is now in their collection.`,
@@ -214,11 +229,13 @@ function academyUrl() {
 }
 export function bragMessage(user, card, { line = 0, note = '', earned = 0, total = CATALOG.length, rarity = null } = {}) {
   const first = slackEsc(String(user.name || '').trim().split(/\s+/)[0] || 'Someone');
-  const [tier, medal] = TIER_LABEL[card.tier] || ['', ':star:'];
+  const lab = (rarity || difficultyOf(card)).label;
+  const medal = { Legendary: ':crown:', Epic: ':gem:', Rare: ':sparkles:', Uncommon: ':star:', Common: ':star:' }[lab] || ':star:';
+  const tier = `${SHINY.has(card.key) ? 'Shiny, ' : ''}${lab}`;
   const title = slackEsc(`${card.title}${tier ? ` (${tier})` : ''}`);
   const head = `${medal} ${BRAG_LINES[((Number(line) % BRAG_LINES.length) + BRAG_LINES.length) % BRAG_LINES.length](first, title)}`;
   const say = String(note || '').replace(/\s+/g, ' ').trim().slice(0, 140);
-  const rare = rarity && ['Rare', 'Epic', 'Legendary'].includes(rarity.label) ? `  |  A ${rarity.label} card: ${rarity.why.replace(/\.$/, '').toLowerCase()}` : '';
+  const rare = rarity && ['Rare', 'Epic', 'Legendary'].includes(rarity.label) ? `  |  Why it is ${rarity.label}: ${rarity.why}` : '';
   const ctx = `Earned for: ${slackEsc(card.earn)}  |  ${earned} of ${total} cards collected${rare}`;
   const url = academyUrl();
   const blocks = [{ type: 'section', text: { type: 'mrkdwn', text: head } }];
