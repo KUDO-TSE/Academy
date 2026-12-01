@@ -44,8 +44,41 @@ function slideView(s, { onNext, toPractice }) {
     } } }, o.t)));
     return h('div', { class: 'st-slide decide' }, h('div', { class: 'st-tag' }, s.tag), h('blockquote', { class: 'st-quote sm' }, `“${s.quote}”`), h('h3', { class: 'st-title' }, s.question), opts, out);
   }
+  // The client story: the problem we solve, why KUDO fits, the line to open with, each idea explained in the
+  // client's words (with what is behind it), the questions clients ask, and when to bring someone in.
+  const kd = (t) => h('p', { class: 'st-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, t));
+  if (s.kind === 'problem') return h('div', { class: 'st-slide st-problem' }, h('span', { class: 'st-k' }, 'The problem we solve'), h('h3', { class: 'st-title' }, s.title),
+    h('ul', { class: 'st-pains' }, s.points.map(([a, b]) => h('li', null, h('b', null, a), h('span', null, b)))), s.say ? kd(s.say) : null);
+  if (s.kind === 'fit') return h('div', { class: 'st-slide st-fit' }, h('span', { class: 'st-k' }, 'Why KUDO fits'), h('h3', { class: 'st-title' }, s.title),
+    h('div', { class: 'st-fit-cols' },
+      h('div', { class: 'st-fit-yes' }, h('b', null, 'It fits because'), h('ul', null, s.fits.map((x) => h('li', null, x)))),
+      s.not?.length ? h('div', { class: 'st-fit-no' }, h('b', null, 'Not the answer when'), h('ul', null, s.not.map((x) => h('li', null, x)))) : null),
+    s.say ? kd(s.say) : null);
+  if (s.kind === 'pitch') return h('div', { class: 'st-slide st-pitch' }, h('span', { class: 'st-k' }, 'Your opening line'), h('h3', { class: 'st-title' }, s.title),
+    h('blockquote', { class: 'st-line' }, h('span', { class: 'st-you' }, 'You'), `“${s.line}”`), kd(s.why));
+  if (s.kind === 'explain') {
+    const more = h('div', { class: 'st-behind', hidden: true }, h('b', null, 'Behind it'), h('ul', null, s.behind.map((x) => h('li', null, x))));
+    const tog = h('button', { type: 'button', class: 'st-more', 'aria-expanded': 'false', on: { click: () => { more.hidden = !more.hidden; tog.setAttribute('aria-expanded', String(!more.hidden)); tog.textContent = more.hidden ? 'What is behind it' : 'Hide the details'; } } }, 'What is behind it');
+    // What you say spans the slide; below it, the details behind it beside the screen it happens on.
+    return h('div', { class: 'st-slide st-explain' },
+      h('span', { class: 'st-k' }, `How you explain it${s.step ? `, ${s.step}` : ''}`), h('h3', { class: 'st-title' }, s.title),
+      h('blockquote', { class: 'st-line sm' }, h('span', { class: 'st-you' }, 'You say'), `“${s.say}”`),
+      h('div', { class: `st-ex-row ${s.mock ? 'with-mock' : ''}` }, h('div', null, s.behind?.length ? [tog, more] : null), s.mock ? mockView(s.mock) : null));
+  }
+  if (s.kind === 'asks') return h('div', { class: 'st-slide st-asks' }, h('span', { class: 'st-k' }, 'Questions clients ask'), h('h3', { class: 'st-title' }, s.title || 'What would you answer?'),
+    kd('Answer each one in your head first, then see what the expert says.'),
+    h('ol', { class: 'st-qa' }, s.items.map((x) => {
+      const ans = h('div', { class: 'st-a', hidden: true }, h('b', null, 'You say'), h('p', null, x.a));
+      const btn = h('button', { type: 'button', class: 'st-more', on: { click: () => { ans.hidden = false; btn.remove(); } } }, 'See the answer');
+      return h('li', null, h('p', { class: 'st-q' }, `“${x.q}”`), btn, ans);
+    })));
+  if (s.kind === 'handover') return h('div', { class: 'st-slide st-hand' }, h('span', { class: 'st-k' }, 'Know when to bring someone in'), h('h3', { class: 'st-title' }, s.title),
+    h('ul', { class: 'st-traps st-when' }, s.when.map((x) => h('li', null, x))),
+    h('blockquote', { class: 'st-line sm' }, h('span', { class: 'st-you' }, 'You say'), `“${s.line}”`));
+  if (s.kind === 'words') return h('div', { class: 'st-slide st-words' }, h('span', { class: 'st-k' }, 'New to this? The words you will hear'), h('h3', { class: 'st-title' }, s.title || 'In plain words'),
+    h('dl', { class: 'st-dl' }, s.terms.flatMap(([t, d]) => [h('dt', null, t), h('dd', null, d)])), s.say ? kd(s.say) : null);
   if (s.kind === 'traps') return h('div', { class: 'st-slide' }, h('h3', { class: 'st-title' }, s.title), h('ul', { class: 'st-traps' }, s.points.map((p) => h('li', null, p))));
-  if (s.kind === 'recap') return h('div', { class: 'st-slide' }, h('h3', { class: 'st-title' }, s.title), h('ol', { class: 'st-recap' }, s.points.map((p) => h('li', null, p))),
+  if (s.kind === 'recap') return h('div', { class: 'st-slide st-keys' }, h('span', { class: 'st-k' }, 'Your keys for the call'), h('h3', { class: 'st-title' }, s.title), h('ol', { class: 'st-recap' }, s.points.map((p) => h('li', null, p))),
     h('div', { class: 'st-next' }, h('span', null, s.next), toPractice ? h('button', { class: 'btn primary', type: 'button', on: { click: toPractice } }, 'Go to Step 2') : null));
   return h('div', { class: 'st-slide' });
 }
