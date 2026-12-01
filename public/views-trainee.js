@@ -290,34 +290,31 @@ export function mtrack(from, to, { target = null, fromLabel = null, toLabel = nu
     ${lab(from, fromLabel, '#6E655D', 700, fs)}${lab(to, toLabel, col, 900, ts)}</svg>`);
 }
 
-/** Executive summary: the trainee's progress in plain English, written from their own figures. */
+/** Where you stand: KUDOG says how it is going in one line, then four plain facts, each a figure and a few words. */
 function progressSummary(d, figs = null) {
-  const sc = d.scenarios, name = (x) => (x.short.endsWith('.') ? x.label : x.short);
-  const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+  const sc = d.scenarios;
   const { start, now, target } = d.overall, dv = now - start, tested = sc.filter((x) => x.tests);
   const reached = sc.filter((x) => x.now >= x.target);
-  const gains = tested.filter((x) => x.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 2);
-  const pace = d.plan?.pace;
-  const tone = !tested.length ? 'start' : dv > 0 && pace !== 'behind' ? 'good' : dv < 0 || pace === 'behind' ? 'warn' : 'flat';
-  const verdict = !tested.length ? 'You are at the start: no test has moved your readiness yet.'
-    : dv >= 8 ? (pace === 'behind' ? 'Strong results, but you are behind on your Program.' : 'You are making strong progress.')
-    : dv > 0 ? (pace === 'behind' ? 'Steady progress, but you are behind on your Program.' : 'You are making steady progress.')
-    : dv === 0 ? 'Your readiness is holding steady.' : 'Your readiness has dipped a little since your initial assessment.';
-  // Key figures in the colours used across the Academy: readiness blue, gains and targets reached green, drops coral,
-  // pace green (on pace) or amber (behind). Written as {colour|text} and turned into coloured spans below.
-  const lines = [];
-  lines.push(`Your readiness is {b|${now}%}${dv ? `, ${dv > 0 ? `{g|up ${dv} point${dv === 1 ? '' : 's'}}` : `{r|down ${-dv} point${dv === -1 ? '' : 's'}}`} from ${start}% at your initial assessment` : ', the same as at your initial assessment'}${target ? (now >= target ? `, and {g|above your ${target}% target}.` : `. Your target is {n|${target}%}.`) : '.'}`);
-  if (tested.length) lines.push(`Tests have moved your readiness in ${tested.length} of ${sc.length} courses so far${gains.length ? `, with your biggest gains in ${list(gains.map((x) => `{g|${name(x)} +${x.delta}}`))}` : ''}.`);
-  else lines.push('Your readiness starts moving with the Prove it step of your first course.');
-  if (reached.length) lines.push(`You have reached your target in {g|${reached.length === sc.length ? 'every course' : `${reached.length} course${reached.length > 1 ? 's' : ''}`}}${reached.length <= 3 && reached.length < sc.length ? `: ${list(reached.map(name))}` : ''}.`);
-  if (d.plan) lines.push(`In your Program, you are in week ${d.plan.week} of ${d.plan.weeks} with ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? '{g|on pace}' : pace === 'close' ? '{a|slightly behind pace}' : '{a|behind pace}: catch up on this week\'s courses first'}.`);
-  const rich = (t) => t.split(/(\{[bgran]\|[^}]*\})/).map((x) => { const m = x.match(/^\{([bgran])\|([^}]*)\}$/); return m ? h('b', { class: `ps-${m[1]}` }, m[2]) : x; });
-  // One card: KUDOG's summary, then My Readiness and the biggest gain beside it.
-  return h('div', { class: `card ps-card ps-${tone} ${figs ? 'with-figs' : ''}` },
-    h('div', { class: 'ps-body' },
-      h('h2', null, 'Executive summary'),
-      h('p', { class: 'ps-verdict' }, verdict),
-      h('p', { class: 'ps-text' }, rich(lines.join(' ')))),
+  const pace = d.plan?.pace, behind = pace === 'behind' || pace === 'close';
+  const tone = !tested.length ? 'start' : dv > 0 && !behind ? 'good' : dv < 0 || behind ? 'warn' : 'flat';
+  const pts = (n) => `${n} point${n === 1 ? '' : 's'}`;
+  const say = !tested.length ? 'No test has moved your readiness yet. It starts with the Prove it step of your first course!'
+    : dv >= 8 ? (behind ? `Strong results, up ${pts(dv)}! You are a little behind, so this week's courses come first.` : `Strong progress, up ${pts(dv)}. Paw-some!`)
+    : dv > 0 ? (behind ? `Up ${pts(dv)}, nicely done. You are a little behind, so this week's courses come first.` : `Steady progress, up ${pts(dv)}. Keep going!`)
+    : dv === 0 ? 'Holding steady. One good test and this starts moving!' : `A small dip of ${pts(-dv)} since you started. Nothing serious: a quick review brings it back.`;
+  const fact = (fig, line, cls = '') => h('div', { class: `ps2-fact ${cls}` }, h('b', null, fig), h('span', null, line));
+  const toGo = target ? target - now : null;
+  const facts = [
+    target ? fact(`${target}%`, toGo > 0 ? `your target, ${pts(toGo)} to go` : 'your target, reached', toGo > 0 ? '' : 'is-good') : null,
+    fact(`${tested.length} of ${sc.length}`, 'courses your tests have moved'),
+    fact(String(reached.length), reached.length === 1 ? 'course at target' : 'courses at target', reached.length ? 'is-good' : ''),
+    d.plan ? fact(`Week ${d.plan.week}`, `of ${d.plan.weeks}, ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? 'on pace' : 'a little behind'}`, pace === 'on' ? 'is-good' : 'is-warn') : null,
+  ].filter(Boolean);
+  return h('div', { class: `card ps2 ps2-${tone} ${figs ? 'with-figs' : ''}` },
+    h('div', { class: 'ps2-main' },
+      h('h2', null, 'Where you stand'),
+      h('div', { class: 'ps2-say' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('p', null, say)),
+      h('div', { class: 'ps2-facts' }, facts)),
     figs);
 }
 

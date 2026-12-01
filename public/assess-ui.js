@@ -408,8 +408,10 @@ export async function challengeView() {
       quickLearns ? h('p', { class: 'wc-hint' }, 'Meanwhile, a few Quick Learns:') : null, quickLearns);
   } else {
     run.replaceChildren(h('h2', null, 'This week\'s challenge'),
-      kudogNote(c.started ? 'You started this one: your clock is still running!' : 'Twelve questions, one per course, the same for everyone. Ready, steady, woof!'),
-      figs([fig('Questions', String(c.n)), fig('Weeks active', c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive)), fig('Taken this week', String(c.standing?.rows?.length || 0))]),
+      kudogNote(c.started ? 'You started this one: your clock is still running!' : 'The same questions for everyone. Ready, steady, woof!'),
+      // Three plain facts, as on My Progress: a figure, then a few words.
+      h('div', { class: 'ps2-facts wc-facts' }, [[String(c.n), 'questions, one per course'], [c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive), c.weeksSoFar ? 'weeks you took part' : 'weeks you took part so far'],
+        [String(c.standing?.rows?.length || 0), (c.standing?.rows?.length || 0) === 1 ? 'trainee took it this week' : 'trainees took it this week']].map(([v, t]) => h('div', { class: 'ps2-fact' }, h('b', null, v), h('span', null, t)))),
       ...(quickLearns && !c.started ? [quickLearns] : []),
       h('div', { class: 'wc-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'),
         kudogNote(`Heads up: the clock starts as soon as the questions show. One run a week, and the results are final on ${closes}.`)));
