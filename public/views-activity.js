@@ -126,7 +126,7 @@ function activityTrainee(d) {
 /** The trainee page. */
 export function activityView() {
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Activities'), h('p', null, 'Your time in the Academy, day by day.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Activities'))),
     activityTraineeBox());
 }
 

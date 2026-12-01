@@ -121,7 +121,7 @@ export async function collectionView() {
     } catch { /* keep the last one */ }
   }, 60000);
   const page = h('div', { class: 'page coll-page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection'), h('p', null, 'Cards you earn at milestones of your program. Yours to keep: only you see them, unless you share one.')), seg),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection')), seg),
     // The total is the first tile of the grid, with the seven sets after it: eight tiles, two even rows.
     h('section', { class: 'card coll-head' },
       h('div', { class: 'coll-sets-nav' },

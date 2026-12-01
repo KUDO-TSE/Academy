@@ -407,7 +407,7 @@ export async function challengeView() {
   }
   let hall = hallCard(c.hall, c.standing);
   return h('div', { class: 'page wc-page stack' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Weekly Challenge'), h('p', null, 'Every week, twelve questions from across your program, the same for every trainee. Most correct answers wins, the fastest time breaks a tie. It never changes your score.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Weekly Challenge'))),
     h('div', { class: 'wc-grid' }, h('div', { class: 'wc-col' }, run, hall), standing));
 }
 

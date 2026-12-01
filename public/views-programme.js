@@ -157,8 +157,6 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
       h('div', { class: 'card empty' }, h('b', null, 'Your program is being finalised'), 'Your KUDO Trainer is reviewing the plan built from your initial assessment results. It will appear here as soon as it is approved. Meanwhile, your results are under My Results.'));
   }
   const { plan, state: st } = data;
-  // Your steps only (the KUDO Trainer's sessions are theirs to book): the same count as the 12-week map.
-  const mySteps = st.items.filter((i) => (i.owner || 'you') === 'you'), myDone = mySteps.filter((i) => i.done).length;
 
   // ---- Home: the page header, the status bar (where you are, what is done, what is next), then the program and levels.
   const home = [
@@ -193,7 +191,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
       ),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
   ];
-  const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses'), h('p', null, `What to do, week by week. You are in week ${st.week} of ${st.weeks}, with ${myDone} of ${mySteps.length} steps done.`)));
+  const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses')));
 
   if (part === 'training') return h('div', { class: 'page prog training stack' }, banner, trainingHead, ...training);
   if (part === 'all') return h('div', { class: 'page prog stack' }, banner, ...home, h('h2', { class: 'sec-h' }, 'Courses'), ...training);
