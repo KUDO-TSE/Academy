@@ -145,14 +145,14 @@ export function kudog2D({ size = 96, label = 'Pet KUDOG', onPet } = {}) {
 // half; a small WebGL drawing puts the two back together on a transparent canvas (a 2D fallback does the same more
 // slowly). Two layers crossfade from one clip to the next, so a change of mood never jumps. When the chat panel first
 // opens he plays the whole greeting (sits, winks and waves, runs a lap, play-bows with a wink, lies down), then rests.
-// Moods pick a clip: a happy answer is a wink, a celebration a jump and spin, a pet a wave, a bark a surprised "oh!",
+// Moods pick a clip: a happy answer is a wink, a celebration an excited wiggle, a pet a wave, a bark a surprised "oh!",
 // thinking his paw on his chin; listening or waiting is sitting calmly, sleepy is lying down. With reduced motion, or without video, he is a still picture.
 const FILM = '/kudog/film/';
 // Every clip starts and ends on the same pose (sitting, facing you): a move only gives way to the next one at its end,
 // so two different poses are never blended. 'sit' is the calm loop and can be left at any moment.
 //   hello: talks, winks, waves and lowers his paw (opening the chat). wave: raises his paw and waves happily, tail wagging,
 //   winking now and then (a pet, a greeting). talk: talks (a bubble, a fact). think: paw on
-//   chin. wink: a happy wink. celebrate: jumps and spins. surprise: "oh!" (his Woof). rest: lying down (sign-out page only).
+//   chin. wink: a happy wink. celebrate: an excited wiggle, tongue out and tail wagging (the old jump and spin drifted off-model). surprise: "oh!" (his Woof). rest: lying down (sign-out page only).
 const CLIPS = { sit: { loop: true }, hello: {}, wave: {}, talk: {}, think: {}, wink: {}, celebrate: {}, surprise: {}, rest: { loop: true } };
 const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', sleepy: 'sit', thinking: 'think', talking: 'talk', happy: 'wink', proud: 'wink', excited: 'celebrate', cheer: 'celebrate', wake: 'wave', tilt: 'wave', pet: 'wave', hello: 'hello', bark: 'surprise' };
 // Moods that keep going while they last (he thinks again until the answer comes).
