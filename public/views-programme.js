@@ -12,7 +12,13 @@ import { cheer } from './kudog.js';
 export const KIND_LABEL = { scenario: 'Decision walkthrough', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Check', review: 'Spaced review', baseline: 'Baseline check', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone', missed: 'Review', teach: 'Teach-back' };
 export const DEPTH_LABEL = { know: 'Know', setup: 'Set up', handover: 'Hand over' };
 const check = () => svg('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
-const first = (n) => { const m = String(n || '').match(/\(([^)]+)\)/); return m ? `${m[1]} (test)` : String(n || '').split(' ')[0]; };
+// The first name only: "Lena Moreau (test)" is Lena; the built-in test trainees ("Test Trainee (Halfway)") go by
+// the word in brackets.
+const first = (n) => {
+  const raw = String(n || '').trim(), tag = raw.match(/\(([^)]+)\)/)?.[1];
+  if (/^test trainee\b/i.test(raw) && tag) return tag;
+  return raw.replace(/\s*\([^)]*\)\s*/g, ' ').trim().split(/\s+/)[0] || '';
+};
 
 function itemHref(it) {
   if (it.kind === 'baseline') return '#module-baseline';
