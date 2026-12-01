@@ -30,6 +30,9 @@ async function boot() {
 
 function render() {
   root.replaceChildren();
+  // Sign-in and first password are always in the Academy's identity, even right after an admin signed out
+  // (the admin pages take the warm theme off; it must come back for the next person).
+  if (!me || me.mustChange) document.body.classList.add('warm');
   if (!me) return root.append(loginScreen());
   if (me.mustChange) return root.append(changePasswordScreen(true));
   root.append(shell()); startIdleWatch();
