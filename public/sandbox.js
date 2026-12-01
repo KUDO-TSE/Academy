@@ -4,6 +4,7 @@
 // Eleven exercises (see SCENARIOS); scenarios with a brief start with a client call. Test data only.
 import { h, api, toast, svg, metaRow, mark } from './ui.js';
 import { kudogConfirm } from './kudog.js';
+import { kudogNote } from './assess-ui.js';
 // Line icons (stroke) in the style of the KUDO screens.
 const I = {
   cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
@@ -1811,36 +1812,54 @@ const fmtS = (s) => `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')
 function callReport(b, c) {
   const asked = new Set(c.asked || []), opt = b.options.find((o) => o.id === c.choice), best = b.options.find((o) => o.ok);
   const missed = b.questions.filter((q) => q.key && !asked.has(q.id)), noise = b.questions.filter((q) => !q.key && asked.has(q.id));
-  return h('div', { class: 'card', style: 'margin-top:16px' }, h('div', { class: 'row spread' }, h('h2', null, 'The client call'), h('span', { class: 'chip grey' }, `Client confidence ${c.confidence}%`)),
+  return h('section', { class: 'card sr-call' }, h('div', { class: 'sr-h' }, h('h2', null, 'The client call'), h('span', { class: 'sr-count' }, `Client confidence ${c.confidence}%`)),
     h('div', { class: 'grid g2' },
       h('div', null, h('ul', { class: 'sbx-checks' }, b.questions.filter((q) => q.key).map((q) => h('li', { class: asked.has(q.id) ? 'yes' : 'no' }, mark(asked.has(q.id)), h('div', null, q.q, asked.has(q.id) ? null : h('div', { class: 'muted small' }, q.why))))),
         noise.length ? h('div', { class: 'sbx-traps' }, h('b', null, 'Did not change the set-up'), h('ul', null, noise.map((q) => h('li', null, `${q.q} ${q.why}`)))) : null),
-      h('div', null, h('b', null, mark(opt?.ok), ' ', opt?.label || 'No solution chosen'), h('p', { class: 'muted small' }, opt?.why || ''),
+      h('div', null, h('div', { class: 'sr-sol' }, mark(opt?.ok), h('b', null, opt?.label || 'No solution chosen')), h('p', { class: 'muted small' }, opt?.why || ''),
         opt?.ok ? null : h('p', { class: 'small' }, h('b', null, 'Best fit: '), `${best.label}. ${best.why}`),
         missed.length ? null : h('p', { class: 'ok small' }, 'You asked every question that decides the set-up.'),
         (() => { const o = outOfOrder(b, c.asked || []); return o.n ? h('p', { class: 'small' }, h('b', null, `${o.n} question${o.n > 1 ? 's' : ''} out of order. `), `A confident call goes: ${[1, 2, 3, 4].map((k) => STAGE_NAME[k]).join(', then ')}.`) : (c.asked || []).length ? h('p', { class: 'ok small' }, 'Your questions came in a natural order: the client felt in good hands.') : null; })())));
 }
 export function report(sc, r, events, saved, onExit) {
-  const bar = (label, v, note) => h('div', { class: 'sbx-sc' }, h('div', { class: 'row spread' }, h('b', null, label), h('span', null, `${v}%`)), h('i', { class: 'ph-bar' }, h('i', { style: `width:${v}%` })), h('span', { class: 'muted small' }, note));
+  // The result, in the Academy's identity: the score in a ring with KUDOG's word, what made it, the client call,
+  // what you achieved, then the expert's path and yours, folded.
+  const pass = r.total >= 80;
+  const ok = r.checks.filter((c) => c.ok).length, outNote = r.outcome >= 100 ? 'The meeting ended up in the right state' : `${ok} of ${r.checks.length} set-up items right`;
+  const keyQs = sc.brief ? sc.brief.questions.filter((q) => q.key) : [], gotQs = keyQs.filter((q) => (r.call?.asked || []).includes(q.id)).length;
+  const callNote = r.discovery >= 100 ? 'The right questions, in the right order' : `${gotQs} of ${keyQs.length} key questions asked`;
+  const slices = r.discovery != null
+    ? [['Outcome', 45, r.outcome, outNote], ['Client call', 20, r.discovery, callNote], ['Solution', 15, r.solution, r.solution ? 'The right fit' : 'Not the best fit'],
+      ['Path', 10, r.path, `${r.detours} detour${r.detours === 1 ? '' : 's'}, ${r.traps.length} mistake${r.traps.length === 1 ? '' : 's'}, ${r.hints} hint${r.hints === 1 ? '' : 's'}`], ['Time', 10, r.time, `${fmtS(r.secs)}, full marks up to 7 min`]]
+    : [['Outcome', 70, r.outcome, outNote], ['Path', 20, r.path, `${r.detours} detour${r.detours === 1 ? '' : 's'}, ${r.traps.length} mistake${r.traps.length === 1 ? '' : 's'}, ${r.hints} hint${r.hints === 1 ? '' : 's'}`], ['Time', 10, r.time, `${fmtS(r.secs)}, full marks up to 5 min`]];
+  const tone = (v) => (v >= 80 ? 'good' : v >= 50 ? 'mid' : 'low');
+  const C = 2 * Math.PI * 52, ring = svg(`<svg viewBox="0 0 120 120" class="sr-ring" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#F1E6D8" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${pass ? '#4E7A1C' : '#E8913F'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * r.total) / 100} ${C}" transform="rotate(-90 60 60)"/></svg>`);
+  const weakest = [...slices].sort((x, y) => x[2] - y[2])[0];
+  const say = pass ? (r.total >= 95 ? 'Flawless work. The client is in great hands with you!' : 'Passed! Solid work. Have a look at what you missed, then on to the next one.')
+    : `Not yet, and that is fine. ${weakest[0]} is where the points went: let's look at it together below.`;
   const steps = events.filter((e) => !['start'].includes(e.type));
-  return h('div', { class: 'page sbx-report' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Your result: ${r.total}%`), h('p', null, `${sc.title}. ${r.total >= 80 ? 'Passed.' : 'Below the pass mark of 80%.'} ${saved?.record ? 'This first run is your result of record.' : saved ? 'This run is practice: your first run stays your result of record.' : ''}`)),
-      h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', on: { click: () => onExit?.(true) } }, 'Try again'), h('a', { class: 'btn primary', href: `#module-${sc.module}` }, 'Back to the lesson'))),
-    r.discovery != null ? h('div', { class: 'grid sbx-bars5' },
-      bar('Outcome (45%)', r.outcome, 'Did it end up in the right state'),
-      bar('Client call (20%)', r.discovery, 'The right questions, in the right order'),
-      bar('Solution (15%)', r.solution, r.solution ? 'The right fit' : 'Not the best fit'),
-      bar('Path (10%)', r.path, `${r.detours} detour${r.detours === 1 ? '' : 's'}, ${r.traps.length} mistake${r.traps.length === 1 ? '' : 's'}, ${r.hints} hint${r.hints === 1 ? '' : 's'}`),
-      bar('Time (10%)', r.time, `${fmtS(r.secs)}, full marks up to 7 min`))
-    : h('div', { class: 'grid g3' },
-      bar('Outcome (70%)', r.outcome, 'Did the meeting end up in the right state'),
-      bar('Path (20%)', r.path, `${r.detours} detour${r.detours === 1 ? '' : 's'}, ${r.traps.length} mistake${r.traps.length === 1 ? '' : 's'}, ${r.hints} hint${r.hints === 1 ? '' : 's'}`),
-      bar('Time (10%)', r.time, `${fmtS(r.secs)}, full marks up to 5 min`)),
+    return h('div', { class: 'page sbx-report srx' },
+    h('section', { class: `card sr-hero ${pass ? 'is-pass' : 'is-low'}` },
+      h('div', { class: 'sr-score' }, ring, h('div', { class: 'sr-fig' }, h('b', null, `${r.total}%`), h('span', null, pass ? 'Passed' : '80% to pass'))),
+      h('div', { class: 'sr-t' },
+        h('span', { class: 'sr-k' }, `Sandbox, scenario ${sc.num}`),
+        h('h1', null, sc.title),
+        h('p', { class: 'sr-rec' }, saved?.record ? 'This first run is your result of record.' : saved ? 'This run is practice: your first run stays your result of record.' : ''),
+        kudogNote(say),
+        h('div', { class: 'sr-acts' }, h('a', { class: 'btn primary', href: `#module-${sc.module}` }, 'Back to the course'), h('button', { class: 'btn', type: 'button', on: { click: () => onExit?.(true) } }, 'Try again')))),
+    h('section', { class: 'card sr-parts' }, h('h2', null, 'What made your score'),
+      h('ul', null, slices.map(([k, w, v, note]) => h('li', { class: `t-${tone(v)}` },
+        h('div', { class: 'sr-pk' }, h('b', null, k), h('span', null, `${w}% of the score`)),
+        h('div', { class: 'sr-pb' }, h('i', { style: `width:${v}%` })),
+        h('b', { class: 'sr-pv' }, `${v}%`),
+        h('span', { class: 'sr-pn' }, note))))),
     r.call && sc.brief ? callReport(sc.brief, r.call) : null,
-    h('div', { class: 'grid g2', style: 'margin-top:16px' },
-      h('div', { class: 'card' }, h('h2', null, 'What you achieved'), h('ul', { class: 'sbx-checks' }, r.checks.map((c) => h('li', { class: c.ok ? 'yes' : 'no' }, mark(c.ok), c.label))),
-        r.traps.length ? h('div', { class: 'sbx-traps' }, h('b', null, 'Mistakes'), h('ul', null, r.traps.map((t) => h('li', null, t)))) : null),
-      h('div', { class: 'card' }, h('h2', null, 'The expert\'s path'), h('p', { class: 'sub' }, `About ${Math.round(sc.expertSeconds / 60)} minutes, ${sc.expert.length} steps. You took ${r.actions} actions`), h('ol', { class: 'sbx-expert' }, sc.expert.map((s) => h('li', null, s))))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Your path, step by step'), h('p', { class: 'sub' }, 'Detours and mistakes are marked'),
-      h('ol', { class: 'sbx-path' }, steps.map((e) => h('li', { class: e.type }, h('span', { class: 'muted small' }, `${Math.floor(e.t / 60)}:${String(e.t % 60).padStart(2, '0')}`), h('span', null, e.what), e.type === 'detour' ? h('span', { class: 'chip amber' }, 'Detour') : e.type === 'trap' ? h('span', { class: 'chip coral' }, 'Mistake') : e.type === 'hint' ? h('span', { class: 'chip grey' }, 'Hint') : null)))));
+    h('section', { class: 'card sr-done' }, h('div', { class: 'sr-h' }, h('h2', null, 'What you achieved'), h('span', { class: 'sr-count' }, `${ok} of ${r.checks.length}`)),
+      h('ul', { class: 'sbx-checks sr-checks' }, r.checks.map((c) => h('li', { class: c.ok ? 'yes' : 'no' }, mark(c.ok), h('span', null, c.label)))),
+      r.traps.length ? h('div', { class: 'sbx-traps' }, h('b', null, 'Mistakes'), h('ul', null, r.traps.map((t) => h('li', null, t)))) : null),
+    h('section', { class: 'sr-paths' },
+      h('details', { class: 'card sr-fold' }, h('summary', null, h('b', null, 'The expert\'s path'), h('span', null, `About ${Math.round(sc.expertSeconds / 60)} minutes, ${sc.expert.length} steps. You took ${r.actions} actions.`)),
+        h('ol', { class: 'sbx-expert' }, sc.expert.map((x) => h('li', null, x)))),
+      h('details', { class: 'card sr-fold' }, h('summary', null, h('b', null, 'Your path, step by step'), h('span', null, 'Detours and mistakes are marked.')),
+        h('ol', { class: 'sbx-path' }, steps.map((e) => h('li', { class: e.type }, h('span', { class: 'muted small' }, `${Math.floor(e.t / 60)}:${String(e.t % 60).padStart(2, '0')}`), h('span', null, e.what), e.type === 'detour' ? h('span', { class: 'chip amber' }, 'Detour') : e.type === 'trap' ? h('span', { class: 'chip coral' }, 'Mistake') : e.type === 'hint' ? h('span', { class: 'chip grey' }, 'Hint') : null))))));
 }
