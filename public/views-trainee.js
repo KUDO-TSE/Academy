@@ -290,54 +290,49 @@ export function mtrack(from, to, { target = null, fromLabel = null, toLabel = nu
     ${lab(from, fromLabel, '#6E655D', 700, fs)}${lab(to, toLabel, col, 900, ts)}</svg>`);
 }
 
-/** Where you stand: KUDOG says how it is going in one line, then four plain facts, each a figure and a few words. */
-function progressSummary(d, figs = null) {
+/** Where you stand, one story read top to bottom: KUDOG's line, then the overall readiness drawn exactly like the
+ *  course rows below it (circle where you started, dot where you are now, flag at your target), then three facts. */
+function progressSummary(d) {
   const sc = d.scenarios;
   const { start, now, target } = d.overall, dv = now - start, tested = sc.filter((x) => x.tests);
   const reached = sc.filter((x) => x.now >= x.target);
-  const pace = d.plan?.pace, behind = pace === 'behind' || pace === 'close';
-  const tone = !tested.length ? 'start' : dv > 0 && !behind ? 'good' : dv < 0 || behind ? 'warn' : 'flat';
+  const gain = [...tested].sort((a, b) => b.delta - a.delta).find((x) => x.delta > 0);
+  const behind = d.plan?.pace === 'behind' || d.plan?.pace === 'close';
   const pts = (n) => `${n} point${n === 1 ? '' : 's'}`;
+  const onTarget = target && now >= target;
   const say = !tested.length ? 'No test has moved your readiness yet. It starts with the Prove it step of your first course!'
-    : dv >= 8 ? (behind ? `Strong results, up ${pts(dv)}! You are a little behind, so this week's courses come first.` : `Strong progress, up ${pts(dv)}. Paw-some!`)
-    : dv > 0 ? (behind ? `Up ${pts(dv)}, nicely done. You are a little behind, so this week's courses come first.` : `Steady progress, up ${pts(dv)}. Keep going!`)
-    : dv === 0 ? 'Holding steady. One good test and this starts moving!' : `A small dip of ${pts(-dv)} since you started. Nothing serious: a quick review brings it back.`;
-  const fact = (fig, line, cls = '') => h('div', { class: `ps2-fact ${cls}` }, h('b', null, fig), h('span', null, line));
-  const toGo = target ? target - now : null;
-  const facts = [
-    target ? fact(`${target}%`, toGo > 0 ? `your target, ${pts(toGo)} to go` : 'your target, reached', toGo > 0 ? '' : 'is-good') : null,
-    fact(`${tested.length} of ${sc.length}`, 'courses your tests have moved'),
-    fact(String(reached.length), reached.length === 1 ? 'course at target' : 'courses at target', reached.length ? 'is-good' : ''),
-    d.plan ? fact(`Week ${d.plan.week}`, `of ${d.plan.weeks}, ${d.plan.done} of ${d.plan.total} steps done, ${pace === 'on' ? 'on pace' : 'a little behind'}`, pace === 'on' ? 'is-good' : 'is-warn') : null,
-  ].filter(Boolean);
-  return h('div', { class: `card ps2 ps2-${tone} ${figs ? 'with-figs' : ''}` },
-    h('div', { class: 'ps2-main' },
-      h('h2', null, 'Where you stand'),
-      h('div', { class: 'ps2-say' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('p', null, say)),
-      h('div', { class: 'ps2-facts' }, facts)),
-    figs);
+    : (dv > 0 ? `Up ${pts(dv)} since you started${onTarget ? ', and on target' : `, ${pts(target - now)} to your target`}. ${dv >= 8 ? 'Paw-some!' : 'Keep going!'}`
+      : dv === 0 ? 'Holding steady. One good test and this starts moving!' : `A small dip of ${pts(-dv)}. Nothing serious: a quick review brings it back.`)
+      + (behind ? ' This week\'s courses come first.' : '');
+  const tone = !tested.length ? 'start' : dv < 0 ? 'down' : onTarget ? 'good' : 'up';
+  // The track: 0 to 100%. Labels sit above (now) and below (start, target), moved apart when they would touch.
+  const pos = (v) => `${Math.max(0, Math.min(100, v))}%`;
+  const lo = Math.min(start, now), hi = Math.max(start, now);
+  const tgtBelowShift = false; // start reads leftwards, target rightwards: they never meet
+  const track = h('div', { class: `ps3-track is-${tone}`, role: 'img', 'aria-label': `Readiness ${start}% at your initial assessment, ${now}% now${target ? `, target ${target}%` : ''}` },
+    h('div', { class: 'ps3-rail' }, h('i', { class: 'ps3-seg', style: `left:${pos(lo)};width:${hi - lo}%` })),
+    h('span', { class: 'ps3-start', style: `left:${pos(start)}` }),
+    target != null ? h('span', { class: 'ps3-flag', style: `left:${pos(target)}` }) : null,
+    h('span', { class: 'ps3-now', style: `left:${pos(now)}` }),
+    h('span', { class: `ps3-l ps3-l-now ${target != null && Math.abs(target - now) < 12 ? (target >= now ? 'to-left' : 'to-right') : ''}`, style: `left:${pos(now)}` }, h('small', null, 'Now'), h('b', null, `${now}%`)),
+    h('span', { class: 'ps3-l ps3-l-start', style: `left:${pos(start)}` }, `Started at ${start}%`),
+    target != null ? h('span', { class: `ps3-l ps3-l-tgt ${tgtBelowShift ? 'is-low' : ''}`, style: `left:${pos(target)}` }, `Target ${target}%`) : null);
+  const fact = (fig, line, cls = '') => h('div', { class: `ps3-fact ${cls}` }, h('b', null, fig), h('span', null, line));
+  return h('div', { class: `card ps3 ps3-${tone}` },
+    h('h2', null, 'Where you stand'),
+    h('div', { class: 'ps3-say' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('p', null, say)),
+    h('div', { class: 'ps3-chart' }, h('span', { class: 'ps3-k' }, 'My readiness, all courses together'), track),
+    h('div', { class: 'ps3-facts' },
+      fact(`${reached.length} of ${sc.length}`, 'courses at target', reached.length ? 'is-good' : ''),
+      fact(`${tested.length} of ${sc.length}`, 'courses tested so far'),
+      gain ? fact(`${gain.short} +${gain.delta}`, 'your biggest gain', 'is-good') : fact('None yet', 'your biggest gain shows here')));
 }
 
 /** My progress: how the tests move each level, against the initial assessment. */
 function progressLive() {
   const box = h('div', { class: 'stack lp-live' }, loading('your progress'));
   loadLive().then((d) => {
-    const sc = d.scenarios, tested = sc.filter((s) => s.tests);
-    const up = [...tested].sort((a, b) => b.delta - a.delta)[0];
-    const dOverall = d.overall.now - d.overall.start;
-    // As on Home: Starting point, a hand-drawn arrow, Now with the points gained in KUDOG's hand. Then the biggest gain,
-    // on the same track as Modules over modules (initial assessment circle, a line to today's dot).
-    const gain = up && up.delta > 0 ? up : null;
-    const gx = (v) => (8 + v * 1.84).toFixed(1);
-    const gTrack = gain ? svg(`<svg class="bg-track" viewBox="0 0 200 40" role="img" aria-label="${gain.short}: ${gain.start}% at your initial assessment, ${gain.now}% now"><line x1="8" y1="9" x2="192" y2="9" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/><line x1="${gx(gain.start)}" y1="9" x2="${gx(gain.now)}" y2="9" stroke="#7DB547" stroke-width="6" stroke-linecap="round"/><circle cx="${gx(gain.start)}" cy="9" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/><circle cx="${gx(gain.now)}" cy="9" r="6.5" fill="#4E7A1C"/><text x="${gx(gain.start)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="700" fill="#8A7A6C">${gain.start}%</text><text x="${gx(gain.now)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="900" fill="#4E7A1C">${gain.now}%</text></svg>`) : null;
-    const head = h('div', { class: 'ps-figs ps-figs2' },
-      h('div', { class: 'ps-ready' }, h('span', { class: 'ps-k' }, 'My readiness'),
-        h('div', { class: 'rd-figs' },
-          h('div', { class: 'rd-fig' }, h('span', null, 'Starting point'), h('b', null, `${d.overall.start}%`)),
-          h('div', { class: 'rd-fig now' }, h('span', null, 'Now'), h('b', null, `${d.overall.now}%`), h('small', { class: dOverall > 0 ? 'up' : dOverall < 0 ? 'down' : '' }, dOverall ? `${signed(dOverall)} points` : 'No change yet')))),
-      h('div', { class: 'ps-gain' }, h('span', { class: 'ps-k' }, 'Biggest gain'),
-        gain ? [h('div', { class: 'bg-row' }, h('b', { class: 'bg-name' }, gain.short), h('span', { class: 'bg-up' }, `+${gain.delta}`)), gTrack]
-          : h('span', { class: 'bg-none' }, 'Your first good test result shows here.')));
+    const sc = d.scenarios;
     // My modules: one row per module (initial assessment circle, today's dot, target flag), the gain in KUDOG's hand.
     // Clicking a row opens its story right under it: each test that moved it, as a step down a timeline.
     const STEPN = { Walkthrough: 'Decide' };
@@ -376,7 +371,7 @@ function progressLive() {
       kudogNote('From where you started to where you are now. Point at any dot and I\'ll tell you more, or open a course to see its story.'),
       list,
       d.feed.length ? null : h('div', { class: 'empty-note row spread' }, h('span', null, h('b', null, 'Nothing has moved yet.'), ' Your readiness moves after the Prove it step of your first course.'), h('a', { class: 'btn primary sm', href: '#training' }, 'Go to My Courses')));
-    box.replaceChildren(progressSummary(d, head), chart);
+    box.replaceChildren(progressSummary(d), chart);
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;
 }

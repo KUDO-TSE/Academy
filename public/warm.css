@@ -2703,3 +2703,50 @@ body.warm .ps2-fact.is-warn b{color:var(--coat-ink)}
 body.warm .ps2 .ps-figs2{padding:4px 0 4px 28px;border-left:2px dotted #EADCCB}
 @media (max-width:900px){body.warm .ps2.with-figs{grid-template-columns:1fr}body.warm .ps2 .ps-figs2{border-left:0;border-top:2px dotted #EADCCB;padding:18px 0 0}body.warm .ps2{padding:22px 20px}body.warm .ps2-say p{font-size:23px}}
 body.warm .wc-facts{grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 4px}@media (max-width:420px){body.warm .wc-facts{grid-template-columns:1fr 1fr 1fr;gap:8px}body.warm .wc-facts .ps2-fact{padding:12px}body.warm .wc-facts .ps2-fact b{font-size:22px}}
+/* My Progress, Where you stand: one column. KUDOG's line, the overall readiness drawn like the course rows below
+   (open circle = start, dot = now, flag = target), then three facts in one row. */
+body.warm .ps3{display:grid;gap:0;padding:28px 32px 26px}
+body.warm .ps3 h2{margin:0;font-size:22px;font-weight:900}
+body.warm .ps3-say{display:flex;align-items:center;gap:14px;margin:12px 0 6px}
+body.warm .ps3-say img{width:60px;height:60px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:var(--coat-tint);flex:none}
+body.warm .ps3-say p{margin:0;font-family:var(--hand);font-size:26px;line-height:1.2;color:var(--coat-ink)}
+body.warm .ps3-good .ps3-say p{color:var(--leaf-ink)}
+body.warm .ps3-chart{margin:14px 0 0;padding:18px 22px 10px;border-radius:20px;background:#FBF6EF}
+body.warm .ps3-k{display:block;font-size:14px;font-weight:800;color:var(--ink-3)}
+body.warm .ps3-track{position:relative;height:118px;margin:0 18px}
+body.warm .ps3-rail{position:absolute;left:0;right:0;top:56px;height:12px;border-radius:99px;background:#EFE6DA}
+body.warm .ps3-seg{position:absolute;top:0;bottom:0;border-radius:99px;background:#9CC86A}
+body.warm .ps3-down .ps3-seg{background:#E7A49E}
+body.warm .ps3-start,body.warm .ps3-now{position:absolute;top:62px;transform:translate(-50%,-50%);border-radius:50%}
+body.warm .ps3-start{width:18px;height:18px;background:#fff;box-shadow:inset 0 0 0 3px #6B5A4C;z-index:2}
+body.warm .ps3-now{width:24px;height:24px;background:#C46A1C;box-shadow:0 0 0 4px #FBF6EF;z-index:3}
+body.warm .ps3-good .ps3-now{background:#4E7A1C}
+body.warm .ps3-down .ps3-now{background:#B3403A}
+body.warm .ps3-flag{position:absolute;top:36px;width:2px;height:34px;background:#5A3E26;z-index:1}
+body.warm .ps3-flag::after{content:"";position:absolute;left:2px;top:0;width:16px;height:12px;background:#E8913F;clip-path:polygon(0 0,100% 0,72% 50%,100% 100%,0 100%)}
+body.warm .ps3-l{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:700;color:var(--ink-3)}
+body.warm .ps3-l-now{top:0;display:grid;justify-items:center;line-height:1}
+body.warm .ps3-l-now small{font-size:13px;font-weight:800;color:var(--ink-3)}
+body.warm .ps3-l-now b{font-family:var(--round);font-size:30px;font-weight:900;color:#8A4A12;margin-top:2px}
+body.warm .ps3-good .ps3-l-now b{color:var(--leaf-ink)}
+body.warm .ps3-l-start{top:80px}
+body.warm .ps3-l-tgt{top:80px;color:var(--coat-ink);font-weight:800}
+body.warm .ps3-l-tgt.is-low{top:99px}
+body.warm .ps3-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+body.warm .ps3-fact{display:grid;gap:2px;padding:2px 20px}
+body.warm .ps3-fact:first-child{padding-left:4px}
+body.warm .ps3-fact+.ps3-fact{border-left:2px dotted #EADCCB}
+body.warm .ps3-fact b{font-family:var(--round);font-size:26px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+body.warm .ps3-fact span{font-size:15px;font-weight:600;color:var(--ink-3)}
+body.warm .ps3-fact.is-good b{color:var(--leaf-ink)}
+@media (max-width:700px){body.warm .ps3{padding:22px 18px}body.warm .ps3-say p{font-size:22px}body.warm .ps3-chart{padding:14px 12px 6px}body.warm .ps3-track{margin:0 30px}body.warm .ps3-facts{grid-template-columns:1fr;gap:12px}body.warm .ps3-fact{padding:0 4px}body.warm .ps3-fact+.ps3-fact{border-left:0}}
+body.warm .ps3-l-now.to-left{transform:translateX(calc(-100% + 14px));justify-items:end}
+body.warm .ps3-l-now.to-right{transform:translateX(-14px);justify-items:start}
+body.warm .ps3-track{height:112px;margin-top:-4px}
+/* Start reads leftwards from its circle, target rightwards from its flag (or the reverse when the target is lower), so they never touch */
+body.warm .ps3-l-start{transform:translateX(calc(-100% + 9px))}
+body.warm .ps3-l-tgt{transform:translateX(-2px)}
+body.warm .ps3-l-tgt.is-low{top:80px}
+body.warm .ps3-k{margin-bottom:12px}
+@media (max-width:700px){body.warm .ps3-track{margin:0 12px 0 40px}body.warm .ps3-l{font-size:13px}}
+body.warm .ps3-l-now.to-left{transform:translateX(calc(-100% - 2px))}body.warm .ps3-l-now.to-right{transform:translateX(2px)}
