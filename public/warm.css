@@ -2020,3 +2020,67 @@ body.warm .hh-card:is(:hover,:focus-visible) .hh-scene{transform:translateY(-3px
   body.warm .hh-line b{font-size:24px}
 }
 @media (prefers-reduced-motion:reduce){body.warm .hh-card:is(:hover,:focus-visible) .hh-scene{transform:none}}
+/* ---- My Collection: a card binder ---- */
+body.warm .coll-page .page-head{align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+body.warm .bd-total{display:grid;gap:6px;min-width:220px}
+body.warm .bd-total .csn-fig{display:flex;align-items:baseline;gap:8px}
+body.warm .bd-total .csn-fig b{font-size:30px;font-weight:900;color:#8A4A12;line-height:1}
+body.warm .bd-total .csn-fig span{font-size:14px;font-weight:700;color:var(--ink-3)}
+body.warm .bd-total .bar,body.warm .bd-bar{display:block;height:8px;border-radius:99px;background:#F1E6D8;overflow:hidden}
+body.warm .bd-total .bar i,body.warm .bd-bar i{display:block;height:100%;border-radius:99px;background:var(--coat)}
+body.warm .binder{margin-top:8px}
+/* Index tabs, sticking out of the top of the binder */
+body.warm .bd-tabs{display:flex;gap:4px;padding:0 26px;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
+body.warm .bd-tabs::-webkit-scrollbar{display:none}
+body.warm .bd-tab{flex:none;display:flex;align-items:baseline;gap:8px;padding:10px 16px 12px;margin-bottom:-6px;border:0;border-radius:14px 14px 0 0;font:inherit;font-size:14.5px;font-weight:800;color:#5A3A1E;cursor:pointer;background:var(--tab,#F6D9B4);box-shadow:inset 0 -6px 8px -6px rgba(90,50,20,.25);transition:transform var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease)}
+body.warm .bd-tab b{font-size:12.5px;font-weight:800;opacity:.75}
+body.warm .bd-tab.t0{--tab:#F6D9B4}body.warm .bd-tab.t1{--tab:#F3E3B5}body.warm .bd-tab.t2{--tab:#DDEBC5}body.warm .bd-tab.t3{--tab:#CFE6E0}
+body.warm .bd-tab.t4{--tab:#E8DCEB}body.warm .bd-tab.t5{--tab:#F6CFB9}body.warm .bd-tab.t6{--tab:#EAE0D3}
+body.warm .bd-tab:is(:hover,:focus-visible){transform:translateY(-3px)}
+body.warm .bd-tab[aria-selected="true"]{background:#FFFCF6;color:var(--ink);transform:translateY(-4px);box-shadow:0 -2px 10px -4px rgba(90,50,20,.3)}
+body.warm .bd-tab.is-full::after{content:"✓";color:var(--leaf-ink);font-weight:900}
+/* The binder: a leather cover, two pages and the rings */
+body.warm .bd-cover{position:relative;padding:16px;border-radius:24px;background:linear-gradient(135deg,#9A5A2C,#7A4220);box-shadow:0 2px 0 #5E3418,0 26px 40px -26px rgba(70,35,10,.7)}
+body.warm .bd-cover::before{content:"";position:absolute;inset:7px;border-radius:19px;border:2px dashed rgba(255,226,190,.35);pointer-events:none}
+body.warm .bd-book{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);perspective:1800px}
+body.warm .bd-page{position:relative;padding:24px 22px 26px;background:#FFFCF6;min-height:420px}
+body.warm .bd-left{border-radius:14px 0 0 14px;background:linear-gradient(90deg,#FFFCF6 85%,#F3EADC)}
+body.warm .bd-right{border-radius:0 14px 14px 0;background:linear-gradient(270deg,#FFFCF6 85%,#F3EADC)}
+body.warm .bd-rings{display:flex;flex-direction:column;justify-content:space-around;align-items:center;background:linear-gradient(90deg,#F3EADC,#E6D8C4 50%,#F3EADC)}
+body.warm .bd-rings i{display:block;width:58px;height:20px;border-radius:12px;border:5px solid #C8CDD3;border-top-color:#EEF1F4;box-shadow:0 2px 3px rgba(0,0,0,.25),inset 0 1px 1px rgba(255,255,255,.6)}
+body.warm .bd-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+body.warm .bd-head h2{margin:0;font-size:24px}
+body.warm .bd-count{font-weight:900;color:#8A4A12}
+body.warm .bd-bar{margin:10px 0 12px}
+body.warm .bd-intro{margin:0 0 18px;font-size:14px;line-height:1.5;color:var(--ink-3);max-width:46ch}
+/* Sleeves: each card in its own clear pocket */
+body.warm .bd-pockets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 14px}
+body.warm .bd-pocket{display:grid;justify-items:center;align-content:start;gap:8px;text-align:center}
+body.warm .bd-sleeve{position:relative;padding:8px;border-radius:14px;background:rgba(240,230,216,.55);border:1px solid rgba(170,140,110,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+body.warm .bd-sleeve::after{content:"";position:absolute;inset:8px;border-radius:12px;background:linear-gradient(120deg,rgba(255,255,255,.45) 0 18%,transparent 34% 100%);pointer-events:none}
+body.warm .bd-sleeve svg{display:block;transition:transform var(--hv-dur) var(--hv-ease)}
+body.warm .bd-pocket:is(:hover,:focus-visible) .bd-sleeve svg{transform:translateY(-6px) rotate(-1.5deg)}
+body.warm .bd-pocket .coll-meta{font-size:12.5px;line-height:1.4;max-width:170px}
+body.warm .bd-pocket.is-new .bd-sleeve{box-shadow:0 0 0 3px var(--coat),0 8px 18px -10px rgba(232,145,63,.8)}
+/* Turning the page */
+body.warm .bd-book.turn-fwd .bd-right{transform-origin:left center;animation:bd-fwd .55s cubic-bezier(.2,.8,.2,1)}
+body.warm .bd-book.turn-back .bd-left{transform-origin:right center;animation:bd-back .55s cubic-bezier(.2,.8,.2,1)}
+body.warm .bd-book.turn-fwd .bd-left,body.warm .bd-book.turn-back .bd-right{animation:bd-fade .35s ease-out}
+@keyframes bd-fwd{from{transform:rotateY(-75deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes bd-back{from{transform:rotateY(75deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes bd-fade{from{opacity:.3}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){body.warm .bd-book[class*="turn-"] .bd-page{animation:none}body.warm .bd-pocket:is(:hover,:focus-visible) .bd-sleeve svg,body.warm .bd-tab:is(:hover,:focus-visible){transform:none}}
+@media (max-width:860px){
+  body.warm .bd-book{grid-template-columns:1fr}
+  body.warm .bd-rings{flex-direction:row;justify-content:space-around;height:30px;background:#EFE4D4}
+  body.warm .bd-rings i{width:20px;height:40px;margin:-6px 0}
+  body.warm .bd-left{border-radius:14px 14px 0 0;background:#FFFCF6;min-height:0}
+  body.warm .bd-right{border-radius:0 0 14px 14px;background:#FFFCF6;min-height:0}
+  body.warm .bd-cover{padding:10px;border-radius:18px}
+  body.warm .bd-tabs{padding:0 12px}
+  body.warm .bd-pockets{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.warm .bd-page{padding:18px 14px}
+}
+body.warm .bd-rings{position:relative;z-index:2;overflow:visible}
+body.warm .bd-rings i{width:78px;height:26px;margin:0 -16px;border-radius:14px;border:6px solid #BFC5CC;border-top-color:#F1F4F7;border-bottom-color:#9AA2AB;background:transparent;box-shadow:0 3px 4px -1px rgba(60,40,20,.35)}
+@media (max-width:860px){body.warm .bd-rings i{width:24px;height:46px;margin:-10px 0}}
