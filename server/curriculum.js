@@ -518,27 +518,40 @@ export const MODULES = [
   },
   {
     key: 'hybrid', title: 'Hybrid events and the Audio Manager', scenario: 'hybrid', track: 'scenario', depth: 'handover', minutes: 60, delivery: 'both',
-    summary: 'Connecting KUDO to a venue conference system (Bosch, Televic, TAIDEN) through the Audio Manager and Dante.',
+    summary: 'Giving people in the room and people on KUDO the same meeting: two PCs bridge a venue conference system (Bosch, Televic, TAIDEN) and KUDO, one for the floor audio and video, the Audio Manager for the languages, over Dante.',
     objectives: [
+      'Explain the two bridges of a hybrid meeting: a participant PC for the floor audio and video, the Audio Manager PC for the languages.',
       'Explain what the Audio Manager does and when Hybrid is the answer.',
       'Choose Venue Audio IN or OUT for a client need, and say which meetings each supports.',
       'List what the client\'s AV engineer needs, and hand the routing to Technical Support.',
     ],
     sections: [
-      { title: 'The bridge', points: [
+      { title: 'One meeting, two worlds', points: [
+        'The goal: people on site and people on KUDO get the same meeting, both the floor (the original speech and the video) and every interpretation language, whichever side the interpreters work from.',
+        'Typical case: a venue with Bosch DICENTIS, Televic PLIXUS or TAIDEN that the client keeps. Interpreters can all be on site, all on KUDO, or a mix (say four booths in the room and four on KUDO): the most complex case, and it works.',
+        'It takes two bridges, two PCs in the venue\'s technical room, each with its own job.',
+      ] },
+      { title: 'Bridge 1: the floor (PC 1, a participant)', points: [
+        'PC 1 joins the KUDO meeting as an ordinary participant. It carries the floor audio and the room video, both ways. It has nothing to do with the languages.',
+        'Room to KUDO: an audio and video to USB converter (for example Magewell USB Capture, AJA U-TAP, Blackmagic UltraStudio, Vaddio AV Bridge) brings the conference system\'s floor audio and the room camera in; KUDO sees them as its microphone and camera.',
+        'KUDO to room: the PC\'s HDMI output carries the KUDO video and audio to the room screens and sound system (an HDMI audio extractor splits the two when needed).',
+        'PC 1: Intel i7 or equivalent, 16 GB of RAM, a wired internet connection.',
+      ] },
+      { title: 'Bridge 2: the languages (PC 2, the Audio Manager)', points: [
         'KUDO Hybrid adds the Audio Manager role, which routes language channels OUT of KUDO to the room and IN from the venue for remote attendees.',
-        'Typical case: a venue with Bosch DICENTIS, Televic PLIXUS or TAIDEN that the client keeps.',
         'The host switches Audio Manager on in Advanced settings, chooses who joins via KUDO, and adds the Audio Manager on the Users tab before the meeting starts.',
+        'Dante carries many audio channels with low delay over an ordinary network cable: PC 2 and the conference system join the same Dante network, so every language is reachable without a cable per channel. A conference system without a Dante card gets a Dante adapter.',
+        'PC 2: Intel i7 minimum (i9 recommended), 16 GB of RAM minimum (32 recommended), two network cards (one for the internet, one for Dante), Dante Virtual Soundcard (it turns the PC into a Dante device) and Dante Controller (the routing grid).',
       ] },
       { title: 'IN and OUT', points: [
-        'Venue Audio OUT sends KUDO audio to Dante networks, PA systems, recorders or listening devices. AI and Human Interpretation.',
-        'Venue Audio IN brings venue audio such as interpreter booth feeds into KUDO. Human Interpretation only.',
+        'Venue Audio IN brings the booths working in the room into KUDO: in Dante Controller the conference system sends, PC 2 receives; in KUDO each language is matched to its Dante receive channel, then published (each shows Live). Human Interpretation only.',
+        'Venue Audio OUT sends the booths working on KUDO to the room: PC 2 sends, the conference system receives; in KUDO each language is matched to its Dante transmit channel and subscribed. It also feeds PA systems, recorders or listening devices. AI and Human Interpretation.',
         'The Audio Manager is a technical person, usually the AV engineer, running Dante Virtual Soundcard on Windows (WDM, 16 by 16 channels) on a wired connection. The browser tab stays open all meeting.',
       ] },
       { title: 'Hand over', points: [
         'The first Dante routing is a technical project, not a day-of setup: involve KUDO Technical Support from the start.',
         'Test everything together in the real venue, channel by channel, IN and OUT, at least 30 minutes before go-live.',
-        'Two roles during the event: the Audio Manager on routing and the KUDO Host on the meeting, with a direct line between them.',
+        'During the event: the AV team runs PC 1 (the floor) and the Audio Manager runs PC 2 (the languages), the KUDO Host runs the meeting, with a direct line between them.',
       ] },
     ],
     learn: [video('Hybrid'), guide('Product 06 KUDO Hybrid'), hc('41125660822423', 'What is Audio Manager used for?'), hc('41125655990807', 'What is the difference between Venue Audio IN and Venue Audio OUT?'), hc('40782661072279', 'Route KUDO Translation Audio to a Dante Network'), hc('40563161655319', 'Receiving Interpreter Booth Audio Via Dante')],
@@ -546,6 +559,7 @@ export const MODULES = [
     escalate: ['Any Hybrid request: Technical Support, with the conference system, whether Dante is available, the AV contact and the date.'],
     quiz: [
       { q: 'A client wants onsite interpreter booth audio sent into KUDO for an AI meeting. Is that possible?', o: ['Yes: Venue Audio IN works for AI and Human Interpretation meetings', 'No: Venue Audio IN is for Human Interpretation only', 'Yes, if the AV ingest sends it through the Widget', 'Yes, by running it as a Meet Now session'], a: 1, why: 'Venue Audio IN works only for Human Interpretation. Venue Audio OUT works for both.' },
+      { q: 'In a hybrid meeting, what carries the floor audio and the room video into KUDO?', o: ['A PC joined as a participant, with an audio and video to USB converter', 'The Audio Manager, through Venue Audio IN', 'The interpreters\' consoles in the booths', 'The KUDO Mobile Link on a phone in the room'], a: 0, why: 'PC 1 joins as a participant: the converter makes the floor audio and room camera its microphone and camera. The Audio Manager only handles the languages.' },
       { q: 'Who usually acts as Audio Manager?', o: ['The keynote speaker', 'The client\'s AV engineer', 'An interpreter in the booth', 'Any attendee with a laptop'], a: 1, why: 'A technical person, usually the AV engineer or conference system operator.' },
       { q: 'What is your role on a first Hybrid deployment?', o: ['Configure the Dante routing yourself with the AV team', 'Spot it, brief Technical Support, stay in the loop', 'Decline it: KUDO does not support hybrid events', 'Send the Mobile Link and let the venue handle the rest'], a: 1, why: 'Hybrid is a hand-over scenario: the first routing is a technical project for Technical Support.' },
     ],
