@@ -2231,3 +2231,10 @@ body.warm .wr-fig{display:grid;align-content:center;gap:4px;padding:16px 18px;bo
 body.warm .wr-fig b{font-size:34px;line-height:1}
 body.warm .wr-fig span{font-size:14px}
 @media (max-width:600px){body.warm .wr-figs{grid-template-columns:repeat(2,minmax(0,1fr))}body.warm .wr-fig b{font-size:28px}}
+/* KUDOG's welcome bubble: wide, and always two lines high, so his longer lines never push the page down */
+body.warm .hh-bubble{max-width:none;padding:16px 26px}
+body.warm .page-head.hh-head .hh-say{font-size:23px;line-height:1.25;height:2.5em;min-height:0;overflow:hidden}
+@media (max-width:600px){body.warm .page-head.hh-head .hh-say{font-size:18px;height:6.25em}}
+@media (max-width:1200px) and (min-width:601px){body.warm .page-head.hh-head .hh-say{font-size:20px}}
+@media (max-width:1200px) and (min-width:601px){body.warm .page-head.hh-head{grid-template-columns:170px minmax(0,1fr)}body.warm .hh-head .hh-dog,body.warm .hh-dogwrap{width:170px!important;height:113px!important}body.warm .page-head.hh-head .hh-say{font-size:19px}}
+@media (max-width:600px){body.warm .page-head.hh-head{grid-template-columns:92px minmax(0,1fr)}body.warm .hh-head .hh-dog,body.warm .hh-dogwrap{width:92px!important;height:62px!important}body.warm .page-head.hh-head .hh-say{font-size:17px}}
