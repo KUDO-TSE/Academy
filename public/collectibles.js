@@ -151,14 +151,14 @@ export async function collectionView() {
     else {
       pocketEl.classList.add('is-out');
       src.getAnimations().forEach((x) => x.cancel());
-      src.animate(slideKeys, { duration: 560, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }).onfinish = () => {
+      src.animate(slideKeys, { duration: 420, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }).onfinish = () => {
         if (closing) return;
         const r = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
         fly = h('div', { class: 'bd-fly', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, src.cloneNode(true));
         document.body.append(fly);
         src.style.visibility = 'hidden';
         ov.classList.add('is-in');
-        fly.animate(flyKeys(r, t), { duration: 700, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = () => {
+        fly.animate(flyKeys(r, t), { duration: 560, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = () => {
           slot.append(art); fly.remove(); fly = null; ov.classList.add('is-landed');
         };
       };
@@ -176,9 +176,9 @@ export async function collectionView() {
       fly.firstChild.style.visibility = ''; fly.firstChild.getAnimations?.().forEach((x) => x.cancel());
       document.body.append(fly); art.style.visibility = 'hidden';
       ov.classList.remove('is-in', 'is-landed');
-      fly.animate(flyKeys(r, t).reverse(), { duration: 620, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).onfinish = () => {
+      fly.animate(flyKeys(r, t).reverse(), { duration: 500, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).onfinish = () => {
         fly.remove(); fly = null; src.style.visibility = '';
-        src.animate([{ transform: `translateY(${OUT * 100}%)` }, { transform: 'translateY(2%)', offset: 0.85 }, { transform: 'translateY(0)' }], { duration: 480, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = done;
+        src.animate([{ transform: `translateY(${OUT * 100}%)` }, { transform: 'translateY(2%)', offset: 0.85 }, { transform: 'translateY(0)' }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = done;
       };
     }
     closeBtn.addEventListener('click', close);
