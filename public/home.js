@@ -479,7 +479,7 @@ const DOORS = [
   ['training', 'plan', 'My Courses', 'Want to see your course for this week, or your entire training program?'],
   ['results', 'chart', 'My Results', 'Every test you have taken, course by course, and how it went.'],
   ['progress', 'trend', 'My Progress', 'How far you have come since your initial assessment, module by module.'],
-  ['challenge', 'cup', 'My Weekly Challenge', 'Questions on every module, a live podium and the Hall of Fame. Up for it?'],
+  ['challenge', 'cup', 'My Weekly Challenge', 'A weekly competition open to all trainees: test your knowledge against the others. Win a week and your name goes up on my kennel!'],
 ];
 export function homeHub({ name, firstVisit = false, readOnly = false }) {
   const hello = `${firstVisit ? 'Welcome' : 'Welcome back'}${name ? `, ${name}` : ''}!`;
