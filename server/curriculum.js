@@ -241,10 +241,10 @@ export const MODULES = [
       'Name what the client IT must do and send the guide on the first call.',
       'Add KUDO to a Teams meeting and choose the meeting type.',
       'Use Sync meeting, Add bot and Cancel Meeting.',
-      'Spot the tells in a client\'s request that KUDO for Teams fits, and ask what settles it when they are not enough.',
       'Run day one: admit the bot, fix the common audio problem, use the Mobile Link as a fallback.',
-      'Close the meeting: end the KUDO session, download the recordings and transcripts, and read the Post-Meeting Report.',
       'State what Teams does not support and what to offer instead.',
+      'Spot the tells in a client\'s request that KUDO for Teams fits, and ask what settles it when they are not enough.',
+      'Close the meeting: end the KUDO session, download the recordings and transcripts, and read the Post-Meeting Report.',
     ],
     sections: [
       { title: 'IT first', points: [

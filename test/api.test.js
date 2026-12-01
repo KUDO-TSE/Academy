@@ -323,7 +323,7 @@ test('explain-it recordings are reviewed automatically and spot-checks reach the
   await imp.importRoster([{ email: 'cara@test.local', name: 'Cara Three', region: 'EMEA', team: 'Sales' }]);
   const ann = client(); await ann('POST', '/api/auth/login', { email: 'cara@test.local', password: GEN });
   await ann('POST', '/api/auth/change-password', { current: GEN, next: 'Quiet-meadow-pass-48' });
-  const good = "For KUDO to work in your Teams meetings, your IT admin first approves the KUDO app in the Teams admin center. Then check the permission policy lets hosts use third party apps, and review the external bot policy because the bot waits in the lobby. Start today, approval can take a day or more. Anyone who can't use the app can follow on the mobile link. If it still fails I bring in our technical support team.";
+  const good = "KUDO for Teams fits your all-hands: your colleagues stay in Teams and open the KUDO panel in the toolbar to pick a voice, captions or both in their language. Your host adds KUDO from the Teams calendar and sets the languages; whoever adds it owns the meeting and can sync it. Your IT approves the app in the Teams admin center and decides the bot policy, so let us start now. On the day someone admits the bot from the lobby, and if it leaves you use Add Bot. A town hall or webinar would need the Mobile Link, with our Technical Support.";
   const r = await ann('POST', '/api/me/explain/teams', { text: good });
   assert.equal(r.json.status, 'processing', JSON.stringify(r));
   let s; for (let i = 0; i < 80; i++) { s = (await ann('GET', `/api/me/explain/result/${r.json.id}`)).json; if (s.status !== 'processing') break; await new Promise((ok) => setTimeout(ok, 1500)); }

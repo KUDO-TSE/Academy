@@ -175,3 +175,65 @@ export const CASES = {
   marketplace: { example: 'A client needs Spanish and Portuguese interpreters for the afternoon of a full-day meeting in five days. You suggest booking only that part of the meeting from Book Interpreters, adding the subject matter and tags, and uploading the agenda under Users, Interpreters. You also explain the cancellation terms: free more than 72 hours ahead, 50% between 72 and 24 hours, 100% under 24 hours.', mistakes: ['Telling the client to book the whole day when they need only the afternoon.', 'Promising same-day interpreters.', 'Making date changes yourself instead of telling Language Services.'] },
   ringcentral: { example: 'A client runs a RingCentral event and wants KUDO. You explain the two parts: an AV operator sends the event audio and video into KUDO with the Participant link, and the KUDO tab is enabled in RingCentral with the Meeting ID from the Mobile Link in Widget ID. You remind them to clear RingCentral captions, save, and start the KUDO meeting before attendees arrive.', mistakes: ['Expecting a bot to join, as with Zoom or Teams.', 'Pasting the whole Mobile Link instead of the Meeting ID.', 'Opening the event before the KUDO meeting has started: the tab shows, but there is no audio.'] },
 };
+
+// Questions aligned with the five-scenario Learn stories (v5, December 2026): spotting the fit, the second
+// stakeholder, setting up, the day and after the meeting. Appended after the existing items so question ids never
+// change. Drafted from the stories and the Help Center, to be checked by the KUDO Trainer.
+const V5 = {
+  teams: [
+    { obj: 6, lvl: 'decide', q: 'A client says: "Our all-hands is a Teams meeting on everyone\'s calendar, people join from laptops and phones, and nobody should leave Teams." Which word still needs a question before you promise the KUDO app?', o: ['"Teams meeting"', '"All-hands": it could be a town hall or webinar', '"Laptops and phones"', '"Leave Teams"'], a: 1, why: 'An all-hands can run as a town hall or webinar, where the KUDO app does not work. Ask how it is set up.' },
+    { obj: 3, lvl: 'apply', q: 'Maya added KUDO to the Teams meeting. Sam runs it on the day and cannot find Sync Meeting after the time changed. Why?', o: ['Sync Meeting only appears on the day', 'Only the person who added KUDO sees Sync, Cancel and End Meeting', 'The meeting is recurring', 'IT blocked the button'], a: 1, why: 'One owner per meeting: the person who runs it should add KUDO.' },
+    { obj: 7, lvl: 'recall', q: 'Where are the translated recordings of a Teams meeting with KUDO, and for how long?', o: ['In the Teams recording, for 90 days', 'In KUDO, one video and one transcript per language, deleted after 30 days', 'In OneDrive, forever', 'Nowhere: KUDO does not record Teams meetings'], a: 1, why: 'In the KUDO account, per language, for 30 days: download them on the day.' },
+  ],
+  zoom: [
+    { obj: 1, lvl: 'decide', q: 'A client runs a monthly webinar from his Personal Meeting Room with the same link every month. What must change for KUDO?', o: ['Nothing', 'A standard Zoom Meeting, a new meeting each time, not recurring', 'Only the encryption', 'Only the link format'], a: 1, why: 'The three rules: standard Meeting, new Meeting ID, not recurring.' },
+    { obj: 2, lvl: 'apply', q: 'The client\'s Zoom admin refuses to let external participants record across the account. What happens with the KUDO bot?', o: ['It cannot work at all', 'It works: the host approves its recording request by hand on the day', 'It records anyway', 'It switches to captions only'], a: 1, why: 'Auto-approval is a convenience; without it the host approves the request.' },
+    { obj: 0, lvl: 'recall', q: 'In the Post-Meeting Report of a Zoom meeting, which attendees are counted per language?', o: ['Everyone in Zoom', 'Unique viewers who joined a language through the Mobile Link', 'Only the host', 'Nobody: Zoom meetings have no report'], a: 1, why: 'Viewer Language Statistics count unique viewers who joined a language channel, including through the Mobile Link.' },
+  ],
+  external: [
+    { obj: 0, lvl: 'decide', q: 'A client wants interpreters for a session on ON24. What do you say?', o: ['Yes, same as AI', 'A beta KUDO switches on by request: check it for their account before promising', 'Impossible on ON24', 'Only on Google Meet'], a: 1, why: 'Interpreted ON24 meetings are a beta, switched on from the back end on request.' },
+    { obj: 1, lvl: 'apply', q: 'A partner\'s Webex meetings lock automatically after the start. Why does it matter for KUDO?', o: ['It does not', 'If the bot drops, it cannot rejoin a locked meeting', 'The bot cannot join before the start', 'Captions are disabled'], a: 1, why: 'Turn the automatic lock off so the bot can rejoin.' },
+    { obj: 0, lvl: 'apply', q: 'In Google Meet with Trusted or Restricted access, which setting must stay on for the bot?', o: ['Host management off', '"Anyone with the meeting link can ask to join"', 'Open access', 'Captions'], a: 1, why: 'With it off, Meet denies everyone who asks, the bot included.' },
+  ],
+  onsite: [
+    { obj: 1, lvl: 'apply', q: 'The venue says: "We have a 1 Gbps line, so the Wi-Fi is fine for 800 listeners." What do you answer?', o: ['Agreed', 'The limit is listeners per access point, not internet speed: we need a plan in writing and a test with the hall full', 'Ask for 2 Gbps', 'Use mobile data'], a: 1, why: '48 kbps per listener is small; airtime per access point is what saturates.' },
+    { obj: 1, lvl: 'recall', q: 'Why test the venue Wi-Fi with the hall at least 80% full?', o: ['To count seats', 'People absorb the 5 GHz signal: an empty room gives optimistic results', 'To check the projector', 'It is not needed'], a: 1, why: 'Tune with the hall full before the first session.' },
+    { obj: 2, lvl: 'decide', q: 'A conference runs four rooms on day two. How many sessions and QR codes?', o: ['One for all', 'One session, one QR code and one dedicated computer per room', 'Two', 'One per speaker'], a: 1, why: 'Each room is its own audio source.' },
+  ],
+  hybrid: [
+    { obj: 1, lvl: 'decide', q: 'A client says online delegates must speak and be heard in the hall. Which solution is this?', o: ['The Mobile Link', 'A hybrid meeting: a participant PC for the floor, the Audio Manager for the languages', 'Meet Now', 'RTMP'], a: 1, why: 'Speaking both ways between the hall and KUDO is hybrid.' },
+    { obj: 3, lvl: 'apply', q: 'Can the Audio Manager computer use the venue Wi-Fi?', o: ['Yes', 'No: wired Ethernet for Dante, with a second network card for the internet', 'Only for AI meetings', 'Only with a VPN'], a: 1, why: 'Dante needs a stable wired network and clock.' },
+    { obj: 2, lvl: 'apply', q: 'A Dante channel does not appear in Audio Manager. Where do you look first?', o: ['Recreate the KUDO meeting', 'The Dante side: clock, network, Dante Virtual Soundcard running, subscriptions', 'The Mobile Link', 'The glossary'], a: 1, why: 'Most channel problems come from Dante, not KUDO.' },
+  ],
+  ai: [
+    { obj: 0, lvl: 'apply', q: 'Three weeks before the event, the client sees Automatic Language Detection was not ticked. What now?', o: ['Turn it on during the meeting', 'Create a new session with detection on', 'Leave it', 'Add more speaker languages live'], a: 1, why: 'It can only be enabled when scheduling.' },
+    { obj: 5, lvl: 'decide', q: 'A product name keeps being translated into French. Which glossary action?', o: ['Block', 'Do-not-translate, plus Recognize if it is misheard', 'Replace', 'Translate as'], a: 1, why: 'Do-not-translate keeps the name; Recognize helps the AI hear it.' },
+    { obj: 7, lvl: 'apply', q: 'After the event, where do you start to improve the glossary for next time?', o: ['Generate 1,000 terms with AI', 'The transcripts: they show what was misheard or mistranslated', 'Nothing, the AI learns', 'The Floor count'], a: 1, why: 'Transcripts from past meetings are the best source for the next update.' },
+  ],
+  hi: [
+    { obj: 2, lvl: 'apply', q: 'A council runs four hours. How many interpreters per language?', o: ['One', 'Two: an interpreter works alone for one hour at most', 'Four', 'It depends on the subject'], a: 1, why: 'A meeting over an hour needs two per language.' },
+    { obj: 1, lvl: 'apply', q: 'Three days before, the council moves by one day. What does the organizer do?', o: ['Change the date in the meeting only', 'Tell the KUDO Project Manager at once: interpreters are booked for the old date, and within 72 hours it may cost', 'Cancel and book again', 'Nothing'], a: 1, why: 'Changes go to the Project Manager or Language Services straight away.' },
+    { obj: 1, lvl: 'recall', q: 'Where do preparation materials go so interpreters get them?', o: ['The Documents tab', 'Users, Interpreters', 'The chat', 'By email to Support'], a: 1, why: 'The Documents tab does not reach interpreters.' },
+  ],
+  platform: [
+    { obj: 1, lvl: 'apply', q: '12 managers present and 200 staff only watch. Which links?', o: ['Participant for everyone', 'Participant for the speakers, Viewer Only for the staff', 'Operator for the staff', 'Mobile Link for the speakers'], a: 1, why: 'Viewers watch and listen without a microphone.' },
+    { obj: 2, lvl: 'decide', q: 'A participant\'s microphone buzzes during the review. What does the Host do?', o: ['Remove them', 'Mute their microphone: removing someone is final for that meeting', 'End the meeting', 'Restart translation'], a: 1, why: 'A removed person cannot come back into the meeting.' },
+    { obj: 9, lvl: 'apply', q: 'The page and captions load, but there is no audio. What do you check first?', o: ['The glossary', 'Whether UDP is blocked', 'The recording', 'The logo'], a: 1, why: 'Without UDP, media falls back to TCP 443; check UDP first.' },
+  ],
+  meetnow: [
+    { obj: 3, lvl: 'decide', q: 'A client needs a transcript of a site conversation for an audit. What do you suggest?', o: ['Meet Now, export the transcript', 'A scheduled KUDO meeting with recording on: Meet Now has no documented recording or transcript', 'Screenshots', 'The Mobile Link'], a: 1, why: 'Use a meeting that records when a record is needed.' },
+    { obj: 1, lvl: 'apply', q: 'A third language speaker joins a Meet Now conversation. What do you do?', o: ['Add the language from the settings', 'End it and start a new one with all languages set', 'Switch to One-Way', 'Nothing'], a: 1, why: 'Speaker and translation languages lock at Start.' },
+  ],
+  widget: [
+    { obj: 0, lvl: 'decide', q: 'A client asks whether KUDO picks up the audio from their website player. What do you answer?', o: ['Yes, like the Zoom bot', 'No: the Widget only delivers the languages; the studio must send the program audio into KUDO', 'Only with HLS', 'Only on mobile'], a: 1, why: 'Two parts must run: AV ingest and the embed.' },
+    { obj: 5, lvl: 'apply', q: 'RingCentral attendees see the KUDO tab but hear no audio. First check?', o: ['Re-enter the Widget ID', 'The KUDO meeting is running before attendees join', 'Clear the browser cache', 'Add captions'], a: 1, why: 'No running meeting, no audio in the tab.' },
+  ],
+  rtmp: [
+    { obj: 1, lvl: 'apply', q: 'A client wants English, Spanish and French on YouTube. How many YouTube streams and keys?', o: ['One stream with three tracks', 'Three streams, each with its own key', 'Two', 'One key for all three'], a: 1, why: 'Each language is its own YouTube Live stream with a unique key.' },
+  ],
+  hls: [
+    { obj: 1, lvl: 'apply', q: 'The launch runs about three hours on HLS. What must be set?', o: ['Nothing', 'The stream duration: up to 4 hours, the default is 30 minutes', 'A second meeting', 'RTMP'], a: 1, why: 'Leave the default and the broadcast stops after 30 minutes.' },
+    { obj: 2, lvl: 'apply', q: 'Everyone goes silent for a five-minute break during an HLS broadcast. What happens?', o: ['Nothing', 'After 1 minute with nobody publishing, the broadcast stops', 'Viewers see an ad', 'It pauses'], a: 1, why: 'Keep a source publishing during breaks.' },
+  ],
+};
+for (const [k, items] of Object.entries(V5)) (BANK[k] ||= []).push(...items);
