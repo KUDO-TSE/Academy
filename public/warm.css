@@ -2438,3 +2438,8 @@ body.warm .sbx-task>p{grid-column:1;margin:0;max-width:none;font-size:15.5px}
 body.warm .sbx-task>.sbx-notes{grid-column:2;grid-row:1 / span 3;margin:0;padding:12px 16px;border-radius:14px;background:#fff;font-size:14.5px}
 body.warm .sbx-task>.sbx-notes ul{margin:6px 0 0;padding-left:18px}
 @media (max-width:980px){body.warm .sbx-task{grid-template-columns:1fr}body.warm .sbx-task>.sbx-notes{grid-column:1;grid-row:auto}}
+/* Sandbox replica: a start time you can pick; language lists show every language at once (three columns) */
+.k-in.k-time{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.k-in.k-time select{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:0}
+.k-pick-list{max-height:none!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:700px){.k-pick-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
