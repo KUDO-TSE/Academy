@@ -2222,3 +2222,12 @@ body.warm .bd-sec p{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2)}
 body.warm .bd-detail-t .kd-note{margin:2px 0 0}
 body.warm .bd-q{margin:0;font-size:14px;font-weight:700;color:var(--leaf-ink)}
 body.warm .bd-stage{grid-template-columns:240px minmax(0,340px)}
+/* Last week's recap: the figures share the whole width of the card, one tile each */
+body.warm .wr-card{padding:22px 26px 24px}
+body.warm .wr-tt{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px}
+body.warm .wr-when{font-size:14px;font-weight:700;color:var(--ink-3)}
+body.warm .wr-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+body.warm .wr-fig{display:grid;align-content:center;gap:4px;padding:16px 18px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #F1E4D3}
+body.warm .wr-fig b{font-size:34px;line-height:1}
+body.warm .wr-fig span{font-size:14px}
+@media (max-width:600px){body.warm .wr-figs{grid-template-columns:repeat(2,minmax(0,1fr))}body.warm .wr-fig b{font-size:28px}}

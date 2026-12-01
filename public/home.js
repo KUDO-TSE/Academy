@@ -460,7 +460,8 @@ export function weekRecapCard(api) {
     const fig = (n, l) => h('div', { class: 'wr-fig' }, h('b', null, n), h('span', null, l));
     const close = h('button', { type: 'button', class: 'wr-x', 'aria-label': 'Put last week\'s recap away', on: { click: () => { try { localStorage.setItem(key, '1'); } catch { /* ignore */ } card.remove(); } } }, '×');
     const card = h('section', { class: 'card wr-card', 'aria-label': 'Last week, with KUDOG' },
-      h('div', { class: 'wr-head' }, h('h2', null, 'Last week\'s recap'), close),
+      h('div', { class: 'wr-head' }, h('div', { class: 'wr-tt' }, h('h2', null, 'Last week\'s recap'),
+        h('span', { class: 'wr-when' }, `${lastMon.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })} to ${new Date(thisMon.getTime() - 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}`)), close),
       kudogNote(line),
       h('div', { class: 'wr-figs' },
         steps ? fig(String(steps), steps === 1 ? 'course step done' : 'course steps done') : null,
