@@ -485,9 +485,18 @@ function sandboxOne(key, replaced) {
     if (!runs.length) { last.textContent = 'Not tried yet'; return; }
     const rec = runs.find((r) => r.record) || runs[runs.length - 1], extra = runs.length - 1, pass = rec.score >= 80;
     entry.classList.add('is-taken');
+    // Done: the first-attempt score in a ring against the 80% target (the notch), and KUDOG's word on it.
+    const R = 26, C = 2 * Math.PI * R, tgt = 80, ang = (tgt / 100) * 2 * Math.PI - Math.PI / 2;
+    const ring = svg(`<svg viewBox="0 0 64 64" class="sbx-ring" aria-hidden="true"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#F1E6D8" stroke-width="7"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="${pass ? '#6E9E3A' : '#E8913F'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * rec.score) / 100} ${C}" transform="rotate(-90 32 32)"/><line x1="${32 + (R - 4.5) * Math.cos(ang)}" y1="${32 + (R - 4.5) * Math.sin(ang)}" x2="${32 + (R + 4.5) * Math.cos(ang)}" y2="${32 + (R + 4.5) * Math.sin(ang)}" stroke="#2A1A0A" stroke-width="2.2" stroke-linecap="round"/></svg>`);
+    const gap = tgt - rec.score;
+    const say = pass ? (rec.score >= 95 ? 'Flawless! Right on the money.' : `Above the ${tgt}% target. Paw-some!`) : `${gap} point${gap === 1 ? '' : 's'} short of the ${tgt}% target. Practice makes the next one easier!`;
     last.className = 'sbx-done';
-    last.replaceChildren(mark(true), h('b', null, 'Done'), h('span', { class: `sbx-score${pass ? '' : ' is-low'}`, title: 'Your first-attempt score: the one that counts.' }, `${rec.score}%`),
-      h('span', { class: 'muted' }, pass ? 'Passed' : 'Below 80%', extra ? `, ${extra} practice run${extra > 1 ? 's' : ''} since, best ${Math.max(...runs.map((r) => r.score))}%` : ''));
+    last.replaceChildren(
+      h('div', { class: 'sbx-ring-w', role: 'img', 'aria-label': `First-attempt score ${rec.score}%, target ${tgt}%` }, ring, h('b', { class: pass ? 'is-pass' : '' }, `${rec.score}%`)),
+      h('div', { class: 'sbx-done-t' },
+        h('span', { class: 'sbx-done-h' }, h('span', { class: 'sbx-tick', 'aria-hidden': 'true' }, svg('<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')), h('b', null, 'Done'),
+          h('span', null, `first-attempt score, target ${tgt}%`), extra ? h('span', { class: 'sbx-extra' }, `${extra} practice run${extra > 1 ? 's' : ''} since, best ${Math.max(...runs.map((r) => r.score))}%`) : null),
+        h('p', { class: 'sbx-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, say))));
     go.className = 'btn btn-again';
     go.textContent = 'Practice again';
     go.title = 'A practice run: your first-attempt score stays the same.';

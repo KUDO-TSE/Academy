@@ -2640,3 +2640,23 @@ body.warm .bd-ov.is-in{background:rgba(40,22,10,.5)}
 body.warm .bd-pocket.is-out .bd-sleeve svg{filter:none!important;will-change:transform}
 body.warm .bd-stage{transition:background-color .25s ease,box-shadow .25s ease}
 body.warm .bd-detail-t{transition:opacity .25s ease,transform .25s ease}
+/* Sandbox exercise done: the score in a ring with the 80% notch, a clean tick, KUDOG's word */
+body.warm .sbx-done{display:flex;align-items:center;gap:16px;margin-top:12px;padding:12px 16px 12px 12px;border-radius:20px;background:#fff;box-shadow:0 1px 0 #E4EFD3}
+body.warm .sbx-ring-w{position:relative;width:72px;height:72px;flex:none}
+body.warm .sbx-ring{width:72px;height:72px;display:block}
+body.warm .sbx-ring-w>b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--round);font-weight:900;font-size:18px;color:#8A4A12;font-variant-numeric:tabular-nums}
+body.warm .sbx-ring-w>b.ok{color:var(--leaf-ink)}
+body.warm .sbx-done-t{display:grid;gap:4px;min-width:0}
+body.warm .sbx-done-h{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:14px;font-weight:700;color:var(--ink-3)}
+body.warm .sbx-done-h>b{font-family:var(--round);font-size:17px;font-weight:900;color:var(--leaf-ink)}
+body.warm .sbx-tick{width:22px;height:22px;border-radius:50%;background:var(--leaf-ink);color:#fff;display:inline-grid;place-items:center;flex:none}
+body.warm .sbx-tick svg{width:14px;height:14px;display:block}
+body.warm .sbx-extra{flex-basis:100%;font-weight:600}
+body.warm .sbx-kd{display:flex;align-items:center;gap:8px;margin:2px 0 0}
+body.warm .sbx-kd img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 30%;background:var(--coat-tint);flex:none}
+body.warm .sbx-kd span{font-family:var(--hand);font-size:20px;line-height:1.2;color:var(--coat-ink)}
+body.warm .sbx-done{flex-wrap:nowrap!important;width:100%;box-sizing:border-box}
+body.warm .sbx-ring-w>b,body.warm .sbx-ring-w>b.is-pass{background:none!important;padding:0!important;box-shadow:none!important;border:0!important}
+body.warm .sbx-ring-w>b.is-pass{color:var(--leaf-ink)}
+body.warm .sbx-ring-w>b{font-size:17px}
+body.warm .sbx-entry.is-taken>div:first-child{flex:1;min-width:0}
