@@ -2629,3 +2629,4 @@ body.warm .sbx-task>p{grid-column:2!important;grid-row:2!important}
 body.warm .sbx-task>.sbx-notes{grid-column:2!important;grid-row:3!important}
 @media (max-width:600px){body.warm .sbx-task{grid-template-columns:1fr!important}body.warm .sbx-task>b.sbx-hand,body.warm .sbx-task>p,body.warm .sbx-task>.sbx-notes{grid-column:1!important}}
 @media (max-width:600px){body.warm .sbx-bar{display:grid;grid-template-columns:1fr;gap:10px;padding:12px}body.warm .sbx-bar-l{display:grid!important;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:10px;flex-direction:initial}body.warm .sbx-bar-t .sbx-hand{font-size:18px}body.warm .sbx-timer{border:0;padding:0;margin:0;align-self:start}body.warm .sbx-bar-r{justify-content:space-between}body.warm .sbx-bar .btn{min-height:40px;padding:0 14px;font-size:14px}body.warm .sbx-call-body .sbx-chat{min-height:0}body.warm .sbx-meter{padding:10px 14px}}
+body.warm .login-card a{color:var(--coat-ink);font-weight:700}

@@ -7,6 +7,7 @@
 //  - every locked card says exactly how to earn it; cards never change a score or a level.
 // Cards are worked out from existing data each time the trainee opens the app, then stored with the date earned.
 import { Router } from 'express';
+import { firstName } from './names.js';
 import { q } from './db.js';
 import { SCENARIOS } from './scenarios.js';
 import { MODULES, MODULE_BY_KEY } from './curriculum.js';
@@ -273,7 +274,7 @@ function academyUrl() {
   return /^https:\/\//.test(u) ? u.replace(/\/$/, '') : null;
 }
 export function bragMessage(user, card, { line = 0, note = '', earned = 0, total = CATALOG.length, rarity = null } = {}) {
-  const first = slackEsc(String(user.name || '').trim().split(/\s+/)[0] || 'Someone');
+  const first = slackEsc(firstName(user.name) || 'Someone');
   const lab = (rarity || difficultyOf(card)).label;
   const medal = { Legendary: ':crown:', Epic: ':gem:', Rare: ':sparkles:', Uncommon: ':star:', Common: ':star:' }[lab] || ':star:';
   const tier = lab;

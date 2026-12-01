@@ -5,7 +5,7 @@
 // starts, KUDOG moves to the header as a live avatar. Messages stream in, each answer has its links as buttons and
 // follow-up suggestions; a composer that grows with the text; a second tab to write to the KUDO Trainer.
 // KUDOG is on film (kudogFilm in kudog.js: clips of the reference film), created when the panel first opens.
-import { h, api, icon } from './ui.js';
+import { h, api, icon, firstName } from './ui.js';
 import { kudogFilm, kudogFace, kudogQuips } from './kudog.js';
 
 const SUGGEST = [
@@ -53,7 +53,7 @@ const plain = (text) => String(text).replace(/\*\*(.+?)\*\*/g, '$1').replace(/\[
 
 export function coachWidget({ name = '' } = {}) {
   // Same first name as the page greeting: a test account's name in brackets ("Test Trainee (Halfway)" is Halfway).
-  const first = String(name).match(/\(([^)]+)\)/)?.[1] || String(name).split(/[\s(]/)[0] || '';
+  const first = firstName(name);
   const history = [];
   let open = false, busy = false, started = false;
 

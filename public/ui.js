@@ -24,6 +24,13 @@ export function h(tag, attrs, ...kids) {
 }
 export const svg = (markup) => { const t = document.createElement('template'); t.innerHTML = markup; const el = t.content.firstElementChild; if (el && el.tagName.toLowerCase() === 'svg' && !el.hasAttribute('aria-label') && !el.hasAttribute('role') && !el.querySelector('title')) el.setAttribute('aria-hidden', 'true'); return el; };
 
+// A trainee's first name, the same rule everywhere (KUDOG, Home, the binder): "Lena Moreau (test)" is Lena; the
+// built-in test trainees ("Test Trainee (Halfway)") go by the word in brackets. Mirrors server/names.js.
+export function firstName(name) {
+  const raw = String(name || '').trim(), tag = raw.match(/\(([^)]+)\)/)?.[1];
+  if (/^test trainee\b/i.test(raw) && tag) return tag;
+  return raw.replace(/\s*\([^)]*\)\s*/g, ' ').trim().split(/\s+/)[0] || '';
+}
 export async function api(method, url, body, { background = false } = {}) {
   const res = await fetch(url, {
     method, credentials: 'same-origin',

@@ -1,6 +1,7 @@
 // The Academy owner's action board: everything waiting on the owner, by type and urgency, plus a suggested week
 // that fits the owner's available hours. Tasks are derived from the live data, so doing the action clears the task.
 import { Router } from 'express';
+import { firstName } from './names.js';
 import { q, audit } from './db.js';
 import { refreshAll, liveState } from './engine.js';
 import { MODULE_BY_KEY } from './curriculum.js';
@@ -70,7 +71,7 @@ export async function buildBoard() {
     // Give every trainee a week before nudging; after that, nudge when behind pace or quiet for 10 days.
     if (planAge >= 7 && (live.progress.pace === 'behind' || idle == null || idle >= 10)) {
       const why = idle == null ? `Has not started, ${planAge} days in` : idle >= 10 ? `No activity for ${idle} days` : 'Behind the suggested pace';
-      add({ key: `nudge:${u.id}:${iso(thisMon)}`, type: 'nudge', person: u.name, userId: u.id, demo: u.is_demo, title: 'Check in with a short message', detail: `${why}. Week ${live.week}, ${live.progress.pct}% done. Next step: ${live.next[0]?.title || 'none'}`, minutes: MIN.nudge, due: iso(today), urgency: idle == null || idle >= 14 ? 'now' : 'this_week', link: `#person-${u.id}`, tab: 'programme', canHandle: true, message: `Hi ${u.name.split(' ')[0]}, quick check-in on your KUDO Academy program: your next step is "${live.next[0]?.title || 'in your plan'}". It takes about ${live.next[0]?.minutes || 15} minutes. Anything blocking you?` });
+      add({ key: `nudge:${u.id}:${iso(thisMon)}`, type: 'nudge', person: u.name, userId: u.id, demo: u.is_demo, title: 'Check in with a short message', detail: `${why}. Week ${live.week}, ${live.progress.pct}% done. Next step: ${live.next[0]?.title || 'none'}`, minutes: MIN.nudge, due: iso(today), urgency: idle == null || idle >= 14 ? 'now' : 'this_week', link: `#person-${u.id}`, tab: 'programme', canHandle: true, message: `Hi ${firstName(u.name)}, quick check-in on your KUDO Academy program: your next step is "${live.next[0]?.title || 'in your plan'}". It takes about ${live.next[0]?.minutes || 15} minutes. Anything blocking you?` });
     }
   }
 
@@ -99,7 +100,7 @@ export async function buildBoard() {
       const [a1, b1] = [pool[i].u, pool[i + 1].u]; paired.add(a1.id); paired.add(b1.id);
       const label = SCENARIO_LABEL[s] || s;
       add({ key: `pair:${s}:${a1.id}:${b1.id}`, type: 'pairing', person: `${a1.name} and ${b1.name}`, title: `Pair them for a teach-back on ${label}`, detail: `Both have ${label} as a focus and are in the Broaden phase. Introduce them: each explains one part to the other for 20 minutes, then tells you what they would still hand over.`, minutes: 5, due: iso(today), urgency: 'this_week', link: '#board', canHandle: true,
-        message: `Hi ${a1.name.split(' ')[0]} and ${b1.name.split(' ')[0]}, you are both working on ${label} in the Academy. Could you book 20 minutes this week to teach each other one part of it? Tell me afterwards what you would still hand over.` });
+        message: `Hi ${firstName(a1.name)} and ${firstName(b1.name)}, you are both working on ${label} in the Academy. Could you book 20 minutes this week to teach each other one part of it? Tell me afterwards what you would still hand over.` });
     }
   }
 
@@ -136,7 +137,7 @@ export async function buildBoard() {
   const msgs = (await q("SELECT m.id,m.user_id,m.kind,m.text,m.created_at FROM trainer_messages m WHERE m.status='open' ORDER BY m.created_at")).rows;
   for (const m of msgs) {
     const u = users.get(m.user_id); const name = u?.name || (await q('SELECT name FROM users WHERE id=$1', [m.user_id])).rows[0]?.name || 'A trainee';
-    add({ key: `message:${m.id}`, type: 'message', messageId: m.id, kind: m.kind, person: name, userId: m.user_id, demo: !!u?.is_demo, title: `${m.kind[0].toUpperCase()}${m.kind.slice(1)} from ${name.split(' ')[0]}`, detail: m.text, minutes: 5, due: iso(m.created_at), urgency: 'now', link: `#person-${m.user_id}`, sent: m.created_at });
+    add({ key: `message:${m.id}`, type: 'message', messageId: m.id, kind: m.kind, person: name, userId: m.user_id, demo: !!u?.is_demo, title: `${m.kind[0].toUpperCase()}${m.kind.slice(1)} from ${firstName(name)}`, detail: m.text, minutes: 5, due: iso(m.created_at), urgency: 'now', link: `#person-${m.user_id}`, sent: m.created_at });
   }
 
   // Suggested week: fill the owner's available days with this week's work, most urgent first.

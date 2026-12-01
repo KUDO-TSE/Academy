@@ -8,6 +8,7 @@
 // Questions are not stored. Only the trainee's own data is ever loaded.
 import { Router } from 'express';
 import { relevantKnowledge, moduleIndex } from './knowledge.js';
+import { firstName } from './names.js';
 import { q, audit } from './db.js';
 import { programmeFor, progressFor } from './programme.js';
 import { PASS } from './engine.js';
@@ -64,7 +65,7 @@ export async function coachContext(uid, now = new Date()) {
   const groups = (await q('SELECT title,topic,starts_at,minutes,link FROM group_sessions WHERE starts_at >= $1 ORDER BY starts_at LIMIT 5', [new Date(now.getTime() - 3600e3)])).rows;
   const cards = (await q('SELECT count(*)::int n FROM collectibles WHERE user_id=$1', [uid])).rows[0]?.n || 0;
   return {
-    today: now, name: (p.user?.name || '').match(/\(([^)]+)\)/)?.[1] || (p.user?.name || '').split(' ')[0], status: p.status, goal: p.settings?.goal, message: p.message || null,
+    today: now, name: firstName(p.user?.name), status: p.status, goal: p.settings?.goal, message: p.message || null,
     week: st?.week || null, weeks: st?.weeks || 12, start, progress: st?.progress ? { ...st.progress, done: (st.items || []).filter((i) => (i.owner || 'you') === 'you' && i.done).length, total: (st.items || []).filter((i) => (i.owner || 'you') === 'you').length } : null, readiness: st?.readiness || null, trajectory: st?.trajectory || [],
     focus: (p.plan?.focus || []).map((s) => ({ scenario: s, reason: p.plan?.focusReasons?.[s] || null, level: st?.levels?.find((l) => l.scenario === s) || null })),
     levels: (st?.levels || []).map((l) => ({ scenario: l.scenario, label: l.short || l.label, now: l.now, start: l.baseline, target: l.target, band: l.band?.label, focus: !!l.focus })),

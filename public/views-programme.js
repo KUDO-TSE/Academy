@@ -1,4 +1,4 @@
-import { h, api, toast, fmtDate, svg, tipI, metaRow, mark } from './ui.js';
+import { h, api, toast, fmtDate, svg, tipI, metaRow, mark, firstName } from './ui.js';
 import { monthPlan, isStarted, courseLabel, COURSE_KINDS, weekRecapCard, homeHub } from './home.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer } from './story.js';
@@ -14,11 +14,7 @@ export const DEPTH_LABEL = { know: 'Know', setup: 'Set up', handover: 'Hand over
 const check = () => svg('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
 // The first name only: "Lena Moreau (test)" is Lena; the built-in test trainees ("Test Trainee (Halfway)") go by
 // the word in brackets.
-const first = (n) => {
-  const raw = String(n || '').trim(), tag = raw.match(/\(([^)]+)\)/)?.[1];
-  if (/^test trainee\b/i.test(raw) && tag) return tag;
-  return raw.replace(/\s*\([^)]*\)\s*/g, ' ').trim().split(/\s+/)[0] || '';
-};
+const first = (n) => firstName(n);
 
 function itemHref(it) {
   if (it.kind === 'baseline') return '#module-baseline';

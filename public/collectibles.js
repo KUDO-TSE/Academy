@@ -1,6 +1,6 @@
 // Collectibles: the trainee's card collection, the card art (original, drawn in code) and the reveal when a new
 // card is earned. Cards reward real milestones; locked cards show exactly how to earn them.
-import { h, api, svg } from './ui.js';
+import { h, api, svg, firstName } from './ui.js';
 import { kudogPuppet, kudogSays } from './kudog.js';
 import { kudogNote } from './assess-ui.js';
 
@@ -252,7 +252,7 @@ export async function collectionView() {
     h('div', { class: 'bd-cover' }, ['tl', 'tr', 'bl', 'br'].map((k) => h('span', { class: `bd-corner ${k}`, 'aria-hidden': 'true' })), grid));
   // The trainee's first name, engraved on the gold bone of the cover.
   const nameTag = h('b', { class: 'eng bd-ff-name' });
-  api('GET', '/api/auth/me').then((m) => { const raw = String(m?.user?.name || '').trim(), tag = raw.match(/\(([^)]+)\)/)?.[1]; nameTag.textContent = (/^test trainee\b/i.test(raw) && tag) ? tag : raw.replace(/\s*\([^)]*\)\s*/g, ' ').trim().split(/\s+/)[0] || ''; }).catch(() => {});
+  api('GET', '/api/auth/me').then((m) => { nameTag.textContent = firstName(m?.user?.name); }).catch(() => {});
   const front = h('button', { type: 'button', class: 'bd-front', 'aria-label': `Open my binder: ${d.earned} of ${d.total} cards collected` },
     h('span', { class: 'bd-ff' },
       h('span', { class: 'bd-ff-spine', 'aria-hidden': 'true' }),

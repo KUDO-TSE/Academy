@@ -1,4 +1,4 @@
-import { h, api, toast, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, metaRow, svg, icon } from './ui.js';
+import { h, api, toast, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, metaRow, svg, icon, firstName } from './ui.js';
 import { pairedBars, lineChart, COLORS } from './charts.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { kudogNote } from './assess-ui.js';
@@ -23,7 +23,7 @@ export function homeView(data, ctx = {}) {
   const open = data.plan.filter((p) => p.status !== 'done').sort((a, b) => String(a.due_date || '9999').localeCompare(String(b.due_date || '9999')));
   const rows = data.scenarios.map((s) => ({ key: s.key, short: s.short, self: self?.map[s.key]?.pct ?? null, live: live?.map[s.key]?.pct ?? null }));
   const withLive = rows.filter((r) => r.live != null).sort((a, b) => a.live - b.live);
-  const first = (data.user.name || '').split(' ')[0];
+  const first = firstName(data.user.name);
 
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first}`), h('p', null, 'Your Academy results, progress and training plan. Only you and the Academy team can see this.'))),

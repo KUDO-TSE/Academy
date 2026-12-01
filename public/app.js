@@ -1,4 +1,4 @@
-import { h, api, toast, modal, icon, initials, quiet } from './ui.js';
+import { h, api, toast, modal, icon, initials, quiet, firstName } from './ui.js';
 import { resultsView, progressView } from './views-trainee.js';
 import * as A from './views-admin.js';
 import * as P from './views-admin-programme.js';
@@ -53,7 +53,7 @@ function runTour() {
 // ------------------------------------------------------------ Login
 // The left half of the sign-in screens, in the Academy's identity: the name, the promise, and the Program in four
 // moments drawn by KUDOG himself (the same scenes as the Home doors). No made-up figures.
-const LOGIN_MOMENTS = [['training', 'Learn', 'A course a week, chosen for you'], ['results', 'Prove it', 'Show what you know, test by test'],
+const LOGIN_MOMENTS = [['training', 'Learn', 'A course a week, chosen for you'], ['results', 'Prove', 'Show what you know, test by test'],
   ['progress', 'Grow', 'Watch your level climb'], ['challenge', 'Compete', 'A weekly challenge with everyone']];
 function brandHero(title, text, { preview = true } = {}) {
   const moments = preview ? h('ol', { class: 'lg-moments', 'aria-label': 'Your Program' }, LOGIN_MOMENTS.map(([img, k, line], i) =>
@@ -96,7 +96,7 @@ function changePasswordScreen(forced) {
   const form = h('form', { novalidate: true, on: { submit: (e) => { e.preventDefault(); submitPassword(f, err, async () => { me = (await api('GET', '/api/auth/me')).user; toast('Password updated'); render(); }); } } },
     h('label', { class: 'f' }, h('span', { class: 'l' }, 'Current (generic) password'), f.cur), h('label', { class: 'f' }, h('span', { class: 'l' }, 'New password'), f.n1), h('div', { class: 'hint' }, 'At least 10 characters, with a letter and a number.'),
     h('label', { class: 'f' }, h('span', { class: 'l' }, 'Repeat new password'), f.n2), err, h('button', { class: 'btn primary block', type: 'submit' }, 'Save and continue'));
-  return h('div', { class: 'login' }, brandHero(`Welcome, ${me.name.split(' ')[0]}`, 'One quick step before you start: choose your own password.', { preview: false }),
+  return h('div', { class: 'login' }, brandHero(`Welcome, ${firstName(me.name)}`, 'One quick step before you start: choose your own password.', { preview: false }),
     h('div', { class: 'login-panel' }, h('div', { class: 'login-card' }, h('h2', null, 'Choose your password'), h('p', { class: 'lead' }, 'You signed in with the generic password. Set your own so only you can open your account.'), form,
       h('p', { class: 'muted small', style: 'margin-top:14px' }, h('a', { href: '#', on: { click: (e) => { e.preventDefault(); logout(); } } }, 'Sign out')))));
 }
