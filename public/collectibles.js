@@ -2,6 +2,7 @@
 // card is earned. Cards reward real milestones; locked cards show exactly how to earn them.
 import { h, api, svg } from './ui.js';
 import { kudogPuppet, kudogSays } from './kudog.js';
+import { kudogNote } from './assess-ui.js';
 
 // Each set's colours; a theme can re-point them (--set-<name>-1 / -2), the admin side keeps these.
 const SET = { Journey: ['var(--set-journey-1,var(--primary-600))', 'var(--set-journey-2,var(--primary))'], Scenarios: ['var(--set-modules-1,var(--primary))', 'var(--set-modules-2,var(--teal))'], Topics: ['var(--set-topics-1,var(--c-24566b))', 'var(--set-topics-2,var(--c-3e8fa8))'], 'Hands-on': ['var(--set-hands-1,var(--c-1f6b4e))', 'var(--set-hands-2,var(--c-38a06f))'], Craft: ['var(--set-craft-1,var(--c-b8492a))', 'var(--set-craft-2,var(--coral))'], Habit: ['var(--set-habit-1,var(--c-b8860b))', 'var(--set-habit-2,var(--amber))'], Challenge: ['var(--set-habit-1,#A9790F)', 'var(--set-habit-2,#E3B23C)'] };
@@ -82,7 +83,6 @@ export function cardArt(c, { earned = c.earned, size = 168 } = {}) {
   </svg>`);
 }
 
-const fmt = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** The "My Collection" page. */
 export async function collectionView() {
@@ -100,9 +100,21 @@ export async function collectionView() {
   const detail = (c, from) => {
     const src = from?.querySelector('.bd-sleeve svg');
     const still = !src || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
-    const info = h('div', { class: 'coll-meta bd-detail-t' }, h('h2', null, c.title), c.earned ? [h('p', null, `Earned ${fmt(c.earned_at)}`, c.live ? ', kept while every new exercise is passed.' : '.'), rarityLine(c),
-      d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary sm brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.bragged ? h('p', { class: 'muted small' }, 'Bragged.') : null]
-      : [h('p', null, h('b', null, 'How to earn: '), c.earn), c.progress ? h('p', { class: 'muted small' }, c.progress) : null, rarityLine(c)]);
+    // The card's story, in the Academy's voice: what it is, how it was earned (or how to earn it), when, how rare.
+    const TIER = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
+    const lab = c.rarity ? (c.earned && c.rarity.n === 0 ? 'Legendary' : c.rarity.label) : null;
+    const cheer = !c.earned ? 'One more for the binder. You can do it!'
+      : ['Legendary', 'Epic'].includes(lab) ? 'One of the rarest cards around. Paw-some!' : lab === 'Rare' ? 'Not many have this one. Good job!' : 'A fine card for your binder.';
+    const info = h('div', { class: 'bd-detail-t' },
+      h('div', { class: 'bd-chips' }, h('span', { class: 'bd-chip' }, SET_NAME[c.set] || c.set), c.earned && TIER[c.tier] ? h('span', { class: `bd-chip tier-${c.tier}` }, TIER[c.tier]) : null,
+        lab ? h('span', { class: `bd-chip rar-${lab.toLowerCase()}` }, lab) : null),
+      h('h2', null, c.title),
+      h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, c.earned ? 'How you earned it' : 'How to earn it'), h('p', null, c.earn)),
+      !c.earned && c.progress ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Where you are'), h('p', null, c.progress)) : null,
+      c.earned ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Earned on'), h('p', null, new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), c.live ? '. You keep it while every new exercise is passed.' : '')) : null,
+      c.rarity ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'How rare it is'), h('p', null, rarityLine(c)?.querySelector('.rar-text, span:not(.rar-tag)')?.textContent || '')) : null,
+      kudogNote(cheer),
+      c.earned && d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.earned && c.bragged ? h('p', { class: 'bd-q' }, 'You bragged about it to the team.') : null);
     const slot = h('div', { class: 'bd-slot' });
     const closeBtn = h('button', { type: 'button', class: 'bd-x', 'aria-label': 'Put the card back in its sleeve' }, '×');
     const ov = h('div', { class: 'bd-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': c.title },
@@ -215,12 +227,45 @@ export async function collectionView() {
       for (const c of fresh.cards) { const old = d.cards.find((x) => x.key === c.key); if (old) old.rarity = c.rarity; const el = grid.querySelector(`.rarity[data-key="${CSS.escape(c.key)}"]`); const nu = rarityLine(c); if (el && nu) el.replaceWith(nu); }
     } catch { /* keep the last one */ }
   }, 60000);
+  // The binder starts closed: its leather front cover, with the gold title. Click (or Enter) and the cover swings open
+  // over the rings, the binder sliding to the middle as it opens.
+  const binder = h('section', { class: 'binder is-closed', 'aria-label': 'My card binder' }, say,
+    h('div', { class: 'bd-cover' }, ['tl', 'tr', 'bl', 'br'].map((k) => h('span', { class: `bd-corner ${k}`, 'aria-hidden': 'true' })), grid));
+  const front = h('button', { type: 'button', class: 'bd-front', 'aria-label': `Open my binder: ${d.earned} of ${d.total} cards collected` },
+    h('span', { class: 'bd-ff' },
+      h('span', { class: 'bd-ff-spine', 'aria-hidden': 'true' }),
+      h('span', { class: 'bd-ff-c tr', 'aria-hidden': 'true' }), h('span', { class: 'bd-ff-c br', 'aria-hidden': 'true' }),
+      h('span', { class: 'bd-ff-in' },
+        h('img', { class: 'bd-ff-medal', src: '/hall/medal.webp', alt: '' }),
+        h('b', { class: 'bd-ff-t' }, 'My Collection'),
+        h('span', { class: 'bd-ff-n' }, `${d.earned} of ${d.total} cards`),
+        h('span', { class: 'bd-ff-go' }, 'Open my binder', h('span', { 'aria-hidden': 'true' }, ' →')))),
+    h('span', { class: 'bd-fb', 'aria-hidden': 'true' }));
+  binder.append(front);
+  const openBinder = () => {
+    if (!binder.classList.contains('is-closed') || binder.classList.contains('is-opening')) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
+    const done = () => { binder.classList.remove('is-closed', 'is-opening'); front.remove(); grid.querySelector('.bd-turn')?.focus({ preventScroll: true }); };
+    if (still) { done(); return; }
+    binder.classList.add('is-opening');
+    const narrow = matchMedia('(max-width: 860px)').matches, T = 1150, ease = 'cubic-bezier(.45,.05,.25,1)';
+    front.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${narrow ? -100 : -180}deg)` }], { duration: T, easing: ease, fill: 'forwards' });
+    if (!narrow) {
+      binder.animate([{ transform: 'translateX(-25%)' }, { transform: 'translateX(0)' }], { duration: T, easing: ease, fill: 'forwards' });
+      binder.querySelector('.bd-cover').animate([{ clipPath: 'inset(0 0 0 50%)' }, { clipPath: 'inset(0 0 0 0%)', offset: 0.35 }, { clipPath: 'inset(0 0 0 0%)' }], { duration: T, easing: ease, fill: 'forwards' });
+    }
+    // The fade at the end is on the cover's faces, not on the cover itself (opacity on it would flatten the 3D turn).
+    front.querySelectorAll('.bd-ff, .bd-fb').forEach((f) => f.animate([{ opacity: 1 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: T + 200, fill: 'forwards' }));
+    setTimeout(() => {
+      binder.getAnimations().forEach((a) => a.cancel()); binder.querySelector('.bd-cover').getAnimations().forEach((a) => a.cancel()); done(); }, T + 220);
+  };
+  front.addEventListener('click', openBinder);
   const page = h('div', { class: 'page coll-page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection')),
       h('div', { class: 'bd-total', role: 'group', 'aria-label': `${d.earned} of ${d.total} cards collected` },
         h('div', { class: 'csn-fig' }, h('b', null, String(d.earned)), h('span', null, `of ${d.total} cards collected`)),
         h('span', { class: 'bar' }, h('i', { style: `width:${pct}%` })))),
-    h('section', { class: 'binder', 'aria-label': 'My card binder' }, say, h('div', { class: 'bd-cover' }, ['tl', 'tr', 'bl', 'br'].map((k) => h('span', { class: `bd-corner ${k}`, 'aria-hidden': 'true' })), grid)));
+    binder);
   if (d.cards.some((c) => c.isNew)) api('POST', '/api/me/collectibles/seen').catch(() => {});
   return page;
 }

@@ -2167,3 +2167,58 @@ body.warm .bd-x:is(:hover,:focus-visible){background:var(--coat-tint);color:var(
 body.warm .bd-detail-t{text-align:left;justify-items:start;max-width:none}
 body.warm .bd-detail-t .rarity{text-align:left;align-items:flex-start;font-size:14px}
 body.warm .bd-detail-t .rarity *{text-align:left}
+/* The binder sits further from the title */
+body.warm .coll-page .binder{margin-top:40px}
+/* Closed: only the leather front cover shows, centred; it swings open over the rings */
+body.warm .binder{position:relative;perspective:2600px}
+body.warm .binder.is-closed{transform:translateX(-25%)}
+body.warm .binder.is-closed .bd-cover{clip-path:inset(0 0 0 50%)}
+body.warm .bd-front{position:absolute;top:0;bottom:0;left:50%;width:50%;z-index:20;padding:0;border:0;background:none;cursor:pointer;transform-origin:0 50%;transform-style:preserve-3d;font:inherit;text-align:center}
+body.warm .bd-ff,body.warm .bd-fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:0 22px 22px 0}
+body.warm .bd-ff{display:grid;place-items:center;overflow:hidden;background:
+  radial-gradient(90% 70% at 70% 20%,rgba(255,220,180,.18),transparent 60%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(160deg,#6E371B,#4A2412 55%,#3A1B0C);
+  box-shadow:0 2px 0 #2A1206,0 30px 50px -28px rgba(50,20,5,.85),inset 0 1px 0 rgba(255,220,180,.2)}
+body.warm .bd-ff::before{content:"";position:absolute;inset:9px 9px 9px 30px;border-radius:0 16px 16px 0;border:2px dashed rgba(226,183,88,.8);pointer-events:none}
+body.warm .bd-ff-spine{position:absolute;top:0;bottom:0;left:0;width:22px;background:linear-gradient(90deg,#2E1508,#4A2412);box-shadow:inset -2px 0 4px rgba(0,0,0,.4)}
+body.warm .bd-ff-c{position:absolute;width:46px;height:46px;background:var(--gold)}
+body.warm .bd-ff-c.tr{top:0;right:0;border-radius:0 22px 0 0;clip-path:polygon(0 0,100% 0,100% 100%)}
+body.warm .bd-ff-c.br{bottom:0;right:0;border-radius:0 0 22px 0;clip-path:polygon(100% 0,0 100%,100% 100%)}
+body.warm .bd-ff-in{position:relative;display:grid;justify-items:center;gap:10px;padding:30px 30px 30px 52px}
+body.warm .bd-ff-medal{width:120px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+body.warm .bd-ff-t{font-size:40px;font-weight:900;line-height:1.05;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.5))}
+body.warm .bd-ff-n{font-size:15px;font-weight:800;color:#E7C978;opacity:.9}
+body.warm .bd-ff-go{margin-top:18px;font-family:var(--hand);font-size:26px;color:#F3D98F}
+body.warm .bd-ff-go span{display:inline-block;transition:transform var(--hv-dur) var(--hv-ease)}
+body.warm .bd-front:is(:hover,:focus-visible) .bd-ff-go span{transform:translateX(6px)}
+body.warm .bd-front:focus-visible{outline:none}
+body.warm .bd-front:focus-visible .bd-ff{box-shadow:0 0 0 4px #E2B758,0 30px 50px -28px rgba(50,20,5,.85)}
+body.warm .bd-fb{transform:rotateY(180deg);border-radius:22px 0 0 22px;background:linear-gradient(200deg,#5A2C15,#3A1B0C);box-shadow:inset 0 0 0 9px #4A2412,inset 0 0 30px rgba(0,0,0,.4)}
+body.warm .binder.is-closed .bd-front:hover .bd-ff{transform:rotateY(-4deg);transform-origin:0 50%;transition:transform .3s ease}
+@media (max-width:860px){
+  body.warm .binder.is-closed{transform:none}
+  body.warm .binder.is-closed .bd-cover{clip-path:none;visibility:hidden}
+  body.warm .binder.is-opening .bd-cover{visibility:visible}
+  body.warm .bd-front{left:0;width:100%;max-height:560px}
+  body.warm .bd-ff-t{font-size:32px}
+}
+/* The card's story, in the Academy's style */
+body.warm .bd-detail-t{gap:14px}
+body.warm .bd-chips{display:flex;flex-wrap:wrap;gap:6px}
+body.warm .bd-chip{padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:800;background:var(--coat-tint);color:var(--coat-ink)}
+body.warm .bd-chip.tier-gold{background:#FBEBC0;color:#7A5A12}
+body.warm .bd-chip.tier-silver{background:#ECEFF2;color:#4A5560}
+body.warm .bd-chip.tier-bronze{background:#F6DFCB;color:#8A4A12}
+body.warm .bd-chip.rar-legendary{background:#FBE3B0;color:#7A4A0A}
+body.warm .bd-chip.rar-epic{background:#F8D9D3;color:#8E2F22}
+body.warm .bd-chip.rar-rare{background:#DCE8F6;color:#28507A}
+body.warm .bd-chip.rar-uncommon{background:#E3F0D5;color:#3E6418}
+body.warm .bd-chip.rar-common,body.warm .bd-chip.rar-unclaimed{background:#EFE9E2;color:#5A514A}
+body.warm .bd-detail-t h2{font-size:28px;font-weight:900;margin:0}
+body.warm .bd-sec{display:grid;gap:2px}
+body.warm .bd-k{font-size:13px;font-weight:800;color:var(--coat-ink)}
+body.warm .bd-sec p{margin:0;font-size:15px;line-height:1.5;color:var(--ink-2)}
+body.warm .bd-detail-t .kd-note{margin:2px 0 0}
+body.warm .bd-q{margin:0;font-size:14px;font-weight:700;color:var(--leaf-ink)}
+body.warm .bd-stage{grid-template-columns:240px minmax(0,340px)}
