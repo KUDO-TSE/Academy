@@ -25,6 +25,57 @@ const HOST = 'host@client-demo.com';
 const NAME = 'Quarterly Partner Update';
 const fr = (l) => /^French/.test(l), de = (l) => l === 'German', es = (l) => /^Spanish/.test(l);
 
+// ---- The client call: how a confident discovery goes. Four stages, in order: 1 the event (who, where, which
+// platform), 2 the languages and how people follow, 3 the technical set-up and access, 4 timing and wrap-up.
+// A key question asked after a later stage's question is out of order: the client loses some confidence.
+// Each scenario also gets more questions that do not change the set-up, some repeating what the client already said.
+const STAGE = { plat: 1, aud: 1, vid: 1, type: 1, lang: 2, ai: 2, follow: 2, talk: 2, stay: 2, per: 2, keys: 3, acct: 3, site: 3, av: 3, it: 3, sec: 3, admin: 3, region: 3, day: 3, when: 4, len: 4, time: 4, rec: 4, end: 4, test: 4 };
+export const STAGE_NAME = { 1: 'the event: who, where, which platform', 2: 'the languages and how people follow', 3: 'the technical set-up and access', 4: 'timing and wrap-up' };
+const SAID = 'The client already told you in the first message: asking again shows you were not listening.';
+const EXTRA = {
+  'rtmp-1': [
+    { id: 'x-plat', q: 'Which platform is the event on?', a: 'As I said, our YouTube channel.', why: SAID },
+    { id: 'x-chat', q: 'Should viewers be able to chat in their language?', a: 'YouTube chat is fine as it is.', why: 'The chat stays on YouTube: it does not change the set-up.' },
+    { id: 'x-promo', q: 'Do you want us to promote the stream on social media?', a: 'Our social team does that.', why: 'Promotion is not part of the set-up.' },
+  ],
+  'hls-1': [
+    { id: 'x-when', q: 'Is the event today?', a: 'Yes, as I said, today.', why: SAID },
+    { id: 'x-print', q: 'Should we translate the printed agenda too?', a: 'No, just the event.', why: 'Documents are not part of a live set-up.' },
+    { id: 'x-app', q: 'Do viewers need to download an app?', a: 'We would rather they did not.', why: 'They watch on the event page: no app either way, so it does not decide anything.' },
+  ],
+  'widget-1': [
+    { id: 'x-page', q: 'Is the video on your own event page?', a: 'Yes, as I said, our own event page.', why: SAID },
+    { id: 'x-slides', q: 'Should we translate the slides as well?', a: 'No, the speakers are enough.', why: 'Slides are not part of the widget set-up.' },
+    { id: 'x-welcome', q: 'Do you want a KUDO welcome screen before Day 2 starts?', a: 'Our page has its own.', why: 'It does not change what you build.' },
+  ],
+  'teams-1': [
+    { id: 'x-plat', q: 'Is the meeting on Teams?', a: 'Yes, as I said, a scheduled Teams meeting.', why: SAID },
+    { id: 'x-chat', q: 'Should we translate the Teams chat?', a: 'No need.', why: 'The chat is not part of the set-up.' },
+    { id: 'x-survey', q: 'Would you like a satisfaction survey after the meeting?', a: 'We have our own.', why: 'It does not change what you build.' },
+  ],
+  'meet-1': [
+    { id: 'x-time', q: 'What time does it start?', a: 'As I said, today at 11:00, for an hour.', why: SAID },
+    { id: 'x-slides', q: 'Should we translate the slides too?', a: 'No, the speakers are enough.', why: 'Slides are not part of the set-up.' },
+    { id: 'x-invite', q: 'Would you like KUDO to send the invitations?', a: 'No, HR sends them.', why: 'The client sends the invitations: it does not change what you build.' },
+  ],
+  'webex-1': [
+    { id: 'x-where', q: 'Which countries are the teams in?', a: 'As I said, Japan and Brazil.', why: SAID },
+    { id: 'x-chat', q: 'Should we translate the Webex chat?', a: 'No need.', why: 'The chat is not part of the set-up.' },
+    { id: 'x-bg', q: 'Should we design a branded background for the speakers?', a: 'They have their own.', why: 'It does not change what you build.' },
+  ],
+  'zoom-1': [
+    { id: 'x-when', q: 'When is the Q&A?', a: 'As I said, today at 14:00, for an hour.', why: SAID },
+    { id: 'x-chat', q: 'Should we translate the Zoom chat?', a: 'No need.', why: 'The chat is not part of the set-up.' },
+    { id: 'x-mod', q: 'Should KUDO moderate the questions from staff?', a: 'Our team moderates.', why: 'Moderation is the client\'s: it does not change the set-up.' },
+  ],
+};
+/** Key questions asked out of order (asked after a question from a later stage). */
+export function outOfOrder(b, asked) {
+  let top = 0, n = 0; const ids = [];
+  for (const id of asked) { const q = b.questions.find((x) => x.id === id); if (!q?.key) continue; const st = STAGE[id] || 2; if (st < top) { n++; ids.push(id); } top = Math.max(top, st); }
+  return { n, ids };
+}
+
 export const SCENARIOS = {
   'platform-1': {
     module: 'platform', title: 'Run a meeting, add a language live, find the recording',
@@ -260,6 +311,8 @@ export const SCENARIOS = {
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'preview', 'recordings'],
   },
 };
+// The extra questions mix in with the others, in a fixed shuffled order per scenario (no clue in the order).
+for (const [k, xs] of Object.entries(EXTRA)) { const b = SCENARIOS[k]?.brief; if (!b) continue; const all = [...b.questions, ...xs]; b.questions = all.map((q, n) => [((n + 1) * 7919 + k.length * 31) % 101, q]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); }
 
 // ------------------------------------------------------------------ the run
 
@@ -287,30 +340,42 @@ export function sandboxView(key, { onExit } = {}) {
     if (!S.call) return null;
     const qs = sc.brief.questions, keys = qs.filter((q) => q.key), askedKey = keys.filter((q) => S.call.asked.includes(q.id)).length, noise = qs.filter((q) => !q.key && S.call.asked.includes(q.id)).length;
     const opt = sc.brief.options.find((o) => o.id === S.call.choice);
-    return { discovery: Math.max(0, Math.min(100, Math.round((100 * askedKey) / keys.length) - 10 * noise)), solution: opt?.ok ? 100 : 0, confidence: Math.max(0, Math.min(100, 50 + Math.round((50 * askedKey) / keys.length) - 10 * noise)), askedKey, keys: keys.length, noise };
+    const order = outOfOrder(sc.brief, S.call.asked).n;
+    return { discovery: Math.max(0, Math.min(100, Math.round((100 * askedKey) / keys.length) - 10 * noise - 8 * order)), solution: opt?.ok ? 100 : 0, confidence: Math.max(0, Math.min(100, 50 + Math.round((50 * askedKey) / keys.length) - 10 * noise - 6 * order)), askedKey, keys: keys.length, noise, order };
   };
   function drawCall() {
     const b = sc.brief, c = S.call, cs = callScore();
     const meter = h('div', { class: 'sbx-meter' }, h('small', null, 'Client confidence'), h('i', { class: 'ph-bar' }, h('i', { style: `width:${cs.confidence}%` })), h('b', null, `${cs.confidence}%`));
     const chat = h('div', { class: 'sbx-chat' }, h('div', { class: 'bub them' }, h('small', null, b.who), b.opening),
-      ...c.asked.flatMap((id) => { const q = b.questions.find((x) => x.id === id); return [h('div', { class: 'bub me' }, q.q), h('div', { class: 'bub them' }, q.a)]; }));
+      ...(() => { const late = new Set(outOfOrder(b, c.asked).ids); return c.asked.flatMap((id) => { const q = b.questions.find((x) => x.id === id);
+        return [h('div', { class: 'bub me' }, q.q), h('div', { class: 'bub them' }, q.a), late.has(id) ? h('div', { class: 'bub aside' }, 'The client hesitates: this belongs earlier in the conversation.') : null]; }); })());
     if (c.stage === 'talk') {
       const left = b.questions.filter((q) => !c.asked.includes(q.id));
-      callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Client call'), h('p', { class: 'muted small' }, 'Ask what you need before you build anything. Each question you ask is noted; questions that do not change the set-up cost the client\'s confidence.')), meter), chat,
+      callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Client call'), h('p', { class: 'muted small' }, 'Ask what you need before you build anything, as you would on a real call: the order matters. Questions that do not change the set-up cost the client\'s confidence.')), meter), chat,
         h('div', { class: 'sbx-asks' }, left.map((q) => h('button', { class: 'sbx-ask', type: 'button', on: { click: () => { c.asked.push(q.id); log('ask', `Asked: ${q.q}`); drawCall(); chat.scrollTop = chat.scrollHeight; } } }, q.q))),
         h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => { c.stage = 'choose'; log('click', `Ended the call (${c.asked.length} question${c.asked.length === 1 ? '' : 's'})`); drawCall(); } } }, 'I have what I need: choose the solution')));
       const ch = callBox.querySelector('.sbx-chat'); ch.scrollTop = ch.scrollHeight; return;
+    }
+    if (c.stage === 'verdict') {
+      // A wrong choice: yours in red, the right one in green, with why. It counts in the score; you then build the right one.
+      const mine = b.options.find((o) => o.id === c.choice), best = b.options.find((o) => o.ok);
+      callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Not the best fit'), h('p', { class: 'muted small' }, 'Your choice counts in your score. Now build the solution that fits the client.')), meter),
+        h('div', { class: 'sbx-opts is-verdict' }, b.options.map((o) => h('div', { class: `sbx-opt ${o.ok ? 'is-right' : o.id === c.choice ? 'is-wrong' : 'is-other'}` },
+          h('span', { class: 'sbx-v', 'aria-hidden': 'true' }, o.ok ? '✓' : o.id === c.choice ? '✕' : ''), h('span', null, h('b', null, o.label), o.ok || o.id === c.choice ? h('span', { class: 'sbx-why' }, o.why) : null),
+          h('span', { class: 'sr' }, o.ok ? ' (the right solution)' : o.id === c.choice ? ' (your choice)' : '')))),
+        h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => { log('click', `Building the right solution: ${best.label}`); startBuild(); } } }, 'Build the right solution')));
+      void mine; return;
     }
     callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Which solution do you build?'), h('p', { class: 'muted small' }, 'You build what you choose. It cannot be changed once you start.')), meter),
       h('div', { class: 'sbx-notes' }, h('b', null, 'Your notes'), notesList()),
       h('div', { class: 'sbx-opts' }, b.options.map((o) => h('label', { class: `sbx-opt ${c.choice === o.id ? 'on' : ''}` }, h('input', { type: 'radio', name: 'sbx-opt', checked: c.choice === o.id, on: { change: () => { c.choice = o.id; drawCall(); } } }), o.label))),
       h('div', { class: 'row', style: 'justify-content:space-between;margin-top:12px' }, h('button', { class: 'btn', type: 'button', on: { click: () => { c.stage = 'talk'; drawCall(); } } }, 'Back to the call'),
-        h('button', { class: 'btn primary', type: 'button', disabled: !c.choice, on: { click: () => { const o = b.options.find((x) => x.id === c.choice); log('choose', `Solution: ${o.label}`); c.done = true; startBuild(); } } }, 'Confirm and start building')));
+        h('button', { class: 'btn primary', type: 'button', disabled: !c.choice, on: { click: () => { const o = b.options.find((x) => x.id === c.choice); log('choose', `Solution: ${o.label}`); c.done = true; if (o.ok) startBuild(); else { c.stage = 'verdict'; drawCall(); } } } }, 'Confirm my choice')));
   }
   const notesList = () => { const n = sc.brief.questions.filter((q) => q.note && S.call.asked.includes(q.id)); return n.length ? h('ul', null, h('li', null, `Event: ${sc.brief.event}`), n.map((q) => h('li', null, q.note))) : h('p', { class: 'muted small' }, 'Nothing noted: you did not ask anything.'); };
   function startBuild() {
-    const o = sc.brief.options.find((x) => x.id === S.call.choice);
-    taskBox.replaceChildren(h('b', null, 'Your task'), h('p', null, sc.request), h('div', { class: 'sbx-notes' }, h('b', null, `You chose: ${o.label}`), notesList()));
+    const o = sc.brief.options.find((x) => x.id === S.call.choice), best = sc.brief.options.find((x) => x.ok);
+    taskBox.replaceChildren(h('b', null, 'Your task'), h('p', null, sc.request), h('div', { class: 'sbx-notes' }, h('b', null, o?.ok ? `You chose: ${o.label}` : `Build: ${best.label}`), notesList()));
     callBox.hidden = true; root.querySelector('.sbx-browser').hidden = false; taskBox.hidden = false; draw();
   }
   const bar = h('div', { class: 'sbx-bar' },
@@ -1745,7 +1810,8 @@ function callReport(b, c) {
         noise.length ? h('div', { class: 'sbx-traps' }, h('b', null, 'Did not change the set-up'), h('ul', null, noise.map((q) => h('li', null, `${q.q} ${q.why}`)))) : null),
       h('div', null, h('b', null, mark(opt?.ok), ' ', opt?.label || 'No solution chosen'), h('p', { class: 'muted small' }, opt?.why || ''),
         opt?.ok ? null : h('p', { class: 'small' }, h('b', null, 'Best fit: '), `${best.label}. ${best.why}`),
-        missed.length ? null : h('p', { class: 'ok small' }, 'You asked every question that decides the set-up.'))));
+        missed.length ? null : h('p', { class: 'ok small' }, 'You asked every question that decides the set-up.'),
+        (() => { const o = outOfOrder(b, c.asked || []); return o.n ? h('p', { class: 'small' }, h('b', null, `${o.n} question${o.n > 1 ? 's' : ''} out of order. `), `A confident call goes: ${[1, 2, 3, 4].map((k) => STAGE_NAME[k]).join(', then ')}.`) : (c.asked || []).length ? h('p', { class: 'ok small' }, 'Your questions came in a natural order: the client felt in good hands.') : null; })())));
 }
 export function report(sc, r, events, saved, onExit) {
   const bar = (label, v, note) => h('div', { class: 'sbx-sc' }, h('div', { class: 'row spread' }, h('b', null, label), h('span', null, `${v}%`)), h('i', { class: 'ph-bar' }, h('i', { style: `width:${v}%` })), h('span', { class: 'muted small' }, note));
@@ -1755,7 +1821,7 @@ export function report(sc, r, events, saved, onExit) {
       h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', on: { click: () => onExit?.(true) } }, 'Try again'), h('a', { class: 'btn primary', href: `#module-${sc.module}` }, 'Back to the lesson'))),
     r.discovery != null ? h('div', { class: 'grid sbx-bars5' },
       bar('Outcome (45%)', r.outcome, 'Did it end up in the right state'),
-      bar('Client call (20%)', r.discovery, 'The questions that decide the set-up'),
+      bar('Client call (20%)', r.discovery, 'The right questions, in the right order'),
       bar('Solution (15%)', r.solution, r.solution ? 'The right fit' : 'Not the best fit'),
       bar('Path (10%)', r.path, `${r.detours} detour${r.detours === 1 ? '' : 's'}, ${r.traps.length} mistake${r.traps.length === 1 ? '' : 's'}, ${r.hints} hint${r.hints === 1 ? '' : 's'}`),
       bar('Time (10%)', r.time, `${fmtS(r.secs)}, full marks up to 7 min`))

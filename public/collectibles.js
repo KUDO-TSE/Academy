@@ -213,7 +213,7 @@ export async function collectionView() {
     return h('div', { class: 'bd-page bd-right' },
       h('p', { class: 'bd-intro' }, intro[st]),
       sleeves(cs.slice(PER, PER * 2)),
-      i < bySet.length - 1 ? turn('next') : h('span', { class: 'bd-turn is-end' }, 'The end, for now!'),
+      i < bySet.length - 1 ? turn('next') : h('button', { type: 'button', class: 'bd-turn next is-close', on: { click: () => closeBinder() } }, 'Close my binder', h('span', { 'aria-hidden': 'true' }, ' ✓')),
       h('span', { class: 'bd-folio' }, String(i * 2 + 2)));
   };
   const rings = () => h('div', { class: 'bd-rings', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
@@ -250,12 +250,15 @@ export async function collectionView() {
   // over the rings, the binder sliding to the middle as it opens.
   const binder = h('section', { class: 'binder is-closed', 'aria-label': 'My card binder' }, say,
     h('div', { class: 'bd-cover' }, ['tl', 'tr', 'bl', 'br'].map((k) => h('span', { class: `bd-corner ${k}`, 'aria-hidden': 'true' })), grid));
+  // The trainee's first name, engraved on the gold bone of the cover.
+  const nameTag = h('b', { class: 'eng bd-ff-name' });
+  api('GET', '/api/auth/me').then((m) => { const raw = String(m?.user?.name || '').trim(), tag = raw.match(/\(([^)]+)\)/)?.[1]; nameTag.textContent = (/^test trainee\b/i.test(raw) && tag) ? tag : raw.replace(/\s*\([^)]*\)\s*/g, ' ').trim().split(/\s+/)[0] || ''; }).catch(() => {});
   const front = h('button', { type: 'button', class: 'bd-front', 'aria-label': `Open my binder: ${d.earned} of ${d.total} cards collected` },
     h('span', { class: 'bd-ff' },
       h('span', { class: 'bd-ff-spine', 'aria-hidden': 'true' }),
       h('span', { class: 'bd-ff-c tr', 'aria-hidden': 'true' }), h('span', { class: 'bd-ff-c br', 'aria-hidden': 'true' }),
       h('span', { class: 'bd-ff-in' },
-        h('img', { class: 'bd-ff-medal', src: '/hall/medal.webp', alt: '' }),
+        h('span', { class: 'bd-ff-medalw' }, h('img', { class: 'bd-ff-medal', src: '/hall/medal.webp', alt: '' }), nameTag),
         h('b', { class: 'bd-ff-t' }, 'My Collection'),
         h('span', { class: 'bd-ff-n' }, `${d.earned} of ${d.total} cards`),
         h('span', { class: 'bd-ff-go' }, 'Open my binder', h('span', { 'aria-hidden': 'true' }, ' →')))),
@@ -264,9 +267,9 @@ export async function collectionView() {
   const openBinder = () => {
     if (!binder.classList.contains('is-closed') || binder.classList.contains('is-opening')) return;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
-    const done = () => { binder.classList.remove('is-closed', 'is-opening'); front.remove(); grid.querySelector('.bd-turn')?.focus({ preventScroll: true }); };
+    const done = () => { binder.classList.remove('is-closed', 'is-opening'); front.hidden = true; grid.querySelector('.bd-turn')?.focus({ preventScroll: true }); };
     if (still) { done(); return; }
-    binder.classList.add('is-opening');
+    binder.classList.add('is-opening'); front.hidden = false;
     const narrow = matchMedia('(max-width: 860px)').matches, T = 1150, ease = 'cubic-bezier(.45,.05,.25,1)';
     front.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${narrow ? -100 : -180}deg)` }], { duration: T, easing: ease, fill: 'forwards' });
     // The left page stays hidden until the cover lies flat over it, then the cover's inside fades to show it.
@@ -279,6 +282,28 @@ export async function collectionView() {
     setTimeout(() => {
       binder.getAnimations().forEach((a) => a.cancel()); binder.querySelector('.bd-cover').getAnimations().forEach((a) => a.cancel()); done(); }, T + 220);
   };
+  // Closing: the cover swings back over the pages and the binder slides back to the middle, then it opens on the
+  // first page next time.
+  function closeBinder() {
+    if (binder.classList.contains('is-closed') || binder.classList.contains('is-opening')) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
+    const done = () => {
+      binder.getAnimations().forEach((a) => a.cancel()); binder.querySelector('.bd-cover').getAnimations().forEach((a) => a.cancel());
+      front.getAnimations().forEach((a) => a.cancel()); front.querySelectorAll('.bd-ff, .bd-fb').forEach((f) => f.getAnimations().forEach((a) => a.cancel()));
+      binder.classList.remove('is-opening'); binder.classList.add('is-closed'); idx = 0; render(); front.focus({ preventScroll: true });
+    };
+    front.hidden = false;
+    if (still) { done(); return; }
+    binder.classList.add('is-opening');
+    const narrow = matchMedia('(max-width: 860px)').matches, T = 1150, ease = 'cubic-bezier(.45,.05,.25,1)';
+    front.querySelectorAll('.bd-ff, .bd-fb').forEach((f) => f.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1 }], { duration: T, fill: 'forwards' }));
+    front.animate([{ transform: `rotateY(${narrow ? -100 : -180}deg)` }, { transform: 'rotateY(0deg)' }], { duration: T, easing: ease, fill: 'forwards' });
+    if (!narrow) {
+      binder.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-25%)' }], { duration: T, easing: ease, fill: 'forwards' });
+      binder.querySelector('.bd-cover').animate([{ clipPath: 'inset(0 0 0 0%)' }, { clipPath: 'inset(0 0 0 0%)', offset: 0.03 }, { clipPath: 'inset(0 0 0 50%)', offset: 0.035 }, { clipPath: 'inset(0 0 0 50%)' }], { duration: T, easing: ease, fill: 'forwards' });
+    }
+    setTimeout(done, T + 30);
+  }
   front.addEventListener('click', openBinder);
   const page = h('div', { class: 'page coll-page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Collection')),

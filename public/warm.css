@@ -816,7 +816,7 @@ body.warm .tour-pop:not(.center) .tour-kd .kd-bubble h3{font-size:22px}
    Figures: page headline 48/900 · key figure 32/900 · in-row figure 24/900 · inline 16/900
    ===================================================================================================== */
 body.warm{
-  --t-h1:40px; --t-h2:22px; --t-h3:17px; --t-lead:17px; --t-body:16px; --t-2:14px; --t-cap:13px;
+  --t-h1:40px; --t-h2:23px; --t-h3:18px; --t-lead:18px; --t-body:16.5px; --t-2:15px; --t-cap:14px;
   --t-fig-xl:48px; --t-fig-l:32px; --t-fig-m:24px;
 
   /* titles */
@@ -2392,3 +2392,42 @@ body.warm .walk-step{border:0;border-radius:16px;padding:12px 16px;background:#F
 body.warm .walk-step.q2{background:#EEF6DC}body.warm .walk-step.q1{background:#FFF3DC}body.warm .walk-step.q0{background:#FCEBE4}
 body.warm .walk-fb{color:var(--ink-2)}
 body.warm .step-sub{color:var(--ink-3);font-weight:700}
+/* Client call: the client's hesitation, and the verdict on a wrong solution */
+body.warm .sbx-chat .bub.aside{align-self:center;background:transparent;box-shadow:none;font-family:var(--hand);font-size:19px;color:var(--coat-ink);padding:2px 8px}
+body.warm .sbx-opts.is-verdict{display:grid;gap:10px}
+body.warm .sbx-opts.is-verdict .sbx-opt{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;padding:14px 16px;cursor:default}
+body.warm .sbx-opt .sbx-v{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px}
+body.warm .sbx-opt.is-right{border-color:#8DBE5E;background:#EEF6DC}
+body.warm .sbx-opt.is-right .sbx-v{background:var(--leaf-ink);color:#fff}
+body.warm .sbx-opt.is-wrong{border-color:#E59A8E;background:#FCEBE8}
+body.warm .sbx-opt.is-wrong .sbx-v{background:#B3403A;color:#fff}
+body.warm .sbx-opt.is-other{opacity:.55}
+body.warm .sbx-opt .sbx-why{display:block;margin-top:4px;font-size:14px;font-weight:600;color:var(--ink-2)}
+/* Use the space: wider pages on large screens, and no tiny text */
+body.warm .page{max-width:1400px}
+body.warm .muted.small,body.warm .small{font-size:14.5px}
+/* Client call: the full width, the conversation on the left, your questions on the right, bigger text */
+body.warm .sbx-call{max-width:none;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px 24px;align-items:start;padding:26px 28px}
+body.warm .sbx-call>.sbx-call-h{grid-column:1 / -1}
+body.warm .sbx-call>.sbx-chat{grid-column:1;min-height:320px;max-height:62vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+body.warm .sbx-call>.sbx-asks{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:8px}
+body.warm .sbx-call>.sbx-asks .sbx-ask{text-align:left;border-radius:16px;font-size:15.5px;padding:11px 16px;width:100%}
+body.warm .sbx-call>.row{grid-column:1 / -1;margin-top:4px!important}
+body.warm .sbx-call>.sbx-notes,body.warm .sbx-call>.sbx-opts{grid-column:auto}
+body.warm .sbx-call>.sbx-notes{grid-column:1}
+body.warm .sbx-call>.sbx-opts{grid-column:2;grid-row:2;display:grid;gap:8px}
+body.warm .sbx-call>.sbx-opts.is-verdict{grid-column:1 / -1}
+body.warm .sbx-call-h b{font-size:24px}
+body.warm .sbx-call-h p,body.warm .sbx-call-h .muted.small{font-size:15.5px;max-width:70ch}
+body.warm .sbx-chat .bub{font-size:16px;max-width:85%}
+body.warm .sbx-chat .bub small{font-size:13.5px}
+body.warm .sbx-opt{font-size:15.5px;padding:12px 14px}
+body.warm .sbx-meter small{font-size:14px}body.warm .sbx-meter b{font-size:22px}
+body.warm .sbx-bar-l b{font-size:17px}
+@media (max-width:980px){body.warm .sbx-call{grid-template-columns:1fr}body.warm .sbx-call>*{grid-column:1!important;grid-row:auto!important}}
+body.warm .bd-front[hidden]{display:none}
+body.warm .bd-turn.is-close{font-size:24px}
+/* The trainee's first name engraved on the gold bone of the cover */
+body.warm .bd-ff-medalw{position:relative;display:block;width:150px;container-type:inline-size}
+body.warm .bd-ff-medalw .bd-ff-medal{width:100%}
+body.warm .bd-ff-name{position:absolute;left:49.9%;top:53.4%;width:52%;transform:translate(-50%,-50%);text-align:center;font-size:clamp(10px,10cqw,17px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:.08em}
