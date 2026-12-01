@@ -4,7 +4,7 @@ import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
 import { recapBanner, revealRecap } from './recap.js';
-import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, kudogNote } from './assess-ui.js';
+import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, kudogNote, scoreRing } from './assess-ui.js';
 import { cheer, kudogConfirm } from './kudog.js';
 
 
@@ -63,28 +63,35 @@ function videoBlock(m, admin) {
 // Warm-up before a recorded check: the formats on neutral content, marked in the browser, never stored.
 function warmUp() {
   const items = [
-    { t: 'mcq', q: 'How long is the Academy program?', o: ['6 weeks', '12 weeks', '6 months', 'One year'], a: 1, why: 'Twelve weeks, in three months of four weeks' },
-    { t: 'multi', q: 'Which of these are in every course?', pick: 2, o: ['Learn', 'Practice', 'A holiday week', 'An exam board'], a: [0, 1], why: 'Every course is all-in-one: learn, practice, decide, explain and prove' },
-    { t: 'order', q: 'Put the steps of a course in order', steps: ['Learn', 'Practice', 'Explain it', 'Prove it'], why: 'Learn it, practice it, explain it, then prove it with the course test' },
+    { t: 'mcq', q: 'How long is the Academy program?', o: ['6 weeks', '12 weeks', '6 months', 'One year'], a: 1, why: 'Twelve weeks, in three months of four weeks.' },
+    { t: 'multi', q: 'Which of these are in every course?', pick: 2, o: ['Learn', 'Practice', 'A holiday week', 'An exam board'], a: [0, 1], why: 'Every course is all-in-one: learn, practice, decide, explain and prove.' },
+    { t: 'order', q: 'Put the steps of a course in order', steps: ['Learn', 'Practice', 'Explain it', 'Prove it'], why: 'Learn it, practice it, explain it, then prove it with the course test.' },
   ];
+  const TICK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CROSS = '<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   const shuffle = (a) => a.map((x) => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-  const box = h('div');
+  const box = h('div', { class: 'qz' });
   const draw = () => {
     const state = items.map((x) => ({ v: x.t === 'multi' ? [] : x.t === 'order' ? shuffle(x.steps) : null }));
+    const opt = (type, name, text, onChange) => h('label', { class: `qz-opt ${type}` }, h('input', { type, name, on: { change: onChange } }), h('span', { class: 'qz-mark', 'aria-hidden': 'true' }, svg(TICK)), h('span', { class: 'qz-t' }, text));
     const list = items.map((x, i) => {
       const st = state[i]; let body;
-      if (x.t === 'mcq') body = x.o.map((o, oi) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: `wu${i}`, on: { change: () => { st.v = oi; } } }), h('span', null, o)));
-      else if (x.t === 'multi') body = x.o.map((o, oi) => h('label', { class: 'opt' }, h('input', { type: 'checkbox', on: { change: (e) => { st.v = e.target.checked ? [...st.v, oi] : st.v.filter((z) => z !== oi); } } }), h('span', null, o)));
-      else { const ol = h('ol', { class: 'order' }); const re = () => ol.replaceChildren(...st.v.map((stp, si) => h('li', null, h('span', null, stp), h('span', { class: 'ord-btns' }, h('button', { type: 'button', class: 'btn sm', disabled: si === 0, on: { click: () => { [st.v[si - 1], st.v[si]] = [st.v[si], st.v[si - 1]]; re(); } } }, '↑'), h('button', { type: 'button', class: 'btn sm', disabled: si === st.v.length - 1, on: { click: () => { [st.v[si + 1], st.v[si]] = [st.v[si], st.v[si + 1]]; re(); } } }, '↓'))))); re(); body = ol; }
-      return h('fieldset', { class: 'qq' }, h('legend', null, `${i + 1}. ${x.q}`), h('div', { class: 'muted small' }, { mcq: 'One answer', multi: `Pick ${x.pick}`, order: 'Put in order' }[x.t]), body);
+      if (x.t === 'mcq') body = h('div', { class: 'qz-opts' }, x.o.map((o, oi) => opt('radio', `wu${i}`, o, () => { st.v = oi; })));
+      else if (x.t === 'multi') body = h('div', { class: 'qz-opts' }, x.o.map((o, oi) => opt('checkbox', `wu${i}`, o, (e) => { st.v = e.target.checked ? [...st.v, oi] : st.v.filter((z) => z !== oi); })));
+      else { const ol = h('ol', { class: 'qz-order' }); const re = () => ol.replaceChildren(...st.v.map((stp, si) => h('li', null, h('span', { class: 'qz-on' }, si + 1), h('span', { class: 'qz-t' }, stp), h('span', { class: 'ord-btns' },
+        h('button', { type: 'button', class: 'qz-mv', 'aria-label': `Move "${stp}" up`, disabled: si === 0, on: { click: () => { [st.v[si - 1], st.v[si]] = [st.v[si], st.v[si - 1]]; re(); } } }, '↑'),
+        h('button', { type: 'button', class: 'qz-mv', 'aria-label': `Move "${stp}" down`, disabled: si === st.v.length - 1, on: { click: () => { [st.v[si + 1], st.v[si]] = [st.v[si], st.v[si + 1]]; re(); } } }, '↓'))))); re(); body = ol; }
+      return h('fieldset', { class: 'qz-q' }, h('legend', null, h('span', { class: 'qz-n', 'aria-hidden': 'true' }, i + 1), h('span', { class: 'qz-qt' }, x.q)), h('p', { class: 'qz-rule' }, { mcq: 'One answer.', multi: `Pick ${x.pick}.`, order: 'Put them in order, first at the top.' }[x.t]), body);
     });
-    const check = h('button', { class: 'btn', type: 'button', on: { click: () => {
+    const check = h('button', { class: 'btn primary', type: 'button', on: { click: () => {
       const ok = items.map((x, i) => x.t === 'mcq' ? state[i].v === x.a : x.t === 'multi' ? state[i].v.length === x.a.length && x.a.every((k) => state[i].v.includes(k)) : state[i].v.join('|') === x.steps.join('|'));
-      box.replaceChildren(h('div', { class: 'note-box' }, h('b', null, `Warm-up: ${ok.filter(Boolean).length} of ${items.length}. Not stored.`), items.map((x, i) => h('div', { class: 'small' }, mark(ok[i]), ` ${x.q} ${x.why}`)), h('button', { class: 'btn sm', style: 'margin-top:6px', on: { click: draw } }, 'Again')));
+      box.replaceChildren(kudogNote(`${ok.filter(Boolean).length} of ${items.length}. That is how the course test works: nothing here was stored.`),
+        h('ol', { class: 'qr-items' }, items.map((x, i) => h('li', { class: `qr-a ${ok[i] ? 'ok' : 'no'}` }, h('span', { class: 'qr-ic', 'aria-hidden': 'true' }, svg(ok[i] ? TICK : CROSS)), h('div', null, h('p', { class: 'qr-q' }, x.q), h('p', { class: 'qr-why' }, x.why))))),
+        h('div', { class: 'qr-foot' }, h('button', { class: 'btn', type: 'button', on: { click: draw } }, 'Try the warm-up again')));
     } } }, 'Check the warm-up');
-    box.replaceChildren(h('div', { class: 'stack' }, ...list, check));
+    box.replaceChildren(...list, h('div', { class: 'qz-end' }, check));
   };
-  const d = h('details', { class: 'warmup', style: 'margin:8px 0 12px' }, h('summary', null, 'First time? Try the question formats on three warm-up questions (not scored)'), box);
+  const d = h('details', { class: 'warmup' }, h('summary', null, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'First time? Try three warm-up questions. Nothing is scored.')), box);
   draw();
   return d;
 }
@@ -412,8 +419,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
             : explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }),
           nextBar('practice')) : null;
   const checkCard = stepCard('check', 'check-card', baseline ? h('div', { class: 'step-head' }, h('h2', null, 'Baseline check: one question per course')) : stepHead('check', 'Prove it', null),
-      last && !baseline ? h('span', { class: 'chip blue' }, `First-attempt score ${Math.round((last.correct / last.total) * 100)}%, ${fmtDate(last.created_at)}`) : null,
-      h('p', { class: 'sub' }, baseline ? 'No pass mark: answer honestly, it aims your Program at the right gaps.' : last ? 'This is your first-attempt score, the one that counts. Retakes are for practice: a new mix of questions each time, and they do not change it.' : `Your first-attempt score is the one that counts, so take your time (aim for ${Math.round((m.pass || 0.8) * 100)}%). After that, retake it as often as you like to practice.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
+      last && !baseline ? h('div', { class: 'ck-rec' }, scoreRing(Math.round((last.correct / last.total) * 100), { target: Math.round((m.pass || 0.8) * 100), pass: (last.correct / last.total) >= (m.pass || 0.8) }), h('div', null, h('b', null, 'Your first-attempt score'), h('p', null, `${fmtDate(last.created_at)}. Retakes are practice, with a new mix of questions each time: they do not change it.`))) : null,
+      last && !baseline ? null : kudogNote(baseline ? 'No pass mark here: answer honestly, it aims your Program at the right gaps.' : `Your first attempt is the one that counts, so take your time. Aim for ${Math.round((m.pass || 0.8) * 100)}%.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
 
   // Not this course's week yet: Learn is open, the scored steps wait for the week the Program gives the course. Each
   // waiting card keeps its title and KUDOG says when it opens (no padlock); the server refuses early attempts too.

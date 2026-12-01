@@ -320,7 +320,7 @@ for (const [k, xs] of Object.entries(EXTRA)) { const b = SCENARIOS[k]?.brief; if
 // ------------------------------------------------------------------ the run
 
 export function sandboxView(key, { onExit } = {}) {
-  const sc = SCENARIOS[key]; if (!sc) return h('div', { class: 'page' }, h('div', { class: 'card empty' }, 'Unknown sandbox'));
+  const sc = SCENARIOS[key]; if (!sc) return h('div', { class: 'page' }, h('div', { class: 'empty-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('h2', null, 'This sandbox does not exist'), h('p', null, 'The link may be old or mistyped. Your sandboxes are in the Practice step of each course.'), h('a', { class: 'btn primary', href: '#training' }, 'Go to My Courses')));
   // Everything a trainee can see in the replica. Screens the scenario does not need are fully built too, so the
   // replica never hints at the path; entering one is logged silently as a detour and shows only in the report.
   const S = { screen: 'login', menu: null, modal: null, meeting: null, form: null, picker: null, t0: Date.now(), events: [], hints: 0, flags: {}, finished: false,

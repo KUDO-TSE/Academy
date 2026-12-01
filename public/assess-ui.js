@@ -1,104 +1,187 @@
-import { h, api, toast, fmtDate, mark, modal, svg } from './ui.js';
+import { h, api, toast, fmtDate, modal, svg } from './ui.js';
 import { cheer, kudogSays, kudogFilm } from './kudog.js';
 
 const CERT = [[1, 'Guessing'], [2, 'Fairly sure'], [3, 'Certain']];
 const pctOf = (a, b) => Math.round((a / b) * 100);
+const TICK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CROSS = '<svg viewBox="0 0 16 16"><path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const HALF = '<svg viewBox="0 0 16 16"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const kdLine = (text, cls = '') => h('p', { class: `kd-note ${cls}` }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, text));
+
+/** A score in a ring, with a notch at the target: the same reading as the sandbox and the weekly challenge. */
+export function scoreRing(pct, { target = null, pass = false, label = `${pct}%`, size = 'md' } = {}) {
+  const R = 26, C = 2 * Math.PI * R, p = Math.max(0, Math.min(100, pct));
+  const notch = target == null ? '' : (() => { const a = (target / 100) * 2 * Math.PI - Math.PI / 2; const x1 = 32 + (R - 4.5) * Math.cos(a), y1 = 32 + (R - 4.5) * Math.sin(a), x2 = 32 + (R + 4.5) * Math.cos(a), y2 = 32 + (R + 4.5) * Math.sin(a);
+    return `<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round"/>`; })();
+  return h('div', { class: `ring-w ${size}`, role: 'img', 'aria-label': target == null ? label : `${label}, target ${target}%` },
+    svg(`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${R}" fill="none" stroke="#F1E6D8" stroke-width="7"/><circle class="ring-arc" cx="32" cy="32" r="${R}" fill="none" stroke="${pass ? '#6E9E3A' : '#E8913F'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * p) / 100} ${C}" transform="rotate(-90 32 32)"/>${notch}</svg>`),
+    h('b', { class: pass ? 'is-pass' : '' }, label));
+}
 
 // ------------------------------------------------------------------ mixed-format check
 /** items: public items from the server. opts: { url, itemKey, onResult, title } */
 export function checkForm(items, { url, itemKey, onResult, submitLabel = 'Check my answers', certainty = true } = {}) {
   const state = items.map((x) => ({ id: x.id, k: x.k, v: x.t === 'multi' ? [] : x.t === 'order' ? [...x.steps] : x.t === 'match' ? x.lefts.map(() => '') : null, c: null }));
-  const box = h('form', { class: 'quiz', novalidate: true });
+  const box = h('form', { class: 'quiz qz', novalidate: true });
   // A course test draws a new set of questions each time the page opens: say so, and warn before leaving with answers
   // in progress.
   const isTest = /\/modules\/[^/]+\/attempt$/.test(url || '');
   let dirty = false, sent = false;
   const guard = (e) => { if (dirty && !sent && box.isConnected) { e.preventDefault(); e.returnValue = ''; } else if (!box.isConnected) window.removeEventListener('beforeunload', guard); };
   if (isTest) { box.addEventListener('change', () => { dirty = true; }); box.addEventListener('click', (e) => { if (e.target.closest('.ord-btns')) dirty = true; }); window.addEventListener('beforeunload', guard); }
+  const missing = (x, st) => {
+    if (x.t === 'mcq' && st.v == null) return 'Pick an answer here.';
+    if (x.t === 'mcq' && certainty && st.c == null) return 'Now say how sure you are.';
+    if (x.t === 'multi' && !st.v.length) return 'Pick at least one.';
+    if (x.t === 'match' && st.v.some((v) => !v)) return 'Match every line.';
+    return null;
+  };
+  const sets = [];
+  const fill = h('i');
+  const count = h('span');
+  const prog = h('div', { class: 'qz-prog', 'aria-live': 'polite' }, h('span', { class: 'qz-track', 'aria-hidden': 'true' }, fill), count);
+  const update = () => {
+    const n = items.filter((x, i) => !missing(x, state[i])).length;
+    fill.style.width = `${(n / items.length) * 100}%`;
+    count.textContent = n === items.length ? 'All answered' : `${n} of ${items.length} answered`;
+    prog.classList.toggle('is-full', n === items.length);
+    sets.forEach((f, i) => { const m = missing(items[i], state[i]); f.classList.toggle('is-answered', !m); if (!m) { f.classList.remove('qz-need'); f.querySelector('.qz-need-msg')?.remove(); } });
+  };
   const renderItem = (x, i) => {
     const st = state[i];
-    const head = h('legend', null, `${i + 1}. ${x.q}`);
-    const tag = { mcq: null, multi: x.pick ? `Pick ${x.pick}, a wrong pick cancels a right one` : 'Pick all that fit, wrong picks cancel right ones', match: 'Match each one', order: 'Put in order' }[x.t];
+    const rule = { mcq: null, multi: x.pick ? `Pick ${x.pick}: a wrong pick cancels a right one.` : 'Pick all that fit: a wrong pick cancels a right one.', match: 'Match each one.', order: 'Put them in order, first at the top.' }[x.t];
+    const opt = (type, name, text, onChange) => h('label', { class: `qz-opt ${type}` }, h('input', { type, name, on: { change: (e) => { onChange(e); update(); } } }), h('span', { class: 'qz-mark', 'aria-hidden': 'true' }, svg(TICK)), h('span', { class: 'qz-t' }, text));
     let body;
-    if (x.t === 'mcq') body = x.o.map((opt, oi) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: `q${i}`, on: { change: () => { st.v = oi; } } }), h('span', null, opt)));
-    else if (x.t === 'multi') body = x.o.map((opt, oi) => h('label', { class: 'opt' }, h('input', { type: 'checkbox', on: { change: (e) => { st.v = e.target.checked ? [...st.v, oi] : st.v.filter((z) => z !== oi); } } }), h('span', null, opt)));
-    else if (x.t === 'match') body = h('div', { class: 'match' }, x.lefts.map((l, li) => h('label', { class: 'match-row' }, h('span', null, l), h('select', { 'aria-label': l, on: { change: (e) => { st.v[li] = e.target.value; } } }, h('option', { value: '' }, 'Choose…'), x.rights.map((r) => h('option', { value: r }, r))))));
+    if (x.t === 'mcq') body = h('div', { class: 'qz-opts' }, x.o.map((o, oi) => opt('radio', `q${i}`, o, () => { st.v = oi; })));
+    else if (x.t === 'multi') body = h('div', { class: 'qz-opts' }, x.o.map((o, oi) => opt('checkbox', `q${i}`, o, (e) => { st.v = e.target.checked ? [...st.v, oi] : st.v.filter((z) => z !== oi); })));
+    else if (x.t === 'match') body = h('div', { class: 'qz-match' }, x.lefts.map((l, li) => h('label', { class: 'qz-mrow' }, h('span', null, l), h('select', { 'aria-label': l, on: { change: (e) => { st.v[li] = e.target.value; update(); } } }, h('option', { value: '' }, 'Choose…'), x.rights.map((r) => h('option', { value: r }, r))))));
     else if (x.t === 'order') {
-      const list = h('ol', { class: 'order' });
-      const draw = () => list.replaceChildren(...st.v.map((step, si) => h('li', null, h('span', null, step), h('span', { class: 'ord-btns' },
-        h('button', { type: 'button', class: 'btn sm', 'aria-label': `Move "${step}" up`, disabled: si === 0, on: { click: () => { [st.v[si - 1], st.v[si]] = [st.v[si], st.v[si - 1]]; draw(); } } }, '↑'),
-        h('button', { type: 'button', class: 'btn sm', 'aria-label': `Move "${step}" down`, disabled: si === st.v.length - 1, on: { click: () => { [st.v[si + 1], st.v[si]] = [st.v[si], st.v[si + 1]]; draw(); } } }, '↓')))));
+      const list = h('ol', { class: 'qz-order' });
+      const draw = () => list.replaceChildren(...st.v.map((step, si) => h('li', null, h('span', { class: 'qz-on' }, si + 1), h('span', { class: 'qz-t' }, step), h('span', { class: 'ord-btns' },
+        h('button', { type: 'button', class: 'qz-mv', 'aria-label': `Move "${step}" up`, disabled: si === 0, on: { click: () => { [st.v[si - 1], st.v[si]] = [st.v[si], st.v[si - 1]]; draw(); } } }, '↑'),
+        h('button', { type: 'button', class: 'qz-mv', 'aria-label': `Move "${step}" down`, disabled: si === st.v.length - 1, on: { click: () => { [st.v[si + 1], st.v[si]] = [st.v[si], st.v[si + 1]]; draw(); } } }, '↓')))));
       draw(); body = list;
     }
-    const cert = x.t === 'mcq' && certainty ? h('div', { class: 'cert' }, h('span', { class: 'muted small' }, 'How sure are you?'), CERT.map(([c, l]) => h('label', { class: 'cert-pill' }, h('input', { type: 'radio', name: `c${i}`, on: { change: () => { st.c = c; } } }), h('span', null, l)))) : null;
-    return h('fieldset', { class: 'qq' }, head, tag ? h('div', { class: 'muted small', style: 'margin:-2px 0 6px' }, tag) : null, body, cert);
+    const sure = x.t === 'mcq' && certainty ? h('div', { class: 'qz-sure', role: 'radiogroup', 'aria-label': 'How sure are you?' }, h('span', { class: 'qz-sure-l' }, 'How sure are you?'),
+      h('span', { class: 'qz-seg' }, CERT.map(([c, l]) => h('label', null, h('input', { type: 'radio', name: `c${i}`, on: { change: () => { st.c = c; update(); } } }), h('span', null, h('i', { class: `qz-bars b${c}`, 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), l))))) : null;
+    const f = h('fieldset', { class: 'qz-q' }, h('legend', null, h('span', { class: 'qz-n', 'aria-hidden': 'true' }, i + 1), h('span', { class: 'qz-qt' }, x.q)), rule ? h('p', { class: 'qz-rule' }, rule) : null, body, sure);
+    sets.push(f); return f;
   };
-  box.append(isTest ? h('p', { class: 'quiz-note' }, 'Answer in one go: leaving or reloading the page gives you a new set of questions.') : '', ...items.map(renderItem),
-    certainty && items.some((x) => x.t === 'mcq') ? h('p', { class: 'muted small' }, 'Being honest about how sure you are pays: a certain wrong answer costs more than a guess, and lucky guesses only count half towards your readiness.') : '',
-    h('button', { class: 'btn primary', type: 'submit' }, submitLabel));
+  box.append(isTest ? kdLine('Answer in one go: leaving or reloading the page gives you a new set of questions.', 'qz-intro') : '', prog, ...items.map(renderItem),
+    h('div', { class: 'qz-end' },
+      certainty && items.some((x) => x.t === 'mcq') ? kdLine('Be honest about how sure you are: a certain wrong answer costs more than a guess, and lucky guesses only count half.') : '',
+      h('button', { class: 'btn primary qz-send', type: 'submit' }, submitLabel)));
+  update();
   box.addEventListener('submit', async (e) => {
     e.preventDefault();
+    // The first question still open gets a word, in place: no error banner.
     for (const [i, x] of items.entries()) {
-      const st = state[i];
-      if (x.t === 'mcq' && st.v == null) return toast(`Answer question ${i + 1}.`, true);
-      if (x.t === 'mcq' && certainty && st.c == null) return toast(`Say how sure you are on question ${i + 1}.`, true);
-      if (x.t === 'match' && st.v.some((v) => !v)) return toast(`Match every line in question ${i + 1}.`, true);
+      const m = missing(x, state[i]); if (!m) continue;
+      const f = sets[i]; f.classList.remove('qz-need'); void f.offsetWidth; f.classList.add('qz-need');
+      f.querySelector('.qz-need-msg')?.remove(); f.append(h('p', { class: 'qz-need-msg', role: 'alert' }, m));
+      f.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      return;
     }
     sent = true;
+    const btn = box.querySelector('.qz-send'); btn.disabled = true;
     try {
       const res = await api('POST', url, { answers: state.map((s) => ({ id: s.id, k: s.k, v: s.v, c: s.c ?? 2 })), item_key: itemKey || null });
       if (res && typeof res.passed === 'boolean') cheer(res.passed ? 'pass' : 'below');
       onResult(res, items);
-    }
-    catch (err) { toast(err.message, true); }
+    } catch (err) { sent = false; btn.disabled = false; toast(err.message, true); }
   });
   return box;
 }
 
 export function resultView(r, items, { pass = 0.8, baseline = false, onRetry, footer } = {}) {
-  const acc = pctOf(r.correct, r.total); const passed = baseline || r.passed;
-  const certMsg = r.cbm == null ? null : r.cbm >= 2 ? 'You knew what you knew: your certainty matched your answers well.' : r.cbm >= 0.5 ? 'Reasonable judgement of what you know. Look at the answers you were unsure of.' : 'Your certainty did not match your answers. Review the ones you were sure of but got wrong.';
-  const ansText = (x, res) => {
-    if (res.t === 'mcq') return h('div', null, 'Correct: ', h('b', null, res.correct.o[res.correct.a]), res.conf ? h('span', { class: 'muted small sep-l' }, `you said: ${CERT.find((c) => c[0] === res.conf)[1].toLowerCase()}`) : null);
-    if (res.t === 'multi') return h('div', null, 'All that fit: ', h('b', null, res.correct.a.map((i) => res.correct.o[i]).join(', ')));
-    if (res.t === 'match') return h('ul', { class: 'ans-list' }, res.correct.pairs.map((p) => h('li', null, `${p[0]} → `, h('b', null, p[1]))));
-    if (res.t === 'order') return h('ol', { class: 'ans-list' }, res.correct.steps.map((s) => h('li', null, s)));
+  const acc = pctOf(r.correct, r.total); const passed = baseline || r.passed; const tgt = Math.round(pass * 100);
+  const certMsg = r.cbm == null ? null : r.cbm >= 2 ? 'You knew what you knew: your certainty matched your answers.' : r.cbm >= 0.5 ? 'Look again at the answers you were unsure of.' : 'Your certainty did not match your answers: look at the ones you were sure of.';
+  const say = baseline ? (r.counts === false ? 'A practice round. Your baseline stays as it was.' : 'Thank you! Your Program now aims at the right gaps.')
+    : passed ? (acc >= 95 ? 'Flawless! Right on the money.' : `Above the ${tgt}% mark. Paw-some!`)
+      : `${tgt - acc} point${tgt - acc === 1 ? '' : 's'} short of ${tgt}%. Read the answers, then try a new set.`;
+  const title = baseline ? (r.counts === false ? 'Practice round' : 'Baseline recorded') : passed ? 'Passed' : 'Not yet';
+  const sub = r.counts === false && r.record ? `Practice round: your first-attempt score stays ${pctOf(r.record.correct, r.record.total)}%.` : r.counts && !baseline ? 'Your first-attempt score, the one that counts. Retakes are practice and do not change it.' : null;
+  const ansText = (res) => {
+    if (res.t === 'mcq') return h('p', { class: 'qr-ans' }, h('span', null, 'Answer: '), h('b', null, res.correct.o[res.correct.a]));
+    if (res.t === 'multi') return h('p', { class: 'qr-ans' }, h('span', null, 'All that fit: '), h('b', null, res.correct.a.map((i) => res.correct.o[i]).join(', ')));
+    if (res.t === 'match') return h('ul', { class: 'qr-list' }, res.correct.pairs.map((p) => h('li', null, `${p[0]}: `, h('b', null, p[1]))));
+    if (res.t === 'order') return h('ol', { class: 'qr-list' }, res.correct.steps.map((s) => h('li', null, s)));
     return null;
   };
-  return h('div', null,
-    h('div', { class: `result ${passed ? 'pass' : 'fail'}` }, h('div', { class: 'big' }, `${acc}%`),
-      h('div', null, h('b', null, baseline ? (r.counts === false ? 'Practice round' : 'Baseline recorded. Your Program uses it from now on.') : passed ? 'Passed' : `Below ${Math.round(pass * 100)}%: worth practicing.`),
-        r.counts === false && r.record ? h('div', { class: 'practice-note' }, `Practice round: your first-attempt score stays ${Math.round((r.record.correct / r.record.total) * 100)}%.`) : r.counts ? h('div', { class: 'practice-note rec' }, 'This is your first-attempt score, the one that counts. Retake it any time to practice; it will not change.') : null,
-        certMsg ? h('div', { class: 'muted' }, certMsg) : null,
-        r.confidentWrong ? h('div', { class: 'small', style: 'color:var(--danger);margin-top:4px' }, `${r.confidentWrong} answer${r.confidentWrong > 1 ? 's' : ''} you were certain of ${r.confidentWrong > 1 ? 'were' : 'was'} wrong: worth a second look.`) : null)),
-    r.results.map((res, i) => h('div', { class: `qres ${res.score >= 0.999 ? 'qres-ok' : res.score > 0 ? 'qres-part' : 'qres-no'} ${res.confidentWrong ? 'cw' : ''}` },
-      h('b', null, `${i + 1}. ${res.q}`), res.score > 0 && res.score < 0.999 ? h('span', { class: 'chip amber', style: 'margin-left:6px' }, `${Math.round(res.score * 100)}%`) : null,
-      ansText(items[i], res), res.why ? h('div', { class: 'muted small' }, res.why) : null)),
-    footer || onRetry ? h('div', { class: 'row result-foot', style: 'margin-top:12px' }, onRetry ? h('button', { class: 'btn', on: { click: onRetry } }, 'Practice with a new set of questions') : null, footer || h('a', { class: 'btn', href: '#training' }, 'Back to my Program')) : null);
+  const state = (res) => (res.score >= 0.999 ? 'ok' : res.score > 0 ? 'part' : 'no');
+  return h('div', { class: 'qr' },
+    h('div', { class: `qr-hero ${passed ? 'pass' : 'fail'}` },
+      baseline ? scoreRing(acc, { pass: true, size: 'lg' }) : scoreRing(acc, { target: tgt, pass: passed, size: 'lg' }),
+      h('div', { class: 'qr-hero-t' }, h('h3', null, title), kdLine(say), sub ? h('p', { class: 'qr-sub' }, sub) : null, certMsg && !baseline ? h('p', { class: 'qr-sub' }, certMsg) : null,
+        r.confidentWrong ? h('p', { class: 'qr-cw' }, `${r.confidentWrong} answer${r.confidentWrong > 1 ? 's' : ''} you were certain of ${r.confidentWrong > 1 ? 'were' : 'was'} wrong: marked below.`) : null)),
+    h('h4', { class: 'qr-h' }, `Your answers, ${r.results.filter((x) => x.score >= 0.999).length} of ${r.results.length} right`),
+    h('ol', { class: 'qr-items' }, r.results.map((res, i) => h('li', { class: `qr-a ${state(res)}` },
+      h('span', { class: 'qr-ic', 'aria-label': { ok: 'Right', part: 'Partly right', no: 'Wrong' }[state(res)] }, svg({ ok: TICK, part: HALF, no: CROSS }[state(res)])),
+      h('div', null, h('p', { class: 'qr-q' }, `${i + 1}. ${res.q}`), ansText(res),
+        res.score > 0 && res.score < 0.999 ? h('p', { class: 'qr-meta' }, `Partly right: ${Math.round(res.score * 100)}% of the points.`) : null,
+        res.confidentWrong ? h('p', { class: 'qr-meta cw' }, 'You were certain of this one.') : res.conf ? h('p', { class: 'qr-meta' }, `You said: ${CERT.find((c) => c[0] === res.conf)[1].toLowerCase()}.`) : null,
+        res.why ? h('p', { class: 'qr-why' }, res.why) : null)))),
+    footer || onRetry ? h('div', { class: 'qr-foot' }, onRetry ? h('button', { class: 'btn', on: { click: onRetry } }, 'Practice with a new set of questions') : null, footer || h('a', { class: 'btn', href: '#training' }, 'Back to my Program')) : null);
 }
 
 // ------------------------------------------------------------------ decision walkthrough
+/** "Maya, internal events lead at a client (fictional): "quote"" becomes a person and a speech bubble. */
+function sceneOf(intro) {
+  const m = /^([^,:]+), ([^:]+?)(?: \(fictional\))?: "([\s\S]+)"$/.exec(String(intro || '').trim());
+  if (!m) return h('p', { class: 'wt-scene-q' }, intro);
+  return h('div', { class: 'wt-scene' }, h('div', { class: 'st-person' }, h('span', { class: 'st-av', 'aria-hidden': 'true' }, m[1][0]), h('span', null, h('b', null, m[1]), h('small', null, m[2].replace(/ \(fictional\)$/, '')))),
+    h('blockquote', { class: 'wt-bubble' }, `“${m[3]}”`));
+}
 export function walkthroughCard(moduleKey, w, { done, onEnd } = {}) {
-  const box = h('div');
+  const box = h('div', { class: 'wt' });
   const path = [], keys = [];
+  const n = w.steps;
+  const dots = (doneList, at) => h('ol', { class: 'wt-dots', 'aria-hidden': 'true' }, Array.from({ length: n }, (_, i) => h('li', { class: i < doneList.length ? `q${doneList[i].quality}` : i === at ? 'on' : '' })));
   const start = async () => {
     path.length = 0; keys.length = 0;
     // A fresh shuffle for every play: the first step comes from the server again.
     let first = w.first;
     try { const fresh = await api('GET', `/api/me/modules/${moduleKey}/walk`); if (fresh?.first) first = fresh.first; } catch { /* keep the one we have */ }
-    draw({ next: first, done: [] });
+    ask({ next: first, done: [] });
   };
-  const draw = (r) => {
-    box.replaceChildren(...[
-      h('div', { class: 'walk-intro' }, w.intro),
-      ...r.done.map((d) => h('div', { class: `walk-step q${d.quality}` }, h('div', { class: 'muted small' }, d.step), h('div', null, h('b', null, 'You: '), d.chose), h('div', { class: 'walk-fb' }, d.fb), d.best ? h('div', { class: 'small' }, h('b', null, 'Best move: '), d.best) : null)),
-      r.next ? h('div', { class: 'walk-now' }, h('b', null, r.next.text), r.next.choices.map((c, ci) => h('button', { class: 'walk-choice', type: 'button', on: { click: async () => {
+  const VERDICT = { 2: 'The best call.', 1: 'It works, but there is a better one.', 0: 'Not this one.' };
+  const ask = (r) => {
+    const at = r.done.length;
+    box.replaceChildren(h('div', { class: 'wt-top' }, dots(r.done, at), h('span', { class: 'wt-count' }, `Decision ${at + 1} of ${n}`)),
+      at === 0 ? sceneOf(w.intro) : null,
+      h('p', { class: 'wt-q' }, r.next.text),
+      h('div', { class: 'wt-choices' }, r.next.choices.map((c, ci) => h('button', { class: 'wt-choice', type: 'button', on: { click: async (e) => {
+        box.querySelectorAll('.wt-choice').forEach((b) => { b.disabled = true; }); e.currentTarget.classList.add('is-picked');
         path.push(ci); keys.push(r.next.k);
-        try { const res = await api('POST', `/api/me/modules/${moduleKey}/walk`, { path, keys }); draw(res); if (res.end) onEnd?.(); } catch (e) { path.pop(); keys.pop(); toast(e.message, true); }
-      } } }, c))) : null,
-      r.end ? h('div', { class: `result ${r.score / r.max >= 0.75 ? 'pass' : 'fail'}` }, h('div', { class: 'big' }, `${r.score}/${r.max}`), h('div', null, h('b', null, r.score === r.max ? 'Every call was the best one.' : 'Done. Read the feedback on the calls that were not the best.'), r.counts === false && r.record ? h('div', { class: 'practice-note' }, `Practice round: your recorded result stays ${r.record.correct}/${r.record.total}.`) : r.counts ? h('div', { class: 'practice-note rec' }, 'This is your recorded result. Play again any time to practice.') : null, h('div', null, h('button', { class: 'btn sm', style: 'margin-top:8px', on: { click: start } }, 'Play it again')))) : null].filter(Boolean));
+        try { const res = await api('POST', `/api/me/modules/${moduleKey}/walk`, { path, keys }); feedback(res, ci); if (res.end) onEnd?.(); }
+        catch (err) { path.pop(); keys.pop(); toast(err.message, true); box.querySelectorAll('.wt-choice').forEach((b) => { b.disabled = false; }); }
+      } } }, h('span', { class: 'wt-l', 'aria-hidden': 'true' }, 'ABCD'[ci]), h('span', null, c)))));
   };
-  box.append(h('p', { class: 'muted' }, `${w.steps} decisions. Each choice gets feedback straight away.`), h('button', { class: 'btn primary', on: { click: start } }, done ? 'Play again' : 'Start the exercise'));
+  const feedback = (res, picked) => {
+    const d = res.done[res.done.length - 1];
+    const choices = box.querySelectorAll('.wt-choice');
+    choices.forEach((b, i) => { b.classList.toggle('is-picked', i === picked); b.classList.add(`after-q${d.quality}`); });
+    const fb = h('div', { class: `wt-fb q${d.quality}`, role: 'status' },
+      h('span', { class: 'qr-ic', 'aria-hidden': 'true' }, svg({ 2: TICK, 1: HALF, 0: CROSS }[d.quality])),
+      h('div', null, h('b', null, VERDICT[d.quality]), h('p', null, d.fb), d.best ? h('p', { class: 'wt-best' }, h('span', null, 'The best call: '), d.best) : null),
+      h('button', { class: 'btn primary', type: 'button', on: { click: () => (res.end ? end(res) : ask(res)) } }, res.end ? 'See how you did' : 'Next decision'));
+    box.querySelector('.wt-dots')?.replaceWith(dots(res.done, -1));
+    box.append(fb); fb.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+    fb.querySelector('button').focus({ preventScroll: true });
+  };
+  const end = (r) => {
+    const p = Math.round((r.score / r.max) * 100), ok = p >= 75;
+    const best = r.done.filter((d) => d.quality === 2).length;
+    box.replaceChildren(h('div', { class: `qr-hero ${ok ? 'pass' : 'fail'}` }, scoreRing(p, { pass: ok, label: `${r.score}/${r.max}`, size: 'lg' }),
+      h('div', { class: 'qr-hero-t' }, h('h3', null, best === n ? 'Every call was the best one' : `${best} of ${n} best calls`),
+        r.counts === false && r.record ? h('p', { class: 'qr-sub' }, `Practice round: your recorded result stays ${r.record.correct}/${r.record.total}.`) : r.counts ? h('p', { class: 'qr-sub' }, 'This is your recorded result. Play again any time to practice.') : null,
+        kdLine(best === n ? 'You handled that client like a pro!' : 'Look at the calls below where a better one existed. Then play it again.'))),
+      h('ol', { class: 'qr-items' }, r.done.map((d, i) => h('li', { class: `qr-a ${['no', 'part', 'ok'][d.quality]}` }, h('span', { class: 'qr-ic', 'aria-hidden': 'true' }, svg({ 2: TICK, 1: HALF, 0: CROSS }[d.quality])),
+        h('div', null, h('p', { class: 'qr-q' }, `${i + 1}. ${d.step}`), h('p', { class: 'qr-ans' }, h('span', null, 'You: '), h('b', null, d.chose)), d.best ? h('p', { class: 'qr-ans' }, h('span', null, 'Best call: '), d.best) : null, h('p', { class: 'qr-why' }, d.fb))))),
+      h('div', { class: 'qr-foot' }, h('button', { class: 'btn', on: { click: start } }, 'Play it again')));
+  };
+  box.append(sceneOf(w.intro), h('div', { class: 'wt-start' }, dots([], -1), h('span', null, `${n} decisions with this client, from the first call to after the meeting. You get feedback after each one.`)),
+    h('button', { class: 'btn primary', on: { click: start } }, done ? 'Play again' : 'Start'));
   return box;
 }
 
@@ -109,96 +192,116 @@ function pickMime() {
 }
 const toBase64 = (blob) => new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = ko; fr.readAsDataURL(blob); });
 
+const RATING = { solid: ['Solid', 'You covered what matters. Nicely done!'], developing: ['Developing', 'A good start. Add the points you missed below.'], gap: ['Gap', 'Some key points are missing. Look at them below, then try again.'] };
 function resultBox(s, rubric) {
-  const chipCls = { 1: 'coral', 2: 'amber', 3: 'green' };
   const auto = s.auto || {};
-  const who = s.status === 'reviewed' ? 'Your KUDO Trainer\'s review' : 'Automatic review';
-  return h('div', { class: 'review' },
-    h('div', { class: 'row spread' }, h('b', null, who), auto.rating && s.status !== 'reviewed' ? h('span', { class: `chip ${{ solid: 'green', developing: 'amber', gap: 'coral' }[auto.rating]}` }, { solid: 'Solid', developing: 'Developing', gap: 'Gap' }[auto.rating]) : null),
-    s.rubric ? h('div', { class: 'rub' }, rubric.map((c) => { const fbOnly = s.status !== 'reviewed' && (auto.feedbackOnly || []).includes(c.key);
-      return h('span', { class: `chip ${fbOnly ? 'grey' : chipCls[s.rubric[c.key]]}`, title: fbOnly ? 'Feedback only: pace and filler words do not count towards your readiness.' : null }, `${c.label}: ${s.rubric[c.key]}/3${fbOnly ? ', tip only' : ''}`); })) : null,
-    s.review_comment ? h('div', { style: 'margin-top:8px' }, s.review_comment) : null,
-    s.counts === false ? h('div', { class: 'practice-note' }, 'Practice attempt: your recorded result is the one from your first submission.') : s.counts ? h('div', { class: 'practice-note rec' }, (s.kind === 'practice' ? 'First submission: this is your recorded result. Try again any time to practice.' : `First submission: this is your recorded result and it ${s.status === 'reviewed' ? 'moved your readiness with your KUDO Trainer\'s score' : 'moved your readiness. If your KUDO Trainer reviews it, their score replaces this one'}. Try again any time to practice.`)) : null,
-    auto.points && s.status !== 'reviewed' ? h('ul', { class: 'pts' }, auto.points.map((p) => h('li', { class: p.covered ? 'yes' : 'no' }, mark(p.covered), ' ', p.point))) : null,
-    auto.missed?.length && s.status !== 'reviewed' ? h('details', null, h('summary', null, 'Where the missed points are in the lesson'), auto.missed.map((x) => h('div', { class: 'small', style: 'margin-top:4px' }, h('b', null, `${x.point}: `), x.lesson))) : null,
-    s.transcript ? h('details', null, h('summary', null, 'What the system heard'), h('div', { class: 'pre' }, s.transcript), h('div', { class: 'muted small' }, 'If the transcript is wrong (bad microphone, background noise), ask your KUDO Trainer to listen.')) : null,
-    s.status === 'auto' ? h('div', { class: 'muted small', style: 'margin-top:6px' }, s.human_requested ? 'You asked your KUDO Trainer to look at it.' : s.needs_human ? 'Your KUDO Trainer will also look at this one.' : '') : null,
-    s.auto?.error ? h('div', { class: 'muted small' }, s.auto.error) : null);
+  const reviewed = s.status === 'reviewed';
+  const rt = !reviewed && RATING[auto.rating];
+  const meter = (v) => h('span', { class: 'ex-meter', 'aria-label': `${v} out of 3` }, [1, 2, 3].map((i) => h('i', { class: i <= v ? 'on' : '' })));
+  return h('div', { class: 'ex-res' },
+    h('div', { class: `ex-res-top ${auto.rating || ''}` }, h('span', { class: 'ex-res-who' }, reviewed ? 'Your KUDO Trainer\'s review' : 'Automatic review'), rt ? h('b', { class: 'ex-rating' }, h('i', { 'aria-hidden': 'true' }), rt[0]) : null),
+    rt ? kdLine(rt[1]) : null,
+    s.review_comment ? h('p', { class: 'ex-comment' }, s.review_comment) : null,
+    auto.points && !reviewed ? h('ul', { class: 'ex-pts' }, auto.points.map((p) => h('li', { class: p.covered ? 'ok' : 'no' }, h('span', { class: 'qr-ic', 'aria-label': p.covered ? 'Covered' : 'Missed' }, svg(p.covered ? TICK : CROSS)), h('span', null, p.point)))) : null,
+    s.rubric ? h('div', { class: 'ex-rub' }, rubric.map((c) => { const fbOnly = !reviewed && (auto.feedbackOnly || []).includes(c.key);
+      return h('div', { class: `ex-rub-row ${fbOnly ? 'tip' : ''}` }, h('span', null, c.label, fbOnly ? h('small', null, 'a tip, it does not count') : null), meter(s.rubric[c.key])); })) : null,
+    s.counts === false ? h('p', { class: 'qr-sub' }, 'Practice attempt: your recorded result is your first submission.') : s.counts ? h('p', { class: 'qr-sub' }, s.kind === 'practice' ? 'Your first submission: this is your recorded result. Try again any time to practice.' : `Your first submission: this is your recorded result${reviewed ? ', with your KUDO Trainer\'s score' : '. If your KUDO Trainer reviews it, their score replaces this one'}. Try again any time to practice.`) : null,
+    auto.missed?.length && !reviewed ? h('details', { class: 'ex-more' }, h('summary', null, 'Where the missed points are in the course'), auto.missed.map((x) => h('p', null, h('b', null, `${x.point}: `), x.lesson))) : null,
+    s.transcript ? h('details', { class: 'ex-more' }, h('summary', null, 'What was heard'), h('div', { class: 'pre' }, s.transcript), h('p', { class: 'qr-why' }, 'Transcript wrong because of the microphone or noise? Ask your KUDO Trainer to listen.')) : null,
+    s.status === 'auto' && (s.human_requested || s.needs_human) ? h('p', { class: 'qr-why' }, s.human_requested ? 'You asked your KUDO Trainer to look at it.' : 'Your KUDO Trainer will also look at this one.') : null,
+    s.auto?.error ? h('p', { class: 'qr-why' }, s.auto.error) : null);
 }
 
 export function explainCard(moduleKey, ex, submissions, rubric, { onDone, kind = 'explain', type = 'speak' } = {}) {
-  const box = h('div');
-  const resultArea = h('div');
+  const box = h('div', { class: 'ex' });
+  const resultArea = h('div', { class: 'ex-out' });
   const showResult = (s) => {
-    const ask = s.status === 'auto' && !s.human_requested ? h('button', { class: 'btn sm', style: 'margin-top:8px', on: { click: async () => { await api('POST', `/api/me/explain/${s.id}/ask-jack`); toast('Your KUDO Trainer will listen to it'); s.human_requested = true; s.needs_human = true; showResult(s); } } }, s.kind === 'practice' || !s.transcript ? 'Ask your KUDO Trainer to look at it' : 'Ask your KUDO Trainer to listen') : null;
+    const ask = s.status === 'auto' && !s.human_requested ? h('button', { class: 'btn sm', on: { click: async () => { await api('POST', `/api/me/explain/${s.id}/ask-jack`); toast('Your KUDO Trainer will listen to it'); s.human_requested = true; s.needs_human = true; showResult(s); } } }, s.kind === 'practice' || !s.transcript ? 'Ask your KUDO Trainer to look at it' : 'Ask your KUDO Trainer to listen') : null;
     resultArea.replaceChildren(...[resultBox(s, rubric), ask].filter(Boolean));
   };
   const poll = async (id, tries = 0) => {
     try {
       const s = await api('GET', `/api/me/explain/result/${id}`);
-      if (s.status === 'processing' && tries < 60) { resultArea.replaceChildren(h('div', { class: 'processing' }, h('span', { class: 'spin' }), 'Transcribing and reviewing your explanation. This takes up to a minute.')); setTimeout(() => poll(id, tries + 1), 3000); return; }
+      if (s.status === 'processing' && tries < 60) { resultArea.replaceChildren(h('div', { class: 'ex-wait' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'KUDOG is listening to your explanation'), h('i', { class: 'ex-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('small', null, 'Up to a minute.'))); setTimeout(() => poll(id, tries + 1), 3000); return; }
       showResult(s); if (s.status !== 'processing') onDone?.({ silent: true });
-    } catch (e) { resultArea.replaceChildren(h('div', { class: 'muted' }, e.message)); }
+    } catch (e) { resultArea.replaceChildren(h('p', { class: 'qr-why' }, e.message)); }
   };
   const last = submissions[0];
   // Sent and waiting for a person: say so, and keep what was sent visible.
-  const waiting = (when, sent) => [h('div', { class: 'ok' }, `Sent ${when}. Your KUDO Trainer reviews it; their feedback will appear here.`),
-    sent ? h('blockquote', { class: 'ex-sent' }, sent) : null].filter(Boolean);
+  const waiting = (when, sent) => [kdLine(`Sent ${when}. Your KUDO Trainer reviews it: the feedback will appear here.`), sent ? h('blockquote', { class: 'ex-sent' }, sent) : null].filter(Boolean);
   if (last) { if (last.status === 'processing') poll(last.id); else if (last.status === 'submitted') resultArea.append(...waiting(fmtDate(last.created_at), last.text_answer || (last.has_audio ? 'Your recording' : ''))); else showResult(last); }
 
   let rec = null, chunks = [], blob = null, startedAt = 0, timer = null, secs = 0;
-  const time = h('span', { class: 'rec-time' }, '0:00');
+  const MAX = 180, RR = 44, CC = 2 * Math.PI * RR;
+  const arc = svg(`<svg viewBox="0 0 100 100" class="ex-arc" aria-hidden="true"><circle cx="50" cy="50" r="${RR}" fill="none" stroke="#F1E6D8" stroke-width="5"/><circle class="ex-arc-on" cx="50" cy="50" r="${RR}" fill="none" stroke="#E8913F" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 ${CC}" transform="rotate(-90 50 50)"/></svg>`);
+  const time = h('span', { class: 'ex-time' }, '0:00');
+  const status = h('span', { class: 'ex-status' }, 'Tap to start, up to 3 minutes');
   const player = h('audio', { controls: true, hidden: true });
-  const recBtn = h('button', { class: 'btn primary', type: 'button' }, last ? (last.has_audio ? 'Record a new one' : 'Record it instead') : 'Start recording');
-  const writeFirst = type !== 'speak';
-  const text = h('textarea', { rows: writeFirst ? 9 : 4, 'aria-label': type === 'write' ? 'Your written answer' : 'Your answer', placeholder: type === 'write' ? 'Write it here, as you would send it.' : type === 'steps' ? 'Describe what you did, step by step, in order.' : 'Or write it, as you would say it to the client.' });
-  const send = h('button', { class: 'btn', type: 'button' }, 'Send for review');
+  const MIC = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const STOP = '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg>';
+  const recBtn = h('button', { class: 'ex-mic', type: 'button', 'aria-label': 'Start recording' }, arc, h('span', { class: 'ex-mic-ic' }, svg(MIC)));
+  const text = h('textarea', { rows: type === 'speak' ? 6 : 9, 'aria-label': type === 'write' ? 'Your written answer' : 'Your answer', placeholder: type === 'write' ? 'Write it here, as you would send it.' : type === 'steps' ? 'Describe what you did, step by step, in order.' : 'Write it as you would say it to the client.' });
+  const send = h('button', { class: 'btn primary ex-send', type: 'button' }, 'Send for review');
   const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
   const stop = () => { if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(timer); };
   recBtn.addEventListener('click', async () => {
     if (rec && rec.state === 'recording') return stop();
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast('Recording is not supported in this browser. Write it instead.', true);
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { status.textContent = 'Recording does not work in this browser: write it instead.'; return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = pickMime(); chunks = [];
       rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
       rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); secs = (Date.now() - startedAt) / 1000; blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); player.src = URL.createObjectURL(blob); player.hidden = false; recBtn.textContent = 'Record again'; recBtn.classList.remove('danger'); };
-      rec.start(); startedAt = Date.now(); recBtn.textContent = 'Stop'; recBtn.classList.add('danger');
-      timer = setInterval(() => { const x = (Date.now() - startedAt) / 1000; time.textContent = fmt(x); if (x >= 180) stop(); }, 250);
-    } catch { toast('The microphone is blocked. Allow it in the browser, or write your answer.', true); }
+      rec.onstop = () => { stream.getTracks().forEach((t) => t.stop()); secs = (Date.now() - startedAt) / 1000; blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); player.src = URL.createObjectURL(blob); player.hidden = false;
+        recBtn.classList.remove('is-rec'); recBtn.classList.add('is-done'); recBtn.querySelector('.ex-mic-ic').replaceChildren(svg(MIC)); recBtn.setAttribute('aria-label', 'Record again'); status.textContent = `Recorded ${fmt(secs)}. Listen back, then send it, or tap to record again.`; };
+      rec.start(); startedAt = Date.now(); recBtn.classList.add('is-rec'); recBtn.classList.remove('is-done'); recBtn.querySelector('.ex-mic-ic').replaceChildren(svg(STOP)); recBtn.setAttribute('aria-label', 'Stop recording'); status.textContent = 'Recording. Tap to stop.';
+      const on = arc.querySelector('.ex-arc-on');
+      timer = setInterval(() => { const x = (Date.now() - startedAt) / 1000; time.textContent = fmt(x); on.setAttribute('stroke-dasharray', `${(Math.min(x, MAX) / MAX) * CC} ${CC}`); if (x >= MAX) stop(); }, 250);
+    } catch { status.textContent = 'The microphone is blocked: allow it in the browser, or write it instead.'; }
   });
   send.addEventListener('click', async () => {
-    if (rec && rec.state === 'recording') return toast('Stop the recording first.', true);
+    if (rec && rec.state === 'recording') { status.textContent = 'Stop the recording first, then send it.'; return; }
+    if (!blob && !text.value.trim()) { status.textContent = mode === 'say' ? 'Record it first, then send it.' : ''; if (mode !== 'say') text.focus(); return; }
     try {
       const body = { text: text.value.trim() || null, kind };
       if (blob) { body.audio = await toBase64(blob); body.mime = blob.type; body.seconds = secs; }
       send.disabled = true;
       const r = await api('POST', `/api/me/explain/${moduleKey}`, body);
       const sentText = body.text || (body.audio ? 'Your recording' : '');
-      blob = null; player.hidden = true; text.value = ''; time.textContent = '0:00';
+      blob = null; player.hidden = true; text.value = ''; time.textContent = '0:00'; recBtn.classList.remove('is-done'); status.textContent = 'Tap to start, up to 3 minutes'; arc.querySelector('.ex-arc-on').setAttribute('stroke-dasharray', `0 ${CC}`);
       if (r.status === 'processing') poll(r.id); else { resultArea.replaceChildren(...waiting('just now', sentText)); onDone?.({ silent: true }); }
+      resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (e) { toast(e.message, true); } finally { send.disabled = false; }
   });
-  const hint = { speak: 'Talk as you would on a call, up to 3 minutes.', write: 'Write it as you would really send it.', steps: 'Do it in a test account first, then describe exactly what you did.' }[type];
-  const recRow = h('div', { class: 'row' }, recBtn, time);
-  if (writeFirst) { recBtn.textContent = 'Or record it instead'; recBtn.className = 'btn'; send.className = 'btn primary'; }
-  box.append(h('div', { class: 'explain-prompt' }, ex.prompt),
-    h('p', { class: 'muted small' }, `${hint} It is reviewed on the key points covered, clarity, and whether you said when to hand over: usually automatically within a minute, otherwise by your KUDO Trainer. ${submissions.length ? 'Your first submission is your recorded result; new ones are practice.' : 'Your first submission is the result we keep, so take your time. After that, try again as often as you like to practise.'}`),
-    ...(writeFirst ? [text, recRow, player] : [recRow, player, text]), h('div', { style: 'margin-top:8px' }, send), h('div', { style: 'margin-top:12px' }, resultArea));
+  // Say it or write it: one at a time, the client's prompt above both.
+  let mode = type === 'speak' ? 'say' : 'write';
+  const sayPane = h('div', { class: 'ex-say' }, recBtn, h('div', { class: 'ex-say-t' }, time, status), player);
+  const writePane = h('div', { class: 'ex-write' }, text);
+  const tabs = h('div', { class: 'st-switch ex-switch', role: 'tablist' }, [['say', 'Say it'], ['write', 'Write it']].map(([k, l]) => h('button', { type: 'button', role: 'tab', 'data-k': k, on: { click: () => setMode(k) } }, l)));
+  const setMode = (k) => { mode = k; sayPane.hidden = k !== 'say'; writePane.hidden = k !== 'write'; tabs.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-selected', String(b.dataset.k === k)); }); };
+  setMode(mode);
+  const intro = { speak: 'Your turn. Say it the way you would on the call.', write: 'Your turn. Write it the way you would really send it.', steps: 'Do it in a test account first, then describe exactly what you did.' }[type];
+  box.append(kdLine(intro), h('blockquote', { class: 'explain-prompt' }, ex.prompt), tabs, sayPane, writePane, h('div', { class: 'ex-foot' }, send,
+    h('p', { class: 'qr-why' }, `Reviewed on the key points, clarity, and when you said to hand over: usually automatically within a minute. ${submissions.length ? 'Your first submission is your recorded result; new ones are practice.' : 'Your first submission is the result we keep, so take your time.'}`)), resultArea);
   return box;
+}
+
+// ------------------------------------------------------------------ rating scales (course feedback and the survey)
+function scale(name, { from = 1, to = 5, low = 'Not at all', high = 'Completely', onPick } = {}) {
+  return h('div', { class: `rs ${to - from > 5 ? 'wide' : ''}`, role: 'radiogroup' },
+    h('div', { class: 'rs-row' }, Array.from({ length: to - from + 1 }, (_, i) => from + i).map((n) => h('label', null, h('input', { type: 'radio', name, on: { change: () => onPick(n) } }), h('span', null, n)))),
+    h('div', { class: 'rs-ends', 'aria-hidden': 'true' }, h('span', null, low), h('span', null, high)));
 }
 
 // ------------------------------------------------------------------ feedback after a module
 export function feedbackCard(moduleKey, { onDone } = {}) {
   const v = { clear: null, relevant: null, confidence: null };
-  const scale = (k, label) => h('div', { class: 'fb-row' }, h('span', null, label), h('div', { class: 'fb-scale' }, [1, 2, 3, 4, 5].map((n) => h('label', null, h('input', { type: 'radio', name: `fb-${k}`, on: { change: () => { v[k] = n; } } }), h('span', null, n)))));
+  const row = (k, label) => h('div', { class: 'rs-q' }, h('p', null, label), scale(`fb-${k}`, { onPick: (n) => { v[k] = n; } }));
   const comment = h('textarea', { rows: 2, placeholder: 'One thing that would make this course better (optional)' });
-  const box = h('div', { class: 'card fb-card' }, h('h2', null, 'How was this course?'), h('p', { class: 'sub' }, '20 seconds. It helps improve the Academy. Your KUDO Trainer sees course results without names.'),
-    scale('clear', 'It was clear'), scale('relevant', 'It fits what my clients ask'), scale('confidence', 'I could do this with a client now'),
-    h('div', { class: 'muted small', style: 'margin:2px 0 8px' }, '1 means not at all, 5 means completely'), comment,
-    h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: async () => {
-      try { await api('POST', `/api/me/modules/${moduleKey}/feedback`, { ...v, comment: comment.value.trim() || null }); box.replaceChildren(h('div', { class: 'ok' }, 'Thank you. Noted.')); onDone?.(); } catch (e) { toast(e.message, true); }
+  const box = h('div', { class: 'card fb-card' }, h('h2', null, 'How was this course?'), kdLine('Twenty seconds, and it makes the Academy better. Your KUDO Trainer sees the answers without names.'),
+    row('clear', 'It was clear'), row('relevant', 'It fits what my clients ask'), row('confidence', 'I could do this with a client now'), comment,
+    h('button', { class: 'btn primary', style: 'margin-top:12px', on: { click: async () => {
+      try { await api('POST', `/api/me/modules/${moduleKey}/feedback`, { ...v, comment: comment.value.trim() || null }); box.replaceChildren(kdLine('Thank you! Noted, and passed on.')); onDone?.(); } catch (e) { toast(e.message, true); }
     } } }, 'Send'));
   return box;
 }
@@ -459,14 +562,21 @@ export function questionsToReview(data) {
 export async function surveyView() {
   const s = await api('GET', '/api/me/survey');
   const answers = {};
+  const total = s.questions.length;
+  const fill = h('i'), count = h('span');
+  const prog = h('div', { class: 'qz-prog' }, h('span', { class: 'qz-track', 'aria-hidden': 'true' }, fill), count);
+  const upd = () => { const n = s.questions.filter((x) => answers[x.key] != null && answers[x.key] !== '').length; fill.style.width = `${(n / total) * 100}%`; count.textContent = n === total ? 'All answered' : `${n} of ${total} answered`; prog.classList.toggle('is-full', n === total); };
+  const pick = (k) => (v) => { answers[k] = v; upd(); };
   const q = (x) => {
-    if (x.type === 'scale5') return h('div', { class: 'fb-scale' }, [1, 2, 3, 4, 5].map((n) => h('label', null, h('input', { type: 'radio', name: x.key, on: { change: () => { answers[x.key] = n; } } }), h('span', null, n))));
-    if (x.type === 'nps') return h('div', { class: 'fb-scale nps' }, [...Array(11).keys()].map((n) => h('label', null, h('input', { type: 'radio', name: x.key, on: { change: () => { answers[x.key] = n; } } }), h('span', null, n))));
-    if (x.type === 'choice') return h('div', null, x.o.map((o) => h('label', { class: 'opt' }, h('input', { type: 'radio', name: x.key, on: { change: () => { answers[x.key] = o; } } }), h('span', null, o))));
-    return h('textarea', { rows: 2, 'aria-label': x.q, on: { input: (e) => { answers[x.key] = e.target.value; } } });
+    if (x.type === 'scale5') return scale(x.key, { onPick: pick(x.key) });
+    if (x.type === 'nps') return scale(x.key, { from: 0, to: 10, low: 'Not likely', high: 'Very likely', onPick: pick(x.key) });
+    if (x.type === 'choice') return h('div', { class: 'qz-opts' }, x.o.map((o) => h('label', { class: 'qz-opt radio' }, h('input', { type: 'radio', name: x.key, on: { change: () => pick(x.key)(o) } }), h('span', { class: 'qz-mark', 'aria-hidden': 'true' }, svg(TICK)), h('span', { class: 'qz-t' }, o))));
+    return h('textarea', { rows: 3, 'aria-label': x.q, placeholder: 'In a sentence or two', on: { input: (e) => pick(x.key)(e.target.value.trim()) } });
   };
-  return h('div', { class: 'page lesson' }, h('a', { href: '#programme', class: 'muted' }, 'Back to Home'),
-    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'How did the Program work for you?'), h('p', null, s.done ? 'You have already answered. You can update your answers.' : 'Ten questions, about five minutes. Ratings are 1 (not at all) to 5 (completely).'))),
-    h('div', { class: 'card' }, s.questions.map((x, i) => h('div', { class: 'qq' }, h('b', null, `${i + 1}. ${x.q}`), h('div', { style: 'margin-top:6px' }, q(x)))),
-      h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/me/survey', { answers }); toast('Thank you'); location.hash = `${document.body.dataset.me ? 'me-' : ''}programme`; } catch (e) { toast(e.message, true); } } } }, 'Send my answers')));
+  upd();
+  return h('div', { class: 'page lesson sv' }, h('a', { href: '#programme', class: 'muted back-link' }, 'Back to Home'),
+    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'How did the Program work for you?'),
+      kdLine(s.done ? 'You already answered, thank you! You can still update your answers.' : `${total} questions, about five minutes. Your answers shape the next Program.`))),
+    h('div', { class: 'sv-wrap' }, prog, s.questions.map((x, i) => h('fieldset', { class: 'qz-q' }, h('legend', null, h('span', { class: 'qz-n', 'aria-hidden': 'true' }, i + 1), h('span', { class: 'qz-qt' }, x.q)), q(x))),
+      h('div', { class: 'qz-end' }, h('button', { class: 'btn primary qz-send', on: { click: async () => { try { await api('POST', '/api/me/survey', { answers }); toast('Thank you'); location.hash = `${document.body.dataset.me ? 'me-' : ''}programme`; } catch (e) { toast(e.message, true); } } } }, 'Send my answers'))));
 }
