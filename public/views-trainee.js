@@ -160,7 +160,8 @@ function academyResults(startingPoint = null) {
     const STEPS = [['lesson', 'Learn'], ['practice', 'Practise'], ['scenario', 'Decide'], ['explain', 'Explain it'], ['check', 'Prove it']];
     const COURSE = new Set(STEPS.map((x) => x[0]));
     const meOf = () => (document.body.dataset.me === '1' ? 'me-' : '');
-    const goCourse = (key, inPlan) => { if (!inPlan) { location.hash = `#${meOf()}module-${key}`; return; } try { sessionStorage.setItem('academy.course', key); } catch { /* storage off */ } location.hash = `#${meOf()}training`; };
+    // Straight into the course (and, for a retake, onto its Prove it step).
+    const goCourse = (key, step = null) => { if (step) { try { sessionStorage.setItem('academy.focusStep', step); } catch { /* storage off */ } } location.hash = `#${meOf()}module-${key}`; };
     const tile = (m) => {
       const its = plan.filter((i) => i.module === m.key && COURSE.has(i.kind) && (i.owner || 'you') === 'you');
       const inPlan = its.length > 0, first = its.filter((i) => i.week).sort((a, b) => a.week - b.week)[0];
@@ -181,7 +182,7 @@ function academyResults(startingPoint = null) {
         h('ol', { class: 'keys', 'aria-label': 'Steps of this course' }, STEPS.map(([k, l]) => { if (!steps.some((x) => x[0] === k)) return h('li', { class: 'key none', 'aria-hidden': 'true' }); const v = score[k], ok = done(k);
           const tone = v != null ? (k === 'check' ? state : (v >= passPct ? 'pass' : 'below')) : ok ? 'pass' : 'off';
           return h('li', { class: `key ${tone} ${v == null && ok ? 'k-done' : ''}` }, h('span', { class: 'key-l' }, l), h('span', { class: 'key-cap' }, v != null ? `${v}` : ok ? 'Done' : '–')); })),
-        h('button', { type: 'button', class: `btn sm ${started ? 'continue' : ''}`, on: { click: () => goCourse(m.key, inPlan) } }, started ? 'Continue the course' : 'Go to course'));
+        h('button', { type: 'button', class: `btn sm ${started ? 'continue' : ''}`, on: { click: () => goCourse(m.key) } }, started ? 'Continue the course' : 'Go to course'));
     };
     const weekOf = (m) => plan.filter((i) => i.module === m.key && COURSE.has(i.kind) && i.week).reduce((w, i) => Math.min(w, i.week), 99);
     // Only completed courses: every step of the course in the plan is done (outside the plan: its course test is taken).
@@ -195,7 +196,7 @@ function academyResults(startingPoint = null) {
     const strip = scored.length ? h('div', { class: 'sheet-todo' },
       retake.length ? [h('p', { class: 'st-h' }, retake.length === 1 ? 'One test to retake' : `${retake.length} tests to retake`),
         h('ul', null, retake.map((m) => h('li', null, h('span', null, h('b', null, m.title), ` ${m.check.pct}%, pass mark ${passPct}%`),
-          h('button', { type: 'button', class: 'btn sm continue', on: { click: () => goCourse(m.key, plan.some((i) => i.module === m.key)) } }, 'Retake the test'))))]
+          h('button', { type: 'button', class: 'btn sm continue', on: { click: () => goCourse(m.key, 'check') } }, 'Retake the test'))))]
         : h('p', { class: 'st-h ok' }, 'Every course test you have taken is passed.')) : null;
     const summary = h('div', { class: 'sheet' },
       h('div', { class: `sheet-fig ${avg == null ? 'todo' : avg >= passPct ? 'pass' : 'below'}` }, h('span', { class: 'sheet-k' }, avg == null ? 'Average score' : `Average of ${doneMods.length} course test${doneMods.length > 1 ? 's' : ''}`), h('b', null, avg == null ? '–' : `${avg}`, avg == null ? null : h('small', null, '%')),
