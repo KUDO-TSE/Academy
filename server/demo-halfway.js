@@ -14,7 +14,7 @@ export const HALFWAY_EMAIL = 'demo.halfway@kudo.ai';
 export const HALFWAY_TRIO = [['demo.halfway.lena@kudo.ai', 'Lena Moreau (test)'], ['demo.halfway.tomas@kudo.ai', 'Tomas Okafor (test)'], ['demo.halfway.priya@kudo.ai', 'Priya Nair (test)']];
 // Showcase test trainees, halfway through, for presenting the trainee side to the executive team. They sign in with
 // the generic password straight away (no new password asked), so the demo flows from the Sign-In page.
-export const SHOWCASE = [['fardad-test@kudo.ai', 'Fardad Z.'], ['chloe-test@kudo.ai', 'Chloë W.'], ['nitin-test@kudo.ai', 'Nitin V.']];
+export const SHOWCASE = [['fardad-test@kudo.ai', 'Fardad Z.'], ['chloe-test@kudo.ai', 'Chloë W.'], ['nitin-test@kudo.ai', 'Nitin V.'], ['jdk-test@kudo.ai', 'Jack De Keyser']];
 const isShowcase = (email) => SHOWCASE.some((x) => x[0] === String(email || '').toLowerCase());
 const ALL_HALFWAY = [HALFWAY_EMAIL, ...HALFWAY_TRIO.map((x) => x[0]), ...SHOWCASE.map((x) => x[0])];
 export const isHalfway = (email) => ALL_HALFWAY.includes(String(email || '').toLowerCase());
@@ -187,7 +187,7 @@ export async function ensureHalfwayTrio() {
   await q("INSERT INTO app_settings (key,value) VALUES ('demo_halfway_trio_2026',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
 }
 
-/** The showcase test trainees, created once (flag demo_showcase_2026). */
+/** The showcase test trainees: each one is created if it does not exist yet. */
 export async function ensureShowcase() {
   // Once: the showcase trainees were first created with this week's challenge already taken; it is theirs to take.
   if (!(await q("SELECT 1 FROM app_settings WHERE key='demo_showcase_open_week'")).rowCount) {
@@ -195,7 +195,6 @@ export async function ensureShowcase() {
     await q('DELETE FROM challenge_runs WHERE week=$1 AND user_id IN (SELECT id FROM users WHERE is_demo AND lower(email) = ANY($2))', [weekOf(), SHOWCASE.map((x) => x[0])]);
     await q("INSERT INTO app_settings (key,value) VALUES ('demo_showcase_open_week',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
   }
-  if ((await q("SELECT 1 FROM app_settings WHERE key='demo_showcase_2026'")).rowCount) return;
+  // Any showcase trainee not there yet is created (one added to the list appears on the next start).
   for (const [email, name] of SHOWCASE) if (!(await q('SELECT 1 FROM users WHERE lower(email)=$1', [email])).rowCount) await createHalfway(email, name);
-  await q("INSERT INTO app_settings (key,value) VALUES ('demo_showcase_2026',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
 }
