@@ -3431,3 +3431,8 @@ body.warm .tw-page .tw{margin-top:6px}
 body.warm .tw-page .page-head .tw-intro{margin-top:8px}
 body.warm .nav a[data-r$="wall"]{position:relative}
 body.warm .tw-navdot{width:9px;height:9px;border-radius:50%;background:var(--coral);margin-left:auto;flex:none}
+
+/* Trainee menu groups: Learn, Play, Keep up. A quiet label, a little air above; Guided tour closes Keep up. */
+body.warm .nav li.sep{padding:18px 14px 6px;font-size:12.5px;font-weight:800;letter-spacing:.01em;color:var(--ink-3);text-transform:none}
+body.warm .nav li.sep:first-of-type{padding-top:14px}
+body.warm .nav .nav-tour{margin-top:0;border-top:0;padding-top:0}

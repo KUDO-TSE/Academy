@@ -21,7 +21,8 @@ import { wallView, wallDot } from './wall.js';
 const root = document.getElementById('app');
 let me = null;
 
-const NAV_TRAINEE = [['programme', 'Home', 'home'], ['training', 'My Courses', 'plan'], ['results', 'My Results', 'chart'], ['progress', 'My Progress', 'trend'], ['challenge', 'My Weekly Challenge', 'cup'], ['collection', 'My Collection', 'star'], ['wall', 'Team wall', 'team'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
+// Trainee menu: Home on its own, then three groups with a quiet label each (Learn, Play, Keep up; Guided tour closes Keep up).
+const NAV_TRAINEE = [['programme', 'Home', 'home'], ['SEP', 'Learn'], ['training', 'My Courses', 'plan'], ['results', 'My Results', 'chart'], ['progress', 'My Progress', 'trend'], ['SEP', 'Play'], ['challenge', 'My Weekly Challenge', 'cup'], ['collection', 'My Collection', 'star'], ['wall', 'Team wall', 'team'], ['SEP', 'Keep up'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
 const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-collection', 'My Collection', 'star'], ['me-wall', 'Team wall', 'team'], ['me-activity', 'My Activities', 'log']];
 const NAV_ADMIN = [['board', 'My board', 'board'], ['overview', 'Overview', 'home'], ['team', 'Team', 'team'], ['priorities', 'Priorities', 'target'], ['programme', 'Program', 'plan'], ['reviews', 'Reviews', 'inbox'], ['feedback', 'Feedback', 'msg'], ['curriculum', 'Curriculum', 'book'], ['news', 'KUDO News', 'news'], ['try', 'Try as a trainee', 'user'], ['SEP', 'Admin'], ['imports', 'Imports', 'upload'], ['users', 'Users & access', 'key'], ['audit', 'Activity log', 'log'], ['logic', 'Logic notes', 'info']];
 
@@ -128,7 +129,7 @@ function shell() {
   // Phones: the menu folds into a drawer behind a button; trainees also get a tab bar at the bottom.
   const toggle = h('button', { class: 'nav-toggle', type: 'button', 'aria-label': 'Menu', 'aria-expanded': 'false', on: { click: (e) => { e.stopPropagation(); const open = !document.body.classList.contains('nav-open'); document.body.classList.toggle('nav-open', open); toggle.setAttribute('aria-expanded', String(open)); } } },
     h('span'), h('span'), h('span'));
-  const traineeTabs = me.role !== 'admin' ? h('nav', { class: 'tabbar', 'aria-label': 'Main' }, NAV_TRAINEE.filter(([k]) => k !== 'news' && k !== 'activity' && k !== 'challenge' && k !== 'wall').map(([k, l, ic]) => h('a', { href: `#${k}`, 'data-r': k }, icon(ic), h('span', null, l.replace(/^My (.)/, (_m, c) => c.toUpperCase()))))) : null;
+  const traineeTabs = me.role !== 'admin' ? h('nav', { class: 'tabbar', 'aria-label': 'Main' }, NAV_TRAINEE.filter(([k]) => k !== 'SEP' && k !== 'news' && k !== 'activity' && k !== 'challenge' && k !== 'wall').map(([k, l, ic]) => h('a', { href: `#${k}`, 'data-r': k }, icon(ic), h('span', null, l.replace(/^My (.)/, (_m, c) => c.toUpperCase()))))) : null;
   document.body.dataset.admin = me.role === 'admin' ? '1' : '';
   // Trainees get the warm design (warm.css); the admin side keeps ds.css.
   document.body.classList.toggle('warm', me.role !== 'admin');
