@@ -371,7 +371,7 @@ CREATE TABLE IF NOT EXISTS trainer_messages (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- A trainee may brag about a card once, on the team's Slack channel (only when SLACK_WEBHOOK_URL is set).
+-- A trainee may brag about a card once, on the Team wall (brag_posts below).
 ALTER TABLE collectibles ADD COLUMN IF NOT EXISTS bragged_at TIMESTAMPTZ;
 
 -- KUDOG's module recap: shown once when every step of a module in the plan is done.
@@ -414,3 +414,26 @@ CREATE TABLE IF NOT EXISTS challenge_runs (
 CREATE INDEX IF NOT EXISTS challenge_runs_week ON challenge_runs (week, finished_at);
 -- Who actually played: the KUDO admin stepping into a test account, so the standing shows their own name.
 ALTER TABLE challenge_runs ADD COLUMN IF NOT EXISTS played_by INT REFERENCES users(id) ON DELETE SET NULL;
+-- The Team wall: a trainee shares an earned card with the other trainees (once per card); KUDOG's line is drawn from
+-- its id (collectibles.js BRAG_LINES). Others send a Paw five, one per person. Admins can remove a post.
+CREATE TABLE IF NOT EXISTS brag_posts (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  card_key TEXT NOT NULL,
+  line_id INT NOT NULL,
+  note TEXT,
+  posted_by INT REFERENCES users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  removed_at TIMESTAMPTZ,
+  removed_by INT REFERENCES users(id) ON DELETE SET NULL,
+  UNIQUE (user_id, card_key)
+);
+CREATE INDEX IF NOT EXISTS brag_posts_new ON brag_posts (created_at DESC);
+CREATE TABLE IF NOT EXISTS brag_paws (
+  post_id INT NOT NULL REFERENCES brag_posts(id) ON DELETE CASCADE,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (post_id, user_id)
+);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS wall_seen_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS paws_seen_at TIMESTAMPTZ;

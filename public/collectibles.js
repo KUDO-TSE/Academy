@@ -3,6 +3,7 @@
 import { h, api, svg, firstName } from './ui.js';
 import { kudogPuppet, kudogSays } from './kudog.js';
 import { kudogNote } from './assess-ui.js';
+import { wallSection } from './wall.js';
 
 // Each set's colours; a theme can re-point them (--set-<name>-1 / -2), the admin side keeps these.
 const SET = { Journey: ['var(--set-journey-1,var(--primary-600))', 'var(--set-journey-2,var(--primary))'], Scenarios: ['var(--set-modules-1,var(--primary))', 'var(--set-modules-2,var(--teal))'], Topics: ['var(--set-topics-1,var(--c-24566b))', 'var(--set-topics-2,var(--c-3e8fa8))'], 'Hands-on': ['var(--set-hands-1,var(--c-1f6b4e))', 'var(--set-hands-2,var(--c-38a06f))'], Craft: ['var(--set-craft-1,var(--c-b8492a))', 'var(--set-craft-2,var(--coral))'], Habit: ['var(--set-habit-1,var(--c-b8860b))', 'var(--set-habit-2,var(--amber))'], Challenge: ['var(--set-habit-1,#A9790F)', 'var(--set-habit-2,#E3B23C)'] };
@@ -128,7 +129,7 @@ export async function collectionView() {
       !c.earned && c.progress ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Where you are'), h('p', null, c.progress)) : null,
       c.earned ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Earned on'), h('p', null, new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), c.live ? '. You keep it while every new exercise is passed.' : '')) : null,
       kudogNote(cheer),
-      c.earned && d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.earned && c.bragged ? h('p', { class: 'bd-q' }, 'You bragged about it to the team.') : null);
+      c.earned && d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag about it') : c.earned && c.bragged ? h('p', { class: 'bd-q' }, 'It is on the Team wall.') : null);
     const slot = h('div', { class: 'bd-slot' });
     const closeBtn = h('button', { type: 'button', class: 'bd-x', 'aria-label': 'Put the card back in its sleeve' }, '×');
     const ov = h('div', { class: 'bd-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': c.title },
@@ -319,6 +320,7 @@ export async function collectionView() {
       h('div', { class: 'bd-total', role: 'group', 'aria-label': `${d.earned} of ${d.total} cards collected` },
         h('div', { class: 'csn-fig' }, h('b', null, String(d.earned)), h('span', null, `of ${d.total} cards collected`)),
         h('span', { class: 'bar' }, h('i', { style: `width:${pct}%` })))),
+    wallSection(),
     binder);
   if (d.cards.some((c) => c.isNew)) api('POST', '/api/me/collectibles/seen').catch(() => {});
   return page;
@@ -388,43 +390,44 @@ function confetti() {
   return h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 26 }, (_, k) => h('i', { style: `left:${(k * 37) % 100}%;background:${cols[k % cols.length]};animation-delay:${(k % 7) * 0.06}s;transform:rotate(${k * 29}deg)` })));
 }
 
-/** Brag to the team: a playful Slack post about one card. The trainee sees the exact message before it goes out. */
+/** Brag about it: share one earned card on the Team wall, inside the Academy. KUDOG writes the announcement (a line
+ *  at random, fitted to the card); the trainee sees it first, can ask for another line and add one of their own. */
 export function bragPanel(c, brag, { onDone } = {}) {
-  const where = brag.channel ? `#${brag.channel.replace(/^#/, '')}` : 'the team channel';
-  let line = Math.floor(Math.random() * (brag.lines || 1));
+  let line = null;
   const box = h('div', { class: 'brag' });
   const note = h('input', { type: 'text', maxlength: 140, 'aria-label': 'Your own line (optional)', placeholder: 'Add your own line (optional)' });
-  const preview = h('div', { class: 'brag-preview', 'aria-live': 'polite' });
+  const say = h('span', { class: 'brag-say' });
   const err = h('div', { class: 'err-line', role: 'alert' });
   const load = async () => {
-    try { const r = await api('GET', `/api/me/collectibles/${encodeURIComponent(c.key)}/brag?line=${line}&note=${encodeURIComponent(note.value)}`); preview.textContent = r.preview; }
+    err.textContent = '';
+    try { const r = await api('GET', `/api/me/collectibles/${encodeURIComponent(c.key)}/brag${line ? `?after=${line}` : ''}`); line = r.line; say.textContent = r.text; say.classList.remove('is-new'); void say.offsetWidth; say.classList.add('is-new'); }
     catch (e) { err.textContent = e.message; }
   };
-  let t; note.addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 300); });
   const post = h('button', { type: 'button', class: 'btn primary', on: { click: async () => {
     post.disabled = true; err.textContent = '';
     try {
       await api('POST', `/api/me/collectibles/${encodeURIComponent(c.key)}/brag`, { line, note: note.value });
       c.bragged = true;
-      box.replaceChildren(h('p', { class: 'kd-note brag-done', role: 'status' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, `Posted in ${where}. The team has been informed of your greatness!`)));
+      box.replaceChildren(kudogNote('On the wall! Everyone will see it on their Home. Now we wait for the Paw fives.'));
+      box.firstChild.classList.add('brag-done'); box.firstChild.setAttribute('role', 'status');
       onDone?.(); window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
     } catch (e) { err.textContent = e.message; post.disabled = false; }
-  } } }, `Post it in ${where}`);
+  } } }, 'Put it on the Team wall');
   const open = () => {
     box.replaceChildren(
-      h('div', { class: 'brag-head' }, h('b', null, `What the team will see in ${where}`), h('button', { type: 'button', class: 'brag-shuffle', on: { click: () => { line = (line + 1) % (brag.lines || 1); load(); } } }, '↻ Another line')),
-      h('div', { class: 'brag-msg' }, h('span', { class: 'st-av', 'aria-hidden': 'true' }, 'K'), h('div', null, h('b', null, 'KUDO Academy'), preview)), note, err,
+      h('div', { class: 'brag-head' }, h('b', null, 'What KUDOG will post on the Team wall'), h('button', { type: 'button', class: 'brag-shuffle', on: { click: load } }, '↻ Another line')),
+      h('div', { class: 'brag-msg' }, h('img', { class: 'brag-face', src: '/kudog-face.webp', alt: '' }), h('div', null, h('b', null, 'KUDOG'), say)), note, err,
       h('div', { class: 'row', style: 'gap:8px;justify-content:center' }, post, h('button', { type: 'button', class: 'btn', on: { click: closed } }, 'Not this time')));
     load(); setTimeout(() => post.focus(), 50);
   };
-  const closed = () => box.replaceChildren(h('button', { type: 'button', class: 'btn brag-btn', on: { click: open } }, 'Brag to the team'), h('p', { class: 'brag-sub' }, `Posts this card in ${where}. You see the message first.`));
+  const closed = () => box.replaceChildren(h('button', { type: 'button', class: 'btn brag-btn', on: { click: open } }, 'Brag about it'), h('p', { class: 'brag-sub' }, 'KUDOG announces it on the Team wall. You see his words first.'));
   closed();
   return box;
 }
 function bragModal(c, brag, from) {
   let close;
-  const panel = bragPanel(c, brag, { onDone: () => { from.replaceWith(h('span', { class: 'muted small' }, ' Bragged.')); setTimeout(() => close?.(), 1800); } });
-  close = kudogSays({ title: `Brag about ${c.title}`, say: [`Show-off time! Let's tell the team about ${c.title}.`, 'You see the exact message before it goes out.'], mood: 'excited', body: h('div', null, h('div', { class: 'brag-card' }, cardArt(c, { size: 120 })), panel) });
+  const panel = bragPanel(c, brag, { onDone: () => { from.replaceWith(h('p', { class: 'bd-q' }, 'It is on the Team wall.')); setTimeout(() => close?.(), 1800); } });
+  close = kudogSays({ title: `Brag about ${c.title}`, say: [`Show-off time! Let me tell everyone about ${c.title}.`, 'You see what I will write before it goes on the Team wall.'], mood: 'excited', body: h('div', null, h('div', { class: 'brag-card' }, cardArt(c, { size: 120 })), panel) });
   panel.querySelector('.brag-btn')?.click();
 }
 

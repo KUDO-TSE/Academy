@@ -3,7 +3,8 @@
 //  - only "First step" is given at first connection; every other card needs work done in the Academy;
 //  - a scenario card needs the scenario at target on the combined assessment (October baseline + Academy tests)
 //    AND at least one lesson, test or sandbox exercise on that topic in the Academy;
-//  - they reward mastery and real progress, not clicks; there is no leaderboard and no comparison with colleagues;
+//  - they reward mastery and real progress, not clicks; there is no leaderboard and no comparison with colleagues
+//    (a trainee may choose to share a card on the Team wall: a celebration, never a ranking);
 //  - every locked card says exactly how to earn it; cards never change a score or a level.
 // Cards are worked out from existing data each time the trainee opens the app, then stored with the date earned.
 import { Router } from 'express';
@@ -245,81 +246,186 @@ export const collectiblesRouter = Router();
 collectiblesRouter.get('/collectibles', async (req, res, next) => {
   try {
     const cards = withRarity(await syncCollection(req.user.id));
-    res.json({ cards, earned: cards.filter((c) => c.earned).length, total: cards.length, brag: bragOn(req) });
+    res.json({ cards, earned: cards.filter((c) => c.earned).length, total: cards.length, brag: { on: true } });
   } catch (e) { next(e); }
 });
 collectiblesRouter.post('/collectibles/seen', async (req, res, next) => {
   try { await q('UPDATE collectibles SET seen_at=now() WHERE user_id=$1 AND seen_at IS NULL', [req.user.id]); res.json({ ok: true }); } catch (e) { next(e); }
 });
 
-// ---- Brag to the team: a trainee posts one earned card to the team's Slack channel, once per card.
-// SLACK_WEBHOOK_URL (a Slack incoming webhook, added by the owner in Railway) turns it on; SLACK_CHANNEL_NAME only
-// labels the button. Test accounts and admins stepping into a test trainee never post.
+// ---- Brag about it: the Team wall. A trainee shares one earned card with the other trainees, once per card, inside
+// the Academy (nothing leaves it). KUDOG writes the announcement: a line picked at random from his set below, fitted
+// to the card's set and rarity, never the same line twice in a row. Others send a Paw five (one per person). Posts
+// by test accounts are seen only by test accounts, so they never reach the real wall. Admins can remove a post.
+// {n} the trainee's first name, {c} the card, {r} its rarity with the article ("an Epic").
+// Ids are stable: a post keeps its id and is drawn again from it, so never renumber or reuse one.
 export const BRAG_LINES = [
-  (n, c) => `Breaking news from the KUDO Academy: *${n}* just earned *${c}*. Autographs available on request.`,
-  (n, c) => `Not to brag, but *${n}* is bragging: *${c}* is now in their collection.`,
-  (n, c) => `Quick interruption to your day: *${n}* unlocked *${c}* in the KUDO Academy. You may now return to your meetings.`,
-  (n, c) => `*${n}* just pulled *${c}* from the KUDO Academy deck. Please form an orderly queue to say well done.`,
-  (n, c) => `Sound the airhorn :mega: *${n}* unlocked *${c}*. The rest of you have been warned.`,
-  (n, c) => `*${n}* added *${c}* to their collection. Too early to call them a KUDO Champion? Probably. Are they acting like one anyway? Yes.`,
+  // Any card
+  { id: 1, t: '{n} just earned {c}. I wagged so hard I knocked over my water bowl.' },
+  { id: 2, t: 'Attention, humans: {n} has {c}. I have been told to stay calm. I am not calm.' },
+  { id: 3, t: '{n} got {c}. I wanted to bring a stick to celebrate, but I was told no more sticks in the office.' },
+  { id: 4, t: 'Paws up for {n}! {c} is in the binder, and I am doing my happy spin.' },
+  { id: 5, t: '{n} earned {c}. Everyone act normal. Nobody is acting normal. Especially me.' },
+  { id: 6, t: 'Good human alert: {n} just unlocked {c}. Treats are on {n}. I decided that myself.' },
+  { id: 7, t: '{n} collected {c}. I rolled over twice. That is the highest honor a dog can give.' },
+  { id: 8, t: 'Breaking news from my dog bed: {n} has {c}. More at eleven, after my nap.' },
+  { id: 9, t: '{n} unlocked {c}. I howled. The neighbors complained. Worth it.' },
+  { id: 10, t: 'Who is a good trainee? {n} is a good trainee! {c} proves it.' },
+  { id: 11, t: '{n} earned {c}. I am putting it on the fridge, next to my favorite squeaky toy.' },
+  { id: 12, t: 'Somebody give {n} a belly rub. Not literally. Well done on {c}!' },
+  { id: 13, t: '{n} added {c} to the binder. I chased my tail in their honor. I almost caught it.' },
+  { id: 14, t: 'Fetch this: {n} just earned {c}. Fine, I fetched it for you. Here it is.' },
+  { id: 15, t: '{n} has {c}. I would shake your hand, {n}, but I only have paws. Consider it shaken.' },
+  // Common and Uncommon cards
+  { id: 16, r: ['Common', 'Uncommon'], t: 'Small step for {n}, big wag for KUDOG. {c} is in!' },
+  { id: 17, r: ['Common', 'Uncommon'], t: '{c} for {n}. Every great binder starts with one card. Woof.' },
+  { id: 18, r: ['Common', 'Uncommon'], t: '{n} earned {c}. Not the rarest card in the deck, and I am still wagging at full speed.' },
+  // Rare cards
+  { id: 19, r: ['Rare'], t: '{n} found a Rare one: {c}. I got so excited I buried my bone, and now I cannot find it.' },
+  { id: 20, r: ['Rare'], t: 'Rare card spotted! {n} has {c}. I sniffed it to make sure it is real. It is real.' },
+  { id: 21, r: ['Rare'], t: '{n} pulled {c}, a Rare. My ears went straight up. They never do that.' },
+  // Epic and Legendary cards
+  { id: 22, r: ['Epic', 'Legendary'], t: 'STOP EVERYTHING. {n} just pulled {c}, {r} card. I have run three laps around the office.' },
+  { id: 23, r: ['Epic', 'Legendary'], t: '{n} earned {c}, {r} card. I am howling at the moon, and it is the middle of the afternoon.' },
+  { id: 24, r: ['Epic', 'Legendary'], t: 'In all my dog years, I have rarely seen this: {n} earned {c}, {r} card.' },
+  { id: 25, r: ['Epic', 'Legendary'], t: '{n} did the hard thing and got {c}, {r} card. I am too proud to bark. I will bark anyway.' },
+  // The Shiny card of a set
+  { id: 26, shiny: true, t: '{n} holds the Shiny card of the set: {c}. I need sunglasses. Dogs do not usually need sunglasses.' },
+  { id: 27, shiny: true, t: 'Shiny alert! {n} has {c}, the hardest card of its set. My tail is now officially a propeller.' },
+  // By set
+  { id: 28, set: 'Journey', t: '{n} reached {c}. Another milestone, and I walked every step with them. Mostly sniffing.' },
+  { id: 29, set: 'Journey', t: '{c} for {n}! The journey goes on, and I packed snacks.' },
+  { id: 30, set: 'Journey', t: '{n} hit {c}. I marked it on the map. With a paw print.' },
+  { id: 31, set: 'Scenarios', t: '{n} reached their target on {c}. Clients, you are in good hands. And good paws.' },
+  { id: 32, set: 'Scenarios', t: '{n} now knows {c} inside out. I asked a tricky question. They did not even blink.' },
+  { id: 33, set: 'Scenarios', t: '{c} mastered by {n}. Next client call on this one? Send {n}. And me, for moral support.' },
+  { id: 34, set: 'Topics', t: '{n} earned {c}. A whole topic in the bag. I checked the bag. It smells like success.' },
+  { id: 35, set: 'Topics', t: '{c} for {n}. Smart human. Smarter than me, and I can find a treat in any pocket.' },
+  { id: 36, set: 'Hands-on', t: '{n} earned {c} in the sandbox. I love sandboxes too, mostly for digging. {n} uses them better.' },
+  { id: 37, set: 'Hands-on', t: '{c} for {n}: real clicks, real skills. I tried the sandbox once. I pressed everything.' },
+  { id: 38, set: 'Hands-on', t: '{n} got {c}. The sandbox has been tamed. Good human.' },
+  { id: 39, set: 'Craft', t: '{n} earned {c}. That is craft, not luck. I can tell. I have a very good nose.' },
+  { id: 40, set: 'Craft', t: '{c} for {n}. Clean work. It gets my official sniff of approval.' },
+  { id: 41, set: 'Craft', t: '{n} showed real craft with {c}. I am taking notes. With my paw. It is messy.' },
+  { id: 42, set: 'Challenge', t: '{n} earned {c} in the weekly challenge. I timed it myself. I cannot read a clock, but it felt fast.' },
+  { id: 43, set: 'Challenge', t: '{c}! {n} brought their A game this week. I brought my B game: barking.' },
+  { id: 44, set: 'Challenge', t: '{n} took {c}. Rematch next week? I will hold everyone\'s coats.' },
+  { id: 45, set: 'Habit', t: '{n} earned {c}. Showing up week after week: that is how dogs get walks and humans get good.' },
+  { id: 46, set: 'Habit', t: '{c} for {n}. Consistency! I also do the same thing every day. Mine is napping.' },
+  { id: 47, set: 'Habit', t: '{n} kept the habit and got {c}. Same time next week? I will be waiting by the door.' },
 ];
-const slackEsc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const webhook = () => { const u = String(process.env.SLACK_WEBHOOK_URL || '').trim(); return /^https:\/\/hooks\.slack\.com\/services\/[\w/-]+$/.test(u) ? u : null; };
-function bragOn(req) {
-  const ok = !!webhook() && !req.user.is_demo && !req.realAdmin;
-  return ok ? { on: true, channel: process.env.SLACK_CHANNEL_NAME || null, lines: BRAG_LINES.length } : { on: false };
+const LINE_BY_ID = new Map(BRAG_LINES.map((l) => [l.id, l]));
+/** KUDOG's lines that fit a card: the ones for any card, its rarity, its set, and the Shiny ones for a Shiny card. */
+export function linesFor(card) {
+  const lab = difficultyOf(card).label, shiny = SHINY.has(card.key);
+  return BRAG_LINES.filter((l) => (l.shiny ? shiny : l.r ? l.r.includes(lab) : l.set ? l.set === card.set : true));
 }
-function academyUrl() {
-  const u = process.env.ACADEMY_URL || 'https://academy.kudo.ai';
-  return /^https:\/\//.test(u) ? u.replace(/\/$/, '') : null;
+const article = (w) => (/^[AEIOU]/.test(w) ? `an ${w}` : `a ${w}`);
+export function bragLine(id, name, card) {
+  const l = LINE_BY_ID.get(Number(id)) || BRAG_LINES[0];
+  return l.t.replaceAll('{n}', name || 'Someone').replaceAll('{c}', card.title).replaceAll('{r}', article(difficultyOf(card).label));
 }
-export function bragMessage(user, card, { line = 0, note = '', earned = 0, total = CATALOG.length, rarity = null } = {}) {
-  const first = slackEsc(firstName(user.name) || 'Someone');
-  const lab = (rarity || difficultyOf(card)).label;
-  const medal = { Legendary: ':crown:', Epic: ':gem:', Rare: ':sparkles:', Uncommon: ':star:', Common: ':star:' }[lab] || ':star:';
-  const tier = lab;
-  const title = slackEsc(`${card.title}${tier ? ` (${tier})` : ''}`);
-  const head = `${medal} ${BRAG_LINES[((Number(line) % BRAG_LINES.length) + BRAG_LINES.length) % BRAG_LINES.length](first, title)}`;
-  const say = String(note || '').replace(/\s+/g, ' ').trim().slice(0, 140);
-  const rare = rarity && ['Rare', 'Epic', 'Legendary'].includes(rarity.label) ? `  |  Why it is ${rarity.label}: ${rarity.why}` : '';
-  const ctx = `Earned for: ${slackEsc(card.earn)}  |  ${earned} of ${total} cards collected${rare}`;
-  const url = academyUrl();
-  const blocks = [{ type: 'section', text: { type: 'mrkdwn', text: head } }];
-  if (say) blocks.push({ type: 'section', text: { type: 'mrkdwn', text: `> ${slackEsc(say)}` } });
-  blocks.push({ type: 'context', elements: [{ type: 'mrkdwn', text: url ? `${ctx}  |  <${url}|Open the KUDO Academy>` : ctx }] });
-  const plain = [head, say ? `"${slackEsc(say)}"` : null, ctx].filter(Boolean).join('\n');
-  return { text: plain.replace(/:[a-z0-9_]+: ?/g, '').replace(/\*/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'), payload: { text: plain, blocks, unfurl_links: false } };
+/** First name and last initial, as on the wall: "Lena M.". */
+export function wallName(name) {
+  const f = firstName(name) || 'A trainee';
+  const words = String(name || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim().split(/\s+/);
+  return words.length > 1 && !/^test trainee\b/i.test(String(name)) ? `${f} ${words.at(-1)[0].toUpperCase()}.` : f;
 }
-export const slack = { post: async (url, payload) => {
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: AbortSignal.timeout(6000) });
-  if (!r.ok) throw new Error(`Slack answered ${r.status}`);
-} };
-async function bragCard(req) {
+const cleanNote = (t) => String(t || '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+// Test accounts see every post (so admins can try it); everyone else sees real trainees' posts only.
+const WALL_SEEN = (req) => (req.user.is_demo ? 'TRUE' : 'NOT au.is_demo');
+async function myBragCard(req) {
   const cards = await syncCollection(req.user.id);
   const card = cards.find((c) => c.key === req.params.key);
   if (!card || !card.earned) return { err: [404, 'You have not earned that card yet.'] };
   if (card.bragged) return { err: [409, 'You already bragged about this card. Once is classy.'] };
-  return { card, earned: cards.filter((c) => c.earned).length, total: cards.length, rarity: difficultyOf(card) };
+  return { card };
+}
+/** Pick a line at random among those that fit, never the one just shown, nor the newest line on the wall. */
+async function pickLine(req, card, after) {
+  const last = (await q(`SELECT b.line_id FROM brag_posts b JOIN users au ON au.id=b.user_id WHERE b.removed_at IS NULL AND ${WALL_SEEN(req)} ORDER BY b.created_at DESC LIMIT 1`)).rows[0]?.line_id;
+  const pool = linesFor(card);
+  const fresh = pool.filter((l) => l.id !== Number(after) && l.id !== last);
+  const from = fresh.length ? fresh : pool;
+  return from[Math.floor(Math.random() * from.length)];
 }
 collectiblesRouter.get('/collectibles/:key/brag', async (req, res, next) => {
   try {
-    if (!bragOn(req).on) return res.status(409).json({ error: 'Sharing to Slack is not switched on.' });
-    const b = await bragCard(req); if (b.err) return res.status(b.err[0]).json({ error: b.err[1] });
-    res.json({ preview: bragMessage(req.user, b.card, { line: req.query.line, note: req.query.note, earned: b.earned, total: b.total, rarity: b.rarity }).text });
+    const b = await myBragCard(req); if (b.err) return res.status(b.err[0]).json({ error: b.err[1] });
+    const l = await pickLine(req, b.card, req.query.after);
+    res.json({ line: l.id, text: bragLine(l.id, firstName(req.user.name), b.card) });
   } catch (e) { next(e); }
 });
 collectiblesRouter.post('/collectibles/:key/brag', async (req, res, next) => {
   try {
-    if (!bragOn(req).on) return res.status(409).json({ error: 'Sharing to Slack is not switched on.' });
-    const b = await bragCard(req); if (b.err) return res.status(b.err[0]).json({ error: b.err[1] });
-    // Claim the brag first so a double click cannot post twice; give it back if Slack refuses.
+    const b = await myBragCard(req); if (b.err) return res.status(b.err[0]).json({ error: b.err[1] });
+    const id = Number(req.body?.line);
+    const line = linesFor(b.card).some((l) => l.id === id) ? id : (await pickLine(req, b.card)).id;
+    // Claim the card first so a double click cannot post twice.
     const claim = await q('UPDATE collectibles SET bragged_at=now() WHERE user_id=$1 AND key=$2 AND bragged_at IS NULL', [req.user.id, b.card.key]);
     if (!claim.rowCount) return res.status(409).json({ error: 'You already bragged about this card. Once is classy.' });
-    const m = bragMessage(req.user, b.card, { line: req.body?.line, note: req.body?.note, earned: b.earned, total: b.total, rarity: b.rarity });
-    try { await slack.post(webhook(), m.payload); } catch {
-      await q('UPDATE collectibles SET bragged_at=NULL WHERE user_id=$1 AND key=$2', [req.user.id, b.card.key]);
-      return res.status(502).json({ error: 'Slack did not take the message. Try again in a minute.' });
-    }
-    res.json({ ok: true });
+    const r = await q('INSERT INTO brag_posts (user_id,card_key,line_id,note,posted_by) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (user_id,card_key) DO NOTHING RETURNING id',
+      [req.user.id, b.card.key, line, cleanNote(req.body?.note) || null, req.realAdmin?.id || null]);
+    // Reading your own post marks the wall as seen up to it.
+    await q('UPDATE users SET wall_seen_at=now() WHERE id=$1', [req.user.id]);
+    res.json({ ok: true, id: r.rows[0]?.id || null, text: bragLine(line, firstName(req.user.name), b.card) });
+  } catch (e) { next(e); }
+});
+
+const isAdmin = (req) => req.user.role === 'admin' || !!req.realAdmin;
+/** The Team wall, newest first. */
+collectiblesRouter.get('/wall', async (req, res, next) => {
+  try {
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 60);
+    const rows = (await q(`SELECT b.id,b.user_id,b.card_key,b.line_id,b.note,b.created_at,au.name,
+        (SELECT count(*)::int FROM brag_paws p WHERE p.post_id=b.id) AS paws,
+        EXISTS (SELECT 1 FROM brag_paws p WHERE p.post_id=b.id AND p.user_id=$1) AS pawed
+      FROM brag_posts b JOIN users au ON au.id=b.user_id
+      WHERE b.removed_at IS NULL AND ${WALL_SEEN(req)} ORDER BY b.created_at DESC LIMIT $2`, [req.user.id, limit])).rows;
+    const posts = rows.map((p) => {
+      const card = BY_KEY.get(p.card_key); if (!card) return null;
+      const { fine, ...rarity } = difficultyOf(card); void fine;
+      return { id: p.id, who: wallName(p.name), mine: p.user_id === req.user.id, card: { ...card, rarity, shiny: SHINY.has(card.key) || undefined, earned: true },
+        text: bragLine(p.line_id, firstName(p.name), card), note: p.note, at: p.created_at, paws: p.paws, pawed: p.pawed };
+    }).filter(Boolean);
+    res.json({ posts, canRemove: isAdmin(req) });
+  } catch (e) { next(e); }
+});
+/** What is new for this trainee: posts since the last visit, and Paw fives on their own posts since they last looked. */
+collectiblesRouter.get('/wall/news', async (req, res, next) => {
+  try {
+    const u = (await q('SELECT wall_seen_at,paws_seen_at FROM users WHERE id=$1', [req.user.id])).rows[0] || {};
+    const unseen = (await q(`SELECT count(*)::int AS n FROM brag_posts b JOIN users au ON au.id=b.user_id
+      WHERE b.removed_at IS NULL AND ${WALL_SEEN(req)} AND b.user_id<>$1 AND b.created_at > COALESCE($2, '-infinity'::timestamptz)`, [req.user.id, u.wall_seen_at || null])).rows[0].n;
+    const newest = (await q(`SELECT b.card_key,b.line_id,au.name FROM brag_posts b JOIN users au ON au.id=b.user_id
+      WHERE b.removed_at IS NULL AND ${WALL_SEEN(req)} ORDER BY b.created_at DESC LIMIT 1`)).rows[0];
+    const paws = (await q(`SELECT b.card_key, count(*)::int AS n FROM brag_paws p JOIN brag_posts b ON b.id=p.post_id
+      WHERE b.user_id=$1 AND b.removed_at IS NULL AND p.created_at > COALESCE($2, '-infinity'::timestamptz) GROUP BY b.card_key ORDER BY max(p.created_at) DESC`,
+    [req.user.id, u.paws_seen_at || null])).rows.map((r) => ({ title: BY_KEY.get(r.card_key)?.title, n: r.n })).filter((r) => r.title);
+    const card = newest && BY_KEY.get(newest.card_key);
+    res.json({ unseen, latest: card ? { who: wallName(newest.name), text: bragLine(newest.line_id, firstName(newest.name), card) } : null, paws });
+  } catch (e) { next(e); }
+});
+collectiblesRouter.post('/wall/seen', async (req, res, next) => {
+  try { await q('UPDATE users SET wall_seen_at=now(), paws_seen_at=now() WHERE id=$1', [req.user.id]); res.json({ ok: true }); } catch (e) { next(e); }
+});
+/** Paw five: one per person and post, not on your own post. Tapping again takes it back. */
+collectiblesRouter.post('/wall/:id/paw', async (req, res, next) => {
+  try {
+    const p = (await q(`SELECT b.id,b.user_id FROM brag_posts b JOIN users au ON au.id=b.user_id WHERE b.id=$1 AND b.removed_at IS NULL AND ${WALL_SEEN(req)}`, [Number(req.params.id) || 0])).rows[0];
+    if (!p) return res.status(404).json({ error: 'This post is no longer on the wall.' });
+    if (p.user_id === req.user.id) return res.status(409).json({ error: 'A paw five for yourself? KUDOG saw that.' });
+    const del = await q('DELETE FROM brag_paws WHERE post_id=$1 AND user_id=$2', [p.id, req.user.id]);
+    if (!del.rowCount) await q('INSERT INTO brag_paws (post_id,user_id) VALUES ($1,$2) ON CONFLICT DO NOTHING', [p.id, req.user.id]);
+    const n = (await q('SELECT count(*)::int AS n FROM brag_paws WHERE post_id=$1', [p.id])).rows[0].n;
+    res.json({ paws: n, pawed: !del.rowCount });
+  } catch (e) { next(e); }
+});
+/** Admins take a post off the wall. The card stays bragged: once per card still holds. */
+collectiblesRouter.delete('/wall/:id', async (req, res, next) => {
+  try {
+    if (!isAdmin(req)) return res.status(403).json({ error: 'Only an admin can remove a post.' });
+    const r = await q('UPDATE brag_posts SET removed_at=now(), removed_by=$2 WHERE id=$1 AND removed_at IS NULL', [Number(req.params.id) || 0, (req.realAdmin || req.user).id]);
+    res.json({ ok: !!r.rowCount });
   } catch (e) { next(e); }
 });

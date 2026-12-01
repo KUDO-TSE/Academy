@@ -8,7 +8,7 @@ import { pool, q } from '../server/db.js';
 import * as imp from '../server/importers.js';
 import { itemById, POOLS, seal } from '../server/assess.js';
 import { WALKTHROUGHS } from '../server/curriculum-extra.js';
-import { slack } from '../server/collectibles.js';
+import { CATALOG, BRAG_LINES, linesFor, bragLine } from '../server/collectibles.js';
 
 // Answers in the order the browser was shown them (options are shuffled and the order is sealed in x.k).
 const shownRight = (x) => { const it = itemById(x.id); const at = (i) => x.o.indexOf(it.o[i]);
@@ -748,42 +748,53 @@ test('a trainee can undo a step marked done by mistake, but not once it is signe
   await q("DELETE FROM plan_progress WHERE user_id=$1 AND item_key='glossary.lesson'", [id]);
 });
 
-test('brag to the team: off without a webhook, previews first, posts once, never for test accounts', async () => {
+test('team wall: KUDOG writes the brag, once per card, paw fives, test accounts kept apart, admins remove', async () => {
   const d = client(); await d('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
   const id = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
-  delete process.env.SLACK_WEBHOOK_URL;
-  assert.equal((await d('GET', '/api/me/collectibles')).json.brag.on, false);
-  assert.equal((await d('POST', '/api/me/collectibles/first-step/brag', { line: 0 })).status, 409, 'nothing goes out without a webhook');
-  process.env.SLACK_WEBHOOK_URL = 'http://127.0.0.1:1/not-slack';
-  assert.equal((await d('GET', '/api/me/collectibles')).json.brag.on, false, 'only a hooks.slack.com address switches it on');
-  process.env.SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/T000/B000/fake';
-  const sent = []; const real = slack.post;
-  slack.post = async (url, payload) => { sent.push({ url, payload }); };
-  try {
-    assert.equal((await d('GET', '/api/me/collectibles')).json.brag.on, true);
-    const p = await d('GET', '/api/me/collectibles/first-step/brag?line=1&note=' + encodeURIComponent('<!channel> coffee is on me'));
-    assert.equal(p.status, 200); assert.match(p.json.preview, /Dana/); assert.match(p.json.preview, /First step/);
-    assert.ok(!/:[a-z_]+:/.test(p.json.preview) && !p.json.preview.includes('*'), 'the preview reads as plain text');
-    assert.equal((await d('GET', '/api/me/collectibles/graduate/brag')).status, 404, 'only earned cards');
-    const r = await d('POST', '/api/me/collectibles/first-step/brag', { line: 1, note: '<!channel> coffee is on me' });
-    assert.equal(r.status, 200); assert.equal(sent.length, 1);
-    const body = JSON.stringify(sent[0].payload);
-    assert.match(body, /Dana/); assert.ok(!body.includes('Four'), 'first name only');
-    assert.ok(!body.includes('<!channel>'), 'a note cannot ping the whole channel');
-    assert.equal((await d('POST', '/api/me/collectibles/first-step/brag', { line: 2 })).status, 409, 'once per card');
-    assert.equal(sent.length, 1);
-    assert.ok((await d('GET', '/api/me/collectibles')).json.cards.find((c) => c.key === 'first-step').bragged);
-    // Slack refuses: nothing is recorded, so the trainee can try again.
-    await q("UPDATE collectibles SET bragged_at=NULL WHERE user_id=$1 AND key='first-step'", [id]);
-    slack.post = async () => { throw new Error('down'); };
-    assert.equal((await d('POST', '/api/me/collectibles/first-step/brag', { line: 0 })).status, 502);
-    assert.equal((await q("SELECT bragged_at FROM collectibles WHERE user_id=$1 AND key='first-step'", [id])).rows[0].bragged_at, null);
-    // Test accounts never post.
+  await q('DELETE FROM brag_posts WHERE user_id=$1', [id]); await q("UPDATE collectibles SET bragged_at=NULL WHERE user_id=$1", [id]);
+  assert.equal((await d('GET', '/api/me/collectibles')).json.brag.on, true);
+  // Every card has lines to draw from, and every line fills in name and card.
+  for (const c of CATALOG) { const ls = linesFor(c); assert.ok(ls.length >= 15, c.key); for (const l of ls) assert.ok(!/\{[ncr]\}/.test(bragLine(l.id, 'Dana', c)), `${c.key} ${l.id}`); }
+  assert.equal(new Set(BRAG_LINES.map((l) => l.id)).size, BRAG_LINES.length, 'line ids are unique');
+  const p = await d('GET', '/api/me/collectibles/first-step/brag');
+  assert.equal(p.status, 200); assert.match(p.json.text, /Dana/); assert.match(p.json.text, /First step/);
+  const again = await d('GET', `/api/me/collectibles/first-step/brag?after=${p.json.line}`);
+  assert.notEqual(again.json.line, p.json.line, 'Another line never repeats the one shown');
+  assert.equal((await d('GET', '/api/me/collectibles/graduate/brag')).status, 404, 'only earned cards');
+  const r = await d('POST', '/api/me/collectibles/first-step/brag', { line: again.json.line, note: '  Coffee\u0007 is on me  ' });
+  assert.equal(r.status, 200);
+  assert.equal((await d('POST', '/api/me/collectibles/first-step/brag', { line: 1 })).status, 409, 'once per card');
+  assert.ok((await d('GET', '/api/me/collectibles')).json.cards.find((c) => c.key === 'first-step').bragged);
+  const w = (await d('GET', '/api/me/wall')).json;
+  const mine = w.posts.find((x) => x.id === r.json.id);
+  assert.ok(mine && mine.mine); assert.equal(mine.note, 'Coffee is on me'); assert.equal(mine.text, r.json.text);
+  assert.equal(w.canRemove, false);
+  assert.equal((await d('POST', `/api/me/wall/${mine.id}/paw`)).status, 409, 'no Paw five for yourself');
+  // Another trainee sees it, sends a Paw five, and Dana hears about it.
+  await imp.importRoster([{ email: 'wall-eli@test.local', name: 'Eli Wall', region: 'EMEA', team: 'Sales' }]);
+  const e = client(); await e('POST', '/api/auth/login', { email: 'wall-eli@test.local', password: GEN });
+  await e('POST', '/api/auth/change-password', { current: GEN, next: 'Quiet-valley-pass-73' });
+  assert.equal((await e('GET', '/api/me/wall')).status, 200);
+  {
+    assert.ok((await e('GET', '/api/me/wall')).json.posts.some((x) => x.id === mine.id));
+    assert.ok((await e('GET', '/api/me/wall/news')).json.unseen >= 1);
+    const pw = await e('POST', `/api/me/wall/${mine.id}/paw`); assert.equal(pw.json.paws, 1); assert.equal(pw.json.pawed, true);
+    assert.equal((await d('GET', '/api/me/wall/news')).json.paws[0].title, 'First step');
+    await d('POST', '/api/me/wall/seen');
+    assert.equal((await d('GET', '/api/me/wall/news')).json.paws.length, 0);
+    const back = await e('POST', `/api/me/wall/${mine.id}/paw`); assert.equal(back.json.paws, 0, 'tap again takes it back');
+    assert.equal((await e('DELETE', `/api/me/wall/${mine.id}`)).status, 403, 'only admins remove');
+    // A test account's post is not seen by real trainees.
     await q('UPDATE users SET is_demo=true WHERE id=$1', [id]);
-    assert.equal((await d('GET', '/api/me/collectibles')).json.brag.on, false);
-    assert.equal((await d('POST', '/api/me/collectibles/first-step/brag', { line: 0 })).status, 409);
+    assert.ok(!(await e('GET', '/api/me/wall')).json.posts.some((x) => x.id === mine.id));
+    assert.ok((await d('GET', '/api/me/wall')).json.posts.some((x) => x.id === mine.id), 'test accounts see it');
     await q('UPDATE users SET is_demo=false WHERE id=$1', [id]);
-  } finally { slack.post = real; delete process.env.SLACK_WEBHOOK_URL; }
+  }
+  // Removed by an admin: gone from the wall, the card stays bragged.
+  await q('UPDATE brag_posts SET removed_at=now() WHERE id=$1', [mine.id]);
+  assert.ok(!(await d('GET', '/api/me/wall')).json.posts.some((x) => x.id === mine.id));
+  assert.equal((await d('POST', '/api/me/collectibles/first-step/brag', { line: 1 })).status, 409);
+  await q('DELETE FROM brag_posts WHERE user_id=$1', [id]); await q("UPDATE collectibles SET bragged_at=NULL WHERE user_id=$1", [id]);
 });
 
 test('card rarity: from how hard a card is to obtain, never from how many trainees hold it', async () => {

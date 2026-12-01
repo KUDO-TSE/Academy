@@ -5,6 +5,7 @@ import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
 import { recapBanner, revealRecap } from './recap.js';
 import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, kudogNote, scoreRing } from './assess-ui.js';
+import { wallTeaser } from './wall.js';
 import { cheer, kudogConfirm } from './kudog.js';
 
 
@@ -164,6 +165,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
     ...homeHub({ name: first(data.user?.name), firstVisit: data.user?.firstVisit, readOnly, st, api }),
     data.message ? h('div', { class: 'hero-msg card' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
     readOnly ? null : weekRecapCard(api),
+    readOnly ? null : wallTeaser(),
     data.shared?.length ? h('div', { class: 'card' }, h('h2', null, 'Notes from your KUDO Trainer sessions'), data.shared.map((n) => h('div', { class: 'note-box' }, h('b', null, n.title), h('div', null, n.text), h('div', { class: 'when' }, fmtDate(n.on))))) : null,
   ];
 

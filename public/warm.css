@@ -3347,3 +3347,61 @@ body.warm .acct .menu button.out{color:#B4502D}
 
 /* A pop-up opened from a card in the binder (Brag to the team) sits above that card. */
 body.warm .bd-ov ~ .overlay{z-index:1400}
+
+/* ---- Team wall (public/wall.js): KUDOG's announcements of shared cards, on My Collection and in short on Home. */
+body.warm .tw{margin:0 0 26px;padding:22px 24px 18px;border-radius:26px;background:#fff;box-shadow:0 1px 0 #F1E6D8,0 14px 34px -24px rgba(90,50,20,.45)}
+body.warm .tw-head h2{margin:0;font-size:22px;font-weight:800;color:var(--ink)}
+body.warm .tw-wait{margin:10px 0 0;color:var(--ink-3)}
+body.warm .tw-intro{margin:6px 0 4px}
+body.warm .tw-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+body.warm .tw-post{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:14px 16px;border-radius:20px;background:#FBF6EF}
+body.warm .tw-post.mine{background:#FDF0E2}
+body.warm .tw-card svg{display:block;width:76px;height:auto;filter:drop-shadow(0 6px 10px rgba(90,50,20,.18))}
+body.warm .tw-body{min-width:0}
+body.warm .tw-who{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;font-size:15px;color:var(--ink-2)}
+body.warm .tw-who b{color:var(--ink);font-weight:800}
+body.warm .tw-who time{margin-left:auto;padding-left:12px;font-size:13px;font-weight:600;color:var(--ink-3)}
+body.warm .tw-say{margin:6px 0 0;display:flex;gap:10px;align-items:flex-start;font-family:var(--hand);font-size:22px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
+body.warm .tw-say img{width:30px;height:30px;border-radius:50%;flex:none;margin-top:1px}
+body.warm .tw-note{margin:8px 0 0 40px;padding:8px 12px;border-radius:14px;background:#fff;font-size:15px;color:var(--ink-2);position:relative}
+body.warm .tw-q{font-size:20px;line-height:0;margin-right:3px;color:var(--coat-ink);vertical-align:-4px}
+body.warm .tw-acts{margin:10px 0 0 40px;display:flex;align-items:center;gap:12px}
+body.warm .tw-paw{display:inline-flex;align-items:center;gap:6px;border:1.5px solid #EADCCB;background:#fff;color:var(--ink-2);border-radius:99px;padding:6px 14px 6px 10px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+body.warm .tw-paw:hover:not(:disabled){background:#FCE3C8;border-color:#F2C899}
+body.warm .tw-paw.on{background:var(--amber);border-color:var(--amber);color:#2E1A08}
+body.warm .tw-paw:disabled{cursor:default;opacity:1;background:transparent;border-style:dashed}
+body.warm .tw-paw .tw-n:empty{display:none}
+body.warm .tw-paw.pop svg{animation:tw-pop .42s cubic-bezier(.2,.8,.2,1)}
+@keyframes tw-pop{0%{transform:scale(1)}40%{transform:scale(1.45) rotate(-12deg)}100%{transform:scale(1)}}
+body.warm .tw-rm{border:0;background:none;padding:4px 2px;font:inherit;font-size:13.5px;font-weight:700;color:var(--coral-ink);text-decoration:underline;cursor:pointer}
+body.warm .tw-more{margin:12px auto 0;display:block;border:0;background:#F6EEE3;color:var(--coat-ink);border-radius:99px;padding:8px 16px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+body.warm .tw-more:hover{background:#FCE3C8}
+body.warm .tw-more[hidden]{display:none}
+/* Home: one line from the wall */
+body.warm .tw-tease{display:flex;align-items:center;gap:16px;margin:0 0 18px;padding:14px 20px;border-radius:22px;background:#fff;text-decoration:none;color:inherit;box-shadow:0 1px 0 #F1E6D8,0 10px 26px -20px rgba(90,50,20,.45);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease}
+body.warm .tw-tease:hover{transform:translateY(-2px);box-shadow:0 1px 0 #F1E6D8,0 16px 30px -18px rgba(90,50,20,.5)}
+body.warm .tw-face{position:relative;flex:none}
+body.warm .tw-face img{width:52px;height:52px;border-radius:50%;display:block;background:#FDF0E2}
+body.warm .tw-dot{position:absolute;top:1px;right:1px;width:13px;height:13px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px #fff}
+body.warm .tw-tt{flex:1;min-width:0;display:grid;gap:2px}
+body.warm .tw-tt b{font-size:17px;font-weight:800;color:var(--ink)}
+body.warm .tw-tl{font-family:var(--hand);font-size:21px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
+body.warm .tw-go{flex:none;font-weight:800;font-size:14.5px;color:var(--coat-ink);text-decoration:underline;text-underline-offset:3px}
+/* Brag preview: KUDOG's words, in his hand */
+body.warm .brag-face{width:34px;height:34px;border-radius:50%;flex:none}
+body.warm .brag-msg .brag-say{display:block;margin-top:2px;font-family:var(--hand);font-size:22px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
+body.warm .brag-say.is-new{animation:tw-in .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes tw-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:600px){
+  body.warm .tw{padding:18px 16px 14px;border-radius:22px}
+  body.warm .tw-post{grid-template-columns:52px 1fr;gap:12px;padding:12px}
+  body.warm .tw-card svg{width:52px}
+  body.warm .tw-who time{margin-left:0;padding-left:0;flex-basis:100%}
+  body.warm .tw-say{font-size:20px}
+  body.warm .tw-say img{display:none}
+  body.warm .tw-note,body.warm .tw-acts{margin-left:0}
+  body.warm .tw-tease{flex-wrap:wrap;align-items:flex-start;padding:14px 16px}
+  body.warm .tw-tt{flex:1 1 calc(100% - 70px)}
+  body.warm .tw-go{margin-left:68px}
+}
+@media (prefers-reduced-motion:reduce){body.warm .tw-paw.pop svg,body.warm .brag-say.is-new{animation:none}body.warm .tw-tease:hover{transform:none}}
