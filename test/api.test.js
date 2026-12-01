@@ -681,7 +681,7 @@ test('sandbox: the first run is the result of record and a pass signs the practi
   const pm = (await d('GET', '/api/me/modules/platform')).json;
   assert.ok(pm.story?.slides?.length >= 10, 'Platform has its story'); assert.ok(pm.story.slides.some((x) => x.kind === 'decide' && x.options.filter((o) => o.ok).length === 1), 'one right answer per decision');
   const { STORIES } = await import('../server/stories.js'); const { MODULES } = await import('../server/curriculum.js');
-  for (const mm of MODULES) { const st = STORIES[mm.key]; assert.ok(st?.slides?.length >= 8, `${mm.key} has a story`); assert.equal(st.slides[0].kind, 'scene'); assert.equal(st.slides.at(-1).kind, 'recap');
+  for (const mm of MODULES) { const st = STORIES[mm.key]; assert.ok(st?.slides?.length >= 8, `${mm.key} has a story`); assert.ok(['scene', 'chapter'].includes(st.slides[0].kind), `${mm.key} opens on the client`); assert.equal(st.slides.at(-1).kind, 'recap');
     for (const x of st.slides.filter((y) => y.kind === 'decide')) assert.equal(x.options.filter((o) => o.ok).length, 1, `${mm.key}: one right answer per decision`); }
   // A run with a client call keeps the call: questions asked, the solution chosen, the two sub-scores.
   await d('POST', '/api/me/sandbox/hls-1', { result: { total: 72, outcome: 100, path: 100, time: 100, secs: 200, discovery: 33, solution: 0, call: { asked: ['lang', 'plat', 'budget', 'ai'], choice: 'iframe', confidence: 61 } } });

@@ -22,7 +22,7 @@ function mockView(mk) {
     })));
 }
 
-function slideView(s, { onNext, toPractice }) {
+function slideView(s, { onNext, toPractice, chapters = [] }) {
   if (s.kind === 'scene') return h('div', { class: 'st-slide scene' },
     h('div', { class: 'st-tag' }, s.tag), h('blockquote', { class: 'st-quote' }, `“${s.quote}”`), h('div', { class: 'st-who' }, s.who), h('p', { class: 'st-say' }, s.say));
   if (s.kind === 'stakes') return h('div', { class: 'st-slide' }, h('h3', { class: 'st-title' }, s.title),
@@ -38,9 +38,9 @@ function slideView(s, { onNext, toPractice }) {
       opts.querySelectorAll('.st-opt').forEach((b, i) => { b.classList.toggle('ok', !!options[i].ok); b.disabled = true; });
       e.currentTarget.classList.add(o.ok ? 'picked-ok' : 'picked-no');
       const best = s.options.find((x) => x.ok);
-      out.replaceChildren(h('div', { class: `st-cons ${o.ok ? 'ok' : 'no'}` }, h('b', null, o.ok ? 'That is what the expert does. ' : 'What happens: '), o.then),
+      out.replaceChildren(...[h('div', { class: `st-cons ${o.ok ? 'ok' : 'no'}` }, h('b', null, o.ok ? 'That is what the expert does. ' : 'What happens: '), o.then),
         o.ok ? null : h('div', { class: 'st-cons ok' }, h('b', null, 'The expert: '), `${best.t}. ${best.then}`),
-        h('button', { class: 'btn primary sm', type: 'button', style: 'margin-top:10px', on: { click: onNext } }, 'Continue'));
+        h('button', { class: 'btn primary sm', type: 'button', style: 'margin-top:10px', on: { click: onNext } }, 'Continue')].filter(Boolean));
     } } }, o.t)));
     return h('div', { class: 'st-slide decide' }, h('div', { class: 'st-tag' }, s.tag), h('blockquote', { class: 'st-quote sm' }, `“${s.quote}”`), h('h3', { class: 'st-title' }, s.question), opts, out);
   }
@@ -65,11 +65,11 @@ function slideView(s, { onNext, toPractice }) {
       h('blockquote', { class: 'st-line sm' }, h('span', { class: 'st-you' }, 'You say'), `“${s.say}”`),
       h('div', { class: `st-ex-row ${s.mock ? 'with-mock' : ''}` }, h('div', null, s.behind?.length ? [tog, more] : null), s.mock ? mockView(s.mock) : null));
   }
-  if (s.kind === 'asks') return h('div', { class: 'st-slide st-asks' }, h('span', { class: 'st-k' }, 'Questions clients ask'), h('h3', { class: 'st-title' }, s.title || 'What would you answer?'),
-    kd('Answer each one in your head first, then see what the expert says.'),
+  if (s.kind === 'asks') return h('div', { class: 'st-slide st-asks' }, h('span', { class: 'st-k' }, s.k || 'Questions clients ask'), h('h3', { class: 'st-title' }, s.title || 'What would you answer?'),
+    kd(s.intro || 'Answer each one in your head first, then see what the expert says.'),
     h('ol', { class: 'st-qa' }, s.items.map((x) => {
-      const ans = h('div', { class: 'st-a', hidden: true }, h('b', null, 'You say'), h('p', null, x.a));
-      const btn = h('button', { type: 'button', class: 'st-more', on: { click: () => { ans.hidden = false; btn.remove(); } } }, 'See the answer');
+      const ans = h('div', { class: 'st-a', hidden: true }, h('b', null, s.ansLabel || 'You say'), h('p', null, x.a));
+      const btn = h('button', { type: 'button', class: 'st-more', on: { click: () => { ans.hidden = false; btn.remove(); } } }, s.reveal || 'See the answer');
       return h('li', null, h('p', { class: 'st-q' }, `“${x.q}”`), btn, ans);
     })));
   if (s.kind === 'handover') return h('div', { class: 'st-slide st-hand' }, h('span', { class: 'st-k' }, 'Know when to bring someone in'), h('h3', { class: 'st-title' }, s.title),
@@ -77,6 +77,107 @@ function slideView(s, { onNext, toPractice }) {
     h('blockquote', { class: 'st-line sm' }, h('span', { class: 'st-you' }, 'You say'), `“${s.line}”`));
   if (s.kind === 'words') return h('div', { class: 'st-slide st-words' }, h('span', { class: 'st-k' }, 'New to this? The words you will hear'), h('h3', { class: 'st-title' }, s.title || 'In plain words'),
     h('dl', { class: 'st-dl' }, s.terms.flatMap(([t, d]) => [h('dt', null, t), h('dd', null, d)])), s.say ? kd(s.say) : null);
+  // A scenario opens: where we are in the client's journey, who is on the call, and what they need from it.
+  if (s.kind === 'chapter') {
+    const n = s.ch + 1;
+    return h('div', { class: 'st-slide st-chapter' },
+      h('span', { class: 'st-k' }, `Scenario ${n} of ${chapters.length}`), h('h3', { class: 'st-title' }, chapters[s.ch]?.t || s.title),
+      h('p', { class: 'st-when' }, s.when),
+      h('ol', { class: 'st-road', 'aria-label': 'The client journey' }, chapters.map((c, k) => h('li', { class: k < s.ch ? 'done' : k === s.ch ? 'on' : '', 'aria-current': k === s.ch ? 'step' : null },
+        h('span', { class: 'st-road-n' }, k < s.ch ? icon('check') : k + 1), h('span', null, c.t)))),
+      h('div', { class: 'st-cast' }, s.cast.map(([who, role]) => h('div', { class: 'st-person' }, h('span', { class: 'st-av', 'aria-hidden': 'true' }, who[0]), h('span', null, h('b', null, who), h('small', null, role))))),
+      h('div', { class: 'st-goal' }, h('b', null, s.goalLabel || 'What they need from this call'), h('p', null, s.goal)),
+      s.say ? kd(s.say) : null);
+  }
+  // The client speaks; the trainee taps what tells them the solution fits (green) or needs checking (amber).
+  if (s.kind === 'tells') {
+    const tells = s.quote.filter((x) => typeof x !== 'string');
+    const found = new Set();
+    const list = h('ul', { class: 'st-tell-list', 'aria-live': 'polite' });
+    const count = h('span', { class: 'st-tell-count' });
+    const done = h('div');
+    const btns = [];
+    const reveal = (t, b) => {
+      if (found.has(t)) return; found.add(t); b.classList.add('found', t.fit); b.setAttribute('aria-pressed', 'true');
+      list.append(h('li', { class: t.fit }, h('span', { class: 'st-tell-mark', 'aria-hidden': 'true' }, t.fit === 'yes' ? icon('check') : '?'), h('span', null, h('b', null, `“${t.t}”`), h('span', null, t.why))));
+      count.textContent = `${found.size} of ${tells.length} tells spotted`;
+      if (found.size === tells.length) { showAll.remove(); done.replaceChildren(s.say ? kd(s.say) : ''); }
+    };
+    const quote = h('blockquote', { class: 'st-quote st-tells' }, '“', s.quote.map((x) => {
+      if (typeof x === 'string') return x;
+      // A span, not a button, so a long phrase wraps with the sentence like the words around it.
+      const b = h('span', { class: 'st-tell', role: 'button', tabindex: 0, 'aria-pressed': 'false', on: { click: () => reveal(x, b), keydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); reveal(x, b); } } } }, x.t); btns.push([x, b]); return b;
+    }), '”');
+    const showAll = h('button', { type: 'button', class: 'st-more', on: { click: () => btns.forEach(([x, b]) => reveal(x, b)) } }, 'Show all the tells');
+    count.textContent = `0 of ${tells.length} tells spotted`;
+    return h('div', { class: 'st-slide st-tellslide' }, h('span', { class: 'st-k' }, 'Listen for the tells'), h('div', { class: 'st-tag' }, s.tag),
+      quote, h('div', { class: 'st-who' }, s.who), kd(s.ask || 'Tap the words that tell you which solution fits.'),
+      h('div', { class: 'st-tell-bar' }, count, showAll), list, done);
+  }
+  // Not enough tells: the questions to ask, and where each answer leads.
+  if (s.kind === 'probe') return h('div', { class: 'st-slide st-probe' }, h('span', { class: 'st-k' }, 'Not sure yet? Ask'), h('h3', { class: 'st-title' }, s.title),
+    s.say ? kd(s.say) : null,
+    h('ol', { class: 'st-qa' }, s.items.map((x) => {
+      const routes = h('ul', { class: 'st-routes', hidden: true }, x.routes.map((r) => h('li', { class: r.fit ? 'fit' : 'other' },
+        h('span', { class: 'st-route-if' }, r.if), h('span', { class: 'st-route-then' }, h('span', { class: 'st-route-ic', 'aria-hidden': 'true' }, r.fit ? icon('check') : '→'), r.then))));
+      const btn = h('button', { type: 'button', class: 'st-more', on: { click: () => { routes.hidden = false; btn.remove(); } } }, 'Where the answer leads');
+      return h('li', null, h('p', { class: 'st-q' }, `“${x.q}”`), x.why ? h('p', { class: 'st-qwhy' }, x.why) : null, btn, routes);
+    })));
+  // What the client weighs: one tab per concern, her question, what you say, and what makes it true.
+  if (s.kind === 'lenses') {
+    const seen = new Set([0]);
+    const panel = h('div', { class: 'st-lens-panel', role: 'tabpanel' });
+    const note = h('span', { class: 'st-tell-count' });
+    const tabs = s.items.map((x, k) => h('button', { type: 'button', role: 'tab', class: 'st-lens-tab', 'aria-selected': 'false', on: { click: () => pick(k) } }, h('span', { class: 'st-lens-n' }, k + 1), x.lens));
+    const pick = (k) => {
+      seen.add(k); tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === k)); t.classList.toggle('seen', seen.has(j)); });
+      const x = s.items[k];
+      panel.replaceChildren(...[h('p', { class: 'st-q' }, `“${x.she}”`),
+        h('blockquote', { class: 'st-line sm' }, h('span', { class: 'st-you' }, 'You say'), `“${x.you}”`),
+        h('div', { class: 'st-behind' }, h('b', null, 'What makes it true'), h('ul', null, x.proof.map((p) => h('li', null, p)))),
+        k < s.items.length - 1 ? h('button', { type: 'button', class: 'st-more', on: { click: () => pick(k + 1) } }, `Next: ${s.items[k + 1].lens}`) : null].filter(Boolean));
+      note.textContent = seen.size === s.items.length ? 'All four covered' : `${seen.size} of ${s.items.length} covered`;
+    };
+    const root = h('div', { class: 'st-slide st-lenses' }, h('span', { class: 'st-k' }, 'What the client weighs'), h('h3', { class: 'st-title' }, s.title),
+      h('div', { class: 'st-lens-tabs', role: 'tablist' }, tabs), note, panel);
+    pick(0); return root;
+  }
+  // A guided walk through a set-up: the steps on one side, the screen of the step on the other.
+  if (s.kind === 'walk') {
+    let k = 0; const seen = new Set();
+    const steps = s.steps.map((x, j) => h('li', null, h('button', { type: 'button', class: 'st-walk-step', on: { click: () => go(j) } }, h('span', { class: 'st-walk-n' }, j + 1), h('span', { class: 'st-walk-t' }, x.t))));
+    const detail = h('div', { class: 'st-walk-detail', 'aria-live': 'polite' });
+    const go = (j) => {
+      k = j; seen.add(j);
+      steps.forEach((li, i) => { const b = li.firstChild; b.classList.toggle('on', i === k); b.classList.toggle('seen', seen.has(i)); b.setAttribute('aria-current', i === k ? 'step' : 'false'); });
+      const x = s.steps[k];
+      detail.replaceChildren(...[h('p', { class: 'st-walk-where' }, x.where || ''), h('h4', null, x.t), h('ul', { class: 'st-walk-do' }, x.d.map((d) => h('li', null, d))),
+        x.mock ? mockView(x.mock) : null,
+        h('div', { class: 'st-walk-nav' }, h('button', { type: 'button', class: 'btn sm', disabled: k === 0, on: { click: () => go(k - 1) } }, 'Previous'),
+          h('span', null, `Step ${k + 1} of ${s.steps.length}`),
+          k < s.steps.length - 1 ? h('button', { type: 'button', class: 'btn primary sm', on: { click: () => go(k + 1) } }, 'Next step') : h('button', { type: 'button', class: 'btn primary sm', on: { click: onNext } }, 'Done, continue'))].filter(Boolean));
+    };
+    const root = h('div', { class: 'st-slide st-walk' }, h('span', { class: 'st-k' }, s.k || 'Walk it through'), h('h3', { class: 'st-title' }, s.title),
+      s.say ? h('blockquote', { class: 'st-line sm' }, h('span', { class: 'st-you' }, 'You say'), `“${s.say}”`) : null,
+      h('div', { class: 'st-walk-grid' }, h('ol', { class: 'st-walk-list' }, steps), detail));
+    go(0); return root;
+  }
+  // A checklist the client keeps: ticking is for the trainee to rehearse it, nothing is stored.
+  if (s.kind === 'checklist') {
+    const n = h('span', { class: 'st-tell-count' });
+    const upd = () => { const c = root.querySelectorAll('.st-check input:checked').length; n.textContent = c === s.items.length ? 'Ready for every meeting' : `${c} of ${s.items.length} checked`; };
+    const root = h('div', { class: 'st-slide st-checks' }, h('span', { class: 'st-k' }, s.k || 'A checklist to leave behind'), h('h3', { class: 'st-title' }, s.title),
+      s.say ? kd(s.say) : null,
+      h('ul', { class: 'st-check-list' }, s.items.map(([t, d]) => h('li', null, h('label', { class: 'st-check' }, h('input', { type: 'checkbox', on: { change: upd } }), h('span', { class: 'st-box', 'aria-hidden': 'true' }, icon('check')), h('span', null, h('b', null, t), d ? h('small', null, d) : null))))), n);
+    upd(); return root;
+  }
+  // Two people, side by side: what each one does, in order.
+  if (s.kind === 'split') return h('div', { class: 'st-slide st-split' }, h('span', { class: 'st-k' }, s.k || 'Who does what'), h('h3', { class: 'st-title' }, s.title),
+    s.say ? h('blockquote', { class: 'st-line sm' }, h('span', { class: 'st-you' }, 'You say'), `“${s.say}”`) : null,
+    h('div', { class: 'st-split-cols' }, s.cols.map((c) => h('div', { class: 'st-split-col' }, h('b', null, c.who), h('ol', null, c.steps.map((x) => h('li', null, Array.isArray(x) ? [h('span', { class: 'st-split-when' }, x[0]), x[1]] : x)))))));
+  // The end of a scenario: what you leave the call with.
+  if (s.kind === 'wrap') return h('div', { class: 'st-slide st-wrap' }, h('span', { class: 'st-k' }, 'Before you hang up'), h('h3', { class: 'st-title' }, s.title),
+    h('ul', { class: 'st-wrap-list' }, s.points.map((p) => h('li', null, h('span', { class: 'st-road-n' }, icon('check')), p))), s.say ? kd(s.say) : null);
   if (s.kind === 'traps') return h('div', { class: 'st-slide' }, h('h3', { class: 'st-title' }, s.title), h('ul', { class: 'st-traps' }, s.points.map((p) => h('li', null, p))));
   if (s.kind === 'recap') return h('div', { class: 'st-slide st-keys' }, h('span', { class: 'st-k' }, 'Your keys for the call'), h('h3', { class: 'st-title' }, s.title), h('ol', { class: 'st-recap' }, s.points.map((p) => h('li', null, p))),
     h('div', { class: 'st-next' }, h('span', null, s.next), toPractice ? h('button', { class: 'btn primary', type: 'button', on: { click: toPractice } }, 'Go to Step 2') : null));
@@ -86,9 +187,11 @@ function slideView(s, { onNext, toPractice }) {
 /** The story player. story = { title, slides }. toPractice scrolls to Step 2. */
 export function storyPlayer(moduleKey, story, { toPractice } = {}) {
   const N = story.slides.length;
+  const chapters = story.chapters || [];
   let i = Math.min(recall(moduleKey), N - 1);
   const stage = h('div', { class: 'st-stage' });
-  const bar = h('div', { class: 'st-progress', role: 'progressbar', 'aria-label': 'Slides', 'aria-valuemin': 1, 'aria-valuemax': N });
+  const bar = h('div', { class: `st-progress${story.chapters ? ' chaptered' : ''}`, role: 'progressbar', 'aria-label': 'Slides', 'aria-valuemin': 1, 'aria-valuemax': N });
+  if (chapters.length) { bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Scenarios'); }
   const count = h('span', { class: 'st-count' });
   const back = h('button', { class: 'btn', type: 'button', on: { click: () => go(i - 1) } }, 'Back');
   const next = h('button', { class: 'btn primary', type: 'button', on: { click: () => go(i + 1) } }, 'Next');
@@ -98,8 +201,14 @@ export function storyPlayer(moduleKey, story, { toPractice } = {}) {
   } } }, bar, stage, h('div', { class: 'st-nav' }, back, count, next));
   function go(n) {
     i = Math.max(0, Math.min(N - 1, n)); remember(moduleKey, i);
-    stage.replaceChildren(slideView(story.slides[i], { onNext: () => go(i + 1), toPractice }));
-    bar.replaceChildren(...story.slides.map((_, k) => h('i', { class: k < i ? 'done' : k === i ? 'on' : '' })));
+    stage.replaceChildren(slideView(story.slides[i], { onNext: () => go(i + 1), toPractice, chapters }));
+    const dash = (k) => h('i', { class: k < i ? 'done' : k === i ? 'on' : '' });
+    // A story told in scenarios shows them on the bar: one group per scenario, named, the current one in bold.
+    if (chapters.length) {
+      const cur = story.slides[i].ch ?? 0;
+      bar.replaceChildren(...chapters.map((c, ci) => h('button', { type: 'button', class: `st-pchap${ci === cur ? ' on' : ''}`, title: `Go to scenario ${ci + 1}`, on: { click: () => go(story.slides.findIndex((x) => x.ch === ci)) } },
+        h('span', { class: 'st-pdash' }, story.slides.map((x, k) => (x.ch === ci ? dash(k) : null)).filter(Boolean)), h('span', { class: 'st-plabel' }, `${ci + 1}. ${c.t}`))));
+    } else bar.replaceChildren(...story.slides.map((_, k) => dash(k)));
     bar.setAttribute('aria-valuenow', i + 1);
     count.textContent = `${i + 1} / ${N}`;
     back.disabled = i === 0; next.hidden = i === N - 1;

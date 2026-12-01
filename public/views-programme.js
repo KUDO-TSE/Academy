@@ -265,6 +265,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const showStep = (k) => {
     if (admin || baseline || !steps[k]?.card) return;
     shownStep = k;
+    // Learn told as a story gets the full width: the slides need room; objectives and resources sit below it.
+    lessonCard.closest('.g-8-4')?.classList.toggle('learn-wide', k === 'lesson' && !!m.story);
     for (const kk of Object.keys(steps)) if (steps[kk].card) steps[kk].card.hidden = kk !== k;
     tracker.querySelectorAll('.mtrack-step').forEach((b) => { const on = b.dataset.k === k; b.classList.toggle('is-open', on); b.setAttribute('aria-pressed', String(on)); });
   };
