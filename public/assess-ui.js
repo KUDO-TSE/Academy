@@ -412,7 +412,7 @@ export async function challengeView() {
       figs([fig('Questions', String(c.n)), fig('Weeks active', c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive)), fig('Taken this week', String(c.standing?.rows?.length || 0))]),
       ...(quickLearns && !c.started ? [quickLearns] : []),
       h('div', { class: 'wc-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'),
-        h('span', { class: 'wc-hint' }, `The clock starts when the questions show. One run per week; results are final on ${closes}.`)));
+        kudogNote(`Heads up: the clock starts as soon as the questions show. One run a week, and the results are final on ${closes}.`)));
   }
   let hall = hallCard(c.hall, c.standing);
   return h('div', { class: 'page wc-page stack' },
