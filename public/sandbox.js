@@ -3,6 +3,7 @@
 // screens, time, detours, hints) and the run is scored: outcome first, then path, then time.
 // Eleven exercises (see SCENARIOS); scenarios with a brief start with a client call. Test data only.
 import { h, api, toast, svg, metaRow, mark } from './ui.js';
+import { kudogConfirm } from './kudog.js';
 // Line icons (stroke) in the style of the KUDO screens.
 const I = {
   cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
@@ -319,7 +320,7 @@ export function sandboxView(key, { onExit } = {}) {
       h('button', { class: 'btn sm', type: 'button', on: { click: hint } }, 'Hint'),
       sc.reply ? h('button', { class: 'btn sm', type: 'button', on: { click: () => { replyPanel.hidden = !replyPanel.hidden; drawReply(); } } }, 'Reply to the client') : null,
       h('button', { class: 'btn sm primary', type: 'button', on: { click: () => finish() } }, 'I am done'),
-      h('button', { class: 'btn sm', type: 'button', on: { click: () => { if (confirm('Leave the sandbox? This run is not saved.')) { clearInterval(tick); onExit?.(); } } } }, 'Leave')));
+      h('button', { class: 'btn sm', type: 'button', on: { click: async () => { if (await kudogConfirm({ title: 'Leave the sandbox?', text: 'Your run is not saved: if you leave now, you start this exercise again from the beginning next time.', say: 'Sure you want to go? You were doing well!', yes: 'Leave without saving', no: 'Keep practising' })) { clearInterval(tick); onExit?.(); } } } }, 'Leave')));
   root.append(bar, callBox, taskBox, replyPanel, h('div', { class: 'sbx-browser' }, h('div', { class: 'sbx-tabs-wrap' }), h('div', { class: 'sbx-url' }, ic('lock', 13), h('span', { class: 'sbx-url-t' }), h('span', { class: 'sbx-note' }, 'Replica for training, test data only')), app));
 
   // Navigation. Entering a screen the scenario does not need is a detour (silent).
@@ -1234,7 +1235,7 @@ export function sandboxView(key, { onExit } = {}) {
   }
   async function finish() {
     if (S.finished) return;
-    if (!confirm('Finish and see your result?')) return;
+    if (!(await kudogConfirm({ title: 'Finish this run?', text: 'Your result is worked out now, and your first run is the one that counts.', say: 'Ready? Let\'s see how you did!', yes: 'See my result', no: 'Keep working', mood: 'thinking' }))) return;
     S.finished = true; clearInterval(tick);
     const r = score();
     let saved = null;

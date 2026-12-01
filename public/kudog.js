@@ -373,3 +373,21 @@ export function cheer(kind, extra = null) {
   const say = extra || c.say[Math.floor(Math.random() * c.say.length)];
   window.dispatchEvent(new CustomEvent('kudog', { detail: { mood: c.mood, say } }));
 }
+
+/** KUDOG asks before something that cannot be undone: a warm pop-up with his face, the question in plain words,
+ *  a line in his hand, and two buttons. Resolves true (yes) or false (stay). Escape or a click outside: stay. */
+export function kudogConfirm({ title, text, say = null, yes = 'Yes', no = 'Stay', mood = 'concerned' } = {}) {
+  return new Promise((resolve) => {
+    const dog = kudogFilm({ label: 'KUDOG', cls: 'kc-dog' });
+    let done = false;
+    const end = (v) => { if (done) return; done = true; document.removeEventListener('keydown', onKey, true); ov.classList.remove('is-in'); setTimeout(() => { ov.remove(); dog.dispose?.(); }, 220); resolve(v); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); end(false); } };
+    const stay = h('button', { type: 'button', class: 'btn primary', on: { click: () => end(false) } }, no);
+    const ov = h('div', { class: 'kc-ov', role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title, on: { mousedown: (e) => { if (e.target === ov) end(false); } } },
+      h('div', { class: 'kc-box' }, h('div', { class: 'kc-dogw' }, dog.el),
+        h('div', { class: 'kc-t' }, h('h2', null, title), h('p', null, text), say ? h('p', { class: 'kc-say' }, say) : null,
+          h('div', { class: 'kc-acts' }, stay, h('button', { type: 'button', class: 'btn', on: { click: () => end(true) } }, yes)))));
+    document.body.append(ov); document.addEventListener('keydown', onKey, true);
+    requestAnimationFrame(() => { ov.classList.add('is-in'); dog.start(); setTimeout(() => dog.mood(mood), 300); stay.focus(); });
+  });
+}

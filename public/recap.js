@@ -59,7 +59,7 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
 let checking = false;
 export async function revealRecap(onClose) {
   // Never over the guided tour: it shows when the tour ends.
-  if (checking || document.querySelector('.kd-modal, .reveal, .tour-layer')) return false;
+  if (checking || document.querySelector('.kd-modal, .reveal, .nr-ov, .tour-layer')) return false;
   checking = true;
   try {
     const { recap } = await api('GET', '/api/me/recaps/pending');

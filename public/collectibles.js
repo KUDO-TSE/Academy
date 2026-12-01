@@ -127,7 +127,6 @@ export async function collectionView() {
       h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, c.earned ? 'How you earned it' : 'How to earn it'), h('p', null, c.earn)),
       !c.earned && c.progress ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Where you are'), h('p', null, c.progress)) : null,
       c.earned ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Earned on'), h('p', null, new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), c.live ? '. You keep it while every new exercise is passed.' : '')) : null,
-      c.rarity ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, `Why it is ${/^[AEIOU]/.test(lab) ? 'an' : 'a'} ${lab} card`), h('p', null, c.rarity.why)) : null,
       kudogNote(cheer),
       c.earned && d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.earned && c.bragged ? h('p', { class: 'bd-q' }, 'You bragged about it to the team.') : null);
     const slot = h('div', { class: 'bd-slot' });
@@ -316,33 +315,38 @@ export async function revealNew() {
     if (!fresh.length) return;
     await api('POST', '/api/me/collectibles/seen');
     let i = 0;
-    const stage = h('div', { class: 'reveal-stage' });
-    // KUDOG presents each new card.
-    const dog = kudogPuppet({ size: 76 }); const line = h('p');
-    const host = h('div', { class: 'kd-says reveal-kd' }, dog.el, h('div', { class: 'kd-bubble' }, h('b', { class: 'kd-name' }, 'KUDOG'), line));
-    const ov = h('div', { class: 'overlay reveal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'New card collected' }, h('div', { class: 'modal reveal-box' }, stage));
-    const close = () => { ov.remove(); dog.stop(); window.removeEventListener('hashchange', close); };
-    window.addEventListener('hashchange', close);
+    // KUDOG presents each new card: light rays turn behind it, the card flips over, KUDOG says a word in his hand.
+    const stage = h('div', { class: 'nr-stage' });
+    const dog = kudogPuppet({ size: 96 });
+    const line = h('p', { class: 'nr-say' });
+    const ov = h('div', { class: 'nr-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'New card collected' }, h('div', { class: 'nr-box' }, stage));
+    const close = () => { ov.classList.add('is-out'); setTimeout(() => { ov.remove(); dog.stop(); }, 260); window.removeEventListener('hashchange', close); document.removeEventListener('keydown', onKey, true); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    window.addEventListener('hashchange', close); document.addEventListener('keydown', onKey, true);
     const show = () => {
       const c = fresh[i];
       const r = c.rarity;
       line.textContent = c.shiny ? `Woof woof! ${c.title} is the hardest card of its set. And it is yours!`
-        : r && ['Epic', 'Legendary'].includes(r.label) ? `Woof! ${c.title} is ${r.label === 'Epic' ? 'an Epic' : 'a Legendary'} card, one of the hardest to get. And it is yours!`
-        : r && r.label === 'Rare' ? `Woof! ${c.title} is a Rare card. Not easy to get. Good job!`
-          : i ? `Another one! ${c.title} joins your collection.` : `Woof! A new card for your collection: ${c.title}.`;
+        : r && ['Epic', 'Legendary'].includes(r.label) ? `Woof! An ${r.label === 'Epic' ? 'Epic' : 'Legendary'} card! One of the hardest to get.`
+          : r && r.label === 'Rare' ? 'Woof! A Rare one. Not easy to get. Good job!'
+            : i ? 'Another one for your binder!' : 'Woof! A new card for your binder!';
       setTimeout(() => dog.mood('excited'), 200);
-      const flip = h('div', { class: 'flip' }, h('div', { class: 'flip-in' }, h('div', { class: 'flip-back' }, cardArt({ ...c, title: '?', glyph: 'spark' }, { earned: false, size: 200 })), h('div', { class: 'flip-front' }, cardArt(c, { earned: true, size: 200 }))));
-      stage.replaceChildren(host,
-        h('div', { class: 'reveal-k' }, fresh.length > 1 ? `New card ${i + 1} of ${fresh.length}` : 'New card collected'),
-        flip, confetti(),
-        h('h2', null, c.title), h('p', { class: 'muted' }, h('b', null, 'Earned for: '), c.earn), rarityLine(c),
-        h('div', { class: 'row', style: 'justify-content:center;gap:8px;margin-top:8px' },
-          i < fresh.length - 1 ? h('button', { class: 'btn primary', on: { click: () => { i++; show(); } } }, 'Next card') : h('button', { class: 'btn primary', on: { click: close } }, 'Keep going'),
-          h('a', { class: 'btn', href: '#collection', on: { click: close } }, 'My Collection')),
+      const flip = h('div', { class: 'flip nr-flip' }, h('div', { class: 'flip-in' }, h('div', { class: 'flip-back' }, cardArt({ ...c, title: '?', glyph: 'spark', shiny: false }, { earned: false, size: 220 })), h('div', { class: 'flip-front' }, cardArt(c, { earned: true, size: 220 }))));
+      const next = i < fresh.length - 1;
+      stage.replaceChildren(
+        h('div', { class: 'nr-top' }, h('div', { class: 'nr-dog' }, dog.el), line),
+        h('div', { class: `nr-card nrg-${(r?.label || 'Common').toLowerCase()}${c.shiny ? ' is-shiny' : ''}` }, h('span', { class: 'nr-rays', 'aria-hidden': 'true' }), flip, confetti()),
+        h('h2', { class: 'nr-t' }, c.title),
+        h('p', { class: 'nr-earn' }, c.earn),
+        fresh.length > 1 ? h('div', { class: 'nr-dots', 'aria-label': `New card ${i + 1} of ${fresh.length}` }, fresh.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'seen' : '' }))) : null,
+        h('div', { class: 'nr-acts' },
+          next ? h('button', { type: 'button', class: 'btn primary', on: { click: () => { i++; show(); } } }, 'Next card') : h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going'),
+          h('a', { class: 'nr-link', href: '#collection', on: { click: close } }, 'See it in my binder')),
         d.brag?.on && !c.bragged ? bragPanel(c, d.brag) : '');
-      requestAnimationFrame(() => setTimeout(() => flip.classList.add('on'), 120));
+      requestAnimationFrame(() => setTimeout(() => flip.classList.add('on'), 160));
+      setTimeout(() => stage.querySelector('.nr-acts .btn')?.focus({ preventScroll: true }), 60);
     };
-    document.body.append(ov); dog.start(); show(); window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
+    document.body.append(ov); requestAnimationFrame(() => ov.classList.add('is-in')); dog.start(); show(); window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
   } catch { /* never block the page */ } finally { revealing = false; }
 }
 function confetti() {

@@ -2250,3 +2250,145 @@ body.warm .bd-pocket.is-out{position:relative;z-index:40}
 body.warm .bd-pocket.is-out .bd-sleeve svg{transition:none}
 body.warm .bd-chip.is-shiny{background:linear-gradient(100deg,#FFD0E6,#FFF0C2,#D2FBE2,#D4EEFF,#E6DAFF);color:#4A3A6A}
 body.warm .bd-pocket.is-shiny .bd-sleeve{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 1px rgba(181,140,255,.35),0 6px 16px -10px rgba(181,140,255,.8)}
+/* ---- A new card: KUDOG presents it, light rays turn behind it, it flips over ---- */
+body.warm .nr-ov{position:fixed;inset:0;z-index:1400;display:grid;place-items:center;padding:16px;background:rgba(40,22,10,0);transition:background-color .3s ease}
+body.warm .nr-ov.is-in{background:rgba(40,22,10,.55);backdrop-filter:blur(3px)}
+body.warm .nr-ov.is-out{opacity:0;transition:opacity .25s ease}
+body.warm .nr-box{position:relative;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:22px 26px 24px;border-radius:28px;text-align:center;
+  background:radial-gradient(120% 60% at 50% 30%,#FFF6E8,#FFFCF6 60%);box-shadow:0 40px 80px -30px rgba(40,15,0,.6);transform:translateY(14px) scale(.97);opacity:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .3s ease}
+body.warm .nr-ov.is-in .nr-box{transform:none;opacity:1}
+body.warm .nr-top{display:flex;align-items:center;gap:6px;text-align:left;margin:-6px 0 4px}
+body.warm .nr-dog{flex:none;width:96px;height:72px}
+body.warm .nr-dog .kd,body.warm .nr-dog .kd-film{width:96px!important;height:72px!important}
+body.warm .nr-say{margin:0;font-family:var(--hand);font-size:23px;line-height:1.2;color:var(--coat-ink)}
+body.warm .nr-card{position:relative;display:grid;place-items:center;height:310px;margin:4px 0 6px;--glow:rgba(232,145,63,.45)}
+body.warm .nr-card.nrg-uncommon{--glow:rgba(141,190,94,.5)}body.warm .nr-card.nrg-rare{--glow:rgba(91,147,211,.5)}
+body.warm .nr-card.nrg-epic{--glow:rgba(162,107,214,.55)}body.warm .nr-card.nrg-legendary{--glow:rgba(242,201,76,.65)}
+body.warm .nr-rays{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,var(--glow) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:nr-spin 18s linear infinite}
+body.warm .nr-card.is-shiny .nr-rays{background:repeating-conic-gradient(from 0deg,rgba(255,122,182,.45) 0 6deg,rgba(255,211,110,.45) 6deg 12deg,rgba(110,200,255,.45) 12deg 18deg,transparent 18deg 26deg)}
+@keyframes nr-spin{to{transform:rotate(360deg)}}
+body.warm .nr-flip{position:relative;z-index:1;width:220px;height:294px;margin:0;filter:drop-shadow(0 18px 24px rgba(60,25,5,.35))}
+body.warm .nr-t{margin:6px 0 2px;font-size:28px;font-weight:900}
+body.warm .nr-earn{margin:0 auto;max-width:34ch;font-size:15px;line-height:1.5;color:var(--ink-2)}
+body.warm .nr-dots{display:flex;justify-content:center;gap:6px;margin:14px 0 0}
+body.warm .nr-dots i{width:8px;height:8px;border-radius:50%;background:#EADBC6}
+body.warm .nr-dots i.seen{background:#E9C08E}body.warm .nr-dots i.on{width:22px;border-radius:99px;background:var(--coat)}
+body.warm .nr-acts{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+body.warm .nr-acts .btn{min-width:200px}
+body.warm .nr-link{font-weight:800;color:var(--coat-ink);text-decoration:underline;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){body.warm .nr-rays{animation:none}body.warm .nr-box{transition:none}}
+@media (max-width:480px){body.warm .nr-card{height:270px}body.warm .nr-flip{transform:scale(.85)}}
+/* KUDOG asks before something that cannot be undone */
+.kc-ov{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:16px;background:rgba(40,22,10,0);transition:background-color .22s ease}
+.kc-ov.is-in{background:rgba(40,22,10,.5);backdrop-filter:blur(2px)}
+.kc-box{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;align-items:center;width:min(560px,100%);padding:22px 26px 22px 14px;border-radius:24px;background:#FFFCF6;box-shadow:0 30px 60px -28px rgba(40,15,0,.6);font-family:Nunito,system-ui,sans-serif;color:#2E2A27;transform:translateY(10px) scale(.97);opacity:0;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.kc-ov.is-in .kc-box{transform:none;opacity:1}
+.kc-dogw .kd-film{width:150px!important;height:100px!important}
+.kc-t h2{margin:0 0 6px;font-size:22px;font-weight:900}
+.kc-t p{margin:0;font-size:15px;line-height:1.5;color:#4D4640}
+.kc-t .kc-say{margin-top:8px;font-family:Caveat,cursive;font-size:23px;line-height:1.15;color:#8A4A12}
+.kc-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.kc-acts .btn{min-height:42px;padding:0 18px;border-radius:99px;font-weight:800;font-size:14.5px;cursor:pointer;border:1.5px solid #E7D9C8;background:#fff;color:#2E2A27}
+.kc-acts .btn.primary{background:#E8913F;border-color:#E8913F;color:#2A1A0A;font-weight:900}
+@media (max-width:520px){.kc-box{grid-template-columns:1fr;justify-items:center;text-align:center;padding:20px}.kc-acts{justify-content:center}}
+/* ===================== Course pages, revamped in the Academy's identity ===================== */
+/* Step tracker: done in leaf, the next step outlined in coat, the open step filled; no blue anywhere */
+body.warm .mtrack-step{border:1.5px solid #EADCCB;background:#fff;color:var(--ink-2);font-weight:700;font-size:14px;transition:background-color var(--hv-dur) var(--hv-ease),border-color var(--hv-dur) var(--hv-ease),transform var(--hv-dur) var(--hv-ease)}
+body.warm .mtrack-step:hover{border-color:var(--coat);transform:translateY(-1px)}
+body.warm .mtrack-step .mtrack-dot{background:#F3EADF;color:var(--ink-3);font-weight:900}
+body.warm .mtrack-step.done,body.warm .mtrack-step.extra{background:#EEF6DC;border-color:#CFE3A8;color:var(--leaf-ink)}
+body.warm .mtrack-step.done .mtrack-dot,body.warm .mtrack-step.extra .mtrack-dot{background:var(--leaf-ink);color:#fff}
+body.warm .mtrack-step.next{background:#fff;border-color:var(--coat);color:var(--coat-ink)}
+body.warm .mtrack-step.next .mtrack-dot{background:var(--coat);color:#2A1A0A}
+body.warm .mtrack-step.optional{border-style:dashed;color:var(--ink-3)}
+body.warm .mtrack-step.is-open{background:var(--coat-tint);box-shadow:0 0 0 2px var(--coat)}
+/* Step cards */
+body.warm .page.lesson .step-card{border-radius:24px;padding:26px 28px}
+body.warm .page.lesson .step-card.is-next{box-shadow:var(--hv-shadow)}
+body.warm .page.lesson .step-head h2{font-size:24px;font-weight:900}
+body.warm .page.lesson .step-head .chip{background:var(--coat-tint);color:var(--coat-ink);font-weight:800}
+body.warm .page.lesson .step-head .chip.green{background:#EEF6DC;color:var(--leaf-ink)}
+/* Slides */
+body.warm .st-switch{background:#F6EEE3;border-radius:99px;padding:4px}
+body.warm .st-switch button{border-radius:99px;font-weight:800;color:var(--ink-3)}
+body.warm .st-switch button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(90,50,20,.15)}
+body.warm .lesson-card .story{background:transparent}
+body.warm .st-progress i{background:#F1E6D8;border-radius:99px}
+body.warm .st-progress i.on{background:var(--coat)}
+body.warm .st-tag{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--coat-tint);color:var(--coat-ink);font-weight:800;font-size:12.5px}
+body.warm .st-quote{border-radius:20px;background:#FFF3E4;border:0;font-weight:700}
+body.warm .st-who{color:var(--ink-3)}
+body.warm .st-count{font-weight:800;color:var(--ink-3)}
+/* Text boxes: warm, rounded, a coat focus ring */
+body.warm .page.lesson textarea,body.warm .page.lesson input[type=text],body.warm .page.lesson select{border:1.5px solid #EADCCB;border-radius:16px;background:#FFFDF9;font:inherit;font-size:15px;color:var(--ink);padding:12px 14px;transition:border-color var(--hv-dur) var(--hv-ease),box-shadow var(--hv-dur) var(--hv-ease)}
+body.warm .page.lesson textarea:focus,body.warm .page.lesson input[type=text]:focus,body.warm .page.lesson select:focus{outline:none;border-color:var(--coat);box-shadow:0 0 0 4px rgba(232,145,63,.18)}
+body.warm .page.lesson select{padding:10px 36px 10px 14px;appearance:none;-webkit-appearance:none;background:#FFFDF9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238A4A12' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;cursor:pointer}
+body.warm .explain-prompt{border-radius:18px;background:#FFF3E4;border:0;padding:16px 18px;font-weight:700;font-size:16px;line-height:1.5}
+body.warm .page.lesson details>summary{cursor:pointer;font-weight:800;color:var(--coat-ink);list-style:none}
+body.warm .page.lesson details>summary::-webkit-details-marker{display:none}
+body.warm .page.lesson details>summary::before{content:"";display:inline-block;width:8px;height:8px;margin:0 10px 2px 2px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform var(--hv-dur) var(--hv-ease)}
+body.warm .page.lesson details[open]>summary::before{transform:rotate(45deg)}
+/* The course test: one card per question, answers as rows you click, how sure you are as pills */
+body.warm .quiz-note{margin:0 0 16px;padding:12px 16px;border-radius:16px;background:#FFF3E4;color:var(--coat-ink);font-weight:700;font-size:14.5px}
+body.warm .page.lesson fieldset.qq{position:relative;margin:0 0 14px;padding:18px 20px 16px;border:0;border-radius:20px;background:#fff;box-shadow:inset 0 0 0 1.5px #F1E4D3}
+body.warm .page.lesson fieldset.qq>legend{float:left;width:100%;padding:0;margin:0 0 12px;font-size:16.5px;font-weight:800;line-height:1.4;color:var(--ink)}
+body.warm .page.lesson fieldset.qq>legend+*{clear:both}
+body.warm .page.lesson fieldset.qq>.muted.small{clear:both;margin:-6px 0 10px;font-weight:700;color:var(--coat-ink)}
+body.warm .page.lesson label.opt{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:12px 14px;border-radius:14px;border:1.5px solid #F1E4D3;background:#FFFDF9;font-size:15px;font-weight:600;transition:border-color var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease)}
+body.warm .page.lesson label.opt:hover{border-color:#E9C08E;background:#FFF8EF}
+body.warm .page.lesson label.opt:has(input:checked){border-color:var(--coat);background:var(--coat-tint);color:var(--ink)}
+body.warm .page.lesson label.opt input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border:2px solid #D9C6AF;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer}
+body.warm .page.lesson label.opt input[type=checkbox]{border-radius:6px}
+body.warm .page.lesson label.opt input:checked{border-color:var(--coat);background:var(--coat);box-shadow:inset 0 0 0 4px #fff}
+body.warm .page.lesson label.opt input[type=checkbox]:checked{box-shadow:none;background:var(--coat) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10'%3E%3Cpath d='M1 5l3.5 3.5L11 1' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center}
+body.warm .page.lesson label.opt input:focus-visible{outline:3px solid rgba(232,145,63,.45);outline-offset:2px}
+body.warm .page.lesson .cert{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding-top:12px;border-top:1px dashed #EADCCB}
+body.warm .page.lesson .cert>.muted{font-weight:700;color:var(--ink-3)}
+body.warm .page.lesson .cert-pill span{padding:6px 14px;border:1.5px solid #EADCCB;background:#fff;font-weight:800;color:var(--ink-2)}
+body.warm .page.lesson .cert-pill input:checked+span{background:var(--coat);border-color:var(--coat);color:#2A1A0A}
+body.warm .page.lesson .cert-pill input:focus-visible+span{outline:3px solid rgba(232,145,63,.45)}
+body.warm .page.lesson .match-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:12px;align-items:center;margin:0 0 8px;font-weight:600}
+body.warm .page.lesson ol.order li{border-radius:14px;border:1.5px solid #F1E4D3;background:#FFFDF9}
+@media (max-width:600px){body.warm .page.lesson .step-card{padding:20px 16px}body.warm .page.lesson .match-row{grid-template-columns:1fr}}
+body.warm .st-tag{justify-self:start;width:fit-content}
+body.warm .page.lesson .g-8-4>:last-child .card h2,body.warm .page.lesson aside .card h2{font-size:19px;line-height:1.3}
+body.warm .page.lesson .res a,body.warm .page.lesson .res .chip{text-decoration:none}
+body.warm .page.lesson .res .chip.res-k{text-decoration:none!important}
+/* ---- Sandbox: the Academy's frame around the KUDO replica (the replica keeps KUDO's own look) ---- */
+body.warm .sbx-bar{background:#FFFCF6;border-bottom:1px solid #F1E4D3;box-shadow:0 6px 16px -14px rgba(90,50,20,.5)}
+body.warm .sbx-pill{background:var(--coat);color:#2A1A0A;border-radius:99px;padding:4px 12px;font-weight:900;font-size:12.5px}
+body.warm .sbx-bar-l b{font-weight:900}
+body.warm .sbx-bar .btn{border-radius:99px}
+body.warm .sbx-call{border:0;border-radius:24px;background:#FFFCF6;box-shadow:0 1px 0 #F0E3D2,0 18px 34px -26px rgba(90,50,20,.5);padding:22px 24px}
+body.warm .sbx-call-h b{font-size:20px;font-weight:900}
+body.warm .sbx-call-h .muted{color:var(--ink-3);font-size:14px;max-width:56ch}
+body.warm .sbx-meter small{font-weight:800;color:var(--coat-ink)}
+body.warm .sbx-meter .ph-bar{background:#F1E6D8;border-radius:99px;height:8px}
+body.warm .sbx-meter .ph-bar>i{background:linear-gradient(90deg,var(--coat),#F2B66E);border-radius:99px}
+body.warm .sbx-meter b{font-weight:900;color:#8A4A12}
+body.warm .sbx-chat{background:#F7EFE4;border-radius:20px;padding:14px}
+body.warm .sbx-chat .bub{border-radius:18px;border:0;box-shadow:0 1px 2px rgba(90,50,20,.08);font-size:15px;line-height:1.5}
+body.warm .sbx-chat .bub.them{background:#fff;border-bottom-left-radius:6px}
+body.warm .sbx-chat .bub.me{background:var(--coat-tint);color:var(--ink);border-bottom-right-radius:6px}
+body.warm .sbx-chat .bub small{color:var(--coat-ink);font-weight:800}
+body.warm .sbx-ask{border:1.5px solid #EADCCB;background:#fff;color:var(--ink-2);border-radius:99px;font-weight:700;padding:8px 14px;transition:border-color var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease),transform var(--hv-dur) var(--hv-ease)}
+body.warm .sbx-ask:hover,body.warm .sbx-ask:focus-visible{border-color:var(--coat);background:#FFF8EF;transform:translateY(-1px)}
+body.warm .sbx-opt{border:1.5px solid #F1E4D3;border-radius:14px;background:#FFFDF9;font-weight:600}
+body.warm .sbx-opt.on{border-color:var(--coat);background:var(--coat-tint)}
+body.warm .sbx-opt input{accent-color:var(--coat)}
+body.warm .sbx-notes{border-radius:16px;background:#F7EFE4;border:0}
+body.warm .nr-box{overflow-x:hidden}
+body.warm .nr-card{overflow:visible;background:none}
+body.warm .nr-top{gap:10px}
+body.warm .nr-dog{width:120px;height:84px}
+body.warm .nr-dog>*,body.warm .nr-dog .kd-live,body.warm .nr-dog .kd-film{width:120px!important;height:84px!important}
+/* Decide: the client's message as a chat bubble, the choices as warm rows, each step's feedback coloured by how good the call was */
+body.warm .walk-intro{background:#FFF3E4;border-radius:20px 20px 20px 6px;padding:16px 18px;font-weight:700;line-height:1.5}
+body.warm .walk-now>b{font-size:16.5px;font-weight:800;margin-top:6px}
+body.warm .walk-choice{border:1.5px solid #F1E4D3;border-radius:14px;background:#FFFDF9;padding:13px 16px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;transition:border-color var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease),transform var(--hv-dur) var(--hv-ease)}
+body.warm .walk-choice:hover,body.warm .walk-choice:focus-visible{border-color:var(--coat);background:#FFF8EF;transform:translateX(3px)}
+body.warm .walk-step{border:0;border-radius:16px;padding:12px 16px;background:#FBF6EF}
+body.warm .walk-step.q2{background:#EEF6DC}body.warm .walk-step.q1{background:#FFF3DC}body.warm .walk-step.q0{background:#FCEBE4}
+body.warm .walk-fb{color:var(--ink-2)}
+body.warm .step-sub{color:var(--ink-3);font-weight:700}
