@@ -216,7 +216,7 @@ function lessonBody(m, onePage) {
 const STEP_ORDER = ['lesson', 'practice', 'scenario', 'explain', 'check'];
 const STEP_NAME = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 // Said to screen readers only: the tracker shows the state with colour and the tick.
-const STATE_CHIP = { done: ['green', 'Done'], next: ['blue', 'Up next'], todo: ['grey', 'To do'] };
+const STATE_CHIP = { done: ['green', 'Done'], next: ['blue', 'Up next'], todo: ['grey', 'To do'], later: ['grey', 'Opens later'] };
 
 export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {}) {
   const admin = mode === 'admin';
@@ -241,11 +241,14 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   // Every step of a course is mandatory. A step the plan does not list yet (a plan approved before the step existed)
   // is done once the trainee has a result for it.
   const didExtra = { scenario: () => !!m.walkAttempts?.length, explain: () => !!m.submissions?.length, practice: () => !!m.practiceSubmissions?.length, check: () => !!(m.attempts || []).length, lesson: () => false };
+  const LATER = new Set(['practice', 'scenario', 'explain', 'check']);
+  const later = !admin && !baseline && !!m.opening?.locked;
+  const isLater = (k) => later && LATER.has(k);
   const doneOf = (k) => !!(itemOf(k)?.done || (!itemOf(k) && didExtra[k]()));
   const allDone = () => kinds.every(doneOf);
-  const stateOf = (k) => (doneOf(k) ? 'done' : nextOpen() === k ? 'next' : 'todo');
+  const stateOf = (k) => (doneOf(k) ? 'done' : isLater(k) ? 'later' : nextOpen() === k ? 'next' : 'todo');
   // Up next follows the plan's own order (some plans say: try the practice first), then any step the plan does not list.
-  const nextOpen = () => mineOf().find((i) => kinds.includes(i.kind) && !i.done)?.kind || kinds.find((k) => !itemOf(k) && !doneOf(k));
+  const nextOpen = () => mineOf().find((i) => kinds.includes(i.kind) && !i.done && !isLater(i.kind))?.kind || kinds.find((k) => !itemOf(k) && !doneOf(k) && !isLater(k));
   const stepHead = (k, title, sub) => {
     // No status bubble on the card: the tracker above already says which step is done and which is next.
     steps[k] = {};
@@ -405,6 +408,14 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       last && !baseline ? h('span', { class: 'chip blue' }, `First-attempt score ${Math.round((last.correct / last.total) * 100)}%, ${fmtDate(last.created_at)}`) : null,
       h('p', { class: 'sub' }, baseline ? 'No pass mark: answer honestly, it aims your Program at the right gaps.' : last ? 'This is your first-attempt score, the one that counts. Retakes are for practice: a new mix of questions each time, and they do not change it.' : `Your first-attempt score is the one that counts, so take your time (aim for ${Math.round((m.pass || 0.8) * 100)}%). After that, retake it as often as you like to practice.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
 
+  // Not this course's week yet: Learn is open, the scored steps wait for the week the Program gives the course. Each
+  // waiting card keeps its title and KUDOG says when it opens (no padlock); the server refuses early attempts too.
+  if (later) for (const k of kinds) if (LATER.has(k) && steps[k]?.card) {
+    const c = steps[k].card, head = c.querySelector('.step-head');
+    c.classList.add('is-later');
+    c.replaceChildren(...[head, h('div', { class: 'step-later' }, kudogNote(`This one opens in week ${m.opening.opensWeek}, when this course starts in your Program. Learn is open right now: reading ahead is a great idea!`),
+      has.lesson ? h('button', { type: 'button', class: 'btn', on: { click: () => goTo('lesson') } }, 'Go to Learn') : null)].filter(Boolean));
+  }
   const page = h('div', { class: 'page lesson' },
     h('a', { href: admin ? '#curriculum' : '#training', class: 'muted back-link' }, admin ? 'Back to Curriculum' : 'Back to My Courses'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null,

@@ -218,6 +218,14 @@ test('programme: built automatically, approved by an admin, graded on the server
   const p = await ann('GET', '/api/me/programme');
   assert.equal(p.json.status, 'approved'); assert.equal(p.json.state.items[0].key, 'kickoff');
   assert.ok(p.json.state.items.some((i) => i.kind === 'baseline'), 'no per-scenario test, so a baseline check is planned');
+  // A course's scored steps open in its week: before it, an attempt is refused with NOT_YET; then the Program is moved
+  // far enough along for every course to be open.
+  const early = await ann('GET', '/api/me/modules/teams');
+  if (early.json.opening?.locked) {
+    const r = await ann('POST', '/api/me/modules/teams/attempt', { answers: [] });
+    assert.equal(r.status, 403); assert.equal(r.json.code, 'NOT_YET');
+  }
+  await q("UPDATE plans SET started_on = CURRENT_DATE - 120 WHERE user_id=$1", [annId]);
   // Quiz answers never reach the browser before an attempt, and grading happens on the server.
   const mod = await ann('GET', '/api/me/modules/teams');
   assert.equal(mod.status, 200);

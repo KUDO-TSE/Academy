@@ -133,9 +133,29 @@ export async function progressFor(uid) {
 // ------------------------------------------------------------------ sandbox practice
 // Runs on the replica of the KUDO screens. The first run is the result of record; passing it (80%) signs the
 // module's practice off. For now a sandbox run, like any practice, does not move the level.
+// When a course opens: Learn is open at any time; its scored steps (Practice, Decide, Explain it, Prove it) open in the
+// week the Program gives the course, and stay open after. No approved Program, or a course not in it: open.
+const SCORED_KINDS = new Set(['practice', 'scenario', 'explain', 'check']);
+export async function courseOpening(uid, mk) {
+  const r = (await q("SELECT data, started_on FROM plans WHERE user_id=$1 AND status='approved' ORDER BY version DESC LIMIT 1", [uid])).rows[0];
+  if (!r?.data?.items) return { locked: false };
+  const weeks = r.data.items.filter((i) => i.module === mk && SCORED_KINDS.has(i.kind) && i.week).map((i) => i.week);
+  if (!weeks.length) return { locked: false };
+  const opensWeek = Math.min(...weeks);
+  const start = r.started_on ? new Date(r.started_on) : null;
+  const currentWeek = start ? Math.max(1, Math.floor((Date.now() - start.getTime()) / (7 * 864e5)) + 1) : 1;
+  return { locked: currentWeek < opensWeek, opensWeek, currentWeek };
+}
+const notYet = async (req, res, mk) => {
+  const o = await courseOpening(req.user.id, mk);
+  if (!o.locked) return false;
+  res.status(403).json({ error: `This step opens in week ${o.opensWeek}, when this course starts in your Program.`, code: 'NOT_YET', opensWeek: o.opensWeek });
+  return true;
+};
 meProgramme.post('/sandbox/:key', async (req, res, next) => {
   try {
     const key = req.params.key, mk = SANDBOX[key]; if (!mk) return res.status(404).json({ error: 'Not found.' });
+    if (await notYet(req, res, mk)) return;
     const r = req.body?.result || {}; const ev = Array.isArray(req.body?.events) ? req.body.events.slice(0, 2000) : [];
     const num = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.min(100, Math.round(Number(v)))) : null);
     const score = num(r.total); if (score == null) return bad(res, 'Missing result.');
@@ -189,7 +209,7 @@ meProgramme.get('/modules/:key', async (req, res, next) => {
       q('SELECT 1 FROM module_feedback WHERE user_id=$1 AND module_key=$2', [uid, key]),
       q('SELECT id,kind,counts,status,rubric,review_comment,text_answer,transcript,auto,needs_human,human_requested,audio_seconds,(audio IS NOT NULL) AS has_audio,self_points,created_at,reviewed_at FROM submissions WHERE user_id=$1 AND module_key=$2 ORDER BY created_at DESC', [uid, key]),
     ]);
-    res.json({
+    res.json({ opening: await courseOpening(uid, key),
       ...rest, check: draw(key, undefined, { reserve: await reserveOpen() }).map(publicItem), poolSize: POOLS[key].length, pass: PASS,
       attempts: at.rows.filter((a) => a.kind === 'check'), walkAttempts: at.rows.filter((a) => a.kind === 'scenario'),
       progress: prog.rows, feedbackGiven: fb.rowCount > 0,
@@ -226,6 +246,7 @@ meProgramme.post('/modules/:key/attempt', async (req, res, next) => {
   try {
     const key = req.params.key;
     if (key !== 'baseline' && !MODULE_BY_KEY[key]) return res.status(404).json({ error: 'Not found.' });
+    if (key !== 'baseline' && !String(req.body?.item_key || '').startsWith('review.') && await notYet(req, res, key)) return;
     const allowed = key === 'baseline' ? (x) => BASELINE_IDS.has(x.id) : (x) => POOLS[key].includes(x);
     const ans = validAnswers(req.body, allowed);
     if (!ans || (key === 'baseline' && ans.length !== BASELINE.length) || (key !== 'baseline' && ans.length < Math.min(3, POOLS[key].length))) return bad(res, 'Answer every question first.');
@@ -248,6 +269,7 @@ meProgramme.get('/modules/:key/walk', (req, res) => {
 meProgramme.post('/modules/:key/walk', async (req, res, next) => {
   try {
     const key = req.params.key;
+    if (MODULE_BY_KEY[key] && await notYet(req, res, key)) return;
     const r = walk(key, req.body?.path, req.body?.keys);
     if (r.error) return bad(res, r.error);
     if (r.end) {
@@ -281,6 +303,7 @@ meProgramme.post('/explain/:key', async (req, res, next) => {
     const key = req.params.key; const b = req.body || {};
     const kind = b.kind === 'practice' ? 'practice' : 'explain';
     if (!(kind === 'practice' ? PRACTICE[key] : EXPLAIN[key])) return res.status(404).json({ error: 'Not found.' });
+    if (await notYet(req, res, key)) return;
     const text = b.text ? String(b.text).slice(0, 8000) : null;
     let audio = null, mime = null;
     if (b.audio) {
