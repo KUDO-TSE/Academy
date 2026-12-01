@@ -21,8 +21,8 @@ import { wallView, wallDot } from './wall.js';
 const root = document.getElementById('app');
 let me = null;
 
-const NAV_TRAINEE = [['programme', 'Home', 'home'], ['training', 'My Courses', 'plan'], ['results', 'My Results', 'chart'], ['progress', 'My Progress', 'trend'], ['challenge', 'My Weekly Challenge', 'cup'], ['wall', 'Team wall', 'team'], ['collection', 'My Collection', 'star'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
-const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-wall', 'Team wall', 'team'], ['me-collection', 'My Collection', 'star'], ['me-activity', 'My Activities', 'log']];
+const NAV_TRAINEE = [['programme', 'Home', 'home'], ['training', 'My Courses', 'plan'], ['results', 'My Results', 'chart'], ['progress', 'My Progress', 'trend'], ['challenge', 'My Weekly Challenge', 'cup'], ['collection', 'My Collection', 'star'], ['wall', 'Team wall', 'team'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
+const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-collection', 'My Collection', 'star'], ['me-wall', 'Team wall', 'team'], ['me-activity', 'My Activities', 'log']];
 const NAV_ADMIN = [['board', 'My board', 'board'], ['overview', 'Overview', 'home'], ['team', 'Team', 'team'], ['priorities', 'Priorities', 'target'], ['programme', 'Program', 'plan'], ['reviews', 'Reviews', 'inbox'], ['feedback', 'Feedback', 'msg'], ['curriculum', 'Curriculum', 'book'], ['news', 'KUDO News', 'news'], ['try', 'Try as a trainee', 'user'], ['SEP', 'Admin'], ['imports', 'Imports', 'upload'], ['users', 'Users & access', 'key'], ['audit', 'Activity log', 'log'], ['logic', 'Logic notes', 'info']];
 
 async function boot() {

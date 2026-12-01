@@ -1,5 +1,5 @@
 // The Team wall: KUDOG announces the cards trainees choose to share ("Brag about it" on a card). Its own page (wallView,
-// #wall, in the menu after My Weekly Challenge, with a dot when something is new) and, in short, on Home (wallTeaser). Others send a Paw five: one per person, tap again
+// #wall, in the menu after My Collection, with a dot when something is new) and, in short, on Home (wallTeaser). Others send a Paw five: one per person, tap again
 // to take it back, never on your own post. Admins can remove a post. Everything stays inside the Academy.
 import { h, api } from './ui.js';
 import { cardArt } from './collectibles.js';
