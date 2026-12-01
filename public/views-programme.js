@@ -98,21 +98,6 @@ function whyShort(reason = '') {
   return 'One of your biggest gaps at your initial assessment';
 }
 
-// The trainee keeps the first two focus areas and may choose the third. The KUDO Trainer approves the change.
-function focusChoice() {
-  const box = h('div');
-  (async () => {
-    const o = await api('GET', '/api/me/plan/options');
-    if (!o.canChoose) return;
-    if (o.pending) return; // a change is waiting for the KUDO Trainer: nothing more to ask here
-    box.replaceChildren(h('details', { style: 'margin-top:10px' }, h('summary', null, 'Prefer a different third focus area?'),
-      h('p', { class: 'muted small' }, 'The first two come from your results and stay. For the third, pick what matters most for your clients. Your KUDO Trainer approves the change, then your plan updates.'),
-      h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, o.options.map((x) => h('button', { class: `btn sm ${x.current ? 'primary' : ''}`, disabled: x.current, on: { click: async () => {
-        try { await api('POST', '/api/me/plan/focus', { third: x.scenario }); toast('Sent to your KUDO Trainer for approval'); box.replaceChildren(); } catch (e) { toast(e.message, true); }
-      } }, title: x.label }, `${x.short || x.label}: ${x.gap} points to go${x.current ? ' (current)' : ''}`)))));
-  })().catch(() => {});
-  return box;
-}
 
 // ------------------------------------------------------------------ Where you are: the same bar under every page header
 /** Answers four questions on every trainee page: where am I (week and month), how much have I done (steps and %),
@@ -193,7 +178,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
               h('div', { class: 'fc-t' }, h('b', null, l.short || l.label), h('span', null, whyShort(plan.focusReasons?.[s2]))),
               mod ? (go ? h('button', { type: 'button', class: 'fc-wk', on: { click: go }, 'aria-label': `${l.short || l.label}: week ${mod.week}, open the course` }, `Week ${mod.week}`, CHEV()) : h('span', { class: 'fc-wk' }, `Week ${mod.week}`)) : null);
           })) : h('div', { class: 'muted' }, 'You are already at target on every module: your plan keeps it sharp and proves it.'),
-          readOnly ? null : focusChoice()),
+          ),
       ),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
   ];

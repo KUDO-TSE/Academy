@@ -102,7 +102,7 @@ export async function collectionView() {
     const still = !src || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
     // The card's story, in the Academy's voice: what it is, how it was earned (or how to earn it), when, how rare.
     const TIER = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze' };
-    const lab = c.rarity ? (c.earned && c.rarity.n === 0 ? 'Legendary' : c.rarity.label) : null;
+    const lab = c.rarity?.label || null;
     const cheer = !c.earned ? 'One more for the binder. You can do it!'
       : ['Legendary', 'Epic'].includes(lab) ? 'One of the rarest cards around. Paw-some!' : lab === 'Rare' ? 'Not many have this one. Good job!' : 'A fine card for your binder.';
     const info = h('div', { class: 'bd-detail-t' },
@@ -112,7 +112,7 @@ export async function collectionView() {
       h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, c.earned ? 'How you earned it' : 'How to earn it'), h('p', null, c.earn)),
       !c.earned && c.progress ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Where you are'), h('p', null, c.progress)) : null,
       c.earned ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Earned on'), h('p', null, new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), c.live ? '. You keep it while every new exercise is passed.' : '')) : null,
-      c.rarity ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'How rare it is'), h('p', null, rarityLine(c)?.querySelector('.rar-text, span:not(.rar-tag)')?.textContent || '')) : null,
+      c.rarity ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, `Why it is ${/^[AEIOU]/.test(lab) ? 'an' : 'a'} ${lab} card`), h('p', null, c.rarity.why)) : null,
       kudogNote(cheer),
       c.earned && d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.earned && c.bragged ? h('p', { class: 'bd-q' }, 'You bragged about it to the team.') : null);
     const slot = h('div', { class: 'bd-slot' });
@@ -122,37 +122,50 @@ export async function collectionView() {
     document.body.append(ov);
     const art = cardArt(c, { size: 240 });
     let fly = null, closing = false;
-    const keys = (r, t) => {
+    // Two moves. 1) The card slides straight up out of its sleeve: a small tug, then out; the plastic film stays in
+    // front of the part still inside. 2) Free of the sleeve, it comes to you, turning slightly and growing.
+    const OUT = -0.86; // how far it rises: most of its height clears the sleeve's mouth
+    const slideKeys = [{ transform: 'translateY(0)' }, { transform: 'translateY(-4%)', offset: 0.18 }, { transform: 'translateY(-3%)', offset: 0.3 }, { transform: `translateY(${OUT * 100}%)` }];
+    const flyKeys = (r, t) => {
       const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height / 2 - (r.top + r.height / 2), sc = t.width / r.width;
-      return [{ transform: 'translate(0,0) rotate(0) scale(1)', offset: 0 },
-        { transform: `translate(0,${-r.height * 0.62}px) rotate(-5deg) scale(1.04)`, offset: 0.32 },
-        { transform: `translate(${dx * 0.55}px,${dy * 0.55 - r.height * 0.5}px) rotate(4deg) scale(${1 + (sc - 1) * 0.6})`, offset: 0.7 },
-        { transform: `translate(${dx}px,${dy}px) rotate(0) scale(${sc})`, offset: 1 }];
+      return [{ transform: 'translate(0,0) rotate(0) scale(1)' },
+        { transform: `translate(${dx * 0.45}px,${dy * 0.45 - 40}px) rotate(-6deg) scale(${1 + (sc - 1) * 0.5})`, offset: 0.5 },
+        { transform: `translate(${dx}px,${dy}px) rotate(0) scale(${sc})` }];
     };
+    const pocketEl = from;
     if (still) { slot.append(art); ov.classList.add('is-in'); }
     else {
-      const r = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
-      fly = h('div', { class: 'bd-fly', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, src.cloneNode(true));
-      document.body.append(fly);
-      src.style.visibility = 'hidden';
-      requestAnimationFrame(() => ov.classList.add('is-in'));
-      fly.animate(keys(r, t), { duration: 820, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = () => {
-        slot.append(art); fly.remove(); fly = null; ov.classList.add('is-landed');
+      pocketEl.classList.add('is-out');
+      src.getAnimations().forEach((x) => x.cancel());
+      src.animate(slideKeys, { duration: 560, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }).onfinish = () => {
+        if (closing) return;
+        const r = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
+        fly = h('div', { class: 'bd-fly', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, src.cloneNode(true));
+        document.body.append(fly);
+        src.style.visibility = 'hidden';
+        ov.classList.add('is-in');
+        fly.animate(flyKeys(r, t), { duration: 700, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = () => {
+          slot.append(art); fly.remove(); fly = null; ov.classList.add('is-landed');
+        };
       };
     }
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
     function close() {
       if (closing) return; closing = true;
       document.removeEventListener('keydown', onKey, true);
-      const done = () => { ov.remove(); fly?.remove(); if (src) src.style.visibility = ''; from?.focus({ preventScroll: true }); };
+      const done = () => { ov.remove(); fly?.remove(); if (src) { src.style.visibility = ''; src.getAnimations().forEach((x) => x.cancel()); } pocketEl?.classList.remove('is-out'); from?.focus({ preventScroll: true }); };
       if (still || !src?.isConnected) { done(); return; }
+      // Back the same way: it flies to just above its sleeve, then slides down into it.
       const r = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
       fly?.remove();
       fly = h('div', { class: 'bd-fly', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, src.cloneNode(true));
-      fly.firstChild.style.visibility = '';
+      fly.firstChild.style.visibility = ''; fly.firstChild.getAnimations?.().forEach((x) => x.cancel());
       document.body.append(fly); art.style.visibility = 'hidden';
       ov.classList.remove('is-in', 'is-landed');
-      fly.animate(keys(r, t).reverse().map((k, i, all) => ({ ...k, offset: 1 - all[i].offset })), { duration: 700, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).onfinish = done;
+      fly.animate(flyKeys(r, t).reverse(), { duration: 620, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).onfinish = () => {
+        fly.remove(); fly = null; src.style.visibility = '';
+        src.animate([{ transform: `translateY(${OUT * 100}%)` }, { transform: 'translateY(2%)', offset: 0.85 }, { transform: 'translateY(0)' }], { duration: 480, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = done;
+      };
     }
     closeBtn.addEventListener('click', close);
     ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(); });
@@ -161,7 +174,7 @@ export async function collectionView() {
     setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
   };
   const pocket = (c) => c ? h('button', { type: 'button', class: `coll-card bd-pocket ${c.earned ? 'earned' : 'locked'}${c.isNew ? ' is-new' : ''}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, 'data-set': c.set, 'aria-label': `${c.title}${c.earned ? '' : ', locked'}. Open the card`, on: { click: (e) => detail(c, e.currentTarget) } },
-    h('span', { class: 'bd-sleeve' }, cardArt(c, { size: 120 })),
+    h('span', { class: 'bd-sleeve' }, cardArt(c, { size: 120 }), h('span', { class: 'bd-film', 'aria-hidden': 'true' })),
     h('span', { class: 'bd-lab' }, c.earned ? `Earned ${new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'To earn'))
     : h('span', { class: 'bd-pocket is-empty', 'aria-hidden': 'true' }, h('span', { class: 'bd-sleeve' }), h('span', { class: 'bd-lab' }, ' '));
   const sleeves = (list) => h('div', { class: 'bd-pockets' }, Array.from({ length: PER }, (_, k) => pocket(list[k])));
@@ -219,14 +232,6 @@ export async function collectionView() {
     setTimeout(() => { idx = to; render(); busy = false; grid.querySelector(fwd ? '.bd-right .bd-turn' : '.bd-left .bd-turn')?.focus({ preventScroll: true }); }, T + 20);
   }
   render();
-  // Rarity is live, like the weekly challenge standing: refresh it every minute while the page is open.
-  const live = setInterval(async () => {
-    if (!grid.isConnected) { clearInterval(live); return; }
-    try {
-      const fresh = await api('GET', '/api/me/collectibles', undefined, { background: true });
-      for (const c of fresh.cards) { const old = d.cards.find((x) => x.key === c.key); if (old) old.rarity = c.rarity; const el = grid.querySelector(`.rarity[data-key="${CSS.escape(c.key)}"]`); const nu = rarityLine(c); if (el && nu) el.replaceWith(nu); }
-    } catch { /* keep the last one */ }
-  }, 60000);
   // The binder starts closed: its leather front cover, with the gold title. Click (or Enter) and the cover swings open
   // over the rings, the binder sliding to the middle as it opens.
   const binder = h('section', { class: 'binder is-closed', 'aria-label': 'My card binder' }, say,
@@ -305,8 +310,8 @@ export async function revealNew() {
     const show = () => {
       const c = fresh[i];
       const r = c.rarity;
-      line.textContent = r && r.n === 1 ? `Woof! You are the first trainee to earn ${c.title}. Legendary!`
-        : r && r.n && r.pct <= 35 ? `Woof! ${c.title} is yours, and only ${r.pct}% of trainees have it. Good job!`
+      line.textContent = r && ['Epic', 'Legendary'].includes(r.label) ? `Woof! ${c.title} is ${r.label === 'Epic' ? 'an Epic' : 'a Legendary'} card, one of the hardest to get. And it is yours!`
+        : r && r.label === 'Rare' ? `Woof! ${c.title} is a Rare card. Not easy to get. Good job!`
           : i ? `Another one! ${c.title} joins your collection.` : `Woof! A new card for your collection: ${c.title}.`;
       setTimeout(() => dog.mood('excited'), 200);
       const flip = h('div', { class: 'flip' }, h('div', { class: 'flip-in' }, h('div', { class: 'flip-back' }, cardArt({ ...c, title: '?', glyph: 'spark' }, { earned: false, size: 200 })), h('div', { class: 'flip-front' }, cardArt(c, { earned: true, size: 200 }))));
@@ -368,26 +373,9 @@ function bragModal(c, brag, from) {
   panel.querySelector('.brag-btn')?.click();
 }
 
-/** How rare a card is across the team: anonymous counts of trainees who hold it, live. Rarity moves as the program
- *  goes on: a card few trainees hold today gets more common as others earn it, and the line says so. */
-const nth = (n) => { const t = ['th', 'st', 'nd', 'rd'], v = n % 100; return `${n}${t[(v - 20) % 10] || t[v] || t[0]}`; };
-const RANK = ['Unclaimed', 'Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+/** How rare a card is: from how hard it is to obtain (effort, time, the cards it needs first, luck or competition),
+ *  worked out on the server. Never from how many trainees hold it. */
 export function rarityLine(c) {
   const r = c.rarity; if (!r) return null;
-  // An earned card is never "Unclaimed" (test accounts can hold cards nobody real has yet).
-  const lab = c.earned && r.n === 0 ? 'Legendary' : r.label;
-  const tag = h('span', { class: `rar-tag rar-${lab.toLowerCase()}` }, lab);
-  const of = `${r.n} of ${r.total} trainee${r.total > 1 ? 's' : ''}`;
-  let text;
-  if (c.earned) {
-    const first = r.rank === 1 ? 'You were the first to earn it' : r.rank ? `You were the ${nth(r.rank)} to earn it` : null;
-    const fell = r.then && RANK.indexOf(r.then) > RANK.indexOf(lab);
-    if (r.n <= 1) text = 'Only you have it, for now. It gets less rare as others catch up.';
-    else if (fell) text = `${of} have it now. ${first || 'You earned it'} when it was ${r.then}.`;
-    else if (lab === 'Legendary' || lab === 'Epic' || lab === 'Rare') text = `Only ${of} have it so far. ${first ? `${first}. ` : ''}Good job!`;
-    else text = `${of} have it. ${first ? `${first}. ` : ''}Welcome to the club.`;
-  } else if (r.n === 0) text = 'Nobody has it yet. Be the first!';
-  else if (lab === 'Legendary' || lab === 'Epic') text = `Only ${of} have it so far. Get it while it is still ${lab}.`;
-  else text = `${of} have it so far.`;
-  return h('div', { class: 'rarity', 'data-key': c.key }, tag, h('span', null, text));
+  return h('div', { class: 'rarity', 'data-key': c.key }, h('span', { class: `rar-tag rar-${r.label.toLowerCase()}` }, r.label), h('span', null, r.why));
 }

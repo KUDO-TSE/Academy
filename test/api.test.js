@@ -778,26 +778,18 @@ test('brag to the team: off without a webhook, previews first, posts once, never
   } finally { slack.post = real; delete process.env.SLACK_WEBHOOK_URL; }
 });
 
-test('card rarity: anonymous share of real trainees, test accounts never count', async () => {
+test('card rarity: from how hard a card is to obtain, never from how many trainees hold it', async () => {
   const d = client(); await d('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
-  const total = (await q("SELECT count(*)::int n FROM users WHERE active AND NOT is_demo AND (role='trainee' OR is_trainee)")).rows[0].n;
-  const holders = (await q("SELECT count(*)::int n FROM collectibles c JOIN users u ON u.id=c.user_id WHERE c.key='first-step' AND u.active AND NOT u.is_demo AND (u.role='trainee' OR u.is_trainee)")).rows[0].n;
   const cards = (await d('GET', '/api/me/collectibles')).json.cards;
-  const fs = cards.find((c) => c.key === 'first-step');
-  assert.equal(fs.rarity.total, total); assert.equal(fs.rarity.n, holders);
-  assert.equal(fs.rarity.pct, Math.round((holders / total) * 100));
-  assert.ok(cards.every((c) => c.rarity && !('users' in c.rarity)), 'counts only, never names');
-  const id = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
-  await q('UPDATE users SET is_demo=true WHERE id=$1', [id]);
-  // Real trainees' counts leave the test account out; the test account itself gets a test view where tests count.
-  const { rarityCounts } = await import('../server/collectibles.js');
-  const real = await rarityCounts(null);
-  assert.equal(real.total, total - 1); assert.equal(real.by.get('first-step') || 0, holders - 1, 'a test account is not counted');
-  const mine = await d('GET', '/api/me/collectibles');
-  assert.equal(mine.json.testView, true);
-  const fs2 = mine.json.cards.find((c) => c.key === 'first-step');
-  assert.ok(fs2.rarity.rank >= 1, 'an earned card tells in which order it was earned');
-  await q('UPDATE users SET is_demo=false WHERE id=$1', [id]);
+  const by = (k) => cards.find((c) => c.key === k).rarity;
+  assert.ok(cards.every((c) => c.rarity && c.rarity.label && c.rarity.why), 'every card has a rarity and a reason');
+  assert.ok(cards.every((c) => !('n' in c.rarity) && !('total' in c.rarity) && !('users' in c.rarity)), 'no counts of trainees');
+  assert.equal(by('first-step').label, 'Common');
+  assert.equal(by('sbx-all').label, 'Legendary');
+  assert.equal(by('wk-1').label, 'Epic');
+  assert.match(by('phase-3').why, /Month 1 cleared and Month 2 cleared first/);
+  const order = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary'];
+  assert.ok(order.indexOf(by('regular-10').label) > order.indexOf(by('regular-3').label), 'more time and more cards needed first: rarer');
 });
 
 test('module recap: scores per task, KUDOG celebrates or supports, never waits for a human review', async () => {

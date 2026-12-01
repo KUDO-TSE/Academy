@@ -148,37 +148,42 @@ export async function syncCollection(uid) {
   return CATALOG.map((c) => ({ ...c, progress: c.key === 'sbx-all' ? `${passedSbx} of ${SANDBOX_N} passed` : null, earned: mine.has(c.key), earned_at: mine.get(c.key)?.earned_at || null, bragged: !!mine.get(c.key)?.bragged_at, isNew: mine.has(c.key) && !mine.get(c.key).seen_at }));
 }
 
-// ---- Rarity: the share of real trainees (active, not test accounts) who hold each card. Anonymous counts only:
-// nobody sees who has a card, only how rare it is.
-// Counted live on every visit, so a card that few trainees hold today becomes less rare as the program moves on.
-// Test accounts see a test view where test accounts count too (as in the weekly challenge); real trainees never do.
-const isTest = async (uid) => !!uid && !!(await q('SELECT is_demo FROM users WHERE id=$1', [uid])).rows[0]?.is_demo;
-export async function rarityCounts(uid = null) {
-  const withTests = await isTest(uid);
-  const who = `u.active AND (u.role = 'trainee' OR u.is_trainee) AND (${withTests ? 'TRUE' : 'NOT u.is_demo'})`;
-  const total = (await q(`SELECT count(*)::int n FROM users u WHERE ${who}`)).rows[0].n;
-  const rows = (await q(`SELECT c.key, count(*)::int n FROM collectibles c JOIN users u ON u.id = c.user_id WHERE ${who} AND c.key NOT LIKE '\\_%' GROUP BY c.key`)).rows;
-  // For this trainee: in which order they earned each of their cards (1 = first trainee to earn it).
-  const ranks = uid ? (await q(`SELECT m.key, 1 + (SELECT count(*) FROM collectibles o JOIN users u ON u.id = o.user_id WHERE o.key = m.key AND o.user_id <> m.user_id AND o.earned_at < m.earned_at AND ${who})::int AS rank
-      FROM collectibles m WHERE m.user_id = $1`, [uid])).rows : [];
-  return { total, by: new Map(rows.map((r) => [r.key, r.n])), rank: new Map(ranks.map((r) => [r.key, r.rank])), testView: withTests || undefined };
+// ---- Rarity: how hard a card is to obtain, never how many trainees hold it. Each card is scored on four aspects:
+//   effort (1 easy, 2 takes real effort, 3 hard to accomplish), time (1 a day, 2 a few weeks, 3 most of the program),
+//   the cards (or milestones) it needs first, and luck or competition (a podium, someone else's decision).
+// Score = effort + time + number of cards needed first + luck. 2-3 Common, 4 Uncommon, 5-6 Rare, 7-8 Epic, 9+ Legendary.
+const DIFF = {
+  'first-step': { e: 1, t: 1 }, 'first-lesson': { e: 1, t: 1 },
+  'phase-1': { e: 2, t: 2 }, 'phase-2': { e: 2, t: 2, need: ['phase-1'] }, 'phase-3': { e: 3, t: 3, need: ['phase-1', 'phase-2'] },
+  'client-ready': { e: 3, t: 3, need: ['phase-2'] }, graduate: { e: 2, t: 3, need: ['phase-1', 'phase-2'] },
+  'sbx-first': { e: 1, t: 1 }, 'sbx-pass': { e: 2, t: 1 }, 'sbx-pace': { e: 3, t: 1, need: ['sbx-pass'] },
+  'sbx-flawless': { e: 3, t: 1, need: ['sbx-pass'], x: 1, xWhy: 'not a single hint or mistake allowed' },
+  'sbx-all': { e: 3, t: 3, need: ['sbx-pass', 'sbx-pace'], x: 1, xWhy: 'kept only while every new exercise is passed' },
+  sharp: { e: 2, t: 2 }, climber: { e: 3, t: 2 }, 'best-calls': { e: 3, t: 1 }, 'clear-voice': { e: 2, t: 1 }, 'self-aware': { e: 2, t: 1 },
+  comeback: { e: 2, t: 2 }, teacher: { e: 2, t: 1, x: 1, xWhy: 'it needs a colleague' }, curious: { e: 2, t: 1, x: 2, xWhy: 'your KUDO Trainer decides to add your question' },
+  'wk-1': { e: 3, t: 1, x: 3, xWhy: 'only one trainee wins each week' }, 'wk-2': { e: 3, t: 1, x: 2, xWhy: 'only one trainee finishes second each week' }, 'wk-3': { e: 3, t: 1, x: 1, xWhy: 'only three trainees make the podium each week' },
+  'regular-3': { e: 1, t: 2 }, 'regular-6': { e: 1, t: 2, need: ['regular-3'] }, 'regular-10': { e: 2, t: 3, need: ['regular-3', 'regular-6'] },
+};
+const EFFORT = { 1: 'Easy to do', 2: 'Takes real effort', 3: 'Hard to accomplish' };
+const TIME = { 1: 'in a single sitting', 2: 'over a few weeks', 3: 'over most of your Learning program' };
+const RARITY = (n) => (n >= 9 ? 'Legendary' : n >= 7 ? 'Epic' : n >= 5 ? 'Rare' : n >= 4 ? 'Uncommon' : 'Common');
+export function difficultyOf(card) {
+  // Module cards: reaching the target is hard and takes weeks. Topic cards: the target on a first attempt.
+  const d = DIFF[card.key] || (card.set === 'Scenarios' ? { e: 3, t: 2 } : card.set === 'Topics' ? { e: 3, t: 1 } : { e: 2, t: 1 });
+  const need = (d.need || []).map((k) => BY_KEY.get(k)?.title).filter(Boolean);
+  const score = d.e + d.t + need.length + (d.x || 0);
+  const cap = (t) => `${t[0].toUpperCase()}${t.slice(1)}`;
+  const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : xs[0]);
+  const why = [`${EFFORT[d.e]} ${TIME[d.t]}.`, need.length ? `You need ${list(need)} first.` : null, d.xWhy ? `${cap(d.xWhy)}.` : null].filter(Boolean).join(' ');
+  return { label: RARITY(score), score, why, aspects: { effort: d.e, time: d.t, needs: need, luck: d.x || 0 } };
 }
-export function rarityOf(n, total, rank = null) {
-  if (!total) return null;
-  const lab = (k) => { const p = (k / total) * 100; return k === 0 ? 'Unclaimed' : p <= 5 ? 'Legendary' : p <= 15 ? 'Epic' : p <= 35 ? 'Rare' : p <= 65 ? 'Uncommon' : 'Common'; };
-  const pct = (n / total) * 100;
-  // Rarity when this trainee earned it: they were holder number `rank` out of the same group.
-  const then = rank ? lab(Math.min(rank, total)) : undefined;
-  return { n, total, pct: n && pct < 1 ? 1 : Math.round(pct), label: lab(n), rank: rank || undefined, then };
-}
-const withRarity = (cards, r) => cards.map((c) => ({ ...c, rarity: rarityOf(r.by.get(c.key) || 0, r.total, c.earned ? r.rank.get(c.key) : null) }));
+const withRarity = (cards) => cards.map((c) => ({ ...c, rarity: difficultyOf(c) }));
 
 export const collectiblesRouter = Router();
 collectiblesRouter.get('/collectibles', async (req, res, next) => {
   try {
-    const r = await rarityCounts(req.user.id);
-    const cards = withRarity(await syncCollection(req.user.id), r);
-    res.json({ cards, earned: cards.filter((c) => c.earned).length, total: cards.length, brag: bragOn(req), testView: r.testView });
+    const cards = withRarity(await syncCollection(req.user.id));
+    res.json({ cards, earned: cards.filter((c) => c.earned).length, total: cards.length, brag: bragOn(req) });
   } catch (e) { next(e); }
 });
 collectiblesRouter.post('/collectibles/seen', async (req, res, next) => {
@@ -213,7 +218,7 @@ export function bragMessage(user, card, { line = 0, note = '', earned = 0, total
   const title = slackEsc(`${card.title}${tier ? ` (${tier})` : ''}`);
   const head = `${medal} ${BRAG_LINES[((Number(line) % BRAG_LINES.length) + BRAG_LINES.length) % BRAG_LINES.length](first, title)}`;
   const say = String(note || '').replace(/\s+/g, ' ').trim().slice(0, 140);
-  const rare = rarity && rarity.n && rarity.pct <= 35 ? `  |  ${rarity.label}: only ${rarity.pct}% of trainees have it` : '';
+  const rare = rarity && ['Rare', 'Epic', 'Legendary'].includes(rarity.label) ? `  |  A ${rarity.label} card: ${rarity.why.replace(/\.$/, '').toLowerCase()}` : '';
   const ctx = `Earned for: ${slackEsc(card.earn)}  |  ${earned} of ${total} cards collected${rare}`;
   const url = academyUrl();
   const blocks = [{ type: 'section', text: { type: 'mrkdwn', text: head } }];
@@ -231,8 +236,7 @@ async function bragCard(req) {
   const card = cards.find((c) => c.key === req.params.key);
   if (!card || !card.earned) return { err: [404, 'You have not earned that card yet.'] };
   if (card.bragged) return { err: [409, 'You already bragged about this card. Once is classy.'] };
-  const r = await rarityCounts();
-  return { card, earned: cards.filter((c) => c.earned).length, total: cards.length, rarity: rarityOf(r.by.get(card.key) || 0, r.total) };
+  return { card, earned: cards.filter((c) => c.earned).length, total: cards.length, rarity: difficultyOf(card) };
 }
 collectiblesRouter.get('/collectibles/:key/brag', async (req, res, next) => {
   try {
