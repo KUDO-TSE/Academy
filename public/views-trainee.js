@@ -345,7 +345,7 @@ function progressLive() {
     const STEPI = { 'Course test': 'check', 'Explain it': 'msg', Decide: 'flag', Walkthrough: 'flag', Practise: 'board', Sandbox: 'board' };
     const BANDN = { ready: 'Target reached, well done!', nearly: 'Nearly there!', developing: 'On its way.', gap: 'Plenty of room to grow, one step at a time.' };
     const byGain = [...sc].sort((a, b) => (b.tests ? 1 : 0) - (a.tests ? 1 : 0) || b.delta - a.delta);
-    let openK = (byGain.find((x) => x.history.length) || {}).key || null;
+    let openK = null; // nothing open at first: the trainee picks a module to see its story
     const list = h('ol', { class: 'mm-rows' });
     const story = (s) => {
       const gap = s.target - s.now;

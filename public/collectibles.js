@@ -255,9 +255,10 @@ export async function collectionView() {
     binder.classList.add('is-opening');
     const narrow = matchMedia('(max-width: 860px)').matches, T = 1150, ease = 'cubic-bezier(.45,.05,.25,1)';
     front.animate([{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${narrow ? -100 : -180}deg)` }], { duration: T, easing: ease, fill: 'forwards' });
+    // The left page stays hidden until the cover lies flat over it, then the cover's inside fades to show it.
     if (!narrow) {
       binder.animate([{ transform: 'translateX(-25%)' }, { transform: 'translateX(0)' }], { duration: T, easing: ease, fill: 'forwards' });
-      binder.querySelector('.bd-cover').animate([{ clipPath: 'inset(0 0 0 50%)' }, { clipPath: 'inset(0 0 0 0%)', offset: 0.35 }, { clipPath: 'inset(0 0 0 0%)' }], { duration: T, easing: ease, fill: 'forwards' });
+      binder.querySelector('.bd-cover').animate([{ clipPath: 'inset(0 0 0 50%)' }, { clipPath: 'inset(0 0 0 50%)', offset: 0.97 }, { clipPath: 'inset(0 0 0 0%)', offset: 0.975 }, { clipPath: 'inset(0 0 0 0%)' }], { duration: T, easing: ease, fill: 'forwards' });
     }
     // The fade at the end is on the cover's faces, not on the cover itself (opacity on it would flatten the 3D turn).
     front.querySelectorAll('.bd-ff, .bd-fb').forEach((f) => f.animate([{ opacity: 1 }, { opacity: 1, offset: 0.82 }, { opacity: 0 }], { duration: T + 200, fill: 'forwards' }));
