@@ -1,6 +1,6 @@
 // Collectibles: the trainee's card collection, the card art (original, drawn in code) and the reveal when a new
 // card is earned. Cards reward real milestones; locked cards show exactly how to earn them.
-import { h, api, svg, modal } from './ui.js';
+import { h, api, svg } from './ui.js';
 import { kudogPuppet, kudogSays } from './kudog.js';
 
 // Each set's colours; a theme can re-point them (--set-<name>-1 / -2), the admin side keeps these.
@@ -95,14 +95,60 @@ export async function collectionView() {
   // binder never changes size: every page holds six sleeves (two rows of three), empty sleeves included, and a set
   // fills the left page first. Take a card out of its sleeve (click) to see it big, with its story.
   const PER = 6;
-  const detail = (c) => {
-    const body = h('div', { class: 'bd-detail' }, h('div', { class: 'bd-detail-art' }, cardArt(c, { size: 200 })),
-      h('div', { class: 'coll-meta bd-detail-t' }, c.earned ? [h('p', null, `Earned ${fmt(c.earned_at)}`, c.live ? ', kept while every new exercise is passed.' : '.'), rarityLine(c),
-        d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary sm brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.bragged ? h('p', { class: 'muted small' }, 'Bragged.') : null]
-        : [h('p', null, h('b', null, 'How to earn: '), c.earn), c.progress ? h('p', { class: 'muted small' }, c.progress) : null, rarityLine(c)]));
-    modal(c.title, body, { cls: 'bd-modal' });
+  // Taking a card out: it slides up out of its sleeve, then comes to you, turning slightly, and grows; its story
+  // appears beside it. Closing puts it back in its sleeve the same way.
+  const detail = (c, from) => {
+    const src = from?.querySelector('.bd-sleeve svg');
+    const still = !src || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
+    const info = h('div', { class: 'coll-meta bd-detail-t' }, h('h2', null, c.title), c.earned ? [h('p', null, `Earned ${fmt(c.earned_at)}`, c.live ? ', kept while every new exercise is passed.' : '.'), rarityLine(c),
+      d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary sm brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag to the team') : c.bragged ? h('p', { class: 'muted small' }, 'Bragged.') : null]
+      : [h('p', null, h('b', null, 'How to earn: '), c.earn), c.progress ? h('p', { class: 'muted small' }, c.progress) : null, rarityLine(c)]);
+    const slot = h('div', { class: 'bd-slot' });
+    const closeBtn = h('button', { type: 'button', class: 'bd-x', 'aria-label': 'Put the card back in its sleeve' }, '×');
+    const ov = h('div', { class: 'bd-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': c.title },
+      h('div', { class: 'bd-stage' }, slot, info, closeBtn));
+    document.body.append(ov);
+    const art = cardArt(c, { size: 240 });
+    let fly = null, closing = false;
+    const keys = (r, t) => {
+      const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height / 2 - (r.top + r.height / 2), sc = t.width / r.width;
+      return [{ transform: 'translate(0,0) rotate(0) scale(1)', offset: 0 },
+        { transform: `translate(0,${-r.height * 0.62}px) rotate(-5deg) scale(1.04)`, offset: 0.32 },
+        { transform: `translate(${dx * 0.55}px,${dy * 0.55 - r.height * 0.5}px) rotate(4deg) scale(${1 + (sc - 1) * 0.6})`, offset: 0.7 },
+        { transform: `translate(${dx}px,${dy}px) rotate(0) scale(${sc})`, offset: 1 }];
+    };
+    if (still) { slot.append(art); ov.classList.add('is-in'); }
+    else {
+      const r = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
+      fly = h('div', { class: 'bd-fly', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, src.cloneNode(true));
+      document.body.append(fly);
+      src.style.visibility = 'hidden';
+      requestAnimationFrame(() => ov.classList.add('is-in'));
+      fly.animate(keys(r, t), { duration: 820, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = () => {
+        slot.append(art); fly.remove(); fly = null; ov.classList.add('is-landed');
+      };
+    }
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+    function close() {
+      if (closing) return; closing = true;
+      document.removeEventListener('keydown', onKey, true);
+      const done = () => { ov.remove(); fly?.remove(); if (src) src.style.visibility = ''; from?.focus({ preventScroll: true }); };
+      if (still || !src?.isConnected) { done(); return; }
+      const r = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
+      fly?.remove();
+      fly = h('div', { class: 'bd-fly', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, src.cloneNode(true));
+      fly.firstChild.style.visibility = '';
+      document.body.append(fly); art.style.visibility = 'hidden';
+      ov.classList.remove('is-in', 'is-landed');
+      fly.animate(keys(r, t).reverse().map((k, i, all) => ({ ...k, offset: 1 - all[i].offset })), { duration: 700, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).onfinish = done;
+    }
+    closeBtn.addEventListener('click', close);
+    ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(); });
+    document.addEventListener('keydown', onKey, true);
+    addEventListener('hashchange', () => { if (!closing) { closing = true; ov.remove(); fly?.remove(); } }, { once: true });
+    setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
   };
-  const pocket = (c) => c ? h('button', { type: 'button', class: `coll-card bd-pocket ${c.earned ? 'earned' : 'locked'}${c.isNew ? ' is-new' : ''}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, 'data-set': c.set, 'aria-label': `${c.title}${c.earned ? '' : ', locked'}. Open the card`, on: { click: () => detail(c) } },
+  const pocket = (c) => c ? h('button', { type: 'button', class: `coll-card bd-pocket ${c.earned ? 'earned' : 'locked'}${c.isNew ? ' is-new' : ''}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, 'data-set': c.set, 'aria-label': `${c.title}${c.earned ? '' : ', locked'}. Open the card`, on: { click: (e) => detail(c, e.currentTarget) } },
     h('span', { class: 'bd-sleeve' }, cardArt(c, { size: 120 })),
     h('span', { class: 'bd-lab' }, c.earned ? `Earned ${new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : 'To earn'))
     : h('span', { class: 'bd-pocket is-empty', 'aria-hidden': 'true' }, h('span', { class: 'bd-sleeve' }), h('span', { class: 'bd-lab' }, ' '));

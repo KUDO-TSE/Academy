@@ -2146,3 +2146,24 @@ body.warm .bd-cast.on-left{background:linear-gradient(270deg,rgba(60,30,10,.45),
 @media (max-width:860px){body.warm .bd-page{padding-bottom:56px}body.warm .bd-folio{display:none}}
 body.warm .bd-left{grid-template-rows:92px 1fr}
 body.warm .bd-left .bd-pockets{margin-top:0}
+/* Taking a card out of its sleeve: it flies to you; its story appears beside it. */
+.bd-fly{position:fixed;z-index:1301;pointer-events:none;transform-origin:50% 50%;filter:drop-shadow(0 18px 24px rgba(40,15,0,.35))}
+.bd-fly svg{display:block;width:100%;height:100%}
+body.warm .bd-ov{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;padding:20px;background:rgba(40,22,10,0);backdrop-filter:blur(0);transition:background-color .35s ease,backdrop-filter .35s ease}
+body.warm .bd-ov.is-in{background:rgba(40,22,10,.45);backdrop-filter:blur(3px)}
+body.warm .bd-stage{position:relative;display:grid;grid-template-columns:240px minmax(0,320px);gap:32px;align-items:center;padding:28px 34px 28px 28px;border-radius:24px;background:transparent;transition:background-color .3s ease,box-shadow .3s ease}
+body.warm .bd-ov.is-landed .bd-stage{background:#FFFCF5;box-shadow:0 30px 60px -30px rgba(40,15,0,.6)}
+body.warm .bd-slot{width:240px;height:321px}
+body.warm .bd-slot svg{display:block;width:240px;height:auto;filter:drop-shadow(0 14px 20px rgba(40,15,0,.25))}
+body.warm .bd-detail-t{opacity:0;transform:translateX(-10px);transition:opacity .3s ease,transform .3s ease;display:grid;gap:10px;font-size:15px;line-height:1.5}
+body.warm .bd-detail-t h2{margin:0;font-size:24px}
+body.warm .bd-detail-t p{margin:0}
+body.warm .bd-ov.is-landed .bd-detail-t{opacity:1;transform:none}
+body.warm .bd-x{position:absolute;top:10px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;font-size:24px;line-height:1;color:var(--ink-3);cursor:pointer;opacity:0;transition:opacity .3s ease,background-color var(--hv-dur) var(--hv-ease)}
+body.warm .bd-ov.is-landed .bd-x{opacity:1}
+body.warm .bd-x:is(:hover,:focus-visible){background:var(--coat-tint);color:var(--coat-ink)}
+@media (max-width:640px){body.warm .bd-stage{grid-template-columns:1fr;justify-items:center;gap:16px;padding:22px}body.warm .bd-slot{width:200px;height:268px}body.warm .bd-slot svg{width:200px}}
+@media (prefers-reduced-motion:reduce){body.warm .bd-ov,body.warm .bd-detail-t,body.warm .bd-stage{transition:none}}
+body.warm .bd-detail-t{text-align:left;justify-items:start;max-width:none}
+body.warm .bd-detail-t .rarity{text-align:left;align-items:flex-start;font-size:14px}
+body.warm .bd-detail-t .rarity *{text-align:left}
