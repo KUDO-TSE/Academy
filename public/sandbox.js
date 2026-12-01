@@ -765,7 +765,7 @@ export function sandboxView(key, { onExit } = {}) {
       row('Specific topic for interpreters', h('div', { class: 'k-pick-wrap' }, h('div', { class: 'k-pick open' }, h('div', { class: 'k-pick-chips' }, b.topics.map((t) => h('span', { class: 'k-lchip' }, h('button', { type: 'button', on: { click: () => { b.topics.splice(b.topics.indexOf(t), 1); draw(); } } }, '×'), t)), topicIn)), h('div', { class: 'k-pick-list' }, ...sugg()))),
       row('Additional Cost', h('div', { class: 'k-mini' }, h('p', null, 'A total of ', h('b', null, '2 (two) interpreter-credits'), ' will be deducted from your prepaid bundle. If your balance is running low, we will add any additional credits to your next invoice.'), h('p', null, 'Overtime, cancellation, and change fees apply, as per the Terms and Conditions of Service you signed with KUDO. ISO 23155 recommends at least 2 interpreters per language for meetings longer than 45 minutes.')),
         check(b.agree, 'I agree to this additional non-refundable cost', (v) => { b.agree = v; log('toggle', `Agree to cost: ${v}`); }))],
-      [['Cancel', () => { S.modal = null; log('click', 'Booking cancelled'); draw(); }, 'ghost'], ['Complete Booking', () => {
+      [['Cancel', () => { S.modal = null; log('click', 'Booking canceled'); draw(); }, 'ghost'], ['Complete Booking', () => {
         if (!b.subject) return toastK('Select the subject matter');
         if (!b.agree) return toastK('Tick "I agree to this additional non-refundable cost"');
         m.booked = { subject: b.subject, topics: [...b.topics] }; m.bookState = 'progress'; S.modal = null;
@@ -780,7 +780,7 @@ export function sandboxView(key, { onExit } = {}) {
     const mod = k === 'book' ? bookModal()
       : k === 'cancel' ? modal('Are you sure you want to cancel this meeting?', [h('div', { class: 'k-kv' }, ...[['Meeting title', m.name], ['Start date', `${fmtForm(m.day || TODAY)}, ${ampm(m.time || '14:00')}`], ['End date', `${fmtForm(m.day || TODAY)}, ${ampm(plus1(m.time || '14:00'))}`], ['Timezone', 'Brussels']].map(([a, v]) => h('div', null, h('b', null, a), h('span', null, v)))),
           h('p', { class: 'k-mini' }, 'Please note that if you invited attendees via a calendar invite or by sharing the meeting link, they will not be notified.'), check(S.modal.notify !== false, 'Notify all users who were added to the meeting in the KUDO interface.', (v) => { S.modal.notify = v; })],
-          [['Cancel', close, 'ghost'], ['Cancel meeting', () => { log('trap', 'Meeting cancelled'); F().cancelled = true; m.status = 'canceled'; S.modal = null; go('meetings', 'My meetings', { mtab: 'upcoming' }); toastK('Meeting canceled successfully.'); }]])
+          [['Cancel', close, 'ghost'], ['Cancel meeting', () => { log('trap', 'Meeting canceled'); F().cancelled = true; m.status = 'canceled'; S.modal = null; go('meetings', 'My meetings', { mtab: 'upcoming' }); toastK('Meeting canceled successfully.'); }]])
       : k === 'prepask' ? modal('', [h('div', { class: 'k-center' }, ic('doc', 30), h('p', null, 'Please add files or links to help interpreters prepare.'))], [['Later', () => { log('click', 'Preparation materials: Later'); close(); }, 'ghost'], ['Add', () => { log('click', 'Preparation materials: Add'); S.modal = { kind: 'notyet' }; draw(); }]])
       : k === 'start' ? modal('Start meeting', [h('p', { class: 'k-mini' }, 'Every attendee can join from now.')], [['Cancel', close, 'ghost'], ['Start meeting', () => { m.status = 'live'; F().started = true; S.modal = null; log('click', 'Start meeting (confirmed)'); toastK('Meeting has been started'); draw(); }]])
       : k === 'starthls' ? modal('Start broadcast', [h('p', { class: 'k-mini' }, 'The session will be broadcasted to all streams.')], [['Cancel', close, 'ghost'], ['Start HLS broadcast', () => { m.bc.live = true; S.modal = null; log('click', 'Start HLS broadcast'); if (m === S.mine) S.flags.hlsStarted = true; toastK('Your HLS broadcast has started.'); draw(); }]])
@@ -1030,7 +1030,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (mn?.external && mn.platform && mn.platform !== PL.kudo) t.push([`Chose ${mn.platform} as the meeting platform: the client is on ${PL.kudo}`, 5]);
         if (/\n/.test(mn?.link || '')) t.push(['Pasted the whole invitation in Meeting link: KUDO needs the join link only', 4]);
         if (F.botDenied) t.push(['Turned the bot away: it cannot translate until it is let in', 4]);
-        if (F.cancelled) t.push(['Cancelled the meeting', 10]);
+        if (F.cancelled) t.push(['Canceled the meeting', 10]);
         return t; },
     };
   }
@@ -1069,7 +1069,7 @@ export function sandboxView(key, { onExit } = {}) {
       traps(m, F) {
         const t = [];
         if (F.endedBeforeSpanish && F.ended) t.push(['Ended the meeting before adding Spanish: an AI meeting cannot be restarted', 10]);
-        if (F.cancelled) t.push(['Cancelled the meeting', 10]);
+        if (F.cancelled) t.push(['Canceled the meeting', 10]);
         if ((F.addedBeforeStart || []).some(es)) t.push(['Added Spanish before the start, not while live', 4]);
         if (F['locked_Speaker language']) t.push(['Tried to change the speaker language while live (locked)', 3]);
         if ((F.removed || []).length) t.push([`Removed a language (${F.removed.join(', ')})`, 4]);
@@ -1097,14 +1097,14 @@ export function sandboxView(key, { onExit } = {}) {
           ['Interpreters booked', !!m.booked, 20],
           ['Subject matter Banking / Finance', b.subject === 'Banking / Finance', 10],
           ['Topic "Annual results" given to the interpreters', (b.topics || []).some((t) => /annual results/i.test(t)), 8],
-          ['Meeting kept scheduled (not started or cancelled)', !!S.mine && m.status === 'scheduled', 8],
+          ['Meeting kept scheduled (not started or canceled)', !!S.mine && m.status === 'scheduled', 8],
           ['Found where to add preparation materials', evd(/preparation materials/i), 18],
         ];
       },
       traps(m, F) {
         const t = [];
         if ((F.created || []).includes('ai')) t.push(['Created an AI meeting: interpreters are booked on Human interpretation meetings', 5]);
-        if (F.cancelled) t.push(['Cancelled the meeting', 10]);
+        if (F.cancelled) t.push(['Canceled the meeting', 10]);
         if (F.started) t.push(['Started the meeting days before it takes place', 6]);
         return t;
       },
@@ -1143,7 +1143,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (evd(/Same stream key/)) t.push(['Used one stream key for two streams: it interrupts both', 6]);
         if (st.some((x) => !S.studio.keys.some((k) => k.key === x.key))) t.push(['Typed a stream key that does not exist in the studio', 5]);
         if (m.bc?.hls) t.push(['Turned HLS on: the client asked for YouTube (RTMP)', 3]);
-        if (F.cancelled) t.push(['Cancelled the meeting', 10]);
+        if (F.cancelled) t.push(['Canceled the meeting', 10]);
         if (F.ended) t.push(['Ended the meeting', 8]);
         return t;
       },
@@ -1180,7 +1180,7 @@ export function sandboxView(key, { onExit } = {}) {
         const t = [], pub = readCode(S.site.published?.find((b) => b.type === 'embed')?.code);
         if ((F.wcodes || []).includes('real time') || pub?.kind === 'wcode-real time') t.push(['Used the Real time stream code: the page would not show the broadcast', 6]);
         if (pub && pub.kind !== 'wcode-broadcasting' && pub.kind !== 'wcode-real time') t.push(['Put the wrong code on the page (a link or the iframe widget instead of the Broadcasting code)', 6]);
-        if (F.cancelled) t.push(['Cancelled the meeting', 10]);
+        if (F.cancelled) t.push(['Canceled the meeting', 10]);
         if (F.ended) t.push(['Ended the meeting', 8]);
         return t;
       },
@@ -1284,7 +1284,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (F.tmDenied) t.push(['Denied the KUDO bot in the waiting room: it had to be added again', 4]);
         if (k?.audio) t.push(['Turned on Audio Manager: it is for venue audio in hybrid events, not needed here', 2]);
         if (k?.type === 'hi') t.push(['Chose Human Interpretation: the client wants AI translation', 4]);
-        if (F.cancelled) t.push(['Cancelled the meeting', 10]);
+        if (F.cancelled) t.push(['Canceled the meeting', 10]);
         return t; },
     },
     'zoom-1': vmRules(),
@@ -1438,7 +1438,7 @@ export function sandboxView(key, { onExit } = {}) {
         row('Video conferencing', f.conf ? h('div', null, h('b', null, 'Video call added'), h('small', { class: 'k-mini k-break' }, 'The link is created when you save'))
           : h('button', { class: 'k-btn soft', type: 'button', on: { click: () => { f.conf = true; log('click', 'App: Add video conferencing'); draw(); } } }, 'Add video conferencing')),
         f.conf ? row('Video call options: Host controls', h('small', null, 'Meeting access type'),
-          radio('vmacc', [['open', 'Open', 'No one has to ask to join. Anyone can dial in.'], ['trusted', 'Trusted', 'People in your organisation and invited guests join without asking.'], ['restricted', 'Restricted', 'Only people invited by the host join without asking.']], f.access, set2('access', 'Meeting access type')),
+          radio('vmacc', [['open', 'Open', 'No one has to ask to join. Anyone can dial in.'], ['trusted', 'Trusted', 'People in your organization and invited guests join without asking.'], ['restricted', 'Restricted', 'Only people invited by the host join without asking.']], f.access, set2('access', 'Meeting access type')),
           check(f.access === 'open' || f.ask, 'Anyone with the meeting link can ask to join', tick('ask', 'Anyone with the meeting link can ask to join'), f.access === 'open'),
           h('small', { class: 'k-mini' }, f.access !== 'open' && !f.ask ? 'Asking to join is off: anyone who asks, bots included, is denied automatically.' : 'People who are not invited ask to join and a host admits them.'),
           check(f.hostFirst, 'Host must join before anyone else can join', tick('hostFirst', 'Host must join before anyone else'))) : null],
@@ -1459,7 +1459,7 @@ export function sandboxView(key, { onExit } = {}) {
       fields: (f, set2, tick) => [
         row('Recurrence', check(f.recurring, 'Recurring meeting', tick('recurring', 'Recurring'))),
         row('Meeting password', h('div', { class: 'k-in fake' }, 'mP3vK8qw (generated)')),
-        row('Advanced options: Security', h('small', null, 'When the meeting is unlocked, guests (people outside your organisation)'),
+        row('Advanced options: Security', h('small', null, 'When the meeting is unlocked, guests (people outside your organization)'),
           radio('vmguest', [['direct', 'Guests can join directly'], ['lobby', 'Guests wait in the lobby until the host admits them'], ['cant', 'Guests can\'t join']], f.guests, set2('guests', 'Guests')),
           check(f.autoLock, 'Automatically lock meeting after it starts', tick('autoLock', 'Automatically lock meeting')),
           f.autoLock ? h('div', { class: 'k-row' }, select(['0', '5', '10', '15', '20'], f.lockMin, set2('lockMin', 'Lock after (minutes)'), 'sm'), h('small', { class: 'k-mini' }, 'minutes after the meeting starts. Once locked, nobody new gets in without the host.')) : null)],
@@ -1529,7 +1529,7 @@ export function sandboxView(key, { onExit } = {}) {
         h('div', { class: 'gm-vtabs' }, h('span', { class: 'on' }, 'Host controls'), h('span', null, 'Co-hosts'), h('span', null, 'Meeting records')),
         h('div', { class: 'gm-row' }, h('div', null, h('b', null, 'Host management'), h('small', { class: 'k-mini' }, 'Lets you control what participants can do in the meeting')), toggle(true, null, () => {})),
         h('b', null, 'Meeting access'), h('small', { class: 'k-mini' }, 'These settings also apply to future instances of this meeting'),
-        radio('vmacc', [['open', 'Open', 'No one has to ask to join. Anyone can dial in.'], ['trusted', 'Trusted', 'People in your organisation and guests invited with the Calendar event join without asking. Everyone else must ask to join.'], ['restricted', 'Restricted', 'Only people invited with the Calendar event or by a host join without asking. Everyone else must ask to join.']], f.access, set2('access', 'Meeting access type')),
+        radio('vmacc', [['open', 'Open', 'No one has to ask to join. Anyone can dial in.'], ['trusted', 'Trusted', 'People in your organization and guests invited with the Calendar event join without asking. Everyone else must ask to join.'], ['restricted', 'Restricted', 'Only people invited with the Calendar event or by a host join without asking. Everyone else must ask to join.']], f.access, set2('access', 'Meeting access type')),
         check(f.access === 'open' || f.ask, 'Anyone with the meeting link can ask to join', (val) => { f.ask = val; log('toggle', `App: Anyone with the meeting link can ask to join: ${val}`); draw(); }, f.access === 'open'),
         h('div', { class: 'gm-row' }, h('span', null, 'Host must join before anyone else'), toggle(f.hostFirst, null, (val) => { f.hostFirst = val; log('toggle', `App: Host must join first: ${val}`); draw(); })),
         h('div', { class: 'k-row end' }, h('button', { class: 'gm-btn', type: 'button', on: { click: () => { v.dlg = null; log('click', 'App: Video call options saved'); draw(); } } }, 'Save')))) : null;

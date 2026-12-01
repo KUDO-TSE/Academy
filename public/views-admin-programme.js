@@ -236,7 +236,7 @@ export async function feedbackView() {
     h('div', { class: 'grid g3' },
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Recommendation score (NPS)'), h('div', { class: 'value' }, d.survey.nps ?? 'None'), h('div', { class: 'note' }, `${d.survey.n} end-of-programme answers`)),
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Module ratings'), h('div', { class: 'value' }, d.modules.reduce((a, m) => a + m.n, 0)), h('div', { class: 'note' }, 'After each module')),
-      h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Questions analysed'), h('div', { class: 'value' }, d.hardest.length), h('div', { class: 'note' }, 'Answered at least twice'))),
+      h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Questions analyzed'), h('div', { class: 'value' }, d.hardest.length), h('div', { class: 'note' }, 'Answered at least twice'))),
     h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'By module'), h('p', { class: 'sub' }, 'Average from 1 to 5. Below 3.5 is highlighted.'),
       h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Module', 'Answers', 'Clear', 'Relevant', 'Confident'].map((x, i) => h('th', { class: i ? 'num' : '' }, x)))),
         h('tbody', null, d.modules.map((m) => h('tr', null, h('td', null, m.title), h('td', { class: 'num' }, m.n), ...['clear', 'relevant', 'confidence'].map((k) => h('td', { class: 'num' }, h('span', { class: low(m[k]) ? 'chip coral' : '' }, f1(m[k])))))))))),

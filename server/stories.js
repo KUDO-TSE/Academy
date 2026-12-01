@@ -830,7 +830,7 @@ export const STORIES = {
       { ch: 2, kind: 'asks', k: 'Changes after set-up', title: 'When the plan changes', intro: 'Say what to do before you look.', reveal: 'See what to do', ansLabel: 'What to do',
         items: [
           { q: 'The meeting moves to another day.', a: 'Select Sync Meeting in the KUDO app, from the meeting in the Teams calendar.' },
-          { q: 'The meeting is cancelled.', a: 'Cancel it in Teams, and also select Cancel Meeting in the KUDO app.' },
+          { q: 'The meeting is canceled.', a: 'Cancel it in Teams, and also select Cancel Meeting in the KUDO app.' },
           { q: 'A new speaker will present in Italian.', a: 'Add Italian to the speaker languages before the meeting begins: languages cannot change after.' },
           { q: 'Marketing updated the glossary this morning.', a: 'Fine, as long as it is done in the KUDO platform and chosen for the meeting before it starts. Changes during the live meeting do not apply.' },
         ] },
@@ -2373,7 +2373,7 @@ export const STORIES = {
   marketplace: {
     title: 'The afternoon session',
     slides: [
-      { kind: 'scene', tag: 'Five days before', who: 'The client\'s meeting organiser (fictional)',
+      { kind: 'scene', tag: 'Five days before', who: 'The client\'s meeting organizer (fictional)',
         quote: 'We need Spanish and Portuguese interpreters, but only for the afternoon of our full-day meeting. It is in five days.',
         say: 'That is KUDO Marketplace. You need the surface; Language Services owns the detail.' },
       { kind: 'show', step: 1, title: 'What Marketplace is',

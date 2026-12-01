@@ -45,7 +45,7 @@ export async function sessionsView() {
   const who = h('select', { multiple: true, size: 6, 'aria-label': 'Trainees in the session' }, people.map((p) => h('option', { value: p.id }, p.name)));
   const file = h('input', { type: 'file', accept: '.vtt,.docx,.txt,.srt,.mp4,.m4a,.mp3,.wav,.webm,.ogg,.mov,.aac' });
   const bar = h('div', { class: 'ph-bar', hidden: true }, h('i', { style: 'width:0%' }));
-  const go = h('button', { class: 'btn primary', type: 'button' }, 'Upload and analyse');
+  const go = h('button', { class: 'btn primary', type: 'button' }, 'Upload and analyze');
   go.addEventListener('click', async () => {
     const f = file.files[0]; if (!f) return toast('Choose a file first.', true);
     const ids = [...who.selectedOptions].map((o) => Number(o.value));
@@ -62,13 +62,13 @@ export async function sessionsView() {
   return h('div', { class: 'page' },
     ...importsHead('sessions', 'Upload your 1:1 and group sessions. The Academy finds the questions people asked, checks whether the lessons and checks already cover them, and helps you turn the answers into new content. Nothing reaches trainees until you publish it.'),
     h('div', { class: 'grid g4' },
-      kpi('Sessions analysed', ins.sessions, `${ins.questions} questions found`),
+      kpi('Sessions analyzed', ins.sessions, `${ins.questions} questions found`),
       kpi('To review', ins.open, 'Not or partly covered yet'),
       kpi('Added to the Academy', ins.published, 'FAQ entries and check questions'),
       kpi('Asked more than once', ins.recurring.length, 'Across different sessions')),
     h('div', { class: 'grid g-8-4', style: 'margin-top:16px' },
       h('div', { class: 'card' }, h('h2', null, 'What people ask, by module'), h('p', { class: 'sub' }, 'Green: the Academy already covers it. Yellow: partly. Coral: not covered yet, the best candidates for new content.'),
-        ins.byModule.length ? coverageChart(ins.byModule) : h('div', { class: 'muted' }, 'Appears after the first session is analysed.')),
+        ins.byModule.length ? coverageChart(ins.byModule) : h('div', { class: 'muted' }, 'Appears after the first session is analyzed.')),
       h('div', { class: 'card' }, h('h2', null, 'Add a session'),
         h('label', { class: 'f' }, h('span', { class: 'l' }, 'Type'), kind),
         h('label', { class: 'f' }, h('span', { class: 'l' }, 'Title'), title),

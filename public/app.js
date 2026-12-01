@@ -214,7 +214,7 @@ async function route() {
   } catch (e) {
     if (e.status === 401) { me = null; return render(); }
     if (e.code === 'MUST_CHANGE') { me.mustChange = true; return render(); }
-    main.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'card empty' }, h('b', null, 'Something went wrong'), e.message)));
+    main.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'empty-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('h2', null, 'This page did not load'), h('p', null, e.message || 'Something went wrong on our side.'), h('div', { class: 'row', style: 'justify-content:center;gap:10px' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => route() } }, 'Try again'), h('a', { class: 'btn', href: '#programme' }, 'Go to Home')))));
   }
 }
 window.addEventListener('hashchange', route);

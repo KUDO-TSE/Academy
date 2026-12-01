@@ -14,7 +14,7 @@ export async function releasesView() {
   let docx = null;
   const file = h('input', { type: 'file', accept: '.txt,.md,.docx', on: { change: async (e) => {
     const f = e.target.files[0]; if (!f) return; docx = null;
-    if (/\.docx$/i.test(f.name)) { docx = b64(await f.arrayBuffer()); text.value = ''; text.placeholder = `${f.name} will be read when you analyse it`; } else text.value = await f.text();
+    if (/\.docx$/i.test(f.name)) { docx = b64(await f.arrayBuffer()); text.value = ''; text.placeholder = `${f.name} will be read when you analyze it`; } else text.value = await f.text();
     if (!title.value) title.value = f.name.replace(/\.[^.]+$/, '');
   } } });
   const go = h('button', { class: 'btn primary', type: 'button', on: { click: async () => {

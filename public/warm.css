@@ -3208,3 +3208,139 @@ body.warm .empty-kd img{width:84px;height:84px;border-radius:50%;object-fit:cove
 body.warm .empty-kd h2{margin:6px 0 0;font-family:var(--round);font-size:22px;font-weight:900}
 body.warm .empty-kd p{margin:0;font-size:15.5px;color:var(--ink-3);line-height:1.5}
 body.warm .empty-kd .btn{margin-top:8px}
+/* Pop-ups: the page dims in warm ink (never blue), the card is the Academy's cream, with room to breathe. */
+body.warm .overlay{background:rgba(46,34,24,.48);backdrop-filter:blur(2px)}
+body.warm .tour-shade{background:rgba(46,34,24,.55)}
+body.warm .overlay>.modal:not(.ql-modal){background:#FFFCF6;border-radius:28px;padding:28px 30px 24px;box-shadow:0 30px 60px -20px rgba(70,40,15,.45);border:0;animation:md-in .26s cubic-bezier(.2,.8,.2,1) both}
+body.warm .overlay>.modal>h2{margin:0 0 14px;font-family:var(--round);font-size:22px;font-weight:900;color:var(--ink)}
+body.warm .overlay>.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+body.warm .overlay>.modal label.f{display:grid;gap:6px;margin:0 0 12px}
+body.warm .overlay>.modal label.f .l{font-size:14px;font-weight:800;color:var(--ink-2)}
+body.warm .overlay>.modal input[type=password],body.warm .overlay>.modal input[type=text],body.warm .overlay>.modal input[type=email]{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid #EADCCB;background:#fff;font:inherit;font-size:15.5px}
+body.warm .overlay>.modal input:focus{outline:none;border-color:var(--coat);box-shadow:0 0 0 3px rgba(232,145,63,.2)}
+body.warm .overlay>.modal .hint{margin:-4px 0 12px;font-size:13.5px;font-weight:600;color:var(--ink-3)}
+@keyframes md-in{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){body.warm .overlay>.modal{animation:none}}
+/* Short messages: KUDOG says them, in a warm pill; a problem is a cream card with a coral edge, not a red bar. */
+body.warm .toast{display:flex;align-items:center;gap:10px;background:#2E2218;color:#FFF7EC;border-radius:99px;padding:8px 18px 8px 8px;font-weight:700;font-size:14.5px;box-shadow:0 14px 30px -12px rgba(46,34,24,.55);animation:md-in .22s cubic-bezier(.2,.8,.2,1) both}
+body.warm .toast .toast-face{width:30px;height:30px;border-radius:50%;background-size:cover;background-position:50% 30%;flex:none}
+body.warm .toast.bad{background:#FFF7EC;color:var(--ink);border-radius:20px;padding:10px 10px 10px 10px;box-shadow:inset 4px 0 0 #D9694A,0 14px 30px -12px rgba(46,34,24,.35)}
+body.warm .toast.bad .toast-x{border:0;background:#F6EEE3;color:var(--ink-2);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
+/* Inline errors in forms */
+body.warm .err{margin-top:10px;padding:10px 14px;border-radius:14px;background:#FCEBE4;color:#8A3A22;font-weight:700;font-size:14.5px}
+body.warm .mq .q-review{max-width:860px}
+/* Course recap: the course score in a ring, then each step as a bar against the mark. */
+body.warm .rc{display:grid;gap:14px}
+body.warm .rc-top{display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:20px;background:#FBF6EF}
+body.warm .rc-top b{font-family:var(--round);font-size:18px;font-weight:900}
+body.warm .rc-top p{margin:2px 0 0;font-size:14px;color:var(--ink-3);font-weight:600}
+body.warm .rc-tasks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+body.warm .rc-tasks li{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:14px;align-items:center;font-size:15px;font-weight:700}
+body.warm .rc-l small{display:block;font-size:13px;font-weight:600;color:var(--ink-3)}
+body.warm .rc-bar{display:flex;align-items:center;gap:10px}
+body.warm .rc-track{position:relative;flex:1;height:10px;border-radius:99px;background:#F1E6D8}
+body.warm .rc-track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#E8913F}
+body.warm .rc-track i.ok{background:#6E9E3A}
+body.warm .rc-track em{position:absolute;top:-4px;bottom:-4px;width:2.5px;border-radius:2px;background:#2B2118;transform:translateX(-50%)}
+body.warm .rc-bar b{min-width:42px;text-align:right;font-family:var(--round);font-weight:900}
+body.warm .rc-done{justify-self:end;font-size:14px;font-weight:800;color:var(--ink-3)}
+body.warm .rc-next{display:flex;gap:8px;align-items:baseline;margin:12px 0 0;font-size:15px}
+body.warm .rc-next span{font-size:13px;font-weight:800;color:var(--ink-3)}
+body.warm .recap-plan{margin-top:14px;padding:16px 18px;border-radius:20px;background:#FFF3E4}
+body.warm .recap-plan h3{margin:0 0 8px;font-family:var(--round);font-size:17px;font-weight:900}
+body.warm .recap-plan ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;line-height:1.5}
+@media (max-width:560px){body.warm .rc-tasks li{grid-template-columns:1fr}}
+/* Brag: the message as the team will see it, then your own line. */
+body.warm .brag{display:grid;gap:10px;text-align:left}
+body.warm .brag-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.warm .brag-head b{font-size:14px;font-weight:800;color:var(--ink-3)}
+body.warm .brag-shuffle{border:0;background:#F6EEE3;color:var(--coat-ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+body.warm .brag-shuffle:hover{background:#FCE3C8}
+body.warm .brag-msg{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 1px 0 #F1E6D8,0 8px 20px -14px rgba(90,50,20,.4)}
+body.warm .brag-msg b{font-size:14.5px}
+body.warm .brag-msg .brag-preview{margin-top:2px;font-size:15px;line-height:1.5;white-space:pre-wrap;background:none;border:0;padding:0}
+body.warm .brag input[type=text]{width:100%;padding:11px 14px;border-radius:14px;border:1.5px solid #EADCCB;font:inherit;font-size:15px}
+body.warm .brag-sub{margin:4px 0 0;font-size:13.5px;font-weight:600;color:var(--ink-3)}
+body.warm .brag .err-line:empty{display:none}
+body.warm .brag .err-line{padding:8px 12px;border-radius:12px;background:#FCEBE4;color:#8A3A22;font-weight:700;font-size:14px}
+/* What changed in KUDO since the course was written */
+body.warm .upd-box{margin:0 0 14px;padding:16px 18px;border-radius:20px;background:#FBF6EF;border:0}
+body.warm .upd-box>.kd-note{margin:0 0 10px}
+body.warm .upd-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+body.warm .upd-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#fff;border:0}
+body.warm .upd-ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#FCE3C8;color:var(--coat-ink);font-weight:900;font-size:13px}
+body.warm .upd-item.k-fix .upd-ic{background:#EEF6DC;color:#4F7A22}
+body.warm .upd-item.k-known .upd-ic{background:#FFF3DC;color:#8A5A0C}
+body.warm .upd-h{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+body.warm .upd-h b{font-size:15.5px}
+body.warm .upd-h span{font-size:13px;font-weight:700;color:var(--ink-3)}
+body.warm .upd-item p:not(.upd-h){margin:4px 0 0;font-size:14.5px;line-height:1.5;color:var(--ink-2)}
+body.warm .les li.upd{box-shadow:inset 3px 0 0 var(--coat);padding-left:10px;border-radius:2px}
+body.warm .upd-tag{margin-left:8px;padding:0;background:none;border:0;font-family:var(--hand);font-size:17px;font-weight:600;color:var(--coat-ink)}
+/* Learn, One page: each part a soft card that opens, then the worked example and where people slip. */
+body.warm details.les{margin:0 0 10px;border:0;border-radius:20px;background:#FBF6EF;padding:0;overflow:hidden}
+body.warm details.les>summary{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;list-style:none}
+body.warm details.les>summary::-webkit-details-marker{display:none}
+body.warm details.les>summary::before{content:"";flex:none;width:10px;height:10px;border-right:2.5px solid var(--coat-ink);border-bottom:2.5px solid var(--coat-ink);transform:rotate(-45deg);transition:transform .2s}
+body.warm details.les[open]>summary::before{transform:rotate(45deg)}
+body.warm details.les>summary h3{margin:0;font-family:var(--round);font-size:17px;font-weight:900}
+body.warm details.les[open]{background:#fff;box-shadow:0 1px 0 #F1E6D8,0 6px 20px rgba(120,80,30,.06)}
+body.warm details.les>ul{margin:0;padding:0 22px 16px 46px;display:grid;gap:8px;font-size:15.5px;line-height:1.55}
+body.warm details.les>ul>li::marker{color:var(--coat)}
+body.warm .faq{margin-top:14px}
+body.warm .faq h3,body.warm .case h3,body.warm .mistakes h3{margin:0 0 10px;font-family:var(--round);font-size:17px;font-weight:900}
+body.warm .faq details{border:0;border-radius:16px;background:#FBF6EF;padding:12px 16px;margin:0 0 8px}
+body.warm .faq summary{cursor:pointer;font-weight:800}
+body.warm .faq p{margin:8px 0 0;line-height:1.55}
+body.warm .case{margin-top:14px;padding:18px 20px;border-radius:20px;background:#FFF3E4;border:0}
+body.warm .case>p{margin:0;font-size:15.5px;line-height:1.6}
+body.warm .case .case-note{margin-top:8px;font-family:var(--hand);font-size:17px;color:var(--coat-ink)}
+body.warm .mistakes{margin-top:12px;padding:18px 20px;border-radius:20px;background:#FCEFE9;border:0}
+body.warm .mistakes ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+body.warm .mistakes li{display:flex;gap:10px;align-items:flex-start;font-size:15.5px;line-height:1.5}
+body.warm .mk-x{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#D9694A;color:#fff;font-size:11px;font-weight:900;margin-top:1px}
+body.warm .mark-done{display:inline-flex;align-items:center;gap:10px;margin-top:12px;font-size:15px}
+body.warm .mark-tick{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#6E9E3A;color:#fff}
+body.warm .mark-tick svg{width:13px;height:13px}
+body.warm .mark-done .btn-link{font-weight:700;color:var(--ink-3)}
+/* KUDO News: the latest release as a story for client conversations, then every change with its mark. */
+body.warm .news-rel.latest{padding:26px 28px}
+body.warm .news-rel .nr-head{display:block;margin-bottom:12px}
+body.warm .news-rel .nr-date{margin:0;font-size:13.5px;font-weight:800;color:var(--ink-3)}
+body.warm .news-rel .nr-head h2{margin:2px 0 0;font-family:var(--round);font-size:30px;font-weight:900}
+body.warm .nr-sum{display:grid;gap:10px;max-width:760px}
+body.warm .nr-sum p{margin:0;font-size:15.5px;line-height:1.65;color:var(--ink-2)}
+body.warm .nr-sum p.lead{font-size:17.5px;font-weight:700;color:var(--ink);line-height:1.55}
+body.warm .nr-all{margin-top:18px}
+body.warm .nr-all>summary{cursor:pointer;font-weight:900;font-family:var(--round);font-size:16px;color:var(--coat-ink);margin-bottom:10px}
+body.warm .nr-kind{margin-top:12px}
+body.warm .nr-kind h3{margin:0 0 8px;font-size:14px;font-weight:900;color:var(--ink-3)}
+body.warm .nr-kind .upd-item{background:#FBF6EF}
+body.warm .nr-mods{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--ink-3)}
+body.warm .nr-mods a{color:var(--coat-ink)}
+body.warm .news-row>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:14px 4px;cursor:pointer}
+body.warm .news-row .nr-d,body.warm .news-row .nr-c{font-size:14px;font-weight:700;color:var(--ink-3)}
+body.warm .news-row .nr-c{margin-left:auto}
+/* Guided tour: warm dots and words, like the rest of the Academy. */
+body.warm .tour-dots i{background:#EADCCB;outline:0}
+body.warm .tour-dots i.past{background:#F0B57A;outline:0}
+body.warm .tour-dots i.on{background:var(--coat);width:20px;border-radius:99px}
+body.warm .tour-count{font-size:13px;font-weight:800;color:var(--ink-3)}
+body.warm .tour-skip{color:var(--ink-3);font-weight:700}
+body.warm .tour-pop{border-radius:24px;background:#FFFCF6;box-shadow:0 30px 60px -20px rgba(70,40,15,.45)}
+body.warm .tour-pop h3{font-family:var(--round);font-weight:900;color:var(--ink)}
+body.warm .tour-pop p{color:var(--ink-2);font-size:15px}
+/* Home on a phone: KUDOG stands above his speech bubble, at a size you can see; the bubble fits its words. */
+@media (max-width:600px){
+  body.warm .page-head.hh-head{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0}
+  body.warm .hh-dogwrap{width:210px;height:140px}
+  body.warm .hh-head .hh-dog{width:210px!important;height:140px!important}
+  body.warm .hh-bubble{justify-self:stretch;max-width:none;margin-top:10px}
+  body.warm .hh-bubble::before{left:50%;top:-12px;transform:translateX(-50%) rotate(45deg);box-shadow:-1px -1px 0 #F0E3D2}
+  body.warm .page-head.hh-head .hh-say{height:auto;min-height:2.5em}
+}
+/* Account menu: two clear actions. */
+body.warm .acct .menu{border-radius:18px;background:#FFFCF6;box-shadow:0 20px 40px -18px rgba(70,40,15,.45);padding:6px;border:0}
+body.warm .acct .menu button{border-radius:12px;font-weight:700;color:var(--ink)}
+body.warm .acct .menu button:hover{background:#FBF6EF}
+body.warm .acct .menu button.out{color:#B4502D}

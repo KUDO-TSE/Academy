@@ -2,18 +2,20 @@
 // the module score. Below the pass mark, or below where they started, he is supportive and gives a training plan.
 import { h, api } from './ui.js';
 import { kudogSays } from './kudog.js';
+import { scoreRing } from './assess-ui.js';
 
 const SB_TITLE = { 'platform-1': 'Sandbox: run a meeting', 'platform-2': 'Sandbox: second meeting', 'hi-1': 'Sandbox: hybrid event', 'rtmp-1': 'Sandbox: stream to YouTube', 'hls-1': 'Sandbox: web page broadcast', 'widget-1': 'Sandbox: embed the widget', 'ringcentral-1': 'Sandbox: RingCentral Events', 'zoom-1': 'Sandbox: KUDO in Zoom', 'teams-1': 'Sandbox: KUDO in Teams', 'meet-1': 'Sandbox: KUDO in Google Meet', 'webex-1': 'Sandbox: KUDO in Webex' };
 const href = (k) => `${document.body.dataset.me === '1' ? 'me-' : ''}${k}`;
 
 function scoreTable(r) {
-  const chip = (s) => h('span', { class: `chip ${s >= r.pass ? 'green' : 'amber'}` }, `${s}%`);
-  return h('table', { class: 'tbl recap-tbl' },
-    h('thead', null, h('tr', null, h('th', null, 'Task'), h('th', { class: 'num' }, 'Score'))),
-    h('tbody', null, r.tasks.map((t) => h('tr', null,
-      h('td', null, t.kind === 'sandbox' ? SB_TITLE[t.sandbox] || 'Sandbox exercise' : t.label, t.note ? h('span', { class: 'muted small' }, ` (${t.note})`) : null),
-      h('td', { class: 'num' }, t.score != null ? chip(t.score) : h('span', { class: 'muted small' }, t.done ? 'Done' : 'Not done'))))),
-    r.overall != null ? h('tfoot', null, h('tr', null, h('th', null, 'Course score', h('span', { class: 'muted small' }, ' (average of the scored tasks)')), h('th', { class: 'num' }, chip(r.overall)))) : null);
+  const label = (t) => (t.kind === 'sandbox' ? SB_TITLE[t.sandbox] || 'Sandbox exercise' : t.label);
+  return h('div', { class: 'rc' },
+    r.overall != null ? h('div', { class: 'rc-top' }, scoreRing(r.overall, { target: r.pass, pass: r.overall >= r.pass, size: 'lg' }),
+      h('div', null, h('b', null, 'Course score'), h('p', null, `The average of the scored steps. The mark is ${r.pass}%.`))) : null,
+    h('ul', { class: 'rc-tasks' }, r.tasks.map((t) => h('li', null,
+      h('span', { class: 'rc-l' }, label(t), t.note ? h('small', null, t.note) : null),
+      t.score != null ? h('span', { class: 'rc-bar', role: 'img', 'aria-label': `${t.score}%, mark ${r.pass}%` }, h('span', { class: 'rc-track' }, h('i', { class: t.score >= r.pass ? 'ok' : '', style: `width:${Math.max(3, t.score)}%` }), h('em', { style: `left:${r.pass}%` })), h('b', null, `${t.score}%`))
+        : h('span', { class: 'rc-done' }, t.done ? 'Done' : 'Not done')))));
 }
 
 /** How to train on this module: specific to the tasks that were under the mark. */
@@ -50,7 +52,7 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
     say = [`You completed every step of ${r.title}. Nicely done!`];
     actions = (close) => [h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going')];
   }
-  const body = h('div', null, scoreTable(r), r.verdict === 'support' ? trainingPlan(r) : r.next ? h('p', { class: 'muted', style: 'margin:10px 0 0' }, `Next up: ${r.next.title}`) : null);
+  const body = h('div', null, scoreTable(r), r.verdict === 'support' ? trainingPlan(r) : r.next ? h('p', { class: 'rc-next' }, h('span', null, 'Next up'), h('b', null, r.next.title)) : null);
   if (markSeen) api('POST', `/api/me/recaps/${encodeURIComponent(r.key)}/seen`).catch(() => {});
   return kudogSays({ title: `Course complete: ${r.title}`, say, mood, body, actions, wide: true, onClose });
 }
@@ -76,7 +78,7 @@ export function recapBanner(key) {
     if (!r?.complete) return;
     box.replaceChildren(h('div', { class: `recap-banner ${r.verdict}` },
       h('span', { class: 'kd-face', 'aria-hidden': 'true', style: 'background-image:url(/kudog-face.webp)' }),
-      h('div', null, h('b', null, 'Course complete'), r.overall != null ? h('span', null, ` Course score ${r.overall}%${r.verdict === 'support' ? '. KUDOG has a plan to train on it.' : '.'}`) : null),
+      h('div', null, h('b', null, 'Course complete.'), r.overall != null ? h('span', null, ` Your course score is ${r.overall}%${r.verdict === 'support' ? '. KUDOG has a plan to train on it.' : '.'}`) : null),
       h('button', { type: 'button', class: 'btn sm', on: { click: () => showRecap(r, { markSeen: false }) } }, 'See my recap')));
   }).catch(() => {});
   return box;

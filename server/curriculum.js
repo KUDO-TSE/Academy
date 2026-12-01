@@ -102,7 +102,7 @@ export const MODULES = [
       ] },
       { title: 'In the meeting: polls, documents, screen sharing', points: [
         'Polls are prepared when scheduling. The Host or Operator starts one, attendees answer, then the Host or Operator ends it and publishes the results: until then attendees do not see them.',
-        'Documents: the organiser adds them when scheduling, and a Host or Operator can upload one live (PDF, document, presentation or image) for attendees to download. Preparation material for interpreters goes under Users, Interpreters instead.',
+        'Documents: the organizer adds them when scheduling, and a Host or Operator can upload one live (PDF, document, presentation or image) for attendees to download. Preparation material for interpreters goes under Users, Interpreters instead.',
         'Screen sharing: a browser tab, a window or the whole screen. Only a shared Chrome tab carries its sound, so play videos from a tab. On a Mac, the browser may first need Screen Recording permission (System Settings, Privacy & Security).',
         'End meeting ends it for everyone, interpreters and viewers included, and nobody can join again: carrying on means a new meeting. Agree before the event who ends it, the Host or the Operator.',
       ] },
@@ -251,7 +251,7 @@ export const MODULES = [
         'Send the IT guide on the first call: approval can take 24 hours or more.',
         'The Teams admin approves the KUDO app in the Teams admin center and checks the permission policy lets hosts use third-party apps.',
         'The external-bot policy decides whether the bot waits in the lobby. The bot needs no tenant-level permissions.',
-        'If third-party apps are off for the organisation, or KUDO is blocked, nobody can add it. Attendees from other organisations follow the host\'s policies; anonymous attendees need app interaction on. Anyone left out still has the Mobile Link.',
+        'If third-party apps are off for the organization, or KUDO is blocked, nobody can add it. Attendees from other organizations follow the host\'s policies; anonymous attendees need app interaction on. Anyone left out still has the Mobile Link.',
       ] },
       { title: 'Setting up', points: [
         'Scheduled meetings work, including recurring meetings, on Teams desktop and mobile. Invite at least one attendee.',
@@ -260,14 +260,14 @@ export const MODULES = [
         'Meeting settings: Speaker language(s), Translation language(s), an optional Meeting Description, Force Close KUDO Meeting (ends KUDO with Teams; otherwise a 1-hour grace period after the scheduled end), Recording and Transcript (on by default, with "Automatically record this meeting when it starts"), Mobile Link (on by default) and Audio Manager. Force Close and recording are locked once the meeting starts; Mobile Link and Audio Manager once it is created. SAVE.',
         'KUDO creates its meeting with the same start and end time as the Teams meeting. If the Teams meeting moves, open the KUDO tab and click Sync meeting.',
         'Pick the glossary before the meeting: changes during a live Teams meeting do not apply. Run a full end-to-end test before the first live event.',
-        'Only the person who added KUDO to the meeting sees Sync Meeting, Cancel Meeting and End Meeting: the person who runs the meeting adds KUDO. If the Teams meeting is cancelled, also select Cancel Meeting.',
+        'Only the person who added KUDO to the meeting sees Sync Meeting, Cancel Meeting and End Meeting: the person who runs the meeting adds KUDO. If the Teams meeting is canceled, also select Cancel Meeting.',
         'Glossary: in the KUDO panel, My glossaries, the menu next to a glossary, Use for this meeting; otherwise the account default applies. Glossaries are created in the KUDO platform by users with the Client role.',
         'For important meetings, rehearse in the live Teams meeting with a host, a KUDO Operator, a speaker and a test attendee, and practice recovering the bot (+ Add Bot, or Restart Bot Service by the Operator) before attendees join.',
       ] },
       { title: 'On the day', points: [
         'AI meetings: the bot arrives about 1 minute before the start and waits in the lobby even if the lobby is open. That is expected. The host sees "KUDO AI Translator bot" (marked Unverified) in the waiting room and clicks Admit.',
         'Once in, the bot shows a QR code on its video and posts in the meeting chat: "This is the KUDO AI Translator bot, which provides secure real-time speech translation and captions in this meeting", with the Mobile Link for anyone joining from a phone or another computer.',
-        'KUDO bot timeout: the bot disconnects if no participant is detected after 10 minutes, or if it waits too long in the lobby. Click + Add bot in the KUDO tab and admit it again. If another organisation hosts the meeting, their organiser admits it.',
+        'KUDO bot timeout: the bot disconnects if no participant is detected after 10 minutes, or if it waits too long in the lobby. Click + Add bot in the KUDO tab and admit it again. If another organization hosts the meeting, their organizer admits it.',
         'Attendees click KUDO in the meeting toolbar: a side panel opens. After the AI notice (OK) they choose Voice and Captions separately, for example Spanish voice with English captions. The panel must stay open: opening the chat or closing the panel stops both the audio and the captions.',
         'No sound: match the audio device in Teams with the computer. If the panel was closed and reopened, click away and back, or reload the app.',
       ] },
@@ -292,7 +292,7 @@ export const MODULES = [
       'Town hall, webinar, channel meeting or browser Teams: offer the manual setup with the Mobile Link and involve Technical Support before scheduling.',
     ],
     quiz: [
-      { q: 'The KUDO bot is waiting in the Teams lobby although the lobby is open to everyone. What is going on?', o: ['A KUDO fault: the bot should skip the lobby, so call Technical Support', 'Expected: Teams holds detected bots in the lobby, the host admits it', 'The Teams admin has blocked the KUDO app for the organisation', 'The bot joined too early and waits for the scheduled start time'], a: 1, why: 'Teams treats it as an external bot and holds it in the lobby by default. The host admits it from People.' },
+      { q: 'The KUDO bot is waiting in the Teams lobby although the lobby is open to everyone. What is going on?', o: ['A KUDO fault: the bot should skip the lobby, so call Technical Support', 'Expected: Teams holds detected bots in the lobby, the host admits it', 'The Teams admin has blocked the KUDO app for the organization', 'The bot joined too early and waits for the scheduled start time'], a: 1, why: 'Teams treats it as an external bot and holds it in the lobby by default. The host admits it from People.' },
       { q: 'Which Teams setup does KUDO NOT support?', o: ['A scheduled meeting on Teams desktop', 'A recurring scheduled meeting', 'A Teams town hall through the KUDO app', 'A scheduled meeting joined from the Teams mobile app'], a: 2, why: 'Town halls, webinars, channel meetings, Live events, breakout rooms and browser Teams are not supported in-app. Town halls use a manual setup with the Mobile Link.' },
       { q: 'A Teams meeting with KUDO is moved to another time. What does the client do in KUDO?', o: ['Nothing', 'Sync meeting', 'Cancel and recreate', 'Add bot'], a: 1, why: 'Sync meeting updates the KUDO meeting and bot timing.' },
       { q: 'An attendee in the Teams meeting opens the chat while following the translation in the KUDO panel. What happens?', o: ['Nothing: translation keeps playing in the background', 'The KUDO panel closes and the translated audio and captions stop until it is reopened', 'The chat is translated too', 'The bot leaves the meeting'], a: 1, why: 'The KUDO panel must stay open. Moving to the chat closes it, and with it the voice and captions.' },
@@ -490,7 +490,7 @@ export const MODULES = [
     quiz: [
       { q: 'A participant only wants to listen and does not want to install anything. Which mode?', o: ['Two-Way', 'One-Way', 'Only Captions', 'Speaker mode'], a: 1, why: 'One-Way: scan the QR and listen or read along. No app, no login.' },
       { q: 'What cannot change once a Meet Now meeting starts?', o: ['Who can join the meeting', 'Speaker and translation languages', 'The listening volume on each phone', 'Whether the QR code is on screen'], a: 1, why: 'Set the languages before tapping Start.' },
-      { q: 'A client asks to download the Meet Now transcript. What do you say?', o: ['It is in the meeting\'s Content tab, like any other KUDO recording', 'There is no documented export: you take it to the product team', 'It is emailed to the organiser automatically after the meeting ends', 'Embed the Widget on a page and export the transcript from there'], a: 1, why: 'Meet Now has no documented recording or transcript export.' },
+      { q: 'A client asks to download the Meet Now transcript. What do you say?', o: ['It is in the meeting\'s Content tab, like any other KUDO recording', 'There is no documented export: you take it to the product team', 'It is emailed to the organizer automatically after the meeting ends', 'Embed the Widget on a page and export the transcript from there'], a: 1, why: 'Meet Now has no documented recording or transcript export.' },
     ],
   },
   {

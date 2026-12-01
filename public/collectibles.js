@@ -406,18 +406,18 @@ export function bragPanel(c, brag, { onDone } = {}) {
     try {
       await api('POST', `/api/me/collectibles/${encodeURIComponent(c.key)}/brag`, { line, note: note.value });
       c.bragged = true;
-      box.replaceChildren(h('p', { class: 'brag-done', role: 'status' }, `Posted in ${where}. The team has been informed of your greatness.`));
+      box.replaceChildren(h('p', { class: 'kd-note brag-done', role: 'status' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, `Posted in ${where}. The team has been informed of your greatness!`)));
       onDone?.(); window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
     } catch (e) { err.textContent = e.message; post.disabled = false; }
   } } }, `Post it in ${where}`);
   const open = () => {
     box.replaceChildren(
-      h('div', { class: 'brag-head' }, h('b', null, 'Your brag'), h('button', { type: 'button', class: 'link-btn', on: { click: () => { line = (line + 1) % (brag.lines || 1); load(); } } }, 'Try another line')),
-      preview, note, err,
+      h('div', { class: 'brag-head' }, h('b', null, `What the team will see in ${where}`), h('button', { type: 'button', class: 'brag-shuffle', on: { click: () => { line = (line + 1) % (brag.lines || 1); load(); } } }, '↻ Another line')),
+      h('div', { class: 'brag-msg' }, h('span', { class: 'st-av', 'aria-hidden': 'true' }, 'K'), h('div', null, h('b', null, 'KUDO Academy'), preview)), note, err,
       h('div', { class: 'row', style: 'gap:8px;justify-content:center' }, post, h('button', { type: 'button', class: 'btn', on: { click: closed } }, 'Not this time')));
     load(); setTimeout(() => post.focus(), 50);
   };
-  const closed = () => box.replaceChildren(h('button', { type: 'button', class: 'btn brag-btn', on: { click: open } }, 'Brag to the team'), h('div', { class: 'muted small' }, `Posts this card in ${where}. You see the message first.`));
+  const closed = () => box.replaceChildren(h('button', { type: 'button', class: 'btn brag-btn', on: { click: open } }, 'Brag to the team'), h('p', { class: 'brag-sub' }, `Posts this card in ${where}. You see the message first.`));
   closed();
   return box;
 }

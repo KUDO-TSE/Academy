@@ -338,7 +338,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
 
   const markBtn = (it, label) => {
     if (!it || admin) return null;
-    if (it.done) return h('span', { class: 'row', style: 'gap:8px' }, h('span', { class: 'chip green' }, 'Done'), it.signed_off ? null : h('button', { class: 'k-link small btn-link', type: 'button', on: { click: async () => { try { await api('DELETE', `/api/me/items/${it.key}/done`); toast('Marked as not done'); await refresh(); lessonMark.replaceChildren(markBtn(itemOf('lesson'), label)); } catch (e) { toast(e.message, true); } } } }, 'Undo'));
+    if (it.done) return h('span', { class: 'mark-done' }, h('span', { class: 'mark-tick', 'aria-hidden': 'true' }, svg('<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')), h('b', null, `${STEP_NAME[it.kind === 'lesson' ? 'lesson' : it.kind] || 'This step'}: done`), it.signed_off ? null : h('button', { class: 'k-link small btn-link', type: 'button', on: { click: async () => { try { await api('DELETE', `/api/me/items/${it.key}/done`); toast('Marked as not done'); await refresh(); lessonMark.replaceChildren(markBtn(itemOf('lesson'), label)); } catch (e) { toast(e.message, true); } } } }, 'Undo'));
     const note = h('textarea', { rows: 2, placeholder: it.kind === 'practice' ? 'One line on what you did or learned (your KUDO Trainer sees this)' : 'Optional note' });
     return h('div', { class: 'stack', style: 'margin-top:10px' }, note, h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', `/api/me/items/${it.key}/done`, { note: note.value }); await refresh({ advanceFrom: 'lesson' }); lessonMark.replaceChildren(markBtn(itemOf('lesson'), label)); } catch (e) { toast(e.message, true); } } } }, label));
   };
@@ -404,10 +404,10 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           videoBlock(m, admin),
           updatesBlock(m.updates, Object.keys(m.updatedLines || {}).length),
           lessonBody(m, () => [
-          m.sections.map((s, si) => h('details', { class: 'les', open: si === 0 || s.points.some((_, pi) => m.updatedLines?.[`${si}.${pi}`]) }, h('summary', null, h('h3', null, s.title), h('span', { class: 'les-n' }, `${s.points.length}`)), h('ul', null, s.points.map((p, pi) => { const u = m.updatedLines?.[`${si}.${pi}`]; return h('li', { class: u ? 'upd' : null }, p, u ? h('span', { class: 'upd-tag', title: `Changed with ${u.release || 'a release'}` }, 'Updated') : null); })))),
+          m.sections.map((s, si) => h('details', { class: 'les', open: si === 0 || s.points.some((_, pi) => m.updatedLines?.[`${si}.${pi}`]) }, h('summary', null, h('h3', null, s.title)), h('ul', null, s.points.map((p, pi) => { const u = m.updatedLines?.[`${si}.${pi}`]; return h('li', { class: u ? 'upd' : null }, p, u ? h('span', { class: 'upd-tag', title: `Changed with ${u.release || 'a release'}` }, 'Updated') : null); })))),
           m.faq?.length ? h('div', { class: 'faq' }, h('h3', null, 'Asked in sessions'), m.faq.map((f) => h('details', null, h('summary', null, f.question), h('p', null, f.answer)))) : null,
-          m.caseStudy ? h('div', { class: 'case' }, h('h3', null, 'Worked example'), h('p', null, m.caseStudy.example), h('div', { class: 'muted small' }, 'An illustrative case built from the lesson')) : null,
-          m.caseStudy?.mistakes?.length ? h('div', { class: 'mistakes' }, h('h3', null, 'Common mistakes'), h('ul', null, m.caseStudy.mistakes.map((x) => h('li', null, x)))) : null
+          m.caseStudy ? h('div', { class: 'case' }, h('h3', null, 'Worked example'), h('p', null, m.caseStudy.example), h('p', { class: 'case-note' }, 'An illustrative case built from the course.')) : null,
+          m.caseStudy?.mistakes?.length ? h('div', { class: 'mistakes' }, h('h3', null, 'Where people slip'), h('ul', null, m.caseStudy.mistakes.map((x) => h('li', null, h('span', { class: 'mk-x', 'aria-hidden': 'true' }, '✕'), h('span', null, x))))) : null
           ]),
           lessonMark, nextBar('lesson')) : null;
   const practiceCard = has.practice ? stepCard('practice', 'practice-card', stepHead('practice', 'Practice'),
@@ -490,10 +490,23 @@ export async function moduleRoute(key, { planItems = [], rerender }) {
 export async function missedView({ readOnly = false, rerender, planItems = [] }) {
   const list = await api('GET', '/api/me/missed');
   const it = planItems.find((i) => i.key === 'missed');
-  return h('div', { class: 'page lesson' }, h('a', { href: '#training', class: 'muted' }, 'Back to My Courses'),
-    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'The questions you missed in your initial assessment'), h('p', null, 'Say your answer out loud first, then reveal. Retrieval is what makes it stick.'))),
-    h('div', { class: 'card' }, list.length ? list.map((x) => { const a = h('div', { class: 'a', hidden: true }, 'Answer: ', x.answer || 'None'); return h('div', { class: 'q-item' }, h('b', null, `Q${x.qnum}. ${x.question}`), h('div', null, h('button', { class: 'btn sm', style: 'margin-top:6px', on: { click: (e) => { a.hidden = false; e.target.remove(); } } }, 'Reveal answer')), a); }) : h('div', { class: 'ok' }, 'No missed questions on record.'),
-      it && !readOnly ? h('div', { style: 'margin-top:14px' }, it.done ? h('span', { class: 'chip green' }, 'Done') : h('button', { class: 'btn primary', on: { click: async () => { await api('POST', '/api/me/items/missed/done', {}); toast('Ticked off'); rerender(); } } }, 'I have gone through them all')) : null));
+  const TICK = '<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  // Retrieval first: each question is a card; answer it out loud, then turn it over. A small count keeps track.
+  let seen = 0;
+  const count = h('span', { class: 'ql-count' });
+  const paint = () => { count.textContent = `${seen} of ${list.length} turned over`; };
+  const cards = list.map((x, n) => {
+    const ans = h('div', { class: 'ql-a', hidden: true }, h('span', { class: 'ql-tick', 'aria-hidden': 'true' }, svg(TICK)), h('p', null, x.answer || 'No answer on record.'));
+    const card = h('li', { class: 'ql-card' }, h('div', { class: 'ql-k' }, h('span', { class: 'ql-n' }, String(n + 1)), h('b', null, `Question ${x.qnum}`)), h('p', { class: 'ql-q' }, x.question));
+    const btn = h('button', { type: 'button', class: 'btn ql-turn', on: { click: () => { ans.hidden = false; btn.remove(); card.classList.add('is-open'); seen++; paint(); } } }, 'Show the answer');
+    card.append(btn, ans); return card;
+  });
+  paint();
+  const doneBtn = it && !readOnly ? (it.done ? kudogNote('Done. Come back any time: they stay here.') : h('button', { class: 'btn primary', on: { click: async () => { await api('POST', '/api/me/items/missed/done', {}); toast('Ticked off'); rerender(); } } }, 'I have gone through them all')) : null;
+  return h('div', { class: 'page lesson mq' }, h('a', { href: '#training', class: 'muted back-link' }, 'Back to My Courses'),
+    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'The questions you missed in your initial assessment'))),
+    list.length ? h('section', { class: 'card q-review' }, h('div', { class: 'ql-head' }, kudogNote('Say your answer out loud first, then turn the card over. That is what makes it stick!'), count), h('ol', { class: 'ql-list' }, cards), doneBtn ? h('div', { style: 'margin-top:16px' }, doneBtn) : null)
+      : h('div', { class: 'empty-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('h2', null, 'Nothing to review here'), h('p', null, 'You did not miss any question in your initial assessment, or it is not on record yet.'), h('a', { class: 'btn primary', href: '#training' }, 'Back to My Courses')));
 }
 
 // ------------------------------------------------------------------ product changes
@@ -501,9 +514,10 @@ const RKIND = { feature: 'New', fix: 'Fixed', known: 'Known issue', removed: 'Re
 /** The lesson's recent product updates, above the lesson text. */
 function updatesBlock(list, edited = 0) {
   if (!list?.length) return null;
-  return h('div', { class: 'upd-box' }, h('h3', null, 'Recent product changes'),
-    list.map((u) => h('div', { class: 'upd-item' }, h('div', { class: 'upd-h' }, h('span', { class: `chip ${u.kind === 'feature' ? 'blue' : 'grey'}` }, RKIND[u.kind] || 'Changed'), h('b', null, u.title), h('span', { class: 'muted small' }, fmtDate(u.released_on))), h('p', null, u.body))),
-    edited ? h('p', { class: 'muted small', style: 'margin:6px 0 0' }, 'Lines marked Updated below already reflect these changes') : null);
+  const IC = { feature: '✦', fix: '✓', known: '!', removed: '–' };
+  return h('div', { class: 'upd-box' }, kudogNote(`KUDO changed since this course was written. ${list.length === 1 ? 'Here is what is new' : `Here are the ${list.length} changes`}${edited ? ', and the lines marked Updated already reflect them.' : '.'}`),
+    h('ul', { class: 'upd-list' }, list.map((u) => h('li', { class: `upd-item k-${u.kind}` }, h('span', { class: 'upd-ic', 'aria-hidden': 'true' }, IC[u.kind] || '•'),
+      h('div', null, h('p', { class: 'upd-h' }, h('b', null, u.title), h('span', null, `${RKIND[u.kind] || 'Changed'}, ${fmtDate(u.released_on)}`)), h('p', null, u.body))))));
 }
 
 // ------------------------------------------------------------------ sandbox practice
