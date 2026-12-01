@@ -1992,3 +1992,13 @@ body.warm .status-bar.sb-home{grid-template-columns:minmax(0,.8fr) minmax(0,1fr)
 body.warm .hh-card .hh-go{align-self:flex-start}
 body.warm .page-head.hh-head .hh-say{min-height:2.4em}
 @media (max-width:600px){body.warm .hh-card .hh-go{display:none}body.warm .hh-card{min-height:96px}body.warm .page-head.hh-head .hh-say{min-height:0}}
+/* Home: KUDOG plays when the page is left alone; the Woof trick's languages pop up around him. */
+body.warm .hh-dogwrap{position:relative;width:240px;height:160px}
+body.warm .hh-dogwrap .kq-layer{inset:0;overflow:visible;z-index:3}
+body.warm .hh-dogwrap .kq-lang{font-size:12.5px;padding:4px 9px}
+body.warm .hh-dogwrap .kq-l0{top:-14px;right:auto;left:-6px}
+body.warm .hh-dogwrap .kq-l1{top:56px;right:auto;left:-26px}
+body.warm .hh-dogwrap .kq-l4{top:124px;right:auto;left:-10px}
+body.warm .hh-dogwrap .kq-l2{top:-18px;left:150px;right:auto}
+body.warm .hh-dogwrap .kq-l3{top:122px;left:168px;right:auto}
+@media (max-width:600px){body.warm .hh-dogwrap{width:120px;height:80px}body.warm .hh-dogwrap .kq-lang{display:none}}

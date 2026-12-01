@@ -3,7 +3,7 @@
 import { h, icon, svg, fmtDate } from './ui.js';
 import { small } from './charts.js';
 import { kudogNote } from './assess-ui.js';
-import { kudogFilm } from './kudog.js';
+import { kudogFilm, kudogQuips } from './kudog.js';
 
 const tick = (s = 14) => svg(`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`);
 export const weeksLabel = (p) => (p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]} to ${p.weeks[1]}`);
@@ -484,7 +484,11 @@ const DOORS = [
 export function homeHub({ name, firstVisit = false, readOnly = false }) {
   const hello = `${firstVisit ? 'Welcome' : 'Welcome back'}${name ? `, ${name}` : ''}!`;
   let idle = firstVisit ? 'I am KUDOG, your coach. Point at a card and I will tell you what is inside.' : 'Where shall we go today? Point at a card and I will tell you what is inside.';
-  const dog = kudogFilm({ label: 'KUDOG, your virtual coach. Click to pet him.', cls: 'hh-dog', greet: true });
+  // Pet him and he waves; five pets in a row and he celebrates (as in the chat panel).
+  let pets = [];
+  const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } };
+  const dog = kudogFilm({ label: 'KUDOG, your virtual coach. Click to pet him.', cls: 'hh-dog', greet: true, onPet });
+  const dogWrap = h('div', { class: 'hh-dogwrap' }, dog.el);
   const line = h('p', { class: 'hh-say', 'aria-live': 'polite' }, idle);
   let tok = 0, back = 0, shown = idle;
   const say = (t, mood) => {
@@ -496,9 +500,25 @@ export function homeHub({ name, firstVisit = false, readOnly = false }) {
     if (mood) dog.mood(mood);
   };
   const rest = () => { clearTimeout(back); back = setTimeout(() => say(idle), 400); };
+  // Left alone on the page, KUDOG plays: his jokes, dog facts and the Woof trick, in his welcome bubble, the same as
+  // in the chat panel. Pointing at a card stops him; he never talks over himself.
+  let hovering = false;
+  const quips = kudogQuips(dogWrap, { bark: () => dog.mood('bark'), act: (m) => dog.mood(m), free: () => dog.whenFree?.() || Promise.resolve(),
+    onSay: (t) => { if (t == null) { if (!hovering) say(idle); } else if (!hovering) say(t); } });
+  let still = 0, lastMove = Date.now();
+  const nudge = () => { lastMove = Date.now(); };
+  const tick = () => {
+    if (!dogWrap.isConnected) { if (still) { clearInterval(still); quips.clear(); dog.stop?.(); ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach((e) => removeEventListener(e, nudge, true)); } return; }
+    // Not while the chat panel is open: one KUDOG talks at a time.
+    const chat = document.querySelector('.kg-panel'); if (chat && !chat.hidden) { lastMove = Date.now(); if (quips.busy()) quips.clear(); return; }
+    if (!hovering && !quips.busy() && Date.now() - lastMove > 9000 && !document.hidden) { quips.next(); lastMove = Date.now() + 16000; }
+  };
+  ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach((e) => addEventListener(e, nudge, { passive: true, capture: true }));
+  setTimeout(() => { still = setInterval(tick, 1000); }, 6000);
   const doors = h('nav', { class: 'hh-cards', 'aria-label': 'Where to go' }, DOORS.map(([route, ic, title, text]) =>
     h('a', { class: 'card hh-card', href: readOnly ? null : `#${route}`, 'aria-describedby': null,
-      on: { pointerenter: () => say(text, 'talking'), focus: () => say(text, 'talking'), pointerleave: rest, blur: rest } },
+      on: { pointerenter: () => { hovering = true; quips.clear(); say(text, 'talking'); }, focus: () => { hovering = true; quips.clear(); say(text, 'talking'); },
+        pointerleave: () => { hovering = false; rest(); }, blur: () => { hovering = false; rest(); } } },
     h('span', { class: 'hh-ic', 'aria-hidden': 'true' }, icon(ic)),
     h('b', null, title),
     h('span', { class: 'sr' }, `. ${text}`),
@@ -506,7 +526,7 @@ export function homeHub({ name, firstVisit = false, readOnly = false }) {
   setTimeout(() => dog.start(), 0);
   // The page header (the router puts the status bar right after it).
   // The status bar hands over KUDOG's line on your pace: it opens his welcome.
-  const head = h('div', { class: 'page-head hh-head', on: { 'hh-lead': (e) => { if (!e.detail || firstVisit) return; idle = `${e.detail} Where shall we go today?`; line.textContent = idle; shown = idle; } } }, dog.el,
+  const head = h('div', { class: 'page-head hh-head', on: { 'hh-lead': (e) => { if (!e.detail || firstVisit) return; idle = `${e.detail} Where shall we go today?`; line.textContent = idle; shown = idle; } } }, dogWrap,
     h('div', { class: 'hh-bubble' }, h('h1', null, hello), line));
   return [head, doors];
 }

@@ -325,7 +325,8 @@ const FACTS = [
 const WOOF = [['Japanese', 'ワンワン (wan wan)'], ['French', 'Wouf wouf'], ['German', 'Wau wau'], ['Spanish', 'Guau guau'], ['Italian', 'Bau bau']];
 
 /** Speech bubbles on top of `host` (KUDOG's stage). `bark()` makes him bark. Returns { next, clear, busy }. */
-export function kudogQuips(host, { bark, act, free = () => Promise.resolve() } = {}) {
+export function kudogQuips(host, { bark, act, free = () => Promise.resolve(), onSay = null } = {}) {
+  // onSay(text): his words go to a bubble the page already has (Home's welcome); null when he is done.
   const layer = h('div', { class: 'kq-layer', 'aria-hidden': 'true' });
   host.append(layer);
   // The Woof trick first, then jokes and facts taking turns, in a new order each visit.
@@ -335,8 +336,8 @@ export function kudogQuips(host, { bark, act, free = () => Promise.resolve() } =
   for (let k = 0; k < Math.max(jokes.length, facts.length); k++) { if (facts[k]) seq.push(facts[k]); if (jokes[k]) seq.push(jokes[k]); }
   let i = 0, timers = [], showing = false, trick = 0;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
-  const clear = () => { trick++; timers.forEach(clearTimeout); timers = []; layer.replaceChildren(); showing = false; };
-  const bubble = (text) => { const b = h('div', { class: 'kq kq-main' }, text); layer.replaceChildren(b); return b; };
+  const clear = () => { const was = showing; trick++; timers.forEach(clearTimeout); timers = []; layer.replaceChildren(); showing = false; if (was) onSay?.(null); };
+  const bubble = (text) => { if (onSay) { layer.replaceChildren(); onSay(text); return null; } const b = h('div', { class: 'kq kq-main' }, text); layer.replaceChildren(b); return b; };
   async function next() {
     if (showing) return;
     showing = true;
@@ -353,7 +354,7 @@ export function kudogQuips(host, { bark, act, free = () => Promise.resolve() } =
     bark?.(); bubble('Woof!');
     WOOF.forEach(([lang, w], k) => later(900 + k * 750, () => layer.append(h('div', { class: `kq kq-lang kq-l${k}` }, h('b', null, lang), w))));
     await new Promise((r) => later(900 + WOOF.length * 750 + 1400, r)); if (run !== trick) return;
-    layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.');
+    if (onSay) onSay('Live interpretation, dog edition.'); else layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.');
     later(5600, clear);
   }
   return { next, clear, busy: () => showing };
