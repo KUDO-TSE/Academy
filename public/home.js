@@ -3,6 +3,7 @@
 import { h, icon, svg, fmtDate } from './ui.js';
 import { small } from './charts.js';
 import { kudogNote } from './assess-ui.js';
+import { kudogFilm } from './kudog.js';
 
 const tick = (s = 14) => svg(`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`);
 export const weeksLabel = (p) => (p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]} to ${p.weeks[1]}`);
@@ -470,4 +471,42 @@ export function weekRecapCard(api) {
     box.replaceChildren(card);
   }).catch(() => { /* the recap is a bonus: stay quiet */ });
   return box;
+}
+
+/** Home: KUDOG welcomes you, sitting next to his words, above four doors into the Academy. Pointing at (or tabbing to)
+ *  a door makes him say, in his hand, what is behind it. The status bar under this header carries the next step. */
+const DOORS = [
+  ['training', 'plan', 'My Courses', 'Want to see your course for this week, or your entire training program?'],
+  ['results', 'chart', 'My Results', 'Every test you have taken, course by course, and how it went.'],
+  ['progress', 'trend', 'My Progress', 'How far you have come since your initial assessment, module by module.'],
+  ['challenge', 'cup', 'My Weekly Challenge', 'Questions on every module, a live podium and the Hall of Fame. Up for it?'],
+];
+export function homeHub({ name, firstVisit = false, readOnly = false }) {
+  const hello = `${firstVisit ? 'Welcome' : 'Welcome back'}${name ? `, ${name}` : ''}!`;
+  let idle = firstVisit ? 'I am KUDOG, your coach. Point at a card and I will tell you what is inside.' : 'Where shall we go today? Point at a card and I will tell you what is inside.';
+  const dog = kudogFilm({ label: 'KUDOG, your virtual coach. Click to pet him.', cls: 'hh-dog', greet: true });
+  const line = h('p', { class: 'hh-say', 'aria-live': 'polite' }, idle);
+  let tok = 0, back = 0, shown = idle;
+  const say = (t, mood) => {
+    clearTimeout(back);
+    if (t === shown) return;
+    shown = t; const k = ++tok;
+    line.classList.add('is-out');
+    setTimeout(() => { if (k !== tok) return; line.textContent = t; line.classList.remove('is-out'); }, 140);
+    if (mood) dog.mood(mood);
+  };
+  const rest = () => { clearTimeout(back); back = setTimeout(() => say(idle), 400); };
+  const doors = h('nav', { class: 'hh-cards', 'aria-label': 'Where to go' }, DOORS.map(([route, ic, title, text]) =>
+    h('a', { class: 'card hh-card', href: readOnly ? null : `#${route}`, 'aria-describedby': null,
+      on: { pointerenter: () => say(text, 'talking'), focus: () => say(text, 'talking'), pointerleave: rest, blur: rest } },
+    h('span', { class: 'hh-ic', 'aria-hidden': 'true' }, icon(ic)),
+    h('b', null, title),
+    h('span', { class: 'sr' }, `. ${text}`),
+    h('span', { class: 'hh-go' }, `See ${title}`))));
+  setTimeout(() => dog.start(), 0);
+  // The page header (the router puts the status bar right after it).
+  // The status bar hands over KUDOG's line on your pace: it opens his welcome.
+  const head = h('div', { class: 'page-head hh-head', on: { 'hh-lead': (e) => { if (!e.detail || firstVisit) return; idle = `${e.detail} Where shall we go today?`; line.textContent = idle; shown = idle; } } }, dog.el,
+    h('div', { class: 'hh-bubble' }, h('h1', null, hello), line));
+  return [head, doors];
 }

@@ -1,5 +1,5 @@
 import { h, api, toast, fmtDate, svg, tipI, metaRow, mark } from './ui.js';
-import { monthPlan, isStarted, courseLabel, COURSE_KINDS, thisWeekCard, readinessGlance, weekRecapCard } from './home.js';
+import { monthPlan, isStarted, courseLabel, COURSE_KINDS, weekRecapCard, homeHub } from './home.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer } from './story.js';
 import { revealNew } from './collectibles.js';
@@ -134,8 +134,10 @@ export function statusBar(data, { route = '' } = {}) {
     done: ['All done for now. Good job!', 'Everything done. Time for a treat!'] };
   const pick = (a) => a[Math.floor(Date.now() / 864e5) % a.length];
   const coachLine = pick(!next ? LINES.done : LINES[st.progress?.pace] || ['Here is your next step.']);
-  return h('section', { class: 'status-bar', 'aria-label': 'Where you are in your training' },
-    h('div', { class: 'sb-coach', 'aria-hidden': 'true' }, h('img', { src: !next ? '/kudog-face-proud.webp' : st.progress?.pace === 'on' ? '/kudog-face.webp' : '/kudog-face-encourage.webp', alt: '' }), h('span', null, coachLine)),
+  // On Home, KUDOG is already in the welcome: the bar goes without his face, and his line joins the welcome.
+  const onHome = /^(me-)?programme$/.test(route || '');
+  const bar = h('section', { class: `status-bar${onHome ? ' sb-home' : ''}`, 'aria-label': 'Where you are in your training', 'data-coach': coachLine },
+    onHome ? null : h('div', { class: 'sb-coach', 'aria-hidden': 'true' }, h('img', { src: !next ? '/kudog-face-proud.webp' : st.progress?.pace === 'on' ? '/kudog-face.webp' : '/kudog-face-encourage.webp', alt: '' }), h('span', null, coachLine)),
     h('div', { class: 'sb-cell' }, h('span', { class: 'sb-k' }, 'Where you are'), h('b', null, `Week ${st.week} of ${st.weeks}`), h('span', { class: 'sb-s' }, month ? month.name : '')),
     h('div', { class: 'sb-cell sb-done' }, h('span', { class: 'sb-k' }, 'Completed'), h('b', null, `${done} of ${mine.length} steps`),
       h('div', { class: 'sb-bar', role: 'img', 'aria-label': `${pct}% of your steps done` }, h('i', { style: `width:${pct}%` })),
@@ -144,6 +146,7 @@ export function statusBar(data, { route = '' } = {}) {
       h('span', { class: 'sb-s' }, [STEP_NAME[next.kind] || null, next.minutes ? `about ${next.minutes} min` : null].filter(Boolean).join(', ')))
       : h('div', { class: 'sb-cell sb-next' }, h('span', { class: 'sb-k' }, 'Next'), h('b', null, 'Everything on your side is done for now')),
     next && href ? h('a', { class: `btn ${started ? 'continue' : 'primary'} sb-go`, href: here ? '#' : `#${me}${href.replace(/^#/, '')}`, on: { click: go } }, h('span', { class: 'sb-go-long' }, here ? 'Go to this step' : courseLabel(started)), h('span', { class: 'sb-go-short', 'aria-hidden': 'true' }, here ? 'Go' : started ? 'Continue' : 'Start')) : null);
+  return bar;
 }
 
 // ------------------------------------------------------------------ Home and My courses (one view, two parts)
@@ -153,18 +156,16 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
       h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first(data.user?.name)}`), h('p', null, 'Your personal Academy program'))),
       h('div', { class: 'card empty' }, h('b', null, 'Your program is being finalised'), 'Your KUDO Trainer is reviewing the plan built from your initial assessment results. It will appear here as soon as it is approved. Meanwhile, your results are under My Results.'));
   }
-  const { plan, state: st, settings } = data;
+  const { plan, state: st } = data;
   // Your steps only (the KUDO Trainer's sessions are theirs to book): the same count as the 12-week map.
   const mySteps = st.items.filter((i) => (i.owner || 'you') === 'you'), myDone = mySteps.filter((i) => i.done).length;
 
   // ---- Home: the page header, the status bar (where you are, what is done, what is next), then the program and levels.
   const home = [
-    // Home uses the same page header as every page; the status bar under it (added by the router) carries the next step.
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, `${data.user?.firstVisit ? 'Welcome' : 'Welcome back'}, ${first(data.user?.name) || 'there'}`), h('p', null, settings.goal || 'Your custom program to become a KUDO Champion.'))),
+    // Home: KUDOG's welcome as the page header (the router adds the status bar, with the next step, right under it),
+    // then four doors into the Academy. KUDOG says what is behind each one.
+    ...homeHub({ name: first(data.user?.name), firstVisit: data.user?.firstVisit, readOnly }),
     data.message ? h('div', { class: 'hero-msg card' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
-    // Home is about this week: the week's steps, then the readiness as one figure (the detail lives in My Progress).
-    thisWeekCard({ items: st.items, week: st.week, weeks: st.weeks, phases: data.phases, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
-    readinessGlance({ start: st.readiness.start, now: st.readiness.now, levels: st.levels }),
     readOnly ? null : weekRecapCard(api),
     data.shared?.length ? h('div', { class: 'card' }, h('h2', null, 'Notes from your KUDO Trainer sessions'), data.shared.map((n) => h('div', { class: 'note-box' }, h('b', null, n.title), h('div', null, n.text), h('div', { class: 'when' }, fmtDate(n.on))))) : null,
   ];

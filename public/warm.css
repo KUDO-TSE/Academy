@@ -1955,3 +1955,40 @@ body.warm .wr-fig b{font-size:26px;font-weight:900;color:#8A4A12;font-variant-nu
 body.warm .wr-fig span{font-size:13px;font-weight:700;color:var(--ink-3)}
 body.warm .tw-tt{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
 body.warm .tw-wk{font-size:14px;font-weight:800;color:var(--ink-3)}
+/* ---- Home: KUDOG's welcome and four doors into the Academy ---- */
+body.warm .page-head.hh-head{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:6px}
+body.warm .hh-head .hh-dog{width:240px!important;height:160px!important}
+body.warm .hh-bubble{position:relative;align-self:center;max-width:620px;padding:18px 24px 18px;border-radius:22px;background:#fff;box-shadow:0 1px 0 #F0E3D2,0 14px 30px -20px rgba(138,74,18,.45)}
+body.warm .hh-bubble::before{content:"";position:absolute;left:-12px;top:50%;width:24px;height:24px;background:#fff;transform:translateY(-50%) rotate(45deg);border-radius:4px;box-shadow:-1px 1px 0 #F0E3D2}
+body.warm .hh-bubble h1{margin:0;font-size:34px;padding-bottom:0}
+body.warm .hh-bubble h1::after{display:none}
+body.warm .hh-say{position:relative;margin:6px 0 0;min-height:2.4em;font-family:var(--hand);font-size:25px;line-height:1.2;color:var(--coat-ink);transition:opacity .14s var(--hv-ease),transform .14s var(--hv-ease)}
+body.warm .hh-say.is-out{opacity:0;transform:translateY(3px)}
+body.warm .hh-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:4px 0 8px}
+body.warm .hh-card{display:grid;align-content:start;gap:10px;min-height:150px;padding:20px;text-decoration:none;color:var(--ink);transition:transform var(--hv-dur) var(--hv-ease),box-shadow var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease)}
+body.warm .hh-card:is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:var(--hv-shadow);background:#FFFBF5}
+body.warm .hh-card .hh-ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--coat-tint);color:var(--coat-ink)}
+body.warm .hh-card .hh-ic svg{width:24px;height:24px}
+body.warm .hh-card b{font-size:18px;font-weight:900}
+body.warm .hh-card .hh-go{align-self:end;margin-top:auto;font-size:14px;font-weight:900;color:var(--coat-ink);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:900px){body.warm .hh-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){
+  body.warm .page-head.hh-head{grid-template-columns:120px minmax(0,1fr);gap:4px}
+  body.warm .hh-head .hh-dog{width:120px!important;height:80px!important}
+  body.warm .hh-bubble{padding:12px 14px}
+  body.warm .hh-bubble h1{font-size:24px}
+  body.warm .hh-say{font-size:19px}
+  body.warm .hh-cards{gap:10px}
+  body.warm .hh-card{min-height:0;padding:14px;gap:6px}
+  body.warm .hh-card b{font-size:15.5px}
+}
+@media (prefers-reduced-motion:reduce){body.warm .hh-card:is(:hover,:focus-visible){transform:none}body.warm .hh-say{transition:none}}
+body.warm .page-head.hh-head .hh-say{font-family:var(--hand);font-size:26px;line-height:1.2;color:var(--coat-ink);margin:8px 0 0;max-width:none}
+body.warm .hh-bubble h1{font-size:34px}
+body.warm .hh-card{display:flex;flex-direction:column}
+body.warm .status-bar.sb-home{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr) auto;padding-left:26px;margin-top:14px}
+@media (max-width:1000px){body.warm .status-bar.sb-home{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){body.warm .status-bar.sb-home{grid-template-columns:minmax(0,1fr) auto;padding-left:14px}body.warm .page-head.hh-head .hh-say{font-size:19px}body.warm .hh-bubble h1{font-size:24px}}
+body.warm .hh-card .hh-go{align-self:flex-start}
+body.warm .page-head.hh-head .hh-say{min-height:2.4em}
+@media (max-width:600px){body.warm .hh-card .hh-go{display:none}body.warm .hh-card{min-height:96px}body.warm .page-head.hh-head .hh-say{min-height:0}}
