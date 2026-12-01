@@ -1,4 +1,4 @@
-// Trainee Home: My Learning program (the programme, week by week, course by course), My Readiness (from the starting
+// Trainee Home: My Program (the programme, week by week, course by course), My Readiness (from the starting
 // steps), Your readiness (from the starting point, test by test) and Your level (scenario by scenario).
 import { h, icon, svg, fmtDate } from './ui.js';
 import { small } from './charts.js';
@@ -195,7 +195,7 @@ export function levelsCard(levels) {
     })));
 }
 
-// ------------------------------------------------------------------ Months (Home: My Learning program; My courses)
+// ------------------------------------------------------------------ Months (Home: My Program; My courses)
 // Three months of four weeks, each with a light colour of its own (sky, sand, mint) so a trainee sees where they are.
 const monthOfWeek = (phases, w) => phases.find((p) => w >= p.weeks[0] && w <= p.weeks[1]) || phases.at(-1);
 const SHORT_MOD = { foundations: 'Foundations', glossary: 'Glossary', network: 'IT and networks', marketplace: 'Marketplace', ringcentral: 'RingCentral' };
@@ -223,7 +223,7 @@ export function monthRecap(its, { levels = [], modules = [], n = 1, last = 3 } =
 }
 
 /** Home: three month cards. Each opens My courses on that month. */
-export function monthsCard({ items, week, phases, levels = [], modules = [], title = "My Learning program", pace = null, onOpen = null, completion = false, ring = true }) {
+export function monthsCard({ items, week, phases, levels = [], modules = [], title = "My Program", pace = null, onOpen = null, completion = false, ring = true }) {
   const cur = monthOfWeek(phases, week);
   const all = items.filter(mine), allDone = all.filter((i) => i.done).length, allPct = all.length ? Math.round((allDone / all.length) * 100) : 0;
   // Home: the program's completion sits in the same card as the three months it sums up.
@@ -400,7 +400,7 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   };
   draw();
   if (focus) setTimeout(() => { const row = body.querySelector(`[data-mod="${CSS.escape(focus)}"]`); if (!row) return; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('ct-flash'); setTimeout(() => row.classList.remove('ct-flash'), 3400); }, 350);
-  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, 'My Learning program'), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
+  return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, 'My Program'), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practise, decide, explain and check.')), tabs, body);
 }
 
 /** Home: this week only. The week's steps (and anything left from earlier weeks), the KUDO Trainer's session if one is

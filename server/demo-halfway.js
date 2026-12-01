@@ -1,4 +1,4 @@
-// A test trainee halfway through the Learning program (week 6 of 12), so the Academy team can see what a trainee
+// A test trainee halfway through the Program (week 6 of 12), so the Academy team can see what a trainee
 // looks like mid-way: courses done in Month 1 and early Month 2, course tests of record (one below the pass mark,
 // then retaken), decision walkthroughs, explain-it recordings, practice signed off, sandbox runs, weekly challenges
 // and the cards that follow from them. Fictional data on an is_demo account: never counted in team figures.
@@ -12,7 +12,11 @@ import { SANDBOX } from './sandboxes.js';
 export const HALFWAY_EMAIL = 'demo.halfway@kudo.ai';
 // Three more test trainees halfway through (fictional names), so the weekly challenge can be seen with several players.
 export const HALFWAY_TRIO = [['demo.halfway.lena@kudo.ai', 'Lena Moreau (test)'], ['demo.halfway.tomas@kudo.ai', 'Tomas Okafor (test)'], ['demo.halfway.priya@kudo.ai', 'Priya Nair (test)']];
-const ALL_HALFWAY = [HALFWAY_EMAIL, ...HALFWAY_TRIO.map((x) => x[0])];
+// Showcase test trainees, halfway through, for presenting the trainee side to the executive team. They sign in with
+// the generic password straight away (no new password asked), so the demo flows from the Sign-In page.
+export const SHOWCASE = [['fardad-test@kudo.ai', 'Fardad Z.'], ['chloe-test@kudo.ai', 'Chloë W.'], ['nitin-test@kudo.ai', 'Nitin V.']];
+const isShowcase = (email) => SHOWCASE.some((x) => x[0] === String(email || '').toLowerCase());
+const ALL_HALFWAY = [HALFWAY_EMAIL, ...HALFWAY_TRIO.map((x) => x[0]), ...SHOWCASE.map((x) => x[0])];
 export const isHalfway = (email) => ALL_HALFWAY.includes(String(email || '').toLowerCase());
 
 const DAY = 864e5;
@@ -34,6 +38,7 @@ export async function createHalfway(email = HALFWAY_EMAIL, name = 'Test Trainee 
   const startDay = start.toISOString().slice(0, 10);
   await q('UPDATE plans SET started_on=$2 WHERE user_id=$1', [id, startDay]);
   await q('UPDATE users SET tour_seen_at=now() WHERE id=$1', [id]);
+  if (isShowcase(email)) await q('UPDATE users SET must_change_password=FALSE WHERE id=$1', [id]);
 
   // Tests only move a level after the knowledge test the plan starts from: keep each test after that date.
   const since = (await q("SELECT max(r.taken_on) AS d FROM rounds r JOIN scores s ON s.round_id=r.id WHERE s.user_id=$1 AND r.kind='live'", [id])).rows[0]?.d;
@@ -179,4 +184,11 @@ export async function ensureHalfwayTrio() {
   if ((await q("SELECT 1 FROM app_settings WHERE key='demo_halfway_trio_2026'")).rowCount) return;
   for (const [email, name] of HALFWAY_TRIO) if (!(await q('SELECT 1 FROM users WHERE lower(email)=$1', [email])).rowCount) await createHalfway(email, name);
   await q("INSERT INTO app_settings (key,value) VALUES ('demo_halfway_trio_2026',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
+}
+
+/** The showcase test trainees, created once (flag demo_showcase_2026). */
+export async function ensureShowcase() {
+  if ((await q("SELECT 1 FROM app_settings WHERE key='demo_showcase_2026'")).rowCount) return;
+  for (const [email, name] of SHOWCASE) if (!(await q('SELECT 1 FROM users WHERE lower(email)=$1', [email])).rowCount) await createHalfway(email, name);
+  await q("INSERT INTO app_settings (key,value) VALUES ('demo_showcase_2026',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
 }

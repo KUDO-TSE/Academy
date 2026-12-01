@@ -24,9 +24,9 @@ export const CATALOG = [
   // Journey: milestones of the 12 weeks
   { key: 'first-step', set: 'Journey', tier: 'bronze', title: 'First step', earn: 'Log in to the KUDO Academy for the first time.', glyph: 'step' },
   { key: 'first-lesson', set: 'Journey', tier: 'bronze', title: 'Off the blocks', earn: 'Work through the Learn step of your first course.', glyph: 'flag' },
-  ...PHASES.map((p, i) => ({ key: `phase-${p.n}`, set: 'Journey', tier: i === PHASES.length - 1 ? 'gold' : 'silver', title: `${p.name} cleared`, earn: `Finish every course and step of ${p.name} (weeks ${p.weeks[0]} to ${p.weeks[1]}) in your Learning program.`, glyph: ['spark', 'build', 'trophy'][i] })),
+  ...PHASES.map((p, i) => ({ key: `phase-${p.n}`, set: 'Journey', tier: i === PHASES.length - 1 ? 'gold' : 'silver', title: `${p.name} cleared`, earn: `Finish every course and step of ${p.name} (weeks ${p.weeks[0]} to ${p.weeks[1]}) in your Program.`, glyph: ['spark', 'build', 'trophy'][i] })),
   { key: 'client-ready', set: 'Journey', tier: 'gold', title: 'Client-ready', earn: 'Complete your mock client call with your KUDO Trainer.', glyph: 'handshake' },
-  { key: 'graduate', set: 'Journey', tier: 'gold', title: 'Graduate', earn: 'Take the retest at the end of your Learning program.', glyph: 'cap' },
+  { key: 'graduate', set: 'Journey', tier: 'gold', title: 'Graduate', earn: 'Take the retest at the end of your Program.', glyph: 'cap' },
   { key: 'halfway', set: 'Journey', tier: 'silver', title: 'Halfway there', earn: 'Have your mid-point check-in with your KUDO Trainer.', glyph: 'compass' },
   { key: 'on-target', set: 'Journey', tier: 'gold', title: 'On target', earn: 'Reach your target on all three of your focus areas.', glyph: 'target' },
   { key: 'champion', set: 'Journey', tier: 'gold', title: 'KUDO Champion', earn: 'Reach your target on every one of the 12 modules.', glyph: 'crown' },
@@ -62,7 +62,7 @@ export const CATALOG = [
   { key: 'wk-pod3', set: 'Challenge', tier: 'silver', title: 'Podium regular', earn: 'Finish on the podium (first, second or third) in 3 weekly challenges.', glyph: 'medal' },
   { key: 'wk-podrow', set: 'Challenge', tier: 'gold', title: 'Podium streak', earn: 'Finish on the podium 3 weeks in a row.', glyph: 'flame' },
   { key: 'wk-winrow', set: 'Challenge', tier: 'gold', title: 'Back to back', earn: 'Win 2 weekly challenges in a row.', glyph: 'flame' },
-  { key: 'wk-win3', set: 'Challenge', tier: 'gold', title: 'Triple crown', earn: 'Win 3 weekly challenges during your Learning program.', glyph: 'crown' },
+  { key: 'wk-win3', set: 'Challenge', tier: 'gold', title: 'Triple crown', earn: 'Win 3 weekly challenges during your Program.', glyph: 'crown' },
   // Habit
   { key: 'regular-3', set: 'Habit', tier: 'bronze', title: 'Regular', earn: 'Be active 3 weeks (weekly challenge). Weeks do not need to be in a row.', glyph: 'cal3' },
   { key: 'regular-6', set: 'Habit', tier: 'silver', title: 'Steady', earn: 'Be active 6 weeks. Weeks do not need to be in a row.', glyph: 'cal6' },
@@ -209,7 +209,7 @@ const DIFF = {
   'regular-3': { e: 1, t: 2 }, 'regular-6': { e: 1, t: 2, need: ['regular-3'] }, 'regular-10': { e: 2, t: 3, need: ['regular-3', 'regular-6'] },
 };
 const EFFORT = { 1: 'Easy to do', 2: 'Takes real effort', 3: 'Hard to accomplish' };
-const TIME = { 1: 'in a single sitting', 2: 'over a few weeks', 3: 'over most of your Learning program' };
+const TIME = { 1: 'in a single sitting', 2: 'over a few weeks', 3: 'over most of your Program' };
 const RARITY = (n) => (n >= 9 ? 'Legendary' : n >= 7 ? 'Epic' : n >= 5 ? 'Rare' : n >= 4 ? 'Uncommon' : 'Common');
 export function difficultyOf(card) {
   // Module cards: reaching the target is hard and takes weeks. Topic cards: the target on a first attempt.

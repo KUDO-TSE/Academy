@@ -335,7 +335,12 @@ export function sandboxView(key, { onExit } = {}) {
   const timer = h('span', { class: 'sbx-timer' }, '0:00');
   const tick = setInterval(() => { if (!document.body.contains(root)) return clearInterval(tick); const s = Math.round((Date.now() - S.t0) / 1000); timer.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
   const replyPanel = h('div', { class: 'sbx-reply', hidden: true });
-  const taskBox = h('div', { class: 'sbx-task', tabindex: '0', role: 'region', 'aria-label': 'Your task' }, h('b', null, 'Your task'), h('p', null, sc.request));
+  // The task, handed over by KUDOG: his face, "Your task" in his handwriting, then the brief in plain reading size.
+  const kdFace = () => h('img', { class: 'sbx-kd-face', src: '/kudog-face.webp', alt: '' });
+  const taskHead = () => [kdFace(), h('b', { class: 'sbx-hand' }, 'Your task')];
+  const taskBox = h('div', { class: 'sbx-task', tabindex: '0', role: 'region', 'aria-label': 'Your task' }, ...taskHead(), h('p', null, sc.request));
+  // KUDOG's hint: he says it in his handwriting, under the bar, until you close it.
+  const hintBox = h('div', { class: 'sbx-hint', hidden: true, role: 'status' });
   // The client call (exercises with a brief): ask, choose the solution, then build from your notes.
   S.call = sc.brief ? { asked: [], done: false, choice: null, stage: 'talk' } : null;
   const callBox = h('div', { class: 'sbx-call' });
@@ -348,28 +353,29 @@ export function sandboxView(key, { onExit } = {}) {
   };
   function drawCall() {
     const b = sc.brief, c = S.call, cs = callScore();
-    const meter = h('div', { class: 'sbx-meter' }, h('small', null, 'Client confidence'), h('i', { class: 'ph-bar' }, h('i', { style: `width:${cs.confidence}%` })), h('b', null, `${cs.confidence}%`));
+    const meter = h('div', { class: `sbx-meter ${cs.confidence >= 70 ? 'is-good' : cs.confidence >= 50 ? 'is-mid' : 'is-low'}` }, h('small', null, 'Client confidence'), h('i', { class: 'ph-bar' }, h('i', { style: `width:${cs.confidence}%` })), h('b', null, `${cs.confidence}%`));
     const chat = h('div', { class: 'sbx-chat' }, h('div', { class: 'bub them' }, h('small', null, b.who), b.opening),
       ...(() => { const late = new Set(outOfOrder(b, c.asked).ids); return c.asked.flatMap((id) => { const q = b.questions.find((x) => x.id === id);
         return [h('div', { class: 'bub me' }, q.q), h('div', { class: 'bub them' }, q.a), late.has(id) ? h('div', { class: 'bub aside' }, 'The client hesitates: this belongs earlier in the conversation.') : null]; }); })());
     if (c.stage === 'talk') {
       const left = b.questions.filter((q) => !c.asked.includes(q.id));
-      callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Client call'), h('p', { class: 'muted small' }, 'Ask what you need before you build anything, as you would on a real call: the order matters. Questions that do not change the set-up cost the client\'s confidence.')), meter), chat,
-        h('div', { class: 'sbx-asks' }, left.map((q) => h('button', { class: 'sbx-ask', type: 'button', on: { click: () => { c.asked.push(q.id); log('ask', `Asked: ${q.q}`); drawCall(); chat.scrollTop = chat.scrollHeight; } } }, q.q))),
+      callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Client call'), h('p', { class: 'sbx-kd-say' }, kdFace(), h('span', null, 'Ask what decides the set-up, in the order a real call would go. Off-topic questions cost the client\'s confidence.'))), meter),
+        h('div', { class: 'sbx-call-body' }, chat,
+        h('div', { class: 'sbx-asks-wrap' }, h('b', { class: 'sbx-asks-h' }, left.length ? 'Your questions' : 'No questions left'), h('div', { class: 'sbx-asks' }, left.map((q) => h('button', { class: 'sbx-ask', type: 'button', on: { click: () => { c.asked.push(q.id); log('ask', `Asked: ${q.q}`); drawCall(); chat.scrollTop = chat.scrollHeight; } } }, q.q))))),
         h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => { c.stage = 'choose'; log('click', `Ended the call (${c.asked.length} question${c.asked.length === 1 ? '' : 's'})`); drawCall(); } } }, 'I have what I need: choose the solution')));
       const ch = callBox.querySelector('.sbx-chat'); ch.scrollTop = ch.scrollHeight; return;
     }
     if (c.stage === 'verdict') {
       // A wrong choice: yours in red, the right one in green, with why. It counts in the score; you then build the right one.
       const mine = b.options.find((o) => o.id === c.choice), best = b.options.find((o) => o.ok);
-      callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Not the best fit'), h('p', { class: 'muted small' }, 'Your choice counts in your score. Now build the solution that fits the client.')), meter),
+      callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Not the best fit'), h('p', { class: 'sbx-kd-say' }, kdFace(), h('span', null, 'Not quite. Your choice counts in your score; now let\'s build the one that fits the client.'))), meter),
         h('div', { class: 'sbx-opts is-verdict' }, b.options.map((o) => h('div', { class: `sbx-opt ${o.ok ? 'is-right' : o.id === c.choice ? 'is-wrong' : 'is-other'}` },
           h('span', { class: 'sbx-v', 'aria-hidden': 'true' }, o.ok ? '✓' : o.id === c.choice ? '✕' : ''), h('span', null, h('b', null, o.label), o.ok || o.id === c.choice ? h('span', { class: 'sbx-why' }, o.why) : null),
           h('span', { class: 'sr' }, o.ok ? ' (the right solution)' : o.id === c.choice ? ' (your choice)' : '')))),
         h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:12px' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => { log('click', `Building the right solution: ${best.label}`); startBuild(); } } }, 'Build the right solution')));
       void mine; return;
     }
-    callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Which solution do you build?'), h('p', { class: 'muted small' }, 'You build what you choose. It cannot be changed once you start.')), meter),
+    callBox.replaceChildren(h('div', { class: 'sbx-call-h' }, h('div', null, h('b', null, 'Which solution do you build?'), h('p', { class: 'sbx-kd-say' }, kdFace(), h('span', null, 'Look at your notes, then choose. You build what you choose: no changing once you start.'))), meter),
       h('div', { class: 'sbx-notes' }, h('b', null, 'Your notes'), notesList()),
       h('div', { class: 'sbx-opts' }, b.options.map((o) => h('label', { class: `sbx-opt ${c.choice === o.id ? 'on' : ''}` }, h('input', { type: 'radio', name: 'sbx-opt', checked: c.choice === o.id, on: { change: () => { c.choice = o.id; drawCall(); } } }), o.label))),
       h('div', { class: 'row', style: 'justify-content:space-between;margin-top:12px' }, h('button', { class: 'btn', type: 'button', on: { click: () => { c.stage = 'talk'; drawCall(); } } }, 'Back to the call'),
@@ -378,18 +384,18 @@ export function sandboxView(key, { onExit } = {}) {
   const notesList = () => { const n = sc.brief.questions.filter((q) => q.note && S.call.asked.includes(q.id)); return n.length ? h('ul', null, h('li', null, `Event: ${sc.brief.event}`), n.map((q) => h('li', null, q.note))) : h('p', { class: 'muted small' }, 'Nothing noted: you did not ask anything.'); };
   function startBuild() {
     const o = sc.brief.options.find((x) => x.id === S.call.choice), best = sc.brief.options.find((x) => x.ok);
-    taskBox.replaceChildren(h('b', null, 'Your task'), h('p', null, sc.request), h('div', { class: 'sbx-notes' }, h('b', null, o?.ok ? `You chose: ${o.label}` : `Build: ${best.label}`), notesList()));
+    taskBox.replaceChildren(...taskHead(), h('p', null, sc.request), h('div', { class: 'sbx-notes' }, h('b', null, o?.ok ? `You chose: ${o.label}` : `Build: ${best.label}`), notesList()));
     callBox.hidden = true; root.querySelector('.sbx-browser').hidden = false; taskBox.hidden = false; draw();
   }
   const bar = h('div', { class: 'sbx-bar' },
-    h('div', { class: 'sbx-bar-l' }, h('span', { class: 'sbx-pill' }, 'Sandbox'), h('b', null, `Scenario ${sc.num}: ${sc.title}`), timer),
+    h('div', { class: 'sbx-bar-l' }, h('img', { class: 'sbx-bar-dog', src: '/kudog-face.webp', alt: '' }), h('div', { class: 'sbx-bar-t' }, h('span', { class: 'sbx-hand' }, `Sandbox, scenario ${sc.num}`), h('b', null, sc.title)), timer),
     h('div', { class: 'sbx-bar-r' },
       h('button', { class: 'btn sm', type: 'button', on: { click: () => { taskBox.hidden = !taskBox.hidden; } } }, 'Task'),
       h('button', { class: 'btn sm', type: 'button', on: { click: hint } }, 'Hint'),
       sc.reply ? h('button', { class: 'btn sm', type: 'button', on: { click: () => { replyPanel.hidden = !replyPanel.hidden; drawReply(); } } }, 'Reply to the client') : null,
       h('button', { class: 'btn sm primary', type: 'button', on: { click: () => finish() } }, 'I am done'),
-      h('button', { class: 'btn sm', type: 'button', on: { click: async () => { if (await kudogConfirm({ title: 'Leave the sandbox?', text: 'Your run is not saved: if you leave now, you start this exercise again from the beginning next time.', say: 'Sure you want to go? You were doing well!', yes: 'Leave without saving', no: 'Keep practising' })) { clearInterval(tick); onExit?.(); } } } }, 'Leave')));
-  root.append(bar, callBox, taskBox, replyPanel, h('div', { class: 'sbx-browser' }, h('div', { class: 'sbx-tabs-wrap' }), h('div', { class: 'sbx-url' }, ic('lock', 13), h('span', { class: 'sbx-url-t' }), h('span', { class: 'sbx-note' }, 'Replica for training, test data only')), app));
+      h('button', { class: 'btn sm sbx-leave', type: 'button', on: { click: async () => { if (await kudogConfirm({ title: 'Leave the sandbox?', text: 'Your run is not saved: if you leave now, you start this exercise again from the beginning next time.', say: 'Sure you want to go? You were doing well!', yes: 'Leave without saving', no: 'Keep practising' })) { clearInterval(tick); onExit?.(); } } } }, 'Leave')));
+  root.append(bar, hintBox, callBox, taskBox, replyPanel, h('div', { class: 'sbx-browser' }, h('div', { class: 'sbx-tabs-wrap' }), h('div', { class: 'sbx-url' }, ic('lock', 13), h('span', { class: 'sbx-url-t' }), h('span', { class: 'sbx-note' }, 'Replica for training, test data only')), app));
 
   // Navigation. Entering a screen the scenario does not need is a detour (silent).
   const go = (screen, what, extra = {}) => {
@@ -1291,7 +1297,12 @@ export function sandboxView(key, { onExit } = {}) {
     if (S.screen === 'login' && !sc.startTab) return 'Log in: the account is filled in for you.';
     return RULE.next() || 'All done: click "I am done".';
   }
-  function hint() { S.hints++; log('hint', nextStep()); toast(nextStep()); }
+  function hint() {
+    S.hints++; const t = nextStep(); log('hint', t);
+    hintBox.replaceChildren(kdFace(), h('div', null, h('span', { class: 'sbx-hand' }, t), h('small', null, 'Each hint takes a few points off your path score.')),
+      h('button', { class: 'sbx-hint-x', type: 'button', 'aria-label': 'Close the hint', on: { click: () => { hintBox.hidden = true; } } }, '×'));
+    hintBox.hidden = false;
+  }
 
   function score() {
     const m = S.mine || { participants: [], translations: [], speakers: [], bc: null }, F = S.flags;

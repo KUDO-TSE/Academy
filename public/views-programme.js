@@ -230,7 +230,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   // The reason this course is in the plan. Step-by-step instructions (practise, decide, explain, prove it) already sit in their step cards.
   const HOWTO = new Set(['practice', 'scenario', 'explain']);
   const why = mine.find((i) => i.why && i.kind === 'lesson')?.why || mine.find((i) => i.why && !HOWTO.has(i.kind) && !/^Your first attempt/.test(i.why))?.why;
-  // When the course sits in the Learning program: the month colour of Home and My courses.
+  // When the course sits in the Program: the month colour of Home and My courses.
   const firstWk = mine.filter((i) => i.week).sort((x, y) => x.week - y.week)[0];
   const reviewKey = m.reviewKey || null;
   const itemOf = (kind) => mineOf().find((i) => i.kind === kind);
