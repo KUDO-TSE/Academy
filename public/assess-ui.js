@@ -431,11 +431,25 @@ export function questionsToReview(data) {
     const all = data.questions.filter((q) => q.round_id === round), qs = all.filter((q) => !q.correct);
     if (!all.length) { box.append(h('div', { class: 'muted' }, 'Question-by-question results are not available for your test.')); return; }
     if (!qs.length) { box.append(h('div', { class: 'ok' }, 'You answered every question correctly. Well done.')); return; }
-    box.append(h('p', { class: 'muted small', style: 'margin:0 0 4px' }, `${qs.length} question${qs.length > 1 ? 's' : ''} to go through.`));
-    qs.forEach((q) => box.append(h('div', { class: 'q-item' }, h('div', { class: 'row' }, h('span', { class: 'chip blue' }, short(q.scenario)), q.level ? h('span', { class: 'chip grey' }, q.level) : null), h('div', { style: 'margin-top:6px;font-weight:600' }, q.question), q.answer ? h('div', { class: 'a' }, 'Correct answer: ', q.answer) : null)));
+    // Retrieval first: each question is a card; answer it in your head, then turn it over. A small count keeps track.
+    let seen = 0;
+    const count = h('span', { class: 'ql-count' });
+    const paint = () => { count.textContent = `${seen} of ${qs.length} turned over`; };
+    const order = [...qs].sort((a, b) => short(a.scenario).localeCompare(short(b.scenario)));
+    box.append(h('div', { class: 'ql-head' }, kudogNote('Answer each one in your head first, then turn the card over. That is what makes it stick!'), count),
+      h('ol', { class: 'ql-list' }, order.map((q, n) => {
+        const ans = h('div', { class: 'ql-a', hidden: true }, h('span', { class: 'ql-tick', 'aria-hidden': 'true' }, svg('<svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>')), h('div', null, h('b', null, 'Answer'), h('p', null, q.answer || 'Not available for this question.')));
+        const btn = h('button', { type: 'button', class: 'btn ql-turn', on: { click: () => { ans.hidden = false; btn.remove(); card.classList.add('is-open'); seen++; paint(); } } }, 'Show the answer');
+        const card = h('li', { class: 'ql-card' },
+          h('div', { class: 'ql-k' }, h('span', { class: 'ql-n' }, String(n + 1)), h('b', null, short(q.scenario)), q.level ? h('span', null, `${q.level} question`) : null),
+          h('p', { class: 'ql-q' }, q.question), q.answer ? btn : null, ans);
+        if (!q.answer) ans.hidden = false;
+        return card;
+      })));
+    paint();
   };
   draw();
-  return h('section', { class: 'card q-review' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'Questions to review'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'These are the questions you missed during your initial assessment, with their correct answer. Going through these regularly will boost your knowledge.')),
+  return h('section', { class: 'card q-review' }, h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'Questions to review'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'The questions you missed in your initial assessment. Going through them regularly will boost your knowledge.')),
     live.length > 1 ? h('select', { style: 'width:auto', 'aria-label': 'Test', on: { change: (e) => { round = Number(e.target.value); draw(); } } }, live.map((r) => h('option', { value: r.id, selected: r.id === round }, r.label))) : null), box);
 }
 
