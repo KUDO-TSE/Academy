@@ -107,7 +107,7 @@ export async function progressFor(uid) {
       const check = rec('check'), walk = rec('scenario');
       const practice = mine.filter((a) => a.counts === false);
       const eff = effects.filter((e) => e.module === m.key);
-      return { key: m.key, title: m.title, scenario: m.scenario, short: SCENARIOS.find((x) => x.key === m.scenario)?.short || null,
+      return { key: m.key, title: m.title, scenario: m.scenario, hasExplain: !!EXPLAIN[m.key], short: SCENARIOS.find((x) => x.key === m.scenario)?.short || null,
         check: check ? { pct: pctOf(check), correct: check.correct, total: check.total, at: check.created_at, passed: check.correct / check.total >= PASS } : null,
         walk: walk ? { pct: pctOf(walk), at: walk.created_at } : null,
         explain: (() => { const x = eff.find((e) => e.kind === 'explain'); return x ? { pct: x.score, reviewed: !!x.reviewed, at: x.at } : null; })(),
@@ -147,10 +147,18 @@ meProgramme.post('/sandbox/:key', async (req, res, next) => {
     const uid = req.user.id;
     const first = (await q('SELECT 1 FROM sandbox_runs WHERE user_id=$1 AND scenario=$2 LIMIT 1', [uid, key])).rowCount === 0;
     const row = (await q('INSERT INTO sandbox_runs (user_id,scenario,score,result,events,record,seconds) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id', [uid, key, score, result, JSON.stringify(ev), first, result.secs])).rows[0];
-    if (first && score >= 80 && SANDBOX_SIGNS.has(key)) {
-      await q(`INSERT INTO plan_progress (user_id,item_key,status,note,completed_at,signed_off_at) VALUES ($1,$2,'done',$3,now(),now())
-        ON CONFLICT (user_id,item_key) DO UPDATE SET status='done', signed_off_at=COALESCE(plan_progress.signed_off_at, now())`, [uid, `${mk}.practice`, `Sandbox: ${score}%`]);
-      await refreshPlan(uid).catch(() => {});
+    // Where the sandbox stands in for the practice task, Practise is done once every sandbox exercise of the course has
+    // its first run, whatever the score (the plan checks that every exercise ran); a first run at 80% or more of the
+    // signing exercise also signs it off.
+    const mine = Object.keys(SANDBOX).filter((k) => SANDBOX[k] === mk);
+    if (first && mine.some((k) => SANDBOX_SIGNS.has(k))) {
+      const sign = SANDBOX_SIGNS.has(key) && score >= 80;
+      const ran = (await q('SELECT count(DISTINCT scenario)::int n FROM sandbox_runs WHERE user_id=$1 AND scenario = ANY($2)', [uid, mine])).rows[0].n;
+      if (sign || ran === mine.length) {
+        await q(`INSERT INTO plan_progress (user_id,item_key,status,note,completed_at,signed_off_at) VALUES ($1,$2,'done',$3,now(),${sign ? 'now()' : 'NULL'})
+          ON CONFLICT (user_id,item_key) DO UPDATE SET status='done'${sign ? ', signed_off_at=COALESCE(plan_progress.signed_off_at, now())' : ''}`, [uid, `${mk}.practice`, `Sandbox: ${score}%`]);
+        await refreshPlan(uid).catch(() => {});
+      }
     }
     res.json({ id: row.id, record: first, passed: score >= 80 });
   } catch (e) { next(e); }
@@ -350,7 +358,7 @@ meProgramme.get('/challenge', async (req, res, next) => {
 meProgramme.post('/challenge/start', async (req, res, next) => {
   try {
     if (!isOpen()) return bad(res, 'This week\'s challenge closed on Sunday at 8:00. The next one opens on Monday.');
-    const run = await startRun(req.user.id);
+    const run = await startRun(req.user.id, weekOf(), req.realAdmin?.id || null);
     if (run.finished_at) return bad(res, 'You have already taken this week\'s challenge. A new one opens on Monday.');
     res.json({ items: setFor(weekOf(), req.user.id).map(publicItem), startedAt: run.started_at, now: new Date().toISOString(), n: CH_N });
   } catch (e) { next(e); }

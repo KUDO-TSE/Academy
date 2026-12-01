@@ -70,8 +70,8 @@ export const shortName = (name = '') => { const [f, ...r] = String(name).trim().
 export async function runOf(uid, week = weekOf()) {
   return (await q('SELECT started_at,finished_at,correct,total,seconds FROM challenge_runs WHERE user_id=$1 AND week=$2', [uid, week])).rows[0] || null;
 }
-export async function startRun(uid, week = weekOf()) {
-  await q('INSERT INTO challenge_runs (user_id,week) VALUES ($1,$2) ON CONFLICT (user_id,week) DO NOTHING', [uid, week]);
+export async function startRun(uid, week = weekOf(), playedBy = null) {
+  await q('INSERT INTO challenge_runs (user_id,week,played_by) VALUES ($1,$2,$3) ON CONFLICT (user_id,week) DO NOTHING', [uid, week, playedBy]);
   return runOf(uid, week);
 }
 export async function finishRun(uid, g, week = weekOf()) {
@@ -83,8 +83,9 @@ export async function finishRun(uid, g, week = weekOf()) {
 
 /** The ranked rows of a week: real trainees only, or, for a test account's own view, test accounts too. */
 export async function ranked(week, { withTests = false } = {}) {
-  const r = await q(`SELECT r.user_id, u.name, u.is_demo, r.correct, r.total, r.seconds, r.finished_at
-    FROM challenge_runs r JOIN users u ON u.id=r.user_id
+  // The name is the person who played: on a test account an admin stepped into, the admin's own name.
+  const r = await q(`SELECT r.user_id, COALESCE(p.name, u.name) AS name, u.is_demo, r.correct, r.total, r.seconds, r.finished_at
+    FROM challenge_runs r JOIN users u ON u.id=r.user_id LEFT JOIN users p ON p.id=r.played_by
     WHERE r.week=$1 AND r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo)
     ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC`, [week, withTests]);
   return r.rows.map((x, i) => ({ rank: i + 1, userId: x.user_id, name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds }));
@@ -109,9 +110,9 @@ export async function standing(uid) {
 export async function hallOfFame(uid) {
   const withTests = await isTestUser(uid);
   const r = await q(`SELECT to_char(week,'YYYY-MM-DD') AS week, user_id, name, is_demo, correct, total, seconds, rnk FROM (
-      SELECT r.week, r.user_id, u.name, u.is_demo, r.correct, r.total, r.seconds,
+      SELECT r.week, r.user_id, COALESCE(p.name, u.name) AS name, u.is_demo, r.correct, r.total, r.seconds,
              row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
-      FROM challenge_runs r JOIN users u ON u.id=r.user_id
+      FROM challenge_runs r JOIN users u ON u.id=r.user_id LEFT JOIN users p ON p.id=r.played_by
       WHERE r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo) AND r.week <= $1) x
     WHERE rnk <= 3 ORDER BY week DESC, rnk`, [lastClosedWeek(), withTests]);
   const weeks = new Map();

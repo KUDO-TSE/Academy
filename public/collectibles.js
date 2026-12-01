@@ -363,7 +363,7 @@ export async function revealNew() {
         h('div', { class: `nr-card nrg-${(r?.label || 'Common').toLowerCase()}${c.shiny ? ' is-shiny' : ''}` }, h('span', { class: 'nr-rays', 'aria-hidden': 'true' }), flip, confetti()),
         h('h2', { class: 'nr-t' }, c.title),
         h('p', { class: 'nr-earn' }, c.earn),
-        fresh.length > 1 ? h('div', { class: 'nr-dots', 'aria-label': `New card ${i + 1} of ${fresh.length}` }, fresh.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'seen' : '' }))) : null,
+        fresh.length > 1 ? h('div', { class: 'nr-dots', 'aria-label': `New card ${i + 1} of ${fresh.length}` }, fresh.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'seen' : '' }))) : '',
         h('div', { class: 'nr-acts' },
           next ? h('button', { type: 'button', class: 'btn primary', on: { click: () => { i++; show(); } } }, 'Next card') : h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going'),
           h('a', { class: 'nr-link', href: '#collection', on: { click: close } }, 'See it in my binder')),

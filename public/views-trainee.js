@@ -171,7 +171,8 @@ function academyResults(startingPoint = null) {
       const sbxScore = runs.length ? Math.round(runs.reduce((t, x) => t + x.record.score, 0) / runs.length) : null;
       const score = { lesson: null, practice: sbxScore, scenario: m.walk?.pct ?? null, explain: m.explain?.pct ?? null, check: sc };
       const did = { lesson: false, practice: sbxScore != null, scenario: !!m.walk, explain: !!m.explain, check: !!c };
-      const steps = STEPS.filter(([k]) => (inPlan ? its.some((i) => i.kind === k) : k === 'lesson' || k === 'check' || did[k]));
+      // Every step of the course is mandatory: the plan's steps, and Explain it wherever the course has one.
+      const steps = STEPS.filter(([k]) => (inPlan ? its.some((i) => i.kind === k) || (k === 'explain' && m.hasExplain) : k === 'lesson' || k === 'check' || did[k]));
       const done = (k) => its.find((i) => i.kind === k)?.done || did[k];
       const nDone = steps.filter(([k]) => done(k)).length, started = nDone > 0 && nDone < steps.length;
       // One ledger row per course: the course test score as a figure, then the five steps as channel keys.

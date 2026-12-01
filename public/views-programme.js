@@ -219,7 +219,8 @@ function lessonBody(m, onePage) {
 // The five steps of a module, in the order the plan gives them. "Prove it" (the scored check) comes last.
 const STEP_ORDER = ['lesson', 'practice', 'scenario', 'explain', 'check'];
 const STEP_NAME = { lesson: 'Learn', practice: 'Practise', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
-const STATE_CHIP = { done: ['green', 'Done'], next: ['blue', 'Up next'], todo: ['grey', 'To do'], optional: ['grey', 'Optional'], extra: ['green', 'Done, optional'] };
+// Said to screen readers only: the tracker shows the state with colour and the tick.
+const STATE_CHIP = { done: ['green', 'Done'], next: ['blue', 'Up next'], todo: ['grey', 'To do'] };
 
 export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {}) {
   const admin = mode === 'admin';
@@ -241,21 +242,18 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const kinds = STEP_ORDER.filter((k) => has[k]);
   const num = (k) => kinds.indexOf(k) + 1;
   const steps = {}; // kind -> { card, chip }
-  // Done without a plan item (an optional step the trainee did anyway).
+  // Every step of a course is mandatory. A step the plan does not list yet (a plan approved before the step existed)
+  // is done once the trainee has a result for it.
   const didExtra = { scenario: () => !!m.walkAttempts?.length, explain: () => !!m.submissions?.length, practice: () => !!m.practiceSubmissions?.length, check: () => !!(m.attempts || []).length, lesson: () => false };
-  const stateOf = (k) => {
-    const it = itemOf(k);
-    if (!it) return didExtra[k]() ? 'extra' : 'optional';
-    if (it.done) return 'done';
-    return nextOpen() === k ? 'next' : 'todo';
-  };
-  const planned = () => kinds.filter((k) => itemOf(k));
-  // Up next follows the plan's own order (some plans say: try the practice first).
-  const nextOpen = () => mineOf().find((i) => kinds.includes(i.kind) && !i.done)?.kind;
+  const doneOf = (k) => !!(itemOf(k)?.done || (!itemOf(k) && didExtra[k]()));
+  const allDone = () => kinds.every(doneOf);
+  const stateOf = (k) => (doneOf(k) ? 'done' : nextOpen() === k ? 'next' : 'todo');
+  // Up next follows the plan's own order (some plans say: try the practice first), then any step the plan does not list.
+  const nextOpen = () => mineOf().find((i) => kinds.includes(i.kind) && !i.done)?.kind || kinds.find((k) => !itemOf(k) && !doneOf(k));
   const stepHead = (k, title, sub) => {
-    const chip = h('span', { class: 'chip' });
-    steps[k] = { chip };
-    return h('div', { class: 'step-head' }, h('div', null, h('h2', null, `Step ${num(k)}: ${title}`), sub ? h('div', { class: 'step-sub' }, sub) : null), admin ? null : chip);
+    // No status bubble on the card: the tracker above already says which step is done and which is next.
+    steps[k] = {};
+    return h('div', { class: 'step-head' }, h('div', null, h('h2', null, `Step ${num(k)}: ${title}`), sub ? h('div', { class: 'step-sub' }, sub) : null));
   };
   const stepCard = (k, cls, ...body) => { const card = h('div', { class: `card step-card ${cls || ''}`, id: `step-${k}` }, ...body); (steps[k] = steps[k] || {}).card = card; return card; };
   // One step at a time (trainees): the tracker shows which step is open; the other cards wait, hidden.
@@ -276,27 +274,26 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const nextBar = (after) => { const box = h('div', { class: 'step-next', hidden: true }); nextBars.push({ box, after }); return box; };
   const paint = () => {
     if (admin || baseline) return;
-    const pl = planned(), done = pl.filter((k) => itemOf(k).done).length, nx = nextOpen();
+    const done = kinds.filter(doneOf).length, nx = nextOpen();
     tracker.replaceChildren(
-      h('div', { class: 'mtrack-sum' }, pl.length ? (done === pl.length ? h('b', null, 'Course complete') : h('span', null, h('b', null, `${done} of ${pl.length}`), ` planned steps done${kinds.length > pl.length ? `, plus ${kinds.length - pl.length} optional` : ''}`)) : h('span', { class: 'muted' }, 'Not in your plan: every step is optional')),
+      h('div', { class: 'mtrack-sum' }, done === kinds.length ? h('b', null, 'Course complete') : h('span', null, h('b', null, `${done} of ${kinds.length}`), ' steps done')),
       h('ol', { class: 'mtrack-steps' }, kinds.map((k) => { const st = stateOf(k);
         return h('li', null, h('button', { type: 'button', class: `mtrack-step ${st}${k === shownStep ? ' is-open' : ''}`, 'data-k': k, 'aria-pressed': String(k === shownStep), 'aria-current': st === 'next' ? 'step' : null, on: { click: () => goTo(k, { flash: false }) } },
-          h('span', { class: 'mtrack-dot', 'aria-hidden': 'true' }, st === 'done' || st === 'extra' ? check() : String(num(k))),
-          h('span', { class: 'mtrack-l' }, STEP_NAME[k], st === 'optional' || st === 'extra' ? h('em', { class: 'mtrack-opt' }, 'optional') : null, h('span', { class: 'sr' }, `, ${STATE_CHIP[st][1]}`)))); })));
+          h('span', { class: 'mtrack-dot', 'aria-hidden': 'true' }, st === 'done' ? check() : String(num(k))),
+          h('span', { class: 'mtrack-l' }, STEP_NAME[k], h('span', { class: 'sr' }, `, ${STATE_CHIP[st][1]}`)))); })));
     for (const k of kinds) {
       const st = stateOf(k), s2 = steps[k]; if (!s2) continue;
-      s2.chip.className = `chip ${STATE_CHIP[st][0]}`; s2.chip.textContent = STATE_CHIP[st][1];
-      s2.card?.classList.toggle('is-done', st === 'done' || st === 'extra'); s2.card?.classList.toggle('is-next', st === 'next');
+      s2.card?.classList.toggle('is-done', st === 'done'); s2.card?.classList.toggle('is-next', st === 'next');
     }
     for (const nb of nextBars) {
-      const after = nb.after, mineDone = itemOf(after)?.done || (stateOf(after) === 'extra');
+      const after = nb.after, mineDone = doneOf(after);
       // All done: the recap hand-off shows once, after the last step done, not under every card.
-      const lastDone = [...kinds].reverse().find((k) => itemOf(k)?.done || stateOf(k) === 'extra');
+      const lastDone = [...kinds].reverse().find(doneOf);
       if (!mineDone || (!nx && after !== lastDone)) { nb.box.hidden = true; continue; }
       nb.box.hidden = false;
       nb.box.replaceChildren(nx
         ? h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, `${STEP_NAME[after]}: done.`), ` Next is step ${num(nx)}, ${STEP_NAME[nx]}.`), h('button', { type: 'button', class: 'btn primary sm', on: { click: () => goTo(nx) } }, `Go to step ${num(nx)}`))
-        : pl.length ? h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, 'Every step is done.'), ' KUDOG has your course recap.'), h('button', { type: 'button', class: 'btn primary sm', on: { click: () => finishModule(true) } }, 'See my recap')) : h('span', null, mark(true), ' Done.'));
+        : h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, 'Every step is done.'), ' KUDOG has your course recap.'), h('button', { type: 'button', class: 'btn primary sm', on: { click: () => finishModule(true) } }, 'See my recap')));
     }
   };
   // The module is finished: KUDOG's recap opens by itself; closing it moves the trainee on.
@@ -315,8 +312,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     try { const fresh = await api('GET', `/api/me/modules/${m.key}`); Object.assign(m, { attempts: fresh.attempts, walkAttempts: fresh.walkAttempts, submissions: fresh.submissions, practiceSubmissions: fresh.practiceSubmissions }); } catch { /* keep */ }
     paint();
     if (!advanceFrom) return;
-    const pl = planned();
-    if (pl.length && pl.every((k) => itemOf(k).done)) { if (advanceFrom !== 'check') finishModule(false); return; }
+    if (allDone()) { if (advanceFrom !== 'check') finishModule(false); return; }
     if (advanceFrom !== 'check') setTimeout(() => revealNew(), 1400); // a card earned by this step (after a check: once the answers are read)
     const nx = nextOpen();
     // Steps whose feedback shows on the spot (Decide, Explain it, Prove it) stay in place so the trainee can read it;
@@ -349,8 +345,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       if (!baseline && !m.feedbackGiven && !admin) fbBox.replaceChildren(feedbackCard(m.key));
       if (baseline || admin) { foot.append(h('a', { class: 'btn primary', href: '#training' }, 'Back to My Courses')); return; }
       await refresh({ advanceFrom: 'check' });
-      const pl = planned(), nx = nextOpen();
-      if (pl.length && pl.every((k) => itemOf(k).done)) {
+      const nx = nextOpen();
+      if (allDone()) {
         foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: () => finishModule(true) } }, 'Finish the course'));
         // KUDOG opens the recap by himself once the trainee has scrolled through the answers.
         const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => finishModule(false), 1200); } });
@@ -360,7 +356,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
         const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => revealNew(), 800); } });
         setTimeout(() => io.observe(foot), 1500); // after the scroll to the result has settled
       }
-      if (!nx && !(pl.length && pl.every((k) => itemOf(k).done))) foot.append(h('a', { class: 'btn', href: '#training' }, 'Back to My Courses'));
+      if (!nx && !allDone()) foot.append(h('a', { class: 'btn', href: '#training' }, 'Back to My Courses'));
     } }));
   };
   if (admin) {
@@ -402,12 +398,13 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           ]),
           lessonMark, nextBar('lesson')) : null;
   const practiceCard = has.practice ? stepCard('practice', 'practice-card', stepHead('practice', 'Practise'),
-          practiceItem?.done ? h('div', { class: 'ok', style: 'margin-bottom:8px' }, practiceItem.signed_off ? 'Practice passed and signed off' : 'Practice done') : !practiceItem && !admin ? h('p', { class: 'muted small' }, 'Optional for you: not in your plan') : null,
+          practiceItem?.done ? h('div', { class: 'ok', style: 'margin-bottom:8px' }, practiceItem.signed_off ? 'Practice passed and signed off' : 'Practice done') : null,
           admin ? h('div', null, h('div', { class: 'explain-prompt' }, m.practiceFull.prompt), h('div', { class: 'muted small' }, `Format: ${{ write: 'written', speak: 'spoken', steps: 'step-by-step account' }[m.practiceFull.type]}. Reviewed automatically.`), h('b', null, 'Key points'), h('ul', null, m.practiceFull.points.map((p) => h('li', null, p))))
             : SANDBOX_FOR[m.key] && !sbxReplaces(m.key) ? h('div', null, sandboxBlock(m.key), h('h3', { class: 'sbx-then' }, 'Then the written task'), explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }))
-            : SANDBOX_FOR[m.key] ? h('div', null, sandboxBlock(m.key), h('details', { class: 'sbx-old' }, h('summary', null, 'Or describe what you did in a test account'), explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type })))
+            // The sandbox stands in for the practice task here: no written alternative (explaining it is the Explain it step).
+            : SANDBOX_FOR[m.key] ? sandboxBlock(m.key)
             : explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }),
-          m.practice?.length ? h('details', { style: 'margin-top:12px' }, h('summary', null, 'More ways to practise (optional)'), h('ol', { class: 'obj' }, m.practice.map((p) => h('li', null, p)))) : null, nextBar('practice')) : null;
+          nextBar('practice')) : null;
   const checkCard = stepCard('check', 'check-card', baseline ? h('div', { class: 'step-head' }, h('h2', null, 'Baseline: one question per module')) : stepHead('check', 'Prove it', null),
       last && !baseline ? h('span', { class: 'chip blue' }, `Recorded score ${Math.round((last.correct / last.total) * 100)}%, ${fmtDate(last.created_at)}`) : null,
       h('p', { class: 'sub' }, baseline ? 'No pass mark: answer honestly, it aims your plan at the right gaps.' : last ? 'Your recorded score is from your first attempt. Retakes are for practice: a new mix of questions each time, and they do not change your score.' : `Your first attempt is the score we keep, so take your time (aim for ${Math.round((m.pass || 0.8) * 100)}%). After that, retake it as often as you like to practise.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
@@ -485,14 +482,24 @@ function sandboxBlock(moduleKey) { return h('div', { class: 'stack' }, ...SANDBO
 function sandboxOne(key, replaced) {
   const sc = SANDBOXES[key];
   const last = h('div', { class: 'muted small' });
+  // Before the first run: the orange call to action. Once taken: done, the score of record, and a quiet "Practise again".
+  const go = h('a', { class: 'btn primary', href: `#sandbox-${key}` }, 'Open the sandbox');
+  const entry = h('div', { class: 'sbx-entry' });
   api('GET', `/api/me/sandbox/${key}`).then(({ runs }) => {
     if (!runs.length) { last.textContent = 'Not tried yet'; return; }
-    const rec = runs.find((r) => r.record) || runs[0];
-    last.replaceChildren(h('b', null, `Result of record: ${rec.score}%`), rec.score >= 80 ? h('span', { class: 'chip green', style: 'margin-left:8px' }, 'Passed') : h('span', { class: 'chip amber', style: 'margin-left:8px' }, 'Below 80%'), runs.length > 1 ? `, ${runs.length - 1} practice run${runs.length > 2 ? 's' : ''}, best ${Math.max(...runs.map((r) => r.score))}%` : '');
+    const rec = runs.find((r) => r.record) || runs[runs.length - 1], extra = runs.length - 1, pass = rec.score >= 80;
+    entry.classList.add('is-taken');
+    last.className = 'sbx-done';
+    last.replaceChildren(mark(true), h('b', null, 'Done'), h('span', { class: `sbx-score${pass ? '' : ' is-low'}`, title: 'Your first run is your result of record: it counts in your score.' }, `${rec.score}%`),
+      h('span', { class: 'muted' }, pass ? 'Passed' : 'Below 80%', extra ? `, ${extra} practice run${extra > 1 ? 's' : ''} since, best ${Math.max(...runs.map((r) => r.score))}%` : ''));
+    go.className = 'btn btn-again';
+    go.textContent = 'Practise again';
+    go.title = 'A practice run: your score of record stays the same.';
   }).catch(() => {});
-  return h('div', { class: 'sbx-entry' },
+  entry.append(
     h('div', null, h('h3', null, `Sandbox: ${sc.title}`), h('p', { class: 'sbx-req', title: sc.brief ? sc.brief.opening : sc.request }, sc.brief ? `The client: “${sc.brief.opening}”` : sc.request),
       h('div', { class: 'sbx-meta' }, metaRow([`Scenario ${sc.num}`, sc.brief ? 'starts with a client call' : null, 'scored, your first run counts']),
         tipI((sc.brief ? 'You first talk to the client: ask what decides the set-up, then choose the solution and build it. ' : '') + 'Everything you click is recorded: you get a score (outcome, path, time' + (sc.brief ? ', plus the client call and your choice' : '') + '), your path next to the expert\'s, and what you missed. Your first run is your result of record' + (sc.replaces ? '; passing it (80%) signs this practice off.' : replaced ? '.' : '. The written task below is still part of this step.'))), last),
-    h('a', { class: 'btn primary', href: `#sandbox-${key}` }, 'Open the sandbox'));
+    go);
+  return entry;
 }

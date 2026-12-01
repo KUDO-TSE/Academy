@@ -2507,3 +2507,30 @@ body.warm .srx .sbx-path li:first-child{border-top:0}
 body.warm .srx .sbx-path li .muted{font-variant-numeric:tabular-nums;font-weight:700}
 body.warm .srx .sbx-path{columns:auto}
 @media (max-width:600px){body.warm .srx .card{padding:20px 18px;border-radius:20px}body.warm .sr-h{flex-wrap:wrap}body.warm .sr-count{white-space:nowrap}}
+/* Course step tracker: the steps share the whole bar, each one a full-width pill */
+body.warm .mtrack{flex-wrap:nowrap;gap:20px;padding:10px 12px 10px 24px}
+body.warm .mtrack-sum{font-size:15px;flex:none}
+body.warm .mtrack-steps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;flex:1 1 auto;min-width:0}
+body.warm .mtrack-steps li{min-width:0}
+body.warm .mtrack-step{width:100%;justify-content:center;min-height:50px;font-size:15.5px;padding:6px 16px 6px 8px}
+body.warm .mtrack-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:900px){body.warm .mtrack{flex-wrap:wrap;border-radius:24px;padding:10px 12px}body.warm .mtrack-sum{width:100%;padding-left:6px}body.warm .mtrack-steps{gap:6px}body.warm .mtrack-step{min-height:44px;font-size:13.5px;padding:4px 8px 4px 4px;gap:6px}body.warm .mtrack-step .mtrack-dot{width:24px;height:24px}}
+@media (max-width:560px){body.warm .mtrack-step{justify-content:center;padding:4px}body.warm .mtrack-l{display:none}body.warm .mtrack-step.is-open .mtrack-l{display:inline}body.warm .mtrack-steps{grid-auto-columns:auto;grid-template-columns:none}body.warm .mtrack-steps li:has(.is-open){grid-column:span 1}}
+/* Sandbox exercise taken: done, its score, and a quiet "Practise again" (green outline, never the orange of a step still to do) */
+body.warm .sbx-entry.is-taken{background:#F6FAEE;box-shadow:inset 0 0 0 1.5px #D7E8BC}
+body.warm .sbx-done{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:8px}
+body.warm .sbx-done .mk{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:var(--leaf-ink);color:#fff;flex:none}
+body.warm .sbx-done .mk svg{width:15px;height:15px}
+body.warm .sbx-done b{font-size:16px;color:var(--leaf-ink)}
+body.warm .sbx-done .sbx-score{font-size:16px;font-weight:900;padding:3px 12px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #CFE3A8;color:var(--leaf-ink);font-variant-numeric:tabular-nums}
+body.warm .sbx-done .sbx-score.is-low{box-shadow:inset 0 0 0 1.5px #F2C9A4;color:#8A4A12}
+body.warm .sbx-done .muted{font-size:14px}
+body.warm .btn.btn-again{background:#fff;color:var(--leaf-ink);border:1.5px solid #B9D78E;box-shadow:none}
+body.warm .btn.btn-again:hover{background:#EEF6DC;border-color:var(--leaf-ink)}
+/* No status bubbles anywhere on the trainee side: what used to be a pill is plain coloured text */
+body.warm .chip:not(.chip-x),body.warm .page.lesson .step-head .chip,body.warm .status-bar .chip{background:none!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-weight:800}
+body.warm .chip.grey,body.warm .chip.mchip{color:var(--ink-3)!important}
+body.warm .chip.blue{color:var(--primary-600)}
+body.warm .sr-count{background:none;padding:0;color:var(--coat-ink);font-size:15px}
+body.warm .sbx-done .sbx-score,body.warm .sbx-done .sbx-score.is-low{background:none;box-shadow:none;padding:0;font-size:18px}
+body.warm .sbx-done .mk{line-height:0}body.warm .sbx-done .mk svg{display:block;margin:0}

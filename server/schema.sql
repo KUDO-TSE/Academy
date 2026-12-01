@@ -412,3 +412,5 @@ CREATE TABLE IF NOT EXISTS challenge_runs (
   PRIMARY KEY (user_id, week)
 );
 CREATE INDEX IF NOT EXISTS challenge_runs_week ON challenge_runs (week, finished_at);
+-- Who actually played: the KUDO admin stepping into a test account, so the standing shows their own name.
+ALTER TABLE challenge_runs ADD COLUMN IF NOT EXISTS played_by INT REFERENCES users(id) ON DELETE SET NULL;

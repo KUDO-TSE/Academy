@@ -13,6 +13,7 @@ import { SCENARIOS, SCENARIO_KEYS, CRITICAL_STEPS } from './scenarios.js';
 import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, TRAINEE_MODULES } from './curriculum.js';
 import { computePriorities, latestByUser } from './scoring.js';
 import { WALKTHROUGHS, EXPLAIN } from './curriculum-extra.js';
+import { SANDBOX } from './sandboxes.js';
 
 export const PASS = 0.8;
 export const WEEKS = 12;
@@ -49,7 +50,7 @@ export async function getSettings() {
 
 /** Load everything the engine needs, for one user or for all trainees. */
 export async function loadContext(userId = null) {
-  const [users, scoreRows, rounds, qres, attempts, inputs, progress, crit, settings, subs, surveys] = await Promise.all([
+  const [users, scoreRows, rounds, qres, attempts, inputs, progress, crit, settings, subs, surveys, sbx] = await Promise.all([
     q(`SELECT id,name,email,region,team,weight,demand_scenario,struggle_scenarios,profile,plan_overrides,is_demo,role,is_trainee,last_login_at
          FROM users WHERE (role='trainee' OR is_trainee) AND active ORDER BY name`),
     q(`SELECT s.user_id,s.scenario,s.pct,s.correct,s.total,r.kind,r.sort,r.id AS round_id,r.taken_on FROM scores s JOIN rounds r ON r.id=s.round_id`),
@@ -63,6 +64,8 @@ export async function loadContext(userId = null) {
     getSettings(),
     q(`SELECT id,user_id,module_key,kind,counts,status,rubric,auto,created_at FROM submissions ${userId ? 'WHERE user_id=$1' : ''} ORDER BY created_at`, userId ? [userId] : undefined),
     q(`SELECT user_id,created_at FROM survey_responses ${userId ? 'WHERE user_id=$1' : ''}`, userId ? [userId] : undefined),
+    // Sandbox runs of record (the first run of each exercise): they count in the level like the other scored steps.
+    q(`SELECT user_id,scenario,score,created_at FROM sandbox_runs WHERE record ${userId ? 'AND user_id=$1' : ''} ORDER BY created_at`, userId ? [userId] : undefined),
   ]);
   const critical = { ...CRITICAL_STEPS }; for (const r of crit.rows) critical[r.key] = r.critical_steps;
   const real = users.rows.filter((u) => !u.is_demo);
@@ -78,7 +81,7 @@ export async function loadContext(userId = null) {
   const by = (rows) => { const m = new Map(); for (const r of rows) { if (!m.has(r.user_id)) m.set(r.user_id, []); m.get(r.user_id).push(r); } return m; };
   return {
     users: users.rows, self, live, rounds: rounds.rows, teamPriority, calibration, teamLive, settings, latestRound,
-    qres: by(qres.rows), attempts: by(attempts.rows), inputs: by(inputs.rows), progress: by(progress.rows), subs: by(subs.rows), surveys: new Set(surveys.rows.map((r) => r.user_id)),
+    qres: by(qres.rows), attempts: by(attempts.rows), inputs: by(inputs.rows), progress: by(progress.rows), subs: by(subs.rows), sbx: by(sbx.rows), surveys: new Set(surveys.rows.map((r) => r.user_id)),
   };
 }
 
@@ -111,6 +114,9 @@ export function computeLevels(u, ctx, { forPlanning = false } = {}) {
   for (const i of ctx.inputs.get(u.id) || []) if (after(i.happened_on)) events.push({ at: i.happened_on, type: 'input', i });
   // Explain-it recordings of record count like a test: the automatic score, replaced by the KUDO Trainer's when they review it.
   for (const sb of ctx.subs.get(u.id) || []) if ((sb.kind || 'explain') === 'explain' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'explain', sb });
+  // Practise counts too: the written or recorded practice task of record, and each sandbox exercise's first run.
+  for (const sb of ctx.subs.get(u.id) || []) if (sb.kind === 'practice' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'practice', module: sb.module_key, score: explainScore(sb.rubric), what: 'Practise', reviewed: sb.status === 'reviewed' });
+  for (const r of ctx.sbx?.get(u.id) || []) if (SANDBOX[r.scenario] && r.score != null && after(r.created_at)) events.push({ at: r.created_at, type: 'practice', module: SANDBOX[r.scenario], score: r.score, what: 'Sandbox' });
   events.sort((x, y) => new Date(x.at) - new Date(y.at));
   for (const e of events) {
     if (e.type === 'attempt') {
@@ -141,6 +147,12 @@ export function computeLevels(u, ctx, { forPlanning = false } = {}) {
       per[s].est = 0.5 * per[s].est + 0.5 * sc; per[s].source = 'check';
       per[s].note = `Updated by your ${MODULE_BY_KEY[sb.module_key].title} explain-it${reviewed ? ', reviewed by your KUDO Trainer' : ''}`;
       per[s].history.push({ at: sb.created_at, what: 'Explain it', v: round(per[s].est), from: round(from), score: round(sc), module: sb.module_key, kind: 'explain', reviewed });
+    } else if (e.type === 'practice' && !forPlanning) {
+      const s = MODULE_BY_KEY[e.module]?.scenario; if (!s || e.score == null) continue;
+      const from = per[s].est;
+      per[s].est = 0.6 * per[s].est + 0.4 * e.score; per[s].source = 'check';
+      per[s].note = `Updated by your ${MODULE_BY_KEY[e.module].title} ${e.what === 'Sandbox' ? 'sandbox exercise' : 'practice task'}`;
+      per[s].history.push({ at: e.at, what: e.what, v: round(per[s].est), from: round(from), score: round(e.score), module: e.module, kind: 'practice', reviewed: !!e.reviewed });
     } else if (e.type === 'input' && forPlanning) {
       // The KUDO Trainer's 1:1 signals shape the plan; the level shown to the trainee moves only with test results.
       for (const sig of e.i.signals || []) {
@@ -208,18 +220,18 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
     const why = s ? `In your plan because ${reasonFor(s)}.` : null;
     if (!full) { add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Quick check: ${m.title}`, why: s ? `Your estimate is ${levels.per[s].est}%, so a check is enough to confirm it.` : 'A short check to confirm what you know.', minutes: 10 }); return; }
     const practiceFirst = s && (priBy[s]?.over || pref === 'Practising real scenarios / Roleplay with a colleague');
-    const lesson = { key: `${mkey}.lesson`, kind: 'lesson', module: mkey, scenario: s, phase, week, title: `Learn: ${m.title}`, why, tip, minutes: m.minutes, mandatory: focusItem };
-    const practice = { key: `${mkey}.practice`, kind: 'practice', module: mkey, scenario: s, phase, week, title: `Practise: ${m.title}`, why: practiceFirst && priBy[s]?.over ? 'Try it first: doing the task shows where the gaps are before you read.' : 'Do it, then submit it in the lesson (written or recorded). It is reviewed within a minute and signed off when it passes.', minutes: 30, mandatory: focusItem, signoff: focusItem };
+    const lesson = { key: `${mkey}.lesson`, kind: 'lesson', module: mkey, scenario: s, phase, week, title: `Learn: ${m.title}`, why, tip, minutes: m.minutes, mandatory: true };
+    const practice = { key: `${mkey}.practice`, kind: 'practice', module: mkey, scenario: s, phase, week, title: `Practise: ${m.title}`, why: practiceFirst && priBy[s]?.over ? 'Try it first: doing the task shows where the gaps are before you read.' : 'Do it, then submit it in the lesson (written or recorded). It is reviewed within a minute and signed off when it passes.', minutes: 30, mandatory: true, signoff: focusItem };
     // Every module is a full course: the lesson and the practice task (practice first for the over-confident), then
-    // the walkthrough when the module has one, the explain-it on focus modules, and the course test.
+    // the walkthrough when the module has one, the explain-it when the module has one, and the course test. Every step is mandatory.
     if (practiceFirst) add(practice), add(lesson); else add(lesson), add(practice);
-    if (WALKTHROUGHS[mkey]) add({ key: `${mkey}.scenario`, kind: 'scenario', module: mkey, scenario: s, phase, week, title: `Decide: ${WALKTHROUGHS[mkey].title}`, why: 'A realistic client situation. Your choices get feedback straight away.', minutes: 10, mandatory: focusItem });
-    if (EXPLAIN[mkey] && focusItem) add({ key: `${mkey}.explain`, kind: 'explain', module: mkey, scenario: s, phase, week, title: `Explain it: ${m.title}`, why: 'Record yourself (or write it) explaining this to a client. It is reviewed automatically and your KUDO Trainer spot-checks it.', minutes: 15, mandatory: true });
-    add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Prove it: ${m.title}`, why: `Your first attempt is the score we keep (aim for ${Math.round(PASS * 100)}%). Retake it afterwards as often as you like to practise.`, minutes: 10, mandatory: focusItem });
+    if (WALKTHROUGHS[mkey]) add({ key: `${mkey}.scenario`, kind: 'scenario', module: mkey, scenario: s, phase, week, title: `Decide: ${WALKTHROUGHS[mkey].title}`, why: 'A realistic client situation. Your choices get feedback straight away.', minutes: 10, mandatory: true });
+    if (EXPLAIN[mkey]) add({ key: `${mkey}.explain`, kind: 'explain', module: mkey, scenario: s, phase, week, title: `Explain it: ${m.title}`, why: 'Record yourself (or write it) explaining this to a client. It is reviewed automatically and your KUDO Trainer spot-checks it.', minutes: 15, mandatory: true });
+    add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Prove it: ${m.title}`, why: `Your first attempt is the score we keep (aim for ${Math.round(PASS * 100)}%). Retake it afterwards as often as you like to practise.`, minutes: 10, mandatory: true });
   };
 
   // ---- The modules, spread evenly over the three months (November 2026: 12 modules, four a month, one a week). Every module is a full course: learn, practise,
-  // decide when it has a walkthrough, and prove it; focus modules also get the explain-it step and are mandatory.
+  // decide when it has a walkthrough, explain it, and prove it. Every step is mandatory.
   // Order: month 1 opens with the KUDO Meeting Platform and your focus modules; months 2 and 3 carry the others,
   // by personal priority. The kick-off, the baseline and the missed questions sit in week 1 beside the first module.
   add({ key: 'kickoff', kind: 'one_to_one', phase: 1, week: 1, title: 'Kick-off with your KUDO Trainer', why: 'Agree your goal and walk through this plan together.', owner: 'jack', minutes: 30, mandatory: true });
@@ -376,6 +388,8 @@ export function liveState(u, planRow, ctx) {
     else if (it.kind === 'one_to_one') { const inp = inputs.find((i) => i.item_key === it.key); done = !!inp || prog.has(it.key); how = inp ? `Logged by your KUDO Trainer on ${new Date(inp.happened_on).toISOString().slice(0, 10)}` : null; }
     else if (it.kind === 'milestone') done = !!(latestLive && data.baseline_round && latestLive.id !== data.baseline_round) || prog.has(it.key);
     else done = prog.has(it.key);
+    // Practise is complete only once every sandbox exercise of the course has its first run too: all exercises are mandatory.
+    if (it.kind === 'practice' && done) { const sx = Object.keys(SANDBOX).filter((k) => SANDBOX[k] === it.module); if (sx.length) { const ran = new Set((ctx.sbx?.get(u.id) || []).map((r) => r.scenario)); done = sx.every((k) => ran.has(k)); } }
     const p = prog.get(it.key);
     const rec = it.kind === 'check' ? recorded(it.module) : it.kind === 'review' ? recorded(it.module, it.key) : null;
     // Every scored step shows its score as soon as the system has it: no need to wait for the KUDO Trainer.
