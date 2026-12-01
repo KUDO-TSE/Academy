@@ -181,7 +181,7 @@ export function difficultyOf(card) {
   const fine = [score, d.e, d.t, need.length, mod ? targetFor(mod.depth || 'setup', 80) : 0, mod?.minutes || 0];
   return { label: RARITY(score), score, why, fine, aspects: { effort: d.e, time: d.t, needs: need, luck: d.x || 0 } };
 }
-// The hardest card of each set is its Shiny card (one per set), like a shiny card in a trading-card game.
+// The hardest card of a set is its Shiny card (at most one per set), like a shiny card in a trading-card game.
 const SHINY = (() => {
   const best = new Map();
   for (const c of CATALOG) {
@@ -190,7 +190,8 @@ const SHINY = (() => {
     const better = !cur || (k >= 0 && f[k] > cur.f[k]);
     if (better) best.set(c.set, { key: c.key, f });
   }
-  return new Set([...best.values()].map((x) => x.key));
+  // A Shiny card is always Epic or Legendary: a set whose hardest card is easier than that has no Shiny card.
+  return new Set([...best.values()].filter((x) => x.f[0] >= 7).map((x) => x.key));
 })();
 export const isShiny = (key) => SHINY.has(key);
 const withRarity = (cards) => cards.map((c) => { const { fine, ...r } = difficultyOf(c); void fine; return { ...c, rarity: r, shiny: SHINY.has(c.key) || undefined }; });
@@ -231,7 +232,7 @@ export function bragMessage(user, card, { line = 0, note = '', earned = 0, total
   const first = slackEsc(String(user.name || '').trim().split(/\s+/)[0] || 'Someone');
   const lab = (rarity || difficultyOf(card)).label;
   const medal = { Legendary: ':crown:', Epic: ':gem:', Rare: ':sparkles:', Uncommon: ':star:', Common: ':star:' }[lab] || ':star:';
-  const tier = `${SHINY.has(card.key) ? 'Shiny, ' : ''}${lab}`;
+  const tier = lab;
   const title = slackEsc(`${card.title}${tier ? ` (${tier})` : ''}`);
   const head = `${medal} ${BRAG_LINES[((Number(line) % BRAG_LINES.length) + BRAG_LINES.length) % BRAG_LINES.length](first, title)}`;
   const say = String(note || '').replace(/\s+/g, ' ').trim().slice(0, 140);
