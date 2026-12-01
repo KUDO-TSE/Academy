@@ -422,12 +422,12 @@ export const MODULES = [
     sections: [
       { title: 'Audio chain', points: [
         'Mixing desk, to a USB audio interface, to a dedicated laptop joined to the KUDO session as a Participant. One laptop per translated room, on wired internet.',
-        'Laptop: Intel Core i5 or equivalent, 8 GB memory, Chrome preferred (Firefox or Edge also work, never Safari), 20 Mbps down and 10 up, TCP 443 and UDP 3478 open, notifications, sleep and updates off.',
+        'Laptop: Windows 10 or macOS 13 or later, Intel Core i7, AMD Ryzen 7 or Apple M1 or better (Help Center, October 2026), 8 GB memory, Chrome preferred (Firefox or Edge also work, never Safari), 20 Mbps down and 10 up, TCP 443 and UDP 3478 open, notifications, sleep and updates off.',
         'Passive audience only. If the audience also speaks, it is a hybrid meeting.',
       ] },
       { title: 'Venue network', points: [
         'Involve the venue network provider early and give them the number of attendees: every listener streams audio at the same time.',
-        'Plan 48 kbps per listener (500 listeners, about 24 Mbps of wireless capacity).',
+        'Bandwidth: at least 48 kbps per listener is the minimum; for a large event, plan 128 kbps per listener plus 50% headroom (500 listeners, about 96 Mbps for KUDO), on two independent internet connections with failover.',
         'The limit is airtime per access point, not internet speed: plan 35 listeners or fewer per access point with Wi-Fi 6 and OFDMA (about 11 without), never more than 80 seats per access point. A dedicated 5 GHz network, UDP allowed, no captive portal, no per-device limits. Ask for a written channel plan and test coverage in the seats.',
       ] },
       { title: 'Attendee journey', points: [
