@@ -307,9 +307,19 @@ function hallStage(winners) {
   // KUDOG sits by his kennel, breathing; click him and he waves.
   const dog = kudogFilm({ label: 'KUDOG, keeper of the Hall of Fame', cls: 'hof-dog', first: 'sit' });
   setTimeout(() => dog.start(), 0);
-  return h('div', { class: 'hof-scene' },
-    h('div', { class: 'hof-stage' }, h('img', { class: 'hof-img', src: '/hall/kennel.webp', alt: '' }), ...winners.slice(0, HALL_HOOKS).map(medal)),
-    dog.el);
+  // Every name fits on its bone tag: each line starts at the tag's size and shrinks until it fits, whatever the
+  // name's length and the kennel's size (refitted when the kennel is resized).
+  const stage = h('div', { class: 'hof-stage' }, h('img', { class: 'hof-img', src: '/hall/kennel.webp', alt: '' }), ...winners.slice(0, HALL_HOOKS).map(medal));
+  const fit = () => stage.querySelectorAll('.hm-name').forEach((box) => {
+    const lines = [...box.querySelectorAll('b')];
+    lines.forEach((b) => { b.style.fontSize = ''; });
+    const w = box.clientWidth; if (!w) return;
+    let size = parseFloat(getComputedStyle(lines[0]).fontSize);
+    while (size > 4 && lines.some((b) => b.scrollWidth > w + 0.5)) { size -= 0.25; lines.forEach((b) => { b.style.fontSize = `${size}px`; }); }
+  });
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => fit()).observe(stage);
+  document.fonts?.ready.then(fit);
+  return h('div', { class: 'hof-scene' }, stage, dog.el);
 }
 function champMedal(w) {
   return h('div', { class: 'hof-champ' },
@@ -326,7 +336,7 @@ function monthWeek(week) {
 }
 function hallCard(hall = [], st = {}) {
   const winners = hall.map((w) => ({ week: w.week, ...(w.podium.find((r) => r.rank === 1) || {}) })).filter((w) => w.name)
-    .map((w) => ({ ...w, label: w.test ? `${w.name} (test)` : w.name, when: monthWeek(w.week) }));
+    .map((w) => ({ ...w, label: w.name, when: monthWeek(w.week) }));
   const shown = winners.slice(0, HALL_HOOKS), earlier = winners.slice(shown.length);
   const mine = winners.filter((w) => w.you).length, free = Math.max(0, HALL_HOOKS - winners.length);
   const say = mine ? `Your name is on my kennel${mine > 1 ? ` ${mine} times` : ''}, for good. I am so proud of you! Woof!`
