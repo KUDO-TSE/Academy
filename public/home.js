@@ -4,6 +4,7 @@ import { h, icon, svg, fmtDate } from './ui.js';
 import { small } from './charts.js';
 import { kudogNote } from './assess-ui.js';
 import { kudogFilm, kudogQuips } from './kudog.js';
+import { mtrack } from './views-trainee.js';
 
 const tick = (s = 14) => svg(`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`);
 export const weeksLabel = (p) => (p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]} to ${p.weeks[1]}`);
@@ -481,9 +482,12 @@ const DOORS = [
   ['progress', 'trend', 'My Progress', 'How far you have come since your initial assessment, module by module.'],
   ['challenge', 'cup', 'My Weekly Challenge', 'A weekly competition open to all trainees: test your knowledge against the others. Win a week and your name goes up on my kennel!'],
 ];
-export function homeHub({ name, firstVisit = false, readOnly = false }) {
+export function homeHub({ name, firstVisit = false, readOnly = false, st = null, api = null }) {
   const hello = `${firstVisit ? 'Welcome' : 'Welcome back'}${name ? `, ${name}` : ''}!`;
-  let idle = firstVisit ? 'I am KUDOG, your coach. Point at a card and I will tell you what is inside.' : 'Where shall we go today? Point at a card and I will tell you what is inside.';
+  // His welcome invites you to the cards: hover (or tab) on devices with a pointer, tap on touch screens.
+  const canHover = typeof matchMedia === 'function' && matchMedia('(any-hover: hover), (min-width: 900px)').matches;
+  const idle = canHover ? `${firstVisit ? 'I am KUDOG, your coach. ' : ''}Hover over a card below and I will tell you what you will find inside.`
+    : `${firstVisit ? 'I am KUDOG, your coach. ' : ''}Tap a card below to open it. Each one is a part of your Academy.`;
   // Pet him and he waves; five pets in a row and he celebrates (as in the chat panel).
   let pets = [];
   const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } };
@@ -515,18 +519,64 @@ export function homeHub({ name, firstVisit = false, readOnly = false }) {
   };
   ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach((e) => addEventListener(e, nudge, { passive: true, capture: true }));
   setTimeout(() => { still = setInterval(tick, 1000); }, 6000);
-  const doors = h('nav', { class: 'hh-cards', 'aria-label': 'Where to go' }, DOORS.map(([route, ic, title, text]) =>
-    h('a', { class: 'card hh-card', href: readOnly ? null : `#${route}`, 'aria-describedby': null,
+  const snaps = homeSnaps({ st, api });
+  const doors = h('nav', { class: 'hh-cards', 'aria-label': 'Where to go' }, DOORS.map(([route, , title, text]) =>
+    h('a', { class: `card hh-card hh-${route}`, href: readOnly ? null : `#${route}`,
       on: { pointerenter: () => { hovering = true; quips.clear(); say(text, 'talking'); }, focus: () => { hovering = true; quips.clear(); say(text, 'talking'); },
         pointerleave: () => { hovering = false; rest(); }, blur: () => { hovering = false; rest(); } } },
-    h('span', { class: 'hh-ic', 'aria-hidden': 'true' }, icon(ic)),
-    h('b', null, title),
+    h('b', { class: 'hh-t' }, title),
     h('span', { class: 'sr' }, `. ${text}`),
+    snaps[route],
     h('span', { class: 'hh-go' }, `See ${title}`))));
   setTimeout(() => dog.start(), 0);
   // The page header (the router puts the status bar right after it).
-  // The status bar hands over KUDOG's line on your pace: it opens his welcome.
-  const head = h('div', { class: 'page-head hh-head', on: { 'hh-lead': (e) => { if (!e.detail || firstVisit) return; idle = `${e.detail} Where shall we go today?`; line.textContent = idle; shown = idle; } } }, dogWrap,
+  const head = h('div', { class: 'page-head hh-head' }, dogWrap,
     h('div', { class: 'hh-bubble' }, h('h1', null, hello), line));
   return [head, doors];
+}
+
+/** The live snapshot inside each Home card: a small, true preview of the page behind it, in the Academy's own
+ *  visual language (the course's step dots, a test score, the readiness track, the podium). */
+const SNAP_STEP = { lesson: 'Learn', practice: 'Practise', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
+function homeSnaps({ st, api }) {
+  const box = (cls, ...kids) => h('div', { class: `hh-snap ${cls}` }, ...kids);
+  const quiet = (t) => h('span', { class: 'hh-q' }, t);
+  // My Courses: your current course and where you are in its steps.
+  const items = st?.items || [];
+  const next = items.find((i) => mine(i) && !i.done && COURSE_KINDS.has(i.kind) && i.week <= (st?.week || 1)) || items.find((i) => mine(i) && !i.done && COURSE_KINDS.has(i.kind));
+  const steps = next ? items.filter((i) => i.module === next.module && COURSE_KINDS.has(i.kind)) : [];
+  const courseName = next ? (next.title || '').replace(/^(Learn|Practise|Decide|Explain it|Prove it|Course test):\s*/i, '') : '';
+  const courses = next ? box('hh-s-course',
+    h('span', { class: 'hh-k' }, 'Your course now'), h('b', { class: 'hh-cn' }, courseName),
+    h('ol', { class: 'hh-dots' }, steps.map((it) => h('li', { class: it.done ? 'is-done' : it === next ? 'is-next' : '' },
+      h('i', { 'aria-hidden': 'true' }, it.done ? '✓' : ''), h('span', null, SNAP_STEP[it.kind]))))) : box('hh-s-course', quiet('Every course on your side is done for now.'));
+  // My Results: the latest test.
+  const results = box('hh-s-res', quiet('Your latest test shows up here.'));
+  if (api) api('GET', '/api/me/activity', undefined, { background: true }).then((d) => {
+    const t = (d.events || []).filter((e) => e.type === 'test' && e.score != null).sort((a, b) => new Date(b.at) - new Date(a.at))[0];
+    const n = (d.events || []).filter((e) => e.type === 'test' && e.score != null).length;
+    if (!t) return;
+    results.replaceChildren(h('span', { class: 'hh-k' }, 'Latest test'),
+      h('div', { class: 'hh-score' }, h('b', null, `${Math.round(t.score)}%`), h('span', null, h('b', null, t.title), h('span', null, `${t.detail || 'Test'}, ${new Date(t.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`))),
+      n > 1 ? quiet(`${n} tests taken so far`) : null);
+  }).catch(() => {});
+  // My Progress: the readiness track, from your initial assessment to now, with your target.
+  const r = st?.readiness || {}, lv = st?.levels || [];
+  const tg = lv.length ? Math.round(lv.reduce((t, l) => t + (l.target || 0), 0) / lv.length) : null;
+  const progress = r.now != null ? box('hh-s-prog', h('span', { class: 'hh-k' }, 'My Readiness'),
+    mtrack(r.start != null ? Math.round(r.start) : null, Math.round(r.now), { target: tg, fromLabel: r.start != null ? `${Math.round(r.start)}%` : null, toLabel: `${Math.round(r.now)}%`, big: true }),
+    r.start != null ? h('span', { class: 'hh-gain' }, `${r.now - r.start >= 0 ? '+' : ''}${Math.round(r.now - r.start)} points since your initial assessment${tg != null ? `, target ${tg}%` : ''}`) : null)
+    : box('hh-s-prog', quiet('Your readiness appears after your initial assessment.'));
+  // My Weekly Challenge: the podium, and where you stand this week.
+  const chalText = h('div', { class: 'hh-ch-t' }, quiet('This week\'s challenge is open.'));
+  const challenge = box('hh-s-chal', h('img', { class: 'hh-podium', src: '/hall/podium.webp', alt: '' }), chalText);
+  if (api) api('GET', '/api/me/challenge/standing', undefined, { background: true }).then((s) => {
+    const me = (s.rows || []).find((x) => x.you);
+    const ord = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
+    const closes = s.closesAt ? new Date(s.closesAt).toLocaleDateString('en-GB', { weekday: 'long' }) : null;
+    chalText.replaceChildren(
+      me ? h('b', { class: 'hh-place' }, `${ord(me.rank)} place${s.final ? '' : ' so far'}`) : h('b', { class: 'hh-place' }, s.open ? 'Not played yet' : 'Closed for this week'),
+      quiet(me ? `${me.correct} of ${me.total} correct, ${(s.rows || []).length} players` : s.open && closes ? `Open until ${closes} morning` : 'The next one opens on Monday'));
+  }).catch(() => {});
+  return { training: courses, results, progress, challenge };
 }

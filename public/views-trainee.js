@@ -260,7 +260,7 @@ function academyResults(startingPoint = null) {
 
 /** The module track used across My Results and My Progress: an open circle where you started (or rated yourself),
  *  a dot where you are (or scored), an orange flag at the target, the values under the circle and the dot. */
-function mtrack(from, to, { target = null, fromLabel = null, toLabel = null, tone = null, big = false, tips = {}, band = null } = {}) {
+export function mtrack(from, to, { target = null, fromLabel = null, toLabel = null, tone = null, big = false, tips = {}, band = null } = {}) {
   const X = (v) => (10 + Math.max(0, Math.min(100, v)) * 2.8).toFixed(1);
   // The dot's colour says where you stand (no label needed): green at target, amber close to it, warm orange further.
   const BANDC = { ready: '#4E7A1C', nearly: '#C98A1A', developing: '#D9792E', gap: '#C9603C' };

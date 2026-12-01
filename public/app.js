@@ -206,7 +206,7 @@ async function route() {
     const rb = r.replace(/^me-/, '');
     if ((!isAdmin || meMode) && (rb === 'programme' || rb === 'training' || rb.startsWith('module-'))) {
       const head = view.querySelector?.('.page-head');
-      if (head) { const p = progData || await api('GET', '/api/me/programme').catch(() => null); const bar = p && statusBar(p, { route: r }); if (bar) { head.after(bar); head.dispatchEvent(new CustomEvent('hh-lead', { detail: bar.dataset.coach })); } }
+      if (head) { const p = progData || await api('GET', '/api/me/programme').catch(() => null); const bar = p && statusBar(p, { route: r }); if (bar) { head.after(bar); } }
     }
     main.replaceChildren(view); restoreDrafts();
     // A new page (not a refresh of the same one): move keyboard and screen-reader focus to its title.

@@ -164,7 +164,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
   const home = [
     // Home: KUDOG's welcome as the page header (the router adds the status bar, with the next step, right under it),
     // then four doors into the Academy. KUDOG says what is behind each one.
-    ...homeHub({ name: first(data.user?.name), firstVisit: data.user?.firstVisit, readOnly }),
+    ...homeHub({ name: first(data.user?.name), firstVisit: data.user?.firstVisit, readOnly, st, api }),
     data.message ? h('div', { class: 'hero-msg card' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
     readOnly ? null : weekRecapCard(api),
     data.shared?.length ? h('div', { class: 'card' }, h('h2', null, 'Notes from your KUDO Trainer sessions'), data.shared.map((n) => h('div', { class: 'note-box' }, h('b', null, n.title), h('div', null, n.text), h('div', { class: 'when' }, fmtDate(n.on))))) : null,
