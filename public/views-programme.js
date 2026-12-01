@@ -29,29 +29,34 @@ export const focusStep = (kind) => { try { if (['lesson', 'practice', 'scenario'
 
 
 
-// The module's explainer video: played in the page when the link is an embed link (SharePoint or Stream embed,
-// YouTube no-cookie), otherwise opened in a new tab. Admins paste the link from the Curriculum page.
-function videoBlock(m, admin) {
-  const url = m.video;
+// A course has up to two videos: the concept (what it is and why it matters, short) and the full journey (a
+// walkthrough from set-up to the end of the meeting). Each plays in the page when the link is an embed link
+// (SharePoint or Stream embed, Vimeo, YouTube no-cookie), otherwise it opens in a new tab. Admins paste the links.
+const VIDEO_KINDS = [
+  { field: 'conceptVideo', kind: 'concept', name: 'The concept', sub: 'What it is and why it matters' },
+  { field: 'video', kind: 'journey', name: 'The full journey', sub: 'From set-up to the end of the meeting' },
+];
+function oneVideo(m, url, vk) {
   const embeddable = (u) => { try { const x = new URL(u); return (/\.sharepoint\.com$/.test(x.hostname) && /\/_layouts\/15\/embed\.aspx/i.test(x.pathname)) || (x.hostname === 'www.youtube-nocookie.com' && x.pathname.startsWith('/embed/')) || (x.hostname === 'player.vimeo.com' && x.pathname.startsWith('/video/')); } catch { return false; } };
-  // A poster that always works: shown when the link can't play in the page, and kept under the player as a way
-  // out when the embedded file doesn't load (no access to the file, blocked by the browser).
-  const poster = (lead) => h('a', { class: 'vid-poster', href: url, target: '_blank', rel: 'noopener' },
+  const inPage = embeddable(url);
+  const poster = h('a', { class: 'vid-poster', href: url, target: '_blank', rel: 'noopener' },
     h('span', { class: 'vid-play', 'aria-hidden': 'true' }, svg('<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>')),
-    h('span', null, h('b', null, lead), h('small', null, `${m.title}: opens in a new tab`)));
-  // Embeddable: the poster first, the player loads on click (no empty grey frame while the file loads or when the
-  // trainee has no access), with a way out under it.
-  const inPage = () => { const wrap = h('div', { class: 'vid-wrap' }); const play = poster('Play the explainer video');
-    play.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
-      wrap.replaceChildren(h('div', { class: 'video' }, h('iframe', { src: url, title: `Explainer video: ${m.title}`, allow: 'autoplay; fullscreen; picture-in-picture' })),
-        h('a', { class: 'vid-out', href: url, target: '_blank', rel: 'noopener' }, 'Video not showing? Open it in a new tab')); });
-    play.querySelector('small').textContent = `${m.title}: plays right here`;
-    wrap.append(play); return wrap; };
-  const view = url ? (embeddable(url) ? inPage() : poster('Watch the explainer video')) : null;
+    h('span', null, h('b', null, vk.name), h('small', null, `${vk.sub}${inPage ? '' : ' (opens in a new tab)'}`)));
+  const wrap = h('div', { class: 'vid-wrap' }, poster);
+  if (inPage) poster.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault();
+    wrap.classList.add('playing');
+    wrap.replaceChildren(h('div', { class: 'video' }, h('iframe', { src: url, title: `${vk.name}: ${m.title}`, allow: 'autoplay; fullscreen; picture-in-picture' })),
+      h('a', { class: 'vid-out', href: url, target: '_blank', rel: 'noopener' }, 'Video not showing? Open it in a new tab')); });
+  return wrap;
+}
+function videoBlock(m, admin) {
+  const have = VIDEO_KINDS.filter((vk) => m[vk.field]);
+  const view = have.length ? h('div', { class: `vid-pair${have.length === 1 ? ' one' : ''}` }, ...have.map((vk) => oneVideo(m, m[vk.field], vk))) : null;
   if (!admin) return view;
-  const input = h('input', { type: 'url', value: url || '', placeholder: 'Paste the video link (Vimeo, or a SharePoint embed link, plays in the page)', style: 'flex:1;min-width:240px' });
-  return h('div', { class: 'stack', style: 'margin-bottom:10px' }, view, h('div', { class: 'row', style: 'gap:6px' }, input,
-    h('button', { class: 'btn sm', on: { click: async () => { try { await api('PUT', `/api/admin/curriculum/${m.key}/video`, { url: input.value }); toast(input.value ? 'Video link saved' : 'Video link removed'); } catch (e) { toast(e.message, true); } } } }, 'Save video link')),
+  const rows = VIDEO_KINDS.map((vk) => { const input = h('input', { type: 'url', value: m[vk.field] || '', placeholder: `${vk.name}: paste the link (Vimeo, or a SharePoint embed link)`, style: 'flex:1;min-width:240px' });
+    return h('div', { class: 'row', style: 'gap:6px' }, input,
+      h('button', { class: 'btn sm', on: { click: async () => { try { await api('PUT', `/api/admin/curriculum/${m.key}/video`, { url: input.value, kind: vk.kind }); toast(input.value ? `${vk.name}: link saved` : `${vk.name}: link removed`); } catch (e) { toast(e.message, true); } } } }, `Save ${vk.name.toLowerCase()}`)); });
+  return h('div', { class: 'stack', style: 'margin-bottom:10px' }, view, ...rows,
     h('div', { class: 'muted small' }, 'In SharePoint: open the video, Share, Embed, and copy the link inside src="…". Trainees need access to the file.'));
 }
 

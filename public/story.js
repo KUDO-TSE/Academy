@@ -47,7 +47,7 @@ function slideView(s, { onNext, toPractice }) {
   // The client story: the problem we solve, why KUDO fits, the line to open with, each idea explained in the
   // client's words (with what is behind it), the questions clients ask, and when to bring someone in.
   const kd = (t) => h('p', { class: 'st-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, t));
-  if (s.kind === 'problem') return h('div', { class: 'st-slide st-problem' }, h('span', { class: 'st-k' }, 'The problem we solve'), h('h3', { class: 'st-title' }, s.title),
+  if (s.kind === 'problem') return h('div', { class: 'st-slide st-problem' }, h('span', { class: 'st-k' }, s.key || 'The problem we solve'), h('h3', { class: 'st-title' }, s.title),
     h('ul', { class: 'st-pains' }, s.points.map(([a, b]) => h('li', null, h('b', null, a), h('span', null, b)))), s.say ? kd(s.say) : null);
   if (s.kind === 'fit') return h('div', { class: 'st-slide st-fit' }, h('span', { class: 'st-k' }, 'Why KUDO fits'), h('h3', { class: 'st-title' }, s.title),
     h('div', { class: 'st-fit-cols' },

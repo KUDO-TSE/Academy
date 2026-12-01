@@ -12,6 +12,12 @@ const DEFAULT_VIDEOS = {
   rtmp: 'https://player.vimeo.com/video/1217980049', hls: 'https://player.vimeo.com/video/1218024898', widget: 'https://player.vimeo.com/video/1218040557',
   teams: 'https://player.vimeo.com/video/1218241764', zoom: 'https://player.vimeo.com/video/1218045790', hybrid: 'https://player.vimeo.com/video/1218279487',
 };
+// Each course can have two videos: the concept (what it is and why, short) and the full journey (the walkthrough).
+// The concept videos are the latest explanatory videos of the Help Center (Explanatory Videos folder).
+const CONCEPT_VIDEOS = {
+  teams: 'https://kudolive.sharepoint.com/techsupport/_layouts/15/embed.aspx?UniqueId=cb28476e-7283-4f26-891d-a2a118f59a7d&embed=%7B%22hvm%22%3Atrue%2C%22ust%22%3Atrue%7D&referrer=StreamWebApp&referrerScenario=EmbedDialog.Create',
+};
+async function conceptLinks() { return { ...CONCEPT_VIDEOS, ...((await q("SELECT value FROM app_settings WHERE key='videos_concept'")).rows[0]?.value || {}) }; }
 async function videoLinks() { return { ...DEFAULT_VIDEOS, ...((await q("SELECT value FROM app_settings WHERE key='videos'")).rows[0]?.value || {}) }; }
 /** Once: the explainer videos Nils sent on 27 Nov replace any older link for those modules. Admins can change them after. */
 export async function applyDefaultVideos() {
@@ -215,7 +221,7 @@ meProgramme.get('/modules/:key', async (req, res, next) => {
       progress: prog.rows, feedbackGiven: fb.rowCount > 0,
       walkthrough: walkthroughIntro(key), explain: EXPLAIN[key] ? { prompt: EXPLAIN[key].prompt } : null, submissions: subs.rows.filter((x) => x.kind !== 'practice'), rubric: RUBRIC,
       practiceTask: PRACTICE[key] ? { prompt: PRACTICE[key].prompt, type: PRACTICE[key].type } : null, practiceSubmissions: subs.rows.filter((x) => x.kind === 'practice'),
-      caseStudy: CASES[key] || null, story: STORIES[key] || null, video: (await videoLinks())[key] || null, faq: (await faqFor(key)).map(({ question, answer }) => ({ question, answer })), updates: await updatesFor(key), updatedLines: editedIn(key),
+      caseStudy: CASES[key] || null, story: STORIES[key] || null, video: (await videoLinks())[key] || null, conceptVideo: (await conceptLinks())[key] || null, faq: (await faqFor(key)).map(({ question, answer }) => ({ question, answer })), updates: await updatesFor(key), updatedLines: editedIn(key),
       scenarioLabel: SCENARIOS.find((s) => s.key === m.scenario)?.label || null, related: (m.related || []).map((s) => SCENARIOS.find((x) => x.key === s)?.short || s),
     });
   } catch (e) { next(e); }
@@ -578,13 +584,14 @@ adminProgramme.put('/curriculum/:key/video', async (req, res, next) => {
     const key = req.params.key; if (!MODULE_BY_KEY[key]) return res.status(404).json({ error: 'Not found.' });
     const url = vimeoEmbed(String(req.body?.url || '').trim());
     if (url) { let u; try { u = new URL(url); } catch { return bad(res, 'Paste a full link starting with https://'); } if (u.protocol !== 'https:') return bad(res, 'Use an https link.'); }
-    const v = await videoLinks(); if (url) v[key] = url.slice(0, 1000); else delete v[key];
-    await q("INSERT INTO app_settings (key,value) VALUES ('videos',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [v]);
+    const concept = req.body?.kind === 'concept', skey = concept ? 'videos_concept' : 'videos';
+    const v = concept ? await conceptLinks() : await videoLinks(); if (url) v[key] = url.slice(0, 1000); else delete v[key];
+    await q("INSERT INTO app_settings (key,value) VALUES ($2,$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [v, skey]);
     await audit(req, 'curriculum.video', key, url ? 'set' : 'cleared');
     res.json({ ok: true, video: v[key] || null });
   } catch (e) { next(e); }
 });
-adminProgramme.get('/curriculum', async (_req, res) => { const vids = await videoLinks(); const faqs = (await q("SELECT id,module_key,question,answer FROM field_notes WHERE status='published' AND kind='faq'")).rows; res.json({ modules: MODULES.map((m) => ({ ...m, faq: faqs.filter((f) => f.module_key === m.key), caseStudy: CASES[m.key] || null, story: STORIES[m.key] || null, video: vids[m.key] || null, pool: POOLS[m.key], walkthroughFull: WALKTHROUGHS[m.key] || null, explainFull: EXPLAIN[m.key] || null, practiceFull: PRACTICE[m.key] || null })), rubric: RUBRIC, decisions: SOURCE_DECISIONS, depth: DEPTH, folder: ACADEMY_FOLDER, baseline: BASELINE.length }); });
+adminProgramme.get('/curriculum', async (_req, res) => { const vids = await videoLinks(), cvids = await conceptLinks(); const faqs = (await q("SELECT id,module_key,question,answer FROM field_notes WHERE status='published' AND kind='faq'")).rows; res.json({ modules: MODULES.map((m) => ({ ...m, faq: faqs.filter((f) => f.module_key === m.key), caseStudy: CASES[m.key] || null, story: STORIES[m.key] || null, video: vids[m.key] || null, conceptVideo: cvids[m.key] || null, pool: POOLS[m.key], walkthroughFull: WALKTHROUGHS[m.key] || null, explainFull: EXPLAIN[m.key] || null, practiceFull: PRACTICE[m.key] || null })), rubric: RUBRIC, decisions: SOURCE_DECISIONS, depth: DEPTH, folder: ACADEMY_FOLDER, baseline: BASELINE.length }); });
 
 adminProgramme.get('/trainees/:id/programme', async (req, res, next) => {
   try {

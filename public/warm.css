@@ -1851,6 +1851,11 @@ body.warm .vid-poster .vid-play{flex:none;width:48px;height:48px;border-radius:5
 body.warm .vid-poster b{display:block;font-size:16px;font-weight:900}
 body.warm .vid-poster small{display:block;color:var(--ink-3);font-size:13px;font-weight:700}
 @media (prefers-reduced-motion:reduce){body.warm .vid-poster:is(:hover,:focus-visible){transform:none}}
+body.warm .vid-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+body.warm .vid-pair.one{grid-template-columns:minmax(0,1fr)}
+body.warm .vid-pair .vid-poster{margin-bottom:0;height:100%;box-sizing:border-box}
+body.warm .vid-pair .vid-wrap.playing{grid-column:1/-1;order:-1}
+@media (max-width:640px){body.warm .vid-pair{grid-template-columns:minmax(0,1fr)}}
 /* Week bars on My Activities take keyboard focus for their tip. */
 body.warm .acw-w:focus-visible{outline:2px solid var(--coat);outline-offset:2px;border-radius:6px}
 
