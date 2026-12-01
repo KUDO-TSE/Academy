@@ -312,6 +312,8 @@ export const SCENARIOS = {
   },
 };
 // The extra questions mix in with the others, in a fixed shuffled order per scenario (no clue in the order).
+// The solutions too: a fixed shuffle per scenario, never with the right one first.
+for (const [k, sc] of Object.entries(SCENARIOS)) { const b = sc.brief; if (!b?.options) continue; let o = b.options.map((x, n) => [((n + 3) * 6151 + k.length * 17) % 97, x]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); if (o[0].ok) o = [...o.slice(1, 2), o[0], ...o.slice(2)]; b.options = o; }
 for (const [k, xs] of Object.entries(EXTRA)) { const b = SCENARIOS[k]?.brief; if (!b) continue; const all = [...b.questions, ...xs]; b.questions = all.map((q, n) => [((n + 1) * 7919 + k.length * 31) % 101, q]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); }
 
 // ------------------------------------------------------------------ the run
