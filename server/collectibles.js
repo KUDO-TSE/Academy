@@ -12,7 +12,7 @@ import { SCENARIOS } from './scenarios.js';
 import { MODULES, MODULE_BY_KEY } from './curriculum.js';
 import { loadContext, liveState, PHASES, targetFor } from './engine.js';
 import { SANDBOX } from './sandboxes.js';
-import { podiumsOf } from './challenge.js';
+import { podiumsOf, podiumHistory } from './challenge.js';
 
 const SANDBOX_N = Object.keys(SANDBOX).length;
 // Modules that are not one of the 12 scenarios get a Topic card.
@@ -27,6 +27,9 @@ export const CATALOG = [
   ...PHASES.map((p, i) => ({ key: `phase-${p.n}`, set: 'Journey', tier: i === PHASES.length - 1 ? 'gold' : 'silver', title: `${p.name} cleared`, earn: `Finish every course and step of ${p.name} (weeks ${p.weeks[0]} to ${p.weeks[1]}) in your Learning program.`, glyph: ['spark', 'build', 'trophy'][i] })),
   { key: 'client-ready', set: 'Journey', tier: 'gold', title: 'Client-ready', earn: 'Complete your mock client call with your KUDO Trainer.', glyph: 'handshake' },
   { key: 'graduate', set: 'Journey', tier: 'gold', title: 'Graduate', earn: 'Take the retest at the end of your Learning program.', glyph: 'cap' },
+  { key: 'halfway', set: 'Journey', tier: 'silver', title: 'Halfway there', earn: 'Have your mid-point check-in with your KUDO Trainer.', glyph: 'compass' },
+  { key: 'on-target', set: 'Journey', tier: 'gold', title: 'On target', earn: 'Reach your target on all three of your focus areas.', glyph: 'target' },
+  { key: 'champion', set: 'Journey', tier: 'gold', title: 'KUDO Champion', earn: 'Reach your target on every one of the 12 modules.', glyph: 'crown' },
   // Scenarios: the 12 client scenarios
   ...SCENARIOS.map((s) => ({ key: `sc-${s.key}`, set: 'Scenarios', tier: 'gold', title: s.short, earn: `Reach your target on ${s.label}.`, glyph: `sc-${s.key}`, scenario: s.key })),
   // Topics: the cross-cutting modules
@@ -37,9 +40,13 @@ export const CATALOG = [
   { key: 'sbx-pass', set: 'Hands-on', tier: 'silver', title: 'Clean run', earn: 'Pass a sandbox exercise (80% or more) on your first run.', glyph: 'check' },
   { key: 'sbx-pace', set: 'Hands-on', tier: 'silver', title: 'Expert pace', earn: 'Pass a sandbox exercise in the expert\'s time or faster.', glyph: 'stopwatch' },
   { key: 'sbx-flawless', set: 'Hands-on', tier: 'gold', title: 'Flawless', earn: 'Score 100% on a sandbox exercise on your first run: no hint, no mistake.', glyph: 'diamond' },
+  { key: 'sbx-five', set: 'Hands-on', tier: 'silver', title: 'Well practised', earn: 'Pass 5 different sandbox exercises.', glyph: 'cursor' },
+  { key: 'sbx-flawless3', set: 'Hands-on', tier: 'gold', title: 'Triple flawless', earn: 'Score 100% on 3 different sandbox exercises on your first run: no hint, no mistake.', glyph: 'diamond' },
   { key: 'sbx-all', set: 'Hands-on', tier: 'gold', title: 'Sandbox master', earn: `Pass every sandbox exercise in the Academy: the ${SANDBOX_N} live today and each new one as it is added. This card stays yours only while you have passed them all.`, glyph: 'grid', live: true },
   // Craft: work done well
   { key: 'sharp', set: 'Craft', tier: 'silver', title: 'Sharp', earn: 'Pass 5 course tests on your first attempt.', glyph: 'pencil' },
+  { key: 'razor', set: 'Craft', tier: 'gold', title: 'Razor sharp', earn: 'Pass 10 course tests on your first attempt.', glyph: 'pencil' },
+  { key: 'perfect-test', set: 'Craft', tier: 'gold', title: 'Perfect score', earn: 'Score 100% on a course test on your first attempt.', glyph: 'star' },
   { key: 'climber', set: 'Craft', tier: 'silver', title: 'Climber', earn: 'Raise one module 15 points or more above your initial assessment level through Academy tests.', glyph: 'trend' },
   { key: 'best-calls', set: 'Craft', tier: 'silver', title: 'Best calls', earn: 'Make the best call at every step of a decision walkthrough.', glyph: 'compass' },
   { key: 'clear-voice', set: 'Craft', tier: 'silver', title: 'Clear voice', earn: 'Get a Solid result on a recorded or written explanation.', glyph: 'mic' },
@@ -51,9 +58,16 @@ export const CATALOG = [
   { key: 'wk-1', set: 'Challenge', tier: 'gold', title: 'Weekly champion', earn: 'Finish first in a weekly challenge: most correct answers, then the fastest time.', glyph: 'trophy' },
   { key: 'wk-2', set: 'Challenge', tier: 'silver', title: 'Runner-up', earn: 'Finish second in a weekly challenge.', glyph: 'medal' },
   { key: 'wk-3', set: 'Challenge', tier: 'bronze', title: 'Third place', earn: 'Finish third in a weekly challenge.', glyph: 'medal' },
+  { key: 'wk-perfect', set: 'Challenge', tier: 'silver', title: 'Twelve out of twelve', earn: 'Answer all twelve questions right in a weekly challenge.', glyph: 'star' },
+  { key: 'wk-pod3', set: 'Challenge', tier: 'silver', title: 'Podium regular', earn: 'Finish on the podium (first, second or third) in 3 weekly challenges.', glyph: 'medal' },
+  { key: 'wk-podrow', set: 'Challenge', tier: 'gold', title: 'Podium streak', earn: 'Finish on the podium 3 weeks in a row.', glyph: 'flame' },
+  { key: 'wk-winrow', set: 'Challenge', tier: 'gold', title: 'Back to back', earn: 'Win 2 weekly challenges in a row.', glyph: 'flame' },
+  { key: 'wk-win3', set: 'Challenge', tier: 'gold', title: 'Triple crown', earn: 'Win 3 weekly challenges during your Learning program.', glyph: 'crown' },
   // Habit
   { key: 'regular-3', set: 'Habit', tier: 'bronze', title: 'Regular', earn: 'Be active 3 weeks (weekly challenge). Weeks do not need to be in a row.', glyph: 'cal3' },
   { key: 'regular-6', set: 'Habit', tier: 'silver', title: 'Steady', earn: 'Be active 6 weeks. Weeks do not need to be in a row.', glyph: 'cal6' },
+  { key: 'streak-4', set: 'Habit', tier: 'silver', title: 'On a roll', earn: 'Play the weekly challenge 4 weeks in a row.', glyph: 'flame' },
+  { key: 'streak-8', set: 'Habit', tier: 'gold', title: 'Unstoppable', earn: 'Play the weekly challenge 8 weeks in a row.', glyph: 'flame' },
   { key: 'regular-10', set: 'Habit', tier: 'gold', title: 'Committed', earn: 'Be active 10 weeks. Weeks do not need to be in a row.', glyph: 'cal10' },
 ];
 const BY_KEY = new Map(CATALOG.map((c) => [c.key, c]));
@@ -90,6 +104,11 @@ export async function earnedNow(uid) {
       if (l.baseline != null && l.now - l.baseline >= 15 && attempts.some((a) => a.module_key === l.scenario)) got.add('climber');
     }
     if (st.items.some((i) => i.kind === 'teach' && i.done)) got.add('teacher');
+    if (st.items.some((i) => i.key === 'midpoint' && i.done)) got.add('halfway');
+    const focus = plan.data?.focus || [];
+    const atTarget = (sk) => { const l = st.levels.find((x) => x.scenario === sk); return l && l.now >= l.target && touched(l.scenario); };
+    if (focus.length && focus.every(atTarget)) got.add('on-target');
+    if (st.levels.length && st.levels.every((l) => atTarget(l.scenario))) got.add('champion');
   }
   // A topic card: its module's first course test at target (or, before the merge, the topic's own test).
   for (const m of TOPICS) {
@@ -100,6 +119,19 @@ export async function earnedNow(uid) {
   // Weekly challenge podiums
   const pod = await podiumsOf(uid);
   for (const k of [1, 2, 3]) if (pod[k]) got.add(`wk-${k}`);
+  // Podium history, week by week: counts, and runs of weeks in a row (weeks are Mondays, 7 days apart).
+  const hist = await podiumHistory(uid);
+  const inRow = (list) => { let best = 0, run = 0, prev = null; for (const w of list) { run = prev && (w - prev) === 7 * 864e5 ? run + 1 : 1; prev = w; best = Math.max(best, run); } return best; };
+  const wins = hist.filter((x) => x.rank === 1).map((x) => x.t), pods = hist.filter((x) => x.rank <= 3).map((x) => x.t);
+  if (wins.length >= 3) got.add('wk-win3');
+  if (inRow(wins) >= 2) got.add('wk-winrow');
+  if (pods.length >= 3) got.add('wk-pod3');
+  if (inRow(pods) >= 3) got.add('wk-podrow');
+  const played = (await q('SELECT week, correct, total FROM challenge_runs WHERE user_id=$1 AND finished_at IS NOT NULL ORDER BY week', [uid])).rows;
+  if (played.some((r) => Number(r.total) > 0 && Number(r.correct) >= Number(r.total))) got.add('wk-perfect');
+  const streak = inRow(played.map((r) => new Date(r.week).getTime()));
+  if (streak >= 4) got.add('streak-4');
+  if (streak >= 8) got.add('streak-8');
 
   // Hands-on
   const records = runs.filter((r) => r.record);
@@ -108,10 +140,14 @@ export async function earnedNow(uid) {
   if (runs.some((r) => r.score >= 80 && r.result?.expert > 0 && Number(r.seconds) <= r.result.expert)) got.add('sbx-pace');
   if (records.some((r) => r.score >= 100 && !Number(r.result?.hints) && !(r.result?.traps || []).length)) got.add('sbx-flawless');
   if (Object.keys(SANDBOX).every((k) => runs.some((r) => r.scenario === k && r.score >= 80))) got.add('sbx-all');
+  if (new Set(runs.filter((r) => r.score >= 80).map((r) => r.scenario)).size >= 5) got.add('sbx-five');
+  if (new Set(records.filter((r) => r.score >= 100 && !Number(r.result?.hints) && !(r.result?.traps || []).length).map((r) => r.scenario)).size >= 3) got.add('sbx-flawless3');
 
   // Craft
   const passedFirst = MODULES.filter((m) => { const s = pct(firstCheck(m.key)); return s != null && s >= 80; }).length;
   if (passedFirst >= 5) got.add('sharp');
+  if (passedFirst >= 10) got.add('razor');
+  if (MODULES.some((m) => pct(firstCheck(m.key)) >= 100)) got.add('perfect-test');
   if (attempts.some((a) => a.kind === 'scenario' && Number(a.correct) >= Number(a.total) && Number(a.total) > 0)) got.add('best-calls');
   if (subs.some((s) => (s.status === 'reviewed' ? avgRubric(s.rubric) >= 2.5 : s.auto?.rating === 'solid'))) got.add('clear-voice');
   if ((await q("SELECT 1 FROM quiz_attempts WHERE user_id=$1 AND kind='check' AND cbm >= 2 AND correct >= 0.8 * total LIMIT 1", [uid])).rowCount) got.add('self-aware');
@@ -162,6 +198,14 @@ const DIFF = {
   sharp: { e: 2, t: 2 }, climber: { e: 3, t: 2 }, 'best-calls': { e: 3, t: 1 }, 'clear-voice': { e: 2, t: 1 }, 'self-aware': { e: 2, t: 1 },
   comeback: { e: 2, t: 2 }, teacher: { e: 2, t: 1, x: 1, xWhy: 'it needs a colleague' }, curious: { e: 2, t: 1, x: 2, xWhy: 'your KUDO Trainer decides to add your question' },
   'wk-1': { e: 3, t: 1, x: 3, xWhy: 'only one trainee wins each week' }, 'wk-2': { e: 3, t: 1, x: 2, xWhy: 'only one trainee finishes second each week' }, 'wk-3': { e: 3, t: 1, x: 1, xWhy: 'only three trainees make the podium each week' },
+  halfway: { e: 1, t: 2, need: ['phase-1'] }, 'on-target': { e: 3, t: 2 }, champion: { e: 3, t: 3, need: ['on-target'], x: 2, xWhy: 'Every one of the 12 modules must be at target' },
+  'sbx-five': { e: 2, t: 2, need: ['sbx-pass'] }, 'sbx-flawless3': { e: 3, t: 2, need: ['sbx-flawless'], x: 1, xWhy: 'not a single hint or mistake, three times' },
+  razor: { e: 3, t: 2, need: ['sharp'] }, 'perfect-test': { e: 3, t: 1, x: 1, xWhy: 'no room for a single mistake' },
+  'wk-perfect': { e: 3, t: 1 }, 'wk-pod3': { e: 3, t: 2, x: 1, xWhy: 'only three trainees make the podium each week' },
+  'wk-podrow': { e: 3, t: 2, need: ['wk-pod3'], x: 1, xWhy: 'three weeks in a row on a podium of three' },
+  'wk-winrow': { e: 3, t: 2, need: ['wk-1'], x: 3, xWhy: 'only one trainee wins each week, and you must win two in a row' },
+  'wk-win3': { e: 3, t: 3, need: ['wk-1'], x: 3, xWhy: 'only one trainee wins each week' },
+  'streak-4': { e: 1, t: 2 }, 'streak-8': { e: 2, t: 3, need: ['streak-4'] },
   'regular-3': { e: 1, t: 2 }, 'regular-6': { e: 1, t: 2, need: ['regular-3'] }, 'regular-10': { e: 2, t: 3, need: ['regular-3', 'regular-6'] },
 };
 const EFFORT = { 1: 'Easy to do', 2: 'Takes real effort', 3: 'Hard to accomplish' };

@@ -124,6 +124,16 @@ export async function hallOfFame(uid) {
 }
 
 /** Podium places this trainee earned in finished weeks: { 1: n, 2: n, 3: n }. */
+/** This trainee's place week by week (closed weeks only): [{ t (the Monday, ms), rank }], oldest first. */
+export async function podiumHistory(uid) {
+  const withTests = await isTestUser(uid);
+  const r = await q(`SELECT week, rnk FROM (
+      SELECT r.user_id, r.week, row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
+      FROM challenge_runs r JOIN users u ON u.id=r.user_id
+      WHERE r.finished_at IS NOT NULL AND ($3 OR NOT u.is_demo) AND r.week <= $2) x
+    WHERE user_id=$1 ORDER BY week`, [uid, lastClosedWeek(), withTests]);
+  return r.rows.map((x) => ({ t: new Date(x.week).getTime(), rank: Number(x.rnk) }));
+}
 export async function podiumsOf(uid) {
   const withTests = await isTestUser(uid);
   const r = await q(`SELECT rnk, count(*)::int n FROM (

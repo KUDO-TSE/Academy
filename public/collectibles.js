@@ -14,6 +14,9 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 // Simple line glyphs on a 24 by 24 grid (white strokes). Generic symbols only: no product or company logos.
 const G = {
+  crown: '<path d="M4 17l-1-9 5 4 4-7 4 7 5-4-1 9z"/><path d="M5 20h14"/>',
+  flame: '<path d="M12 21c-4 0-6.5-2.7-6.5-6.2 0-3.5 2.6-5.4 3.6-8.3 1.6 1.6 2 3.2 2 4.6 1-.7 1.8-2 2-3.6 2.6 2.1 4.4 4.6 4.4 7.3 0 3.5-2.5 6.2-5.5 6.2z"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
   flag: '<path d="M6 21V4M6 4h11l-2.5 4L17 12H6"/>',
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
   build: '<rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8.5" y="5" width="7" height="7" rx="1"/>',
@@ -103,7 +106,7 @@ export function cardArt(c, { earned = c.earned, size = 168 } = {}) {
 export async function collectionView() {
   const d = await api('GET', '/api/me/collectibles');
   const sets = ['Journey', 'Scenarios', 'Topics', 'Hands-on', 'Craft', 'Challenge', 'Habit'];
-  const intro = { Journey: 'Milestones of your Learning program, one per month. "First step" is yours from your first connection; every other card is earned by working in the Academy.', Scenarios: 'One card per module. Your level combines your initial assessment results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast and flawless.', Craft: 'Work done well: tests, decisions, explanations, honest judgement, progress.', Challenge: 'The podium of My Weekly Challenge: finish first, second or third in a week (most correct answers, then the fastest time).', Habit: 'Steady practice over your Learning program.' };
+  const intro = { Journey: 'The milestones of your Learning program, from your first connection to KUDO Champion.', Scenarios: 'One card per module. Your level combines your initial assessment results and your Academy tests; at least one course step, test or sandbox exercise on the scenario must be done in the Academy.', Topics: 'One card per cross-cutting course: reach your target on its course test, first attempt.', 'Hands-on': 'Sandbox exercises on the replica of the KUDO screens: finish them, pass them, then do them fast, flawless and all of them.', Craft: 'Work done well: tests passed first time, perfect scores, best calls, clear explanations, honest judgement, progress.', Challenge: 'My Weekly Challenge: make the podium (most correct answers, then the fastest time), keep coming back to it, win it again and again.', Habit: 'Steady practice over your Learning program: come back every week, and keep the streak going.' };
   const pct = Math.round((d.earned / d.total) * 100);
   const bySet = sets.map((st) => { const cs = d.cards.filter((c) => c.set === st); return { st, cs, got: cs.filter((c) => c.earned).length }; });
   // My Collection is a card binder: an index tab per set; opening a tab turns the binder to that set's pages. The
