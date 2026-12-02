@@ -148,7 +148,8 @@ export const ITEMS = [
     closed: 'Done 2 Dec: confirmed on Vimeo.' },
   { key: 'kudog-marker', grp: 'setup', who: 'nils', due: '2026-12-12', title: 'KUDOG holding a marker, for the Team wall',
     what: 'A render in the style of the Home scenes: KUDOG standing, slightly turned to the board, holding an uncapped black marker. Transparent background, about 1000 × 1000 px.',
-    how: 'Share the file with Claude.', doneWhen: 'The file is with Claude. Until then he stands beside the board.' },
+    how: 'Share the file with Claude.', doneWhen: 'The file is with Claude. Until then he stands beside the board.',
+    closed: 'Done 2 Dec: KUDOG now stands beside the Team wall board, marker in paw (public/kudog-marker.webp, cut out from the render). Tap him and he hops.' },
 
   // ---------------------------------------------------------------- people and data
   { key: 'roster', grp: 'people', who: 'any', due: '2026-12-12', title: 'Add the real team',
