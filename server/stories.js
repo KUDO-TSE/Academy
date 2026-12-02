@@ -149,7 +149,7 @@ export const STORIES = {
       { ch: 3, kind: 'split', title: 'Who does what on the day',
         say: 'Join early, Jonas, check the audio reaches KUDO, then run the meeting.',
         cols: [
-          { who: 'Jonas and the Operator', steps: [['Before', 'Join from the email link in Chrome, Firefox or Edge; check the source audio reaches KUDO.'], ['During', 'Start or stop recording, manage participants, mute a noisy line.'], ['During', 'Launch a poll, end it, publish the results.'], ['During', 'Quality drops: Restart translation service.'], ['After', 'End meeting: for everyone, final.']] },
+          { who: 'Jonas and the Operator', steps: [['Before', 'Join from the email link in Chrome, Firefox or Edge; check the source audio reaches KUDO.'], ['During', 'Start or stop recording, manage participants, mute a noisy line.'], ['During', 'Launch a poll, end it, publish the results.'], ['During', 'Quality drops: Restart translation service.'], ['After', 'End Meeting: for everyone, final.']] },
           { who: 'Speakers and viewers', steps: [['Join', 'Their own link, in a supported browser; allow camera and microphone.'], ['Choose', 'The language they hear and the captions they read.'], ['Share', 'Speakers share a Chrome tab to carry a video\'s sound.'], ['Pace', 'Speak at a natural pace: the Speedometer turns red if too fast.']] },
         ] },
       { ch: 3, kind: 'decide', tag: 'During the review', quote: 'Our Brazil manager just joined. Can we add Portuguese?',
@@ -170,7 +170,7 @@ export const STORIES = {
           { q: 'A video shared on screen has no sound.', a: 'Share a Chrome tab: only a shared tab carries its sound.' },
           { q: 'Page loads, captions load, but no audio.', a: 'Check whether UDP is blocked first.' },
           { q: 'A Mac user cannot share their screen.', a: 'Screen Recording permission for the browser.' },
-          { q: 'The meeting is over for half, not for others.', a: 'Agree who ends it: End meeting ends it for everyone, and nobody can rejoin.' },
+          { q: 'The meeting is over for half, not for others.', a: 'Agree who ends it: End Meeting closes the meeting for good. Every participant is dropped and sees a page saying the meeting is now closed; nobody can rejoin.' },
         ] },
       { ch: 3, kind: 'handover', title: 'When Technical Support takes it from here',
         when: ['Quality stays poor after a restart, with clean audio: the time, the languages and a recording.'],

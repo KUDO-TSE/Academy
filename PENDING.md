@@ -10,10 +10,7 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
   - KUDO screens not recorded yet: the live meeting page, Create glossary and term screens, AI detection and voices, Audio Manager, onsite QR, the KUDO Live phone app (Meet Now), the preparation materials page, partial booking, the full Usage & analytics.
 - **Recordings asked for on 27 Nov (old course follow-up):** a live meeting seen by the Operator (chats, user list, mute and remove, recording, a poll from start to published results, a live document upload, End meeting); screen sharing a Chrome tab with sound, then a window; Users, Interpreters for a client's own interpreters; the Book Interpreters screens (subject and tags, credits, confirmation); the AI meeting setup today (translation types, what a speaker sees on joining); the Mobile Link caption display.
 - **Self-hosted lesson videos (parked, to weigh):** download the six Vimeo originals, encode them in three quality levels, keep them in private Railway storage and play them in an Academy player (speed, resume, scenario chapters, captions). Trade-off: Railway storage and streaming costs, and new versions uploaded in the Academy instead of Vimeo.
-- **ON24:** still offered, possibly renamed; to revisit later (note: Hopin's events business became RingCentral Events, which the Academy already teaches; ON24 is a separate company).
 - **Facts to confirm** (wording drafted from the lessons, a step beyond them):
-  - Platform story: ending the meeting makes "every partner drop out"; "ten minutes on Monday decides whether Thursday runs itself".
-  - RingCentral story: pasting the whole Mobile Link "gives no access" (treated as a wrong Meeting ID).
   - Client calls (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS exercises): the seven deciding questions and the client's answers per exercise are KUDO's real discovery list for that request (anything missing?).
 - **Facts for the team tracks (2 Dec):** the Finance, Infosec and Marketing tracks run on KUDO essentials and existing courses until these are in. Each needs a short role lens course, from facts you supply:
   - Finance and accounting: how KUDO is priced and invoiced (credits, minutes, interpreter hours), what a quote includes, cancellation terms as Finance applies them.
@@ -35,6 +32,9 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 - Regenerate Jack's handover ZIP (outdated: predates card rules v2, both UX passes, the client call, the lesson stories, the virtual coach and trainer messages). Do it once the recordings are in, so he gets one current version.
 
 ## Settled on 2 Dec 2026 (applied in the courses, KUDOG's knowledge and memory)
+- End Meeting closes the meeting for good: every participant is dropped and redirected to a page saying the meeting is now closed.
+- RingCentral Events: only the Meeting ID digits from the link; the whole link reads as a wrong Meeting ID.
+- ON24 is still live under the name ON24.
 - Bot join: 1 minute before AI meetings, 15 minutes before Human Interpretation meetings (source of truth).
 - Recurring Teams meetings supported; End Meeting is the label; the KUDO meeting starts by itself at the Teams start time; Teams attendees in the KUDO app count as Viewers (the app is a built-in WebLink).
 - Operator: the client's own person or assigned by Meeting Services (white glove), for every solution; one account can hold several roles, the email is the login and connects in one place at a time.

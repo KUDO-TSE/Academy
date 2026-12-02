@@ -45,15 +45,18 @@ export const ITEMS = [
   // ---------------------------------------------------------------- facts
   { key: 'fact-end-meeting', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Does End Meeting drop every partner?',
     what: 'The platform story says ending the meeting makes "every partner drop out". It also says "ten minutes on Monday decides whether Thursday runs itself". Are both right to keep?',
-    how: 'Try it in a test meeting with a second account, or ask the product team.', doneWhen: 'The note says yes, or gives the right wording.' },
+    how: 'Try it in a test meeting with a second account, or ask the product team.', doneWhen: 'The note says yes, or gives the right wording.',
+    closed: 'Settled 2 Dec: End Meeting closes the meeting for good; every participant is dropped from the meeting interface and redirected to a page saying the meeting is now closed. Applied in the platform course and its story.' },
   { key: 'fact-mobile-link', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Pasting the whole Mobile Link in RingCentral Events',
     what: 'The RingCentral story says pasting the whole Mobile Link "gives no access" (it is read as a wrong Meeting ID). Is that what happens?',
-    how: 'Try it in a RingCentral Events test event, or ask the product team.', doneWhen: 'The note says what happens.' },
+    how: 'Try it in a RingCentral Events test event, or ask the product team.', doneWhen: 'The note says what happens.',
+    closed: 'Confirmed 2 Dec: RingCentral needs only the Meeting ID digits from the link; the whole link reads as a wrong Meeting ID. The course already says so.' },
   { key: 'fact-discovery', grp: 'facts', who: 'any', due: '2026-12-11', title: 'The questions asked in the client calls',
     what: 'The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions. Are they KUDO\'s real discovery list for that request? Anything missing?',
     how: 'Open each exercise in Try as a trainee, compare with how the team qualifies a request.', doneWhen: 'The note lists any question to add, change or remove (or says they are right).' },
   { key: 'fact-on24', grp: 'facts', who: 'nils', due: '2026-12-11', title: 'ON24: still offered, and under which name?',
-    what: 'ON24 is still offered and may have been renamed. The courses use "ON24" today.', how: 'Confirm the current name.', doneWhen: 'The note gives the name to use.' },
+    what: 'ON24 is still offered and may have been renamed. The courses use "ON24" today.', how: 'Confirm the current name.', doneWhen: 'The note gives the name to use.',
+    closed: 'Confirmed 2 Dec: still live, still called ON24. The courses keep the name.' },
 
   // ---------------------------------------------------------------- team-track facts
   { key: 'track-finance', grp: 'content', who: 'any', due: '2026-12-10', title: 'Finance and accounting: the facts for their course',
