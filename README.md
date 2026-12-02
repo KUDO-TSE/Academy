@@ -358,6 +358,13 @@ The same warm look as the trainee side, calmer and denser (`body.warm.adm` in `p
 - Weekly Challenge **leagues**: the Program league, and the Everyone league (8 questions on KUDO essentials and concepts) for Month 0 and other tracks. Standings, podiums and the Hall of Fame are per league.
 - Extra courses (`essentials`, `concepts`, `field`) are outside MODULES, so the Program, cards, releases and the 12-question challenge are unchanged. Their KUDO facts come from the existing courses only.
 
+## No repetition inside a course (2 Dec 2026)
+
+- A situation is asked once per course: a story decision that the Decide step (scored walkthrough) also asks is dropped from the story at load (`server/stories.js`, end of file, 60% of meaningful words in common).
+- A test draw never picks two questions that ask the same thing (`sameQuestion` in `server/assess.js`).
+- Repeated questions were replaced in place (ids are index-based) with questions on lesson points not tested before. KUDO essentials is an overview in its own words; the detailed lines live in Platform and AI.
+- When adding content: check the course's story, walkthrough, quiz, bank and extra items together, and do not ask the same situation twice.
+
 ## Try as an Admin (practice mode, 2 Dec 2026)
 
 - Admin menu, **Try as an Admin**: the admin's own session switches to a fictional practice team (`server/practice-team.js`: nine practice people across the real teams, with knowledge test results, plans waiting, plans under way, one newcomer in Month 0, one on the marketing track, plus the halfway test trainees). A blue bar shows it on every page.
