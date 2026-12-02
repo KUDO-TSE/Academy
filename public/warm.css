@@ -3436,3 +3436,65 @@ body.warm .tw-navdot{width:9px;height:9px;border-radius:50%;background:var(--cor
 body.warm .nav li.sep{padding:18px 14px 6px;font-size:12.5px;font-weight:800;letter-spacing:.01em;color:var(--ink-3);text-transform:none}
 body.warm .nav li.sep:first-of-type{padding-top:14px}
 body.warm .nav .nav-tour{margin-top:0;border-top:0;padding-top:0}
+
+/* ---- Team wall as a wooden board (wall.js wallView). A standing board: thick frame with a lit bevel and a side
+   face, planks with grain, two legs, a ledge holding KUDOG's marker. Posts are paper notes pinned to it, written in
+   black marker (his hand). KUDOG stands in front of the lower left corner and stays in view while you scroll. */
+body.warm .tw-scene{position:relative;padding:8px 0 70px;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:end;--wood:#B8773F;--woodD:#7E4A22;--woodL:#D9A06A;--plank:#C98D55}
+body.warm .tw-board{position:relative;margin:0;max-width:1060px;width:100%;filter:drop-shadow(0 26px 30px rgba(70,38,14,.28))}
+body.warm .tw-frame{position:relative;z-index:1;padding:22px 22px 0;border-radius:18px;
+  background:linear-gradient(180deg,#D49A62 0%,var(--wood) 40%,#A9682F 100%);
+  box-shadow:inset 0 2px 0 rgba(255,236,210,.55),inset 0 -3px 0 rgba(60,30,8,.35),inset 2px 0 0 rgba(255,236,210,.25),0 12px 0 var(--woodD),0 13px 0 #5E3415}
+body.warm .tw-frame::before{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;opacity:.35;
+  background:repeating-linear-gradient(90deg,rgba(90,48,16,.0) 0 7px,rgba(90,48,16,.18) 7px 8px,rgba(90,48,16,0) 8px 19px,rgba(255,230,200,.12) 19px 20px)}
+body.warm .tw-title{position:relative;margin:-6px auto 14px;width:max-content;padding:6px 26px 8px;border-radius:10px;
+  font-family:var(--hand);font-size:34px;font-weight:700;line-height:1;color:#FFF6E8;
+  background:linear-gradient(180deg,#8D5427,#6E3D18);box-shadow:inset 0 2px 0 rgba(255,220,180,.35),0 3px 0 #4C2810;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+body.warm .tw-plank{position:relative;min-height:340px;padding:26px 26px 30px;border-radius:10px;
+  background:
+    repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 118px,rgba(92,50,18,.45) 118px 120px,rgba(255,226,190,.35) 120px 121px),
+    repeating-linear-gradient(90deg,rgba(255,240,220,.07) 0 3px,rgba(110,62,24,.06) 3px 9px,rgba(255,240,220,0) 9px 23px),
+    radial-gradient(120% 80% at 30% 0%,#E2AE78 0%,var(--plank) 55%,#B7783F 100%);
+  box-shadow:inset 0 4px 10px rgba(70,36,10,.45),inset 0 -2px 0 rgba(255,230,200,.25)}
+body.warm .tw-ledge{position:relative;height:30px;margin:12px -22px 0;border-radius:0 0 18px 18px;
+  background:linear-gradient(180deg,#9E5F2B,#7A4520);box-shadow:inset 0 3px 0 rgba(255,220,180,.35),inset 0 -2px 0 rgba(0,0,0,.2)}
+body.warm .tw-marker{position:absolute;right:120px;top:-10px;transform:rotate(-4deg);filter:drop-shadow(0 4px 3px rgba(40,20,6,.45))}
+body.warm .tw-leg{position:absolute;bottom:-62px;width:26px;height:76px;border-radius:0 0 8px 8px;z-index:0;
+  background:linear-gradient(90deg,#8A5024,#B07040 45%,#7A4520)}
+body.warm .tw-leg.l{left:12%;transform:skewX(4deg)}
+body.warm .tw-leg.r{right:12%;transform:skewX(-4deg)}
+/* Notes pinned to the board */
+body.warm .tw-notes{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 24px;margin:0}
+body.warm .tw-board .tw-post{grid-template-columns:auto 1fr;gap:14px;padding:22px 18px 14px;border-radius:4px;background:#FFFDF7;
+  box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 16px -6px rgba(60,30,8,.45);transform:rotate(-1.1deg);position:relative}
+body.warm .tw-board .tw-post:nth-child(2n){transform:rotate(.9deg);background:#FFF8E6}
+body.warm .tw-board .tw-post:nth-child(3n){transform:rotate(-.4deg);background:#FDF3F0}
+body.warm .tw-board .tw-post.mine{background:#FFF3DC}
+body.warm .tw-board .tw-post::before{content:'';position:absolute;top:-7px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FF9A86,#E0533F 55%,#A8301F);box-shadow:0 3px 3px rgba(40,10,0,.35)}
+body.warm .tw-board .tw-card svg{width:68px}
+body.warm .tw-board .tw-who{font-size:14px}
+body.warm .tw-board .tw-who time{font-size:12.5px}
+body.warm .tw-board .tw-say{margin-top:6px;font-size:23px;line-height:1.12;color:#1C1A19;font-weight:700}
+body.warm .tw-board .tw-say img{display:none}
+body.warm .tw-board .tw-note,body.warm .tw-board .tw-acts{margin-left:0}
+body.warm .tw-board .tw-note{background:transparent;padding:6px 0 0;border-top:1px dashed #E6D7C3;border-radius:0}
+body.warm .tw-empty{margin:40px auto;max-width:520px;padding:22px 26px;background:#FFFDF7;border-radius:4px;transform:rotate(-1deg);
+  font-family:var(--hand);font-size:24px;font-weight:700;line-height:1.15;color:#1C1A19;text-align:center;box-shadow:0 10px 16px -6px rgba(60,30,8,.45)}
+body.warm .tw-plank .tw-wait{color:#FFF3E0;font-weight:700;text-align:center;margin-top:120px}
+/* KUDOG in front of the board */
+body.warm .tw-kd{position:sticky;bottom:6px;z-index:3;align-self:end;width:max-content;margin:0 -70px -54px -30px}
+body.warm .tw-kd .kd-live{filter:drop-shadow(0 14px 10px rgba(60,30,8,.3))}
+body.warm .tw-page .page-head .tw-intro{margin-top:8px}
+@media (max-width:760px){
+  body.warm .tw-frame{padding:14px 10px 0}
+  body.warm .tw-plank{padding:20px 12px 24px}
+  body.warm .tw-title{font-size:26px;margin-left:4px}
+  body.warm .tw-notes{grid-template-columns:1fr;gap:22px}
+  body.warm .tw-ledge{margin:10px -10px 0}
+  body.warm .tw-marker{right:24px}
+  body.warm .tw-marker svg{width:110px}
+  body.warm .tw-scene{grid-template-columns:1fr;padding-bottom:64px}
+  body.warm .tw-kd{position:relative;bottom:auto;margin:0 -4px -40px 0;justify-self:end}
+  body.warm .tw-kd .kd-live{width:132px!important;height:132px!important}
+}

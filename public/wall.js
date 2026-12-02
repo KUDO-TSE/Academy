@@ -4,7 +4,7 @@
 import { h, api } from './ui.js';
 import { cardArt } from './collectibles.js';
 import { kudogNote } from './assess-ui.js';
-import { kudogConfirm } from './kudog.js';
+import { kudogConfirm, kudogPuppet } from './kudog.js';
 
 const PAW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="currentColor"><ellipse cx="12" cy="16" rx="5" ry="4.2"/><ellipse cx="5.6" cy="10.6" rx="2.1" ry="2.6"/><ellipse cx="9.4" cy="6.4" rx="2.1" ry="2.7"/><ellipse cx="14.6" cy="6.4" rx="2.1" ry="2.7"/><ellipse cx="18.4" cy="10.6" rx="2.1" ry="2.6"/></g></svg>';
 const pawIcon = () => { const t = document.createElement('template'); t.innerHTML = PAW; return t.content.firstChild; };
@@ -55,23 +55,35 @@ function post(p, { canRemove, onRemoved }) {
   return el;
 }
 
-/** The Team wall page: KUDOG's word (new Paw fives, or how to get on the wall), then every post, newest first. */
+// A plain black marker resting on the board's ledge (KUDOG's marker: he writes every post).
+const MARKER = '<svg viewBox="0 0 220 40" width="150" height="27" aria-hidden="true"><defs><linearGradient id="twmk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a4f"/><stop offset=".45" stop-color="#1f1f23"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient></defs><path d="M6 20 L24 13 L24 27 Z" fill="#141416"/><rect x="22" y="11" width="22" height="18" rx="3" fill="#d9dbe0"/><rect x="42" y="8" width="150" height="24" rx="7" fill="url(#twmk)"/><rect x="48" y="11" width="138" height="4" rx="2" fill="#fff" opacity=".18"/><rect x="186" y="6" width="28" height="28" rx="8" fill="#17171a"/><rect x="188" y="9" width="24" height="5" rx="2.5" fill="#fff" opacity=".14"/></svg>';
+const markerEl = () => { const t = document.createElement('template'); t.innerHTML = MARKER; return t.content.firstChild; };
+
+/** The Team wall page: a wooden board where KUDOG writes every post, KUDOG standing in front of it. */
 export function wallView() {
   const head = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team wall')));
-  const body = h('section', { class: 'tw', 'aria-label': 'Posts' }, h('p', { class: 'tw-wait' }, 'Loading the wall'));
+  const notes = h('div', { class: 'tw-plank' }, h('p', { class: 'tw-wait' }, 'KUDOG is pinning the posts'));
+  const dog = kudogPuppet({ size: 132, label: 'Pet KUDOG' });
+  const board = h('div', { class: 'tw-board' },
+    h('div', { class: 'tw-frame' }, h('div', { class: 'tw-title', 'aria-hidden': 'true' }, 'Paws up, team!'), notes,
+      h('div', { class: 'tw-ledge' }, h('span', { class: 'tw-marker' }, markerEl()))),
+    h('span', { class: 'tw-leg l', 'aria-hidden': 'true' }), h('span', { class: 'tw-leg r', 'aria-hidden': 'true' }));
+  const scene = h('section', { class: 'tw-scene', 'aria-label': 'Posts' }, h('div', { class: 'tw-kd' }, dog.el), board);
+  dog.start();
   (async () => {
     try {
       const [w, news] = await Promise.all([api('GET', '/api/me/wall?limit=60'), api('GET', '/api/me/wall/news')]);
-      const list = h('ul', { class: 'tw-list' });
-      const draw = () => list.replaceChildren(...w.posts.map((p) => post(p, { canRemove: w.canRemove, onRemoved: () => { w.posts = w.posts.filter((x) => x !== p); if (!w.posts.length) body.replaceChildren(empty()); } })));
-      const empty = () => kudogNote('Nothing on the wall yet. Earn a card, tap Brag about it, and I will announce it here. First one gets my loudest bark.');
-      const intro = news.paws.length ? kudogNote(pawLine(news.paws)) : kudogNote('When you earn a card, open it in My Collection and tap Brag about it. I will announce it here.');
+      const list = h('ul', { class: 'tw-list tw-notes' });
+      const empty = () => h('p', { class: 'tw-empty' }, 'Nothing on the board yet. Earn a card, tap Brag about it, and I will write it up here. First one gets my loudest bark.');
+      const draw = () => list.replaceChildren(...w.posts.map((p) => post(p, { canRemove: w.canRemove, onRemoved: () => { w.posts = w.posts.filter((x) => x !== p); if (!w.posts.length) notes.replaceChildren(empty()); } })));
+      const intro = news.paws.length ? kudogNote(pawLine(news.paws)) : kudogNote('Earn a card, open it in My Collection and tap Brag about it. I will write it on the board.');
       intro.classList.add('tw-intro'); head.firstChild.append(intro);
-      if (w.posts.length) { draw(); body.replaceChildren(list); } else body.replaceChildren(empty());
+      if (w.posts.length) { draw(); notes.replaceChildren(list); } else notes.replaceChildren(empty());
+      if (news.paws.length) dog.mood('excited');
       if (news.unseen || news.paws.length) api('POST', '/api/me/wall/seen').then(() => wallDot()).catch(() => {});
-    } catch { body.replaceChildren(kudogNote('The wall did not load. Try again in a moment.')); }
+    } catch { notes.replaceChildren(h('p', { class: 'tw-empty' }, 'The board did not load. Try again in a moment.')); }
   })();
-  return h('div', { class: 'page tw-page' }, head, body);
+  return h('div', { class: 'page tw-page' }, head, scene);
 }
 
 /** The dot beside Team wall in the menu: something new since the last visit (posts, or Paw fives on yours). */
