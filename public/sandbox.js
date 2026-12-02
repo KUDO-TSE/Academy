@@ -103,7 +103,7 @@ export const SCENARIOS = {
         { id: 'plat', key: true, q: 'Where will people watch, and on which platform?', a: 'On our YouTube channel, live.', note: 'Viewers watch live on the client\'s YouTube channel', why: 'A video platform like YouTube receives KUDO through RTMP.' },
         { id: 'lang', key: true, q: 'Which language do the speakers use, and which languages do viewers need?', a: 'Our speakers present in English. Viewers need French and German.', note: 'Speakers in English; viewers need French and German', why: 'Without it you cannot set the speaker and translation languages, or know how many streams to create.' },
         { id: 'per', key: true, q: 'One live stream per language, or one stream for everyone?', a: 'One live stream per language, so each audience has its own.', note: 'One YouTube live stream per language', why: 'YouTube carries one language per stream, three streams at most.' },
-        { id: 'keys', key: true, q: 'Can we create the stream keys in your channel?', a: 'Yes, we gave you access to our channel studio: it is the "Video studio" tab.', note: 'Access to the channel studio: the "Video studio" tab', why: 'Each language needs its own stream key from their channel; a shared key interrupts the stream.' },
+        { id: 'keys', key: true, q: 'Can we create the stream keys in your channel?', a: 'Yes, we gave you access to our channel studio: it is the "YouTube Studio" tab.', note: 'Access to the channel studio: the "YouTube Studio" tab', why: 'Each language needs its own stream key from their channel; a shared key interrupts the stream.' },
         { id: 'acct', key: true, q: 'Is there a Broadcast tab in your meeting settings?', a: 'Yes, our account has it.', note: 'The account has the Broadcast tab (RTMP enabled)', why: 'No Broadcast tab means RTMP is not enabled: that is a request to customer service, and it is today.' },
         { id: 'ai', key: true, q: 'Interpreters, or AI speech translation?', a: 'AI speech translation is fine.', note: 'AI speech translation', why: 'It decides the meeting type, and whether interpreters must be booked days ahead.' },
         { id: 'when', key: true, q: 'When does it start, and how long does it run?', a: 'Today at 15:00, for about an hour.', note: 'Today at 15:00, about an hour', why: 'Today leaves no time to fix a missing Broadcast tab, and the meeting must be running before the broadcast starts.' },
@@ -117,7 +117,7 @@ export const SCENARIOS = {
         { id: 'iframe', label: 'The KUDO language widget next to their YouTube video', why: 'The widget sits on the client\'s own web page. They want separate live streams per language on YouTube.' },
       ],
     },
-    expert: ['Ask the client the seven questions that decide the set-up (platform, languages, one stream per language, access to the channel, Broadcast tab, AI or interpreters, timing)', 'Choose RTMP: one stream and one key per language', 'Log in with the Client account', 'New meeting, AI speech translation: "Product Day", English; French and German; Save', 'Video studio: create a stream key "French", copy the stream URL and the key', 'KUDO: Settings, Broadcast, RTMP Stream on, + Add RTMP stream: YouTube Live, paste URL and key, French; Save', 'Video studio: create "German", copy its key', 'KUDO: + Add RTMP stream for German; Save', 'Overview, Start meeting, confirm', 'Settings, Broadcast, Start broadcast', 'Video studio: each stream key shows Live'],
+    expert: ['Ask the client the seven questions that decide the set-up (platform, languages, one stream per language, access to the channel, Broadcast tab, AI or interpreters, timing)', 'Choose RTMP: one stream and one key per language', 'Log in with the Client account', 'New meeting, AI speech translation: "Product Day", English; French and German; Save', 'YouTube Studio: create a stream key "French", copy the stream URL and the key', 'KUDO: Settings, Broadcast, RTMP Stream on, + Add RTMP stream: YouTube Live, paste URL and key, French; Save', 'YouTube Studio: create "German", copy its key', 'KUDO: + Add RTMP stream for German; Save', 'Overview, Start meeting, confirm', 'Settings, Broadcast, Start broadcast', 'YouTube Studio: each stream key shows Live'],
     expertSeconds: 390,
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'broadcast', 'rtmp'],
   },
@@ -207,7 +207,7 @@ export const SCENARIOS = {
       who: 'Internal events lead at the client', event: '"Quarterly All-hands", a scheduled Teams meeting today',
       opening: 'Hi! Our Quarterly All-hands is a scheduled Teams meeting today. Our leaders present in English, and our teams in Madrid and Dubai would like it in their language. Can KUDO do that inside Teams?',
       questions: [
-        { id: 'type', key: true, q: 'Is it a scheduled Teams meeting, a town hall or a webinar?', a: 'A normal scheduled meeting in our calendar. I gave you access: it is the "Team meetings app" tab.', note: 'A scheduled Teams meeting; access in the "Team meetings app" tab', why: 'The KUDO app works in scheduled meetings. Town halls and webinars need a manual setup with the Mobile Link.' },
+        { id: 'type', key: true, q: 'Is it a scheduled Teams meeting, a town hall or a webinar?', a: 'A normal scheduled meeting in our calendar. I gave you access: it is the "Microsoft Teams" tab.', note: 'A scheduled Teams meeting; access in the "Microsoft Teams" tab', why: 'The KUDO app works in scheduled meetings. Town halls and webinars need a manual setup with the Mobile Link.' },
         { id: 'it', key: true, q: 'Has your IT approved the KUDO app in Teams?', a: 'Yes, our Teams admin approved it last week.', note: 'KUDO app approved by their Teams admin', why: 'Without IT approval nobody can add KUDO, and approval can take 24 hours or more.' },
         { id: 'time', key: true, q: 'Is the time final?', a: 'Not quite: we are moving it to 14:00 today, same length. Could you move it in the calendar?', note: 'Move the meeting to 14:00 today, same length', why: 'KUDO takes its time from Teams. If Teams moves after KUDO is added, Sync meeting.' },
         { id: 'lang', key: true, q: 'Which language do the presenters speak, and which do the teams need?', a: 'Presenters speak English. Madrid needs Spanish, Dubai needs Arabic.', note: 'Speaker: English. Translation: Spanish and Arabic', why: 'Speaker language English, translation languages Spanish and Arabic.' },
@@ -224,19 +224,19 @@ export const SCENARIOS = {
         { id: 'rtmp', label: 'Stream the meeting to a video platform (RTMP)', why: 'Everyone is in Teams: a one-way stream does not fit.' },
       ],
     },
-    expert: ['Ask the client the seven questions that decide the set-up (meeting type, IT approval, time, languages, voice and captions, data region, recording and end)', 'Choose the KUDO app in their Teams meeting', 'Team meetings app: open "Quarterly All-hands", move it to 14:00, Save and close', 'Open it again: Apps, search KUDO, Add', 'Log in, Meeting data processed in: European Union, Save', 'KUDO tab: AI Translation, NEXT, Audio + Captions', 'Speaker English; translation Spanish and Arabic', 'Force Close KUDO Meeting on; keep Recording and Transcript and Mobile Link on; SAVE', 'Join the meeting and Admit the KUDO AI Translator bot from the waiting room', 'Chat: the bot posted the Mobile Link', 'KUDO in the toolbar: OK, Voice Spanish, Captions English, and keep the panel open'],
+    expert: ['Ask the client the seven questions that decide the set-up (meeting type, IT approval, time, languages, voice and captions, data region, recording and end)', 'Choose the KUDO app in their Teams meeting', 'Microsoft Teams: open "Quarterly All-hands", move it to 14:00, Save and close', 'Open it again: Apps, search KUDO, Add', 'Log in, Meeting data processed in: European Union, Save', 'KUDO tab: AI Translation, NEXT, Audio + Captions', 'Speaker English; translation Spanish and Arabic', 'Force Close KUDO Meeting on; keep Recording and Transcript and Mobile Link on; SAVE', 'Join the meeting and Admit the KUDO AI Translator bot from the waiting room', 'Chat: the bot posted the Mobile Link', 'KUDO in the toolbar: OK, Voice Spanish, Captions English, and keep the panel open'],
     expertSeconds: 300,
     screens: ['login', 'home', 'meetings', 'meeting', 'preview'],
   },
   'meet-1': {
     module: 'external', num: 6, title: 'Bring KUDO AI translation into the client\'s Google Meet call', apps: ['vmeet'],
-    request: 'Build what the client needs from your notes: create the call in their calendar app and link it in KUDO. Run it: join the call (KUDO starts with it), let the bot in, check what attendees get. Afterwards, get the translated recordings from KUDO.',
+    request: 'Build what the client needs from your notes: create the call in their Google Calendar and link it in KUDO. Run it: join the call (KUDO starts with it), let the bot in, check what attendees get. Afterwards, get the translated recordings from KUDO.',
     vm: 'meet', want: { name: 'benefits briefing', label: 'Benefits Briefing', time: '11:00', langs: [[de, 'German'], [(l) => l === 'Italian', 'Italian']] },
     brief: {
       who: 'HR lead at the client', event: '"Benefits Briefing", today 11:00 to 12:00',
       opening: 'Hi! HR runs a Benefits Briefing on Google Meet today at 11:00 for an hour. Our teams in Germany and Italy would follow it better in their language. Can KUDO help?',
       questions: [
-        { id: 'plat', key: true, q: 'Which platform is it on, and who creates the call?', a: 'Google Meet, from my calendar. I gave you access: it is the "Calendar and video app" tab.', note: 'Google Meet, created from the client\'s calendar; access in the "Calendar and video app" tab', why: 'KUDO joins Google Meet as a bot: you need the call\'s link from the calendar event.' },
+        { id: 'plat', key: true, q: 'Which platform is it on, and who creates the call?', a: 'Google Meet, from my calendar. I gave you access: it is the "Google Calendar" tab.', note: 'Google Meet, created from the client\'s calendar; access in the "Google Calendar" tab', why: 'KUDO joins Google Meet as a bot: you need the call\'s link from the calendar event.' },
         { id: 'stay', key: true, q: 'Do attendees stay in the call, and do they speak?', a: 'Yes, everyone stays in Meet. Questions at the end, in English.', note: 'Attendees stay in Meet; questions in English', why: 'They stay in Meet: the bot listens there, attendees follow on the Mobile Link.' },
         { id: 'lang', key: true, q: 'Which language do the speakers use, and which do attendees need?', a: 'English on stage. German and Italian for the teams.', note: 'Speakers: English. Translation: German and Italian', why: 'Speaker language English, translation languages German and Italian.' },
         { id: 'sec', key: true, q: 'How do you control who can join your calls?', a: 'Restricted to invited people, and we turned off asking to join to stop note-taker bots.', note: 'Default: Restricted, asking to join turned off', why: 'With asking to join off, every bot that asks is denied automatically, KUDO\'s too: allow asking to join (or Open) and admit the bot.' },
@@ -252,7 +252,7 @@ export const SCENARIOS = {
         { id: 'widget', label: 'The KUDO widget (iframe) on their intranet', why: 'Attendees are in Meet, not on a web page.' },
       ],
     },
-    expert: ['Ask the client the six questions that decide the set-up', 'Choose an AI speech translation meeting linked to their Google Meet', 'Calendar and video app: + Create, title "Benefits Briefing", today 11:00, Add Google Meet video conferencing', 'Gear (Video call options), Host controls: keep Restricted, tick "Anyone with the meeting link can ask to join", Save, then Save the event', 'Open the event in the calendar: Copy link', 'KUDO: New meeting, AI speech translation meeting, the same name, Force close meeting, English to German and Italian', 'External meeting on: platform Google Meet, paste the link; automatic recording; Save', 'Calendar: Join with Google Meet, then Join now (KUDO starts by itself)', '"Someone wants to join this call": Admit the KUDO AI Translator bot', 'Chat (In-call messages): the bot posted the Mobile Link', 'Leave call, then End the call (for everyone): KUDO closes with it', 'KUDO: Content, Recordings & transcripts, Download'],
+    expert: ['Ask the client the six questions that decide the set-up', 'Choose an AI speech translation meeting linked to their Google Meet', 'Google Calendar: + Create, title "Benefits Briefing", today 11:00, Add Google Meet video conferencing', 'Gear (Video call options), Host controls: keep Restricted, tick "Anyone with the meeting link can ask to join", Save, then Save the event', 'Open the event in the calendar: Copy link', 'KUDO: New meeting, AI speech translation meeting, the same name, Force close meeting, English to German and Italian', 'External meeting on: platform Google Meet, paste the link; automatic recording; Save', 'Calendar: Join with Google Meet, then Join now (KUDO starts by itself)', '"Someone wants to join this call": Admit the KUDO AI Translator bot', 'Chat (In-call messages): the bot posted the Mobile Link', 'Leave call, then End the call (for everyone): KUDO closes with it', 'KUDO: Content, Recordings & transcripts, Download'],
     expertSeconds: 300,
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'preview', 'recordings'],
   },
@@ -264,7 +264,7 @@ export const SCENARIOS = {
       who: 'Sales operations manager at the client', event: '"Sales Kickoff", today 15:00 to 16:00',
       opening: 'Hi! Our Sales Kickoff is a Webex meeting today at 15:00, for an hour. Our teams in Japan and Brazil asked for their language. Can KUDO do it?',
       questions: [
-        { id: 'plat', key: true, q: 'Which platform is it on, and who schedules the meeting?', a: 'Webex, on our company site. I schedule it, and you have access: the "Web conferencing app" tab.', note: 'Webex, scheduled by the client; access in the "Web conferencing app" tab', why: 'KUDO joins Webex as a bot: you need the meeting\'s join link.' },
+        { id: 'plat', key: true, q: 'Which platform is it on, and who schedules the meeting?', a: 'Webex, on our company site. I schedule it, and you have access: the "Webex" tab.', note: 'Webex, scheduled by the client; access in the "Webex" tab', why: 'KUDO joins Webex as a bot: you need the meeting\'s join link.' },
         { id: 'stay', key: true, q: 'Do attendees stay in Webex, and do they speak?', a: 'They stay in Webex. A short Q&A at the end, in English.', note: 'Attendees stay in Webex; Q&A in English', why: 'They stay in Webex: the bot listens there, attendees follow on the Mobile Link.' },
         { id: 'lang', key: true, q: 'Which language do the speakers use, and which do attendees need?', a: 'English. Japanese and Portuguese for the teams.', note: 'Speakers: English. Translation: Japanese and Portuguese', why: 'Speaker language English, translation languages Japanese and Portuguese.' },
         { id: 'sec', key: true, q: 'What are your Webex security settings?', a: 'Guests can\'t join, and meetings lock automatically after 10 minutes.', note: 'Default: guests can\'t join; automatic lock after 10 minutes', why: 'The bot joins as a guest: guests must be let in (directly or through the lobby), and an automatic lock keeps the bot out if it has to rejoin.' },
@@ -279,19 +279,19 @@ export const SCENARIOS = {
         { id: 'hls', label: 'HLS broadcast on their intranet', why: 'Attendees are in Webex, not on a web page.' },
       ],
     },
-    expert: ['Ask the client the seven questions that decide the set-up', 'Choose an AI speech translation meeting linked to their Webex', 'Web conferencing app, Meetings: Schedule, topic "Sales Kickoff", today 15:00, 1 hour', 'Show advanced options, Scheduling options: Unlocked meetings, guests wait in the lobby (or join directly); untick Automatic lock; Schedule', 'On the meeting page: Copy link next to Meeting link', 'KUDO: New meeting, AI speech translation meeting, the same name, Force close meeting, English to Japanese and Portuguese', 'External meeting on: platform Webex, paste the link; automatic recording; Save', 'Web conferencing app: Start (KUDO starts by itself)', '"1 person is waiting in the lobby": View lobby, Let in the KUDO AI Translator bot (Unverified)', 'Chat: the bot posted the Mobile Link', 'Red X, End meeting for all: KUDO closes with it', 'KUDO: Content, Recordings & transcripts, Download'],
+    expert: ['Ask the client the seven questions that decide the set-up', 'Choose an AI speech translation meeting linked to their Webex', 'Webex, Meetings: Schedule, topic "Sales Kickoff", today 15:00, 1 hour', 'Show advanced options, Scheduling options: Unlocked meetings, guests wait in the lobby (or join directly); untick Automatic lock; Schedule', 'On the meeting page: Copy link next to Meeting link', 'KUDO: New meeting, AI speech translation meeting, the same name, Force close meeting, English to Japanese and Portuguese', 'External meeting on: platform Webex, paste the link; automatic recording; Save', 'Webex: Start (KUDO starts by itself)', '"1 person is waiting in the lobby": View lobby, Let in the KUDO AI Translator bot (Unverified)', 'Chat: the bot posted the Mobile Link', 'Red X, End meeting for all: KUDO closes with it', 'KUDO: Content, Recordings & transcripts, Download'],
     expertSeconds: 300,
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'preview', 'recordings'],
   },
   'zoom-1': {
     module: 'zoom', num: 5, title: 'Bring KUDO AI translation into the client\'s Zoom meeting', apps: ['vmeet'],
-    request: 'Build what the client needs from your notes: schedule the meeting in their video-meeting app and link it in KUDO. Run it: start the meeting (KUDO starts with it), let the bot in, check what attendees get. Afterwards, get the translated recordings from KUDO.',
+    request: 'Build what the client needs from your notes: schedule the meeting in their Zoom and link it in KUDO. Run it: start the meeting (KUDO starts with it), let the bot in, check what attendees get. Afterwards, get the translated recordings from KUDO.',
     vm: 'zoom', want: { name: 'leadership q&a', label: 'Leadership Q&A', time: '14:00', langs: [[fr, 'French'], [es, 'Spanish']] },
     brief: {
       who: 'Internal communications manager at the client', event: '"Leadership Q&A", today 14:00 to 15:00',
-      opening: 'Hi! Our leadership team hosts a Q&A for all staff today at 14:00, for an hour, on our usual video-meeting app. Many colleagues would follow better in French or Spanish. Can KUDO help?',
+      opening: 'Hi! Our leadership team hosts a Q&A for all staff today at 14:00, for an hour, on Zoom, as usual. Many colleagues would follow better in French or Spanish. Can KUDO help?',
       questions: [
-        { id: 'plat', key: true, q: 'Which platform is it on, and who schedules the meeting?', a: 'Zoom, on our company account. I schedule it, and I gave you access: it is the "Video meeting app" tab.', note: 'Zoom, scheduled by the client; access in the "Video meeting app" tab', why: 'KUDO joins Zoom as a bot: you need a Zoom meeting scheduled for it, and its join link.' },
+        { id: 'plat', key: true, q: 'Which platform is it on, and who schedules the meeting?', a: 'Zoom, on our company account. I schedule it, and I gave you access: it is the "Zoom" tab.', note: 'Zoom, scheduled by the client; access in the "Zoom" tab', why: 'KUDO joins Zoom as a bot: you need a Zoom meeting scheduled for it, and its join link.' },
         { id: 'stay', key: true, q: 'Do attendees stay in Zoom, and do they speak?', a: 'Everyone stays in Zoom. Staff ask questions at the end, in English.', note: 'Attendees stay in Zoom; questions at the end, in English', why: 'They stay in Zoom: the bot listens there, and attendees follow the translation on the Mobile Link next to Zoom.' },
         { id: 'lang', key: true, q: 'Which language do the speakers use, and which do attendees need?', a: 'Everyone speaks English. Attendees need French and Spanish.', note: 'Speakers: English. Translation: French and Spanish', why: 'Speaker language English, translation languages French and Spanish, nothing extra.' },
         { id: 'sec', key: true, q: 'How are your Zoom meetings secured by default?', a: 'End-to-end encryption, a passcode and the waiting room, for every meeting.', note: 'Default: end-to-end encryption, passcode, waiting room', why: 'The bot cannot join an end-to-end encrypted meeting, and a waiting room holds it at the door: Enhanced encryption, passcode on, waiting room off.' },
@@ -307,7 +307,7 @@ export const SCENARIOS = {
         { id: 'widget', label: 'The KUDO widget (iframe) on their intranet', why: 'Attendees are in Zoom, not on a web page: the bot brings the Mobile Link into Zoom.' },
       ],
     },
-    expert: ['Ask the client the six questions that decide the set-up (platform, attendees, languages, Zoom security, recording, the end)', 'Choose an AI speech translation meeting linked to their Zoom', 'Video meeting app: Schedule "Leadership Q&A", today 14:00, 1 hour', 'Keep the passcode, untick the waiting room, choose Enhanced encryption, Save', 'Copy the join link from the invitation', 'KUDO: log in, New meeting, AI speech translation meeting, the same name; tick Force close meeting', 'Speaker language English with Detect language automatically; translation languages French and Spanish', 'External meeting on: platform Zoom, paste the join link', 'Tick "Automatically record this meeting when it starts", Save', 'Video meeting app: Start the meeting (the KUDO meeting starts by itself) and Approve the bot\'s recording request', 'Open the chat: the bot posted the Mobile Link', 'End the meeting: KUDO closes with it (Force close)', 'KUDO: Content, Recordings & transcripts, Download'],
+    expert: ['Ask the client the six questions that decide the set-up (platform, attendees, languages, Zoom security, recording, the end)', 'Choose an AI speech translation meeting linked to their Zoom', 'Zoom: Schedule "Leadership Q&A", today 14:00, 1 hour', 'Keep the passcode, untick the waiting room, choose Enhanced encryption, Save', 'Copy the join link from the invitation', 'KUDO: log in, New meeting, AI speech translation meeting, the same name; tick Force close meeting', 'Speaker language English with Detect language automatically; translation languages French and Spanish', 'External meeting on: platform Zoom, paste the join link', 'Tick "Automatically record this meeting when it starts", Save', 'Zoom: Start the meeting (the KUDO meeting starts by itself) and Approve the bot\'s recording request', 'Open the chat: the bot posted the Mobile Link', 'End the meeting: KUDO closes with it (Force close)', 'KUDO: Content, Recordings & transcripts, Download'],
     expertSeconds: 300,
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'preview', 'recordings'],
   },
@@ -1113,13 +1113,13 @@ export function sandboxView(key, { onExit } = {}) {
       next() {
         const m = S.mine, st = m?.bc?.streams || [], keys = S.studio.keys.map((k) => k.key);
         if (!m || m.kind !== 'ai') return 'Create the meeting: New meeting, then AI speech translation.';
-        if (S.studio.keys.length < 3) return 'In the Video studio tab, create one stream key per language (+ Create stream key): French, then German.';
+        if (S.studio.keys.length < 3) return 'In the YouTube Studio tab, create one stream key per language (+ Create stream key): French, then German.';
         if (!m.bc?.rtmp) return 'In KUDO, turn RTMP on: Settings, Broadcast, RTMP Stream.';
         if (!st.some((x) => fr(x.lang) && keys.includes(x.key))) return 'Add the French stream: + Add RTMP stream, YouTube Live, paste the studio\'s stream URL and the French key, French.';
         if (!st.some((x) => de(x.lang) && keys.includes(x.key))) return 'Add the German stream with the German key from the studio.';
         if (m.status !== 'live') return 'Start the meeting from the Overview first: the broadcast can only start once the meeting runs.';
         if (!m.bc.rlive) return 'Start the broadcast: Settings, Broadcast, Start broadcast (RTMP).';
-        if ((S.flags.studioSaw?.size || 0) < 2) return 'Check in the Video studio that each stream key shows LIVE (switch the stream key to see each one).';
+        if ((S.flags.studioSaw?.size || 0) < 2) return 'Check in YouTube Studio that each stream key shows LIVE (switch the stream key to see each one).';
         return null;
       },
       checks(m, F) {
@@ -1249,7 +1249,7 @@ export function sandboxView(key, { onExit } = {}) {
     'teams-1': {
       next() {
         const t = S.tm, k = t.kudo;
-        if (t.ev.start !== '14:00') return 'Team meetings app: open "Quarterly All-hands", move it to 14:00 and click "Save and close".';
+        if (t.ev.start !== '14:00') return 'Microsoft Teams: open "Quarterly All-hands", move it to 14:00 and click "Save and close".';
         if (!t.added) return 'In the meeting, click Apps, search KUDO and Add it.';
         if (t.region !== 'eu' && !k?.step) return 'Log in to KUDO with "Meeting data will be processed in" set to European Union.';
         if (k.step !== 'overview') return 'KUDO tab: AI Translation, NEXT, Audio + Captions, English to Spanish and Arabic, Force Close KUDO Meeting on, SAVE.';
@@ -1329,9 +1329,10 @@ export function sandboxView(key, { onExit } = {}) {
   }
 
   // ---------------------------------------------------------------- third-party look-alikes
-  // Generic replicas of the client's own tools (no brand, no logo): a website builder (Wix-like) and a video
-  // platform studio (YouTube-like). The trainee does the client's side too, so they can show a client how.
-  const APPS = { site: 'Client website', studio: 'Video studio', vmeet: 'Video meeting app', teams: 'Team meetings app' };
+  // Replicas of the client's own tools, named after the platform (no logos): the client's website builder, YouTube
+  // Studio, the video-meeting platform of the exercise (Zoom, Google Calendar with Google Meet, or Webex) and Microsoft
+  // Teams. The trainee does the client's side too, so they can show a client how.
+  const APPS = { site: 'Client website', studio: 'YouTube Studio', vmeet: ({ zoom: 'Zoom', meet: 'Google Calendar', webex: 'Webex' })[sc.vm || 'zoom'], teams: 'Microsoft Teams' };
   const viewLog = (what) => { if (!S.events.some((e) => e.type === 'view' && e.what === what)) log('view', what); };
   S.tab = sc.startTab || 'kudo';
   S.site = { blocks: [{ type: 'video' }, { type: 'embed', code: '' }], published: null, mode: 'editor', dlg: null };
@@ -1402,16 +1403,16 @@ export function sandboxView(key, { onExit } = {}) {
         field('Stream URL', st.url, 'yt-url'), field('Backup server URL', `${st.url.replace('//a.', '//b.')}?backup=1`, 'yt-url2'), field('Stream key (paste in encoder)', k.key, 'yt-key', true),
         h('small', { class: 'k-mini' }, 'One stream key per stream: a key used by two streams interrupts both.')));
   }
-  // Generic look-alikes of the client's video-meeting platform (no name, no logo), one engine for three platforms:
-  // a Zoom-like app, a Google Meet-like calendar app and a Webex-like conferencing app. The trainee schedules the
+  // Replicas of the client's video-meeting platform, named after it (no logos): one engine for Zoom, Google Calendar
+  // with Google Meet, and Webex, with meeting links in each platform's real format (fictional IDs). The trainee schedules the
   // meeting with settings that let the KUDO bot in, links it in KUDO, starts it (KUDO starts with it), lets the bot in,
   // finds the Mobile Link it posts, ends the meeting and downloads the recordings from KUDO.
   const VM = {
-    zoom: { app: 'Video meeting app', host: 'meet.videoapp.example', kudo: 'Zoom', record: true, client: 'Client Communications',
+    zoom: { app: 'Zoom', host: 'zoom.us', kudo: 'Zoom', record: true, client: 'Client Communications',
       fresh: () => ({ topic: '', time: '10:00', dur: '1 hour', recurring: false, idMode: 'auto', passcode: true, waiting: true, enc: 'e2e' }),
       ids: (f, keep) => ({ id: f.idMode === 'pmi' ? '555 010 4477' : (keep && keep.id !== '555 010 4477' ? keep.id : '842 6619 3075'), pwd: f.passcode ? 'Rk7Qm2xV9pLwT4cZ' : 'none', pwdShow: f.passcode ? '508214' : 'none' }),
-      link: (x) => `https://meet.videoapp.example/j/${x.id.replace(/\s/g, '')}?pwd=${x.pwd}`,
-      invite: (x, l) => `Client Communications is inviting you to a scheduled meeting.\nTopic: ${x.topic}\nTime: today ${x.time}\nJoin the meeting:\n${l}\nMeeting ID: ${x.id}\nPasscode: ${x.pwdShow}`,
+      link: (x) => `https://us06web.zoom.us/j/${x.id.replace(/\s/g, '')}?pwd=${x.pwd}.1`,
+      invite: (x, l) => `Client Communications is inviting you to a scheduled Zoom meeting.\n\nTopic: ${x.topic}\nTime: today ${x.time}\n\nJoin Zoom Meeting\n${l}\n\nMeeting ID: ${x.id}\nPasscode: ${x.pwdShow}`,
       fields: (f, set2, tick) => [
         row('Recurring meeting', check(f.recurring, 'Recurring meeting', tick('recurring', 'Recurring'))),
         row('Meeting ID', radio('vmid', [['auto', 'Generate automatically'], ['pmi', 'Personal Meeting ID 555 010 4477']], f.idMode, set2('idMode', 'Meeting ID'))),
@@ -1428,11 +1429,11 @@ export function sandboxView(key, { onExit } = {}) {
         ['Enhanced encryption, not end-to-end', !!x && x.enc === 'enhanced', 12],
         ['Waiting Room off, passcode kept on', !!x && !x.waiting && x.passcode, 6]],
       traps: (x, F) => [F.vmBlocked ? ['Started the meeting with end-to-end encryption: the bot cannot join', 6] : null, F.botWaited ? ['Left the Waiting Room on: the bot had to be admitted by hand', 2] : null, x?.idMode === 'pmi' ? ['Used the Personal Meeting ID: KUDO needs a new meeting ID', 3] : null] },
-    meet: { app: 'Calendar and video app', host: 'calendar.calendarapp.example', kudo: 'Google Meet', record: false, client: 'Client People Team',
+    meet: { app: 'Google Calendar', host: 'calendar.google.com', kudo: 'Google Meet', record: false, client: 'Client People Team',
       fresh: () => ({ topic: '', time: '10:00', dur: '1 hour', repeat: 'none', conf: false, access: 'restricted', ask: false, hostFirst: true }),
       ids: () => ({ id: 'kdu-wqzp-rtm' }),
-      link: (x) => `https://meet.calendarapp.example/${x.id}`,
-      invite: (x, l) => `${x.topic}\nToday ${x.time}\nVideo call link: ${l}\nOr dial: not available for this meeting`,
+      link: (x) => `https://meet.google.com/${x.id}`,
+      invite: (x, l) => `${x.topic}\nToday · ${x.time}\nGoogle Meet joining info\nVideo call link: ${l}`,
       fields: (f, set2, tick) => [
         row('Repeat', select([['none', 'Does not repeat'], ['weekly', 'Weekly on this day']], f.repeat, set2('repeat', 'Repeat'), 'sm')),
         row('Video conferencing', f.conf ? h('div', null, h('b', null, 'Video call added'), h('small', { class: 'k-mini k-break' }, 'The link is created when you save'))
@@ -1451,11 +1452,11 @@ export function sandboxView(key, { onExit } = {}) {
         ['Video conferencing added to the event, not repeating', !!x && x.conf && x.repeat === 'none', 6],
         ['Host controls let the bot in: Open, or asking to join allowed', !!x && (x.access === 'open' || x.ask), 16]],
       traps: (x, F) => [F.vmBlocked ? ['Started the call with asking to join off: the bot was denied automatically', 6] : null] },
-    webex: { app: 'Web conferencing app', host: 'client.webconf.example', kudo: 'Webex', record: false, client: 'Client Sales Operations',
+    webex: { app: 'Webex', host: 'clientco.webex.com', kudo: 'Webex', record: false, client: 'Client Sales Operations',
       fresh: () => ({ topic: '', time: '10:00', dur: '1 hour', recurring: false, guests: 'cant', autoLock: true, lockMin: '10' }),
       ids: () => ({ id: '2734 118 905', pwd: 'mP3vK8qw' }),
-      link: () => 'https://client.webconf.example/client/j.php?MTID=m4c7e19d2a8b05f6c3e9a1d7b2f40c86e',
-      invite: (x, l) => `Client Sales Operations invites you to a Web conferencing meeting.\nMeeting topic: ${x.topic}\nToday ${x.time}\nJoin link: ${l}\nMeeting number: ${x.id}\nMeeting password: ${x.pwd}`,
+      link: () => 'https://clientco.webex.com/clientco/j.php?MTID=m4c7e19d2a8b05f6c3e9a1d7b2f40c86e',
+      invite: (x, l) => `Client Sales Operations invites you to join this Webex meeting.\nMeeting topic: ${x.topic}\nToday ${x.time}\nJoin link: ${l}\nMeeting number: ${x.id}\nMeeting password: ${x.pwd}`,
       fields: (f, set2, tick) => [
         row('Recurrence', check(f.recurring, 'Recurring meeting', tick('recurring', 'Recurring'))),
         row('Meeting password', h('div', { class: 'k-in fake' }, 'mP3vK8qw (generated)')),
@@ -1802,7 +1803,7 @@ export function sandboxView(key, { onExit } = {}) {
   function draw() {
     if (sc.apps?.includes('vmeet')) botTick();
     drawTabs(); const tw = root.querySelector('.sbx-tabs-wrap'); if (tw && !tw.contains(tabStrip)) tw.append(tabStrip);
-    if (S.tab !== 'kudo') { root.querySelector('.sbx-url-t').textContent = S.tab === 'site' ? (S.site.mode === 'live' ? 'client-events.example.com/live' : 'editor.sitebuilder.example/client-events') : S.tab === 'vmeet' ? `${PL.host}/${S.vm.mode === 'live' ? 'meeting' : sc.vm === 'meet' ? 'calendar' : 'meetings'}` : S.tab === 'teams' ? (S.tm.view === 'live' ? 'meetings.teamapp.example/live' : 'meetings.teamapp.example/calendar') : 'studio.videoplatform.example/livestreaming'; app.replaceChildren(S.tab === 'site' ? siteScreen() : S.tab === 'vmeet' ? vmScreen() : S.tab === 'teams' ? teamsScreen() : studioScreen()); return; }
+    if (S.tab !== 'kudo') { root.querySelector('.sbx-url-t').textContent = S.tab === 'site' ? (S.site.mode === 'live' ? 'client-events.example.com/live' : 'editor.sitebuilder.example/client-events') : S.tab === 'vmeet' ? ({ zoom: S.vm.mode === 'live' ? 'app.zoom.us/wc/meeting' : 'zoom.us/meeting', meet: S.vm.mode === 'live' ? 'meet.google.com/kdu-wqzp-rtm' : 'calendar.google.com/calendar/u/0/r', webex: S.vm.mode === 'live' ? 'clientco.webex.com/meet' : 'clientco.webex.com/webappng/sites/clientco/meeting' })[sc.vm || 'zoom'] : S.tab === 'teams' ? (S.tm.view === 'live' ? 'teams.microsoft.com/v2/meeting' : 'teams.microsoft.com/v2/calendar') : 'studio.youtube.com/channel/livestreaming'; app.replaceChildren(S.tab === 'site' ? siteScreen() : S.tab === 'vmeet' ? vmScreen() : S.tab === 'teams' ? teamsScreen() : studioScreen()); return; }
     root.querySelector('.sbx-url-t').textContent = S.screen === 'preview' ? (S.pv.role === 'mobile' ? LINK.mobile(S.pv.m).replace('https://', '') : `${LINK[S.pv.role](S.pv.m).replace('https://', '')}/join`) : url();
     app.replaceChildren(SCREENS[S.screen]());
   }
