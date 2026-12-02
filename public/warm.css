@@ -3507,3 +3507,12 @@ body.warm .nav a:not(.active):hover{background:#FCF6EF;color:var(--ink);padding-
 body.warm .nav a:not(.active):hover svg{color:var(--coat);transform:translateY(-1px) rotate(-8deg) scale(1.08)}
 body.warm .nav a:focus-visible{outline:2px solid var(--coat);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){body.warm .nav a,body.warm .nav a svg{transition:none}body.warm .nav a:not(.active):hover{padding-left:16px}body.warm .nav a:not(.active):hover svg{transform:none}}
+
+/* Weekly challenge countdown: four quiet boxes, figures in tabular digits. */
+body.warm .cd{margin:6px 0 16px;display:grid;gap:8px}
+body.warm .cd-l{font-weight:800;font-size:15px;color:var(--coat-ink)}
+body.warm .cd-row{display:flex;gap:10px;flex-wrap:wrap}
+body.warm .cd-u{display:grid;justify-items:center;min-width:74px;padding:10px 12px 8px;border-radius:16px;background:#FDF0E2}
+body.warm .cd-u b{font-size:30px;line-height:1;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+body.warm .cd-u small{margin-top:4px;font-size:12.5px;font-weight:700;color:var(--ink-3)}
+@media (max-width:600px){body.warm .cd-u{min-width:0;flex:1;padding:8px 6px}body.warm .cd-u b{font-size:24px}}

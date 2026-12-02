@@ -456,6 +456,24 @@ function hallCard(hall = [], st = {}) {
       h('ul', null, earlier.map((w) => h('li', { class: w.you ? 'is-you' : '' }, h('b', null, who(w)), h('span', null, w.when))))) : null);
 }
 
+/** A live countdown to a moment: days, hours, minutes and seconds in four boxes, with a label above. When it reaches
+ *  zero the page reloads, so the challenge opens or closes by itself. */
+function countdown(label, iso) {
+  const end = new Date(iso).getTime();
+  const box = (k) => h('span', { class: 'cd-u' }, h('b', { 'data-k': k }, '00'), h('small', null, k));
+  const el = h('div', { class: 'cd', role: 'timer' }, h('span', { class: 'cd-l' }, label), h('div', { class: 'cd-row' }, box('days'), box('hours'), box('min'), box('sec')));
+  const set = () => {
+    let s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+    const v = { days: Math.floor(s / 86400), hours: Math.floor((s % 86400) / 3600), min: Math.floor((s % 3600) / 60), sec: s % 60 };
+    for (const [k, n] of Object.entries(v)) { const b = el.querySelector(`[data-k="${k}"]`); if (b) b.textContent = String(n).padStart(2, '0'); }
+    el.setAttribute('aria-label', `${label} ${v.days} days, ${v.hours} hours and ${v.min} minutes`);
+    return s;
+  };
+  set();
+  const iv = setInterval(() => { if (!el.isConnected) { clearInterval(iv); return; } if (set() === 0) { clearInterval(iv); setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 1500); } }, 1000);
+  return el;
+}
+
 /** The weekly challenge page: this week's run (Quick Learns, start, timed questions, result), the live standing and
  *  the Hall of Fame. */
 export async function challengeView() {
@@ -484,7 +502,9 @@ export async function challengeView() {
   const showDone = (info, result = null) => {
     const r = info.run || { correct: result?.correct, total: result?.total, seconds: null };
     const top = info.standing?.place?.rank;
+    const st0 = info.standing || c.standing;
     run.replaceChildren(h('h2', null, 'This week\'s challenge'),
+      st0.final ? countdown('Next week\'s challenge starts in', st0.nextOpensAt) : countdown('Results are final in', st0.closesAt),
       kudogNote(info.standing?.final ? `Results are final! Next challenge on ${next}.` : top === 1 ? `Top of the board! Hold on to it until ${closes}.` : top && top <= 3 ? 'On the podium! Keep an eye on the board.' : `Done for this week, good human! Next one on ${next}.`),
       figs([fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig(info.standing?.final ? 'Your final place' : 'Your place', place(info.standing), 'hl')]),
       ...(result ? [h('details', { class: 'wc-answers' }, h('summary', null, 'See your answers'), resultView({ ...result, passed: true, counts: false }, result.items, { baseline: true }))] : []));
@@ -506,11 +526,11 @@ export async function challengeView() {
 
   if (c.doneThisWeek) showDone(c);
   else if (!c.open) {
-    run.replaceChildren(h('h2', null, 'This week\'s challenge'),
+    run.replaceChildren(h('h2', null, 'This week\'s challenge'), countdown('Next week\'s challenge starts in', c.standing.nextOpensAt),
       kudogNote(`This week's challenge is closed: the results are final. The next one opens on ${next}.`),
       quickLearns ? h('p', { class: 'wc-hint' }, 'Meanwhile, a few Quick Learns:') : null, quickLearns);
   } else {
-    run.replaceChildren(h('h2', null, 'This week\'s challenge'),
+    run.replaceChildren(h('h2', null, 'This week\'s challenge'), countdown('This challenge ends in', c.standing.closesAt),
       kudogNote(c.started ? 'You started this one: your clock is still running!' : 'The same questions for everyone. Ready, steady, woof!'),
       // Three plain facts, as on My Progress: a figure, then a few words.
       h('div', { class: 'ps2-facts wc-facts' }, [[String(c.n), 'questions, one per course'], [c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive), c.weeksSoFar ? 'weeks you took part' : 'weeks you took part so far'],
