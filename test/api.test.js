@@ -960,3 +960,26 @@ test('Academy IDs: people matched on the ID before the @, originals kept as they
   assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email IN ('origid@example.org','fresh@kudoway.com')")).rows[0].n, 0);
   assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email='fresh@kudo.ai'")).rows[0].n, 1);
 });
+
+test('team targets: set per team on the Targets page, applied right away, suggested from a description', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const ann = client(); await ann('POST', '/api/auth/login', { email: 'ann@test.local', password: 'Brand-new-pass-77' });
+  await q("UPDATE users SET team='Partnerships' WHERE email='ann@test.local'");
+  const lv = async () => Object.fromEntries((await ann('GET', '/api/me/programme')).json.state.levels.map((l) => [l.scenario, l.target]));
+  const before = await lv();
+  assert.equal(before.zoom, 80); assert.equal(before.widget, 70, 'Program target, 10 lower for a course handed over');
+  assert.equal((await ann('GET', '/api/admin/group-targets')).status, 403);
+  const put = await adm('PUT', `/api/admin/group-targets/${encodeURIComponent('Partnerships')}`, { general: 70, courses: { teams: 92, nope: 50 }, description: 'Explain KUDO to partners.' });
+  assert.equal(put.status, 200);
+  const after = await lv();
+  assert.deepEqual([after.zoom, after.widget, after.teams], [70, 60, 92], 'no new plan needed: general, follows the depth, set by hand');
+  const g = (await adm('GET', '/api/admin/group-targets')).json.teams.find((t) => t.team === 'Partnerships');
+  assert.equal(g.set, true); assert.equal(g.members >= 1, true); assert.equal(g.courses.find((c) => c.scenario === 'teams').byHand, true);
+  assert.equal(g.courses.find((c) => c.scenario === 'nope'), undefined);
+  // Suggest (built-in rules in tests): the strongest ability named sets the level; a course said not to be needed goes lower.
+  const s = (await adm('POST', '/api/admin/group-targets/suggest', { team: 'Partnerships', description: 'They should set up Zoom and Teams meetings on their own. No need to know RTMP.' })).json;
+  assert.equal(s.by, 'rules'); assert.equal(s.general, 85); assert.ok(s.courses.zoom >= 85); assert.ok(s.courses.rtmp < 75);
+  assert.equal((await adm('POST', '/api/admin/group-targets/suggest', { description: 'x' })).status, 400);
+  await adm('PUT', `/api/admin/group-targets/${encodeURIComponent('Partnerships')}`, { reset: true });
+  assert.deepEqual(await lv(), before, 'back to the Program target');
+});

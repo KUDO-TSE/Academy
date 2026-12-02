@@ -3877,3 +3877,57 @@ body.warm.adm .idc-list{list-style:none;margin:8px 0 0;padding:0;display:grid;ga
 body.warm.adm .idc-row{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer}
 body.warm.adm .idc-row span{display:grid}
 body.warm.adm .idc-row small{color:var(--ink-3)}
+
+/* ---------- Targets (admin): one card per team, the knowledge bar with its target as a slider ---------- */
+body.warm.adm .gt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:18px;align-items:start}
+body.warm.adm .gt-card{display:grid;gap:14px}
+body.warm.adm .gt-card.is-empty{opacity:.78}
+body.warm.adm .gt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+body.warm.adm .gt-head h2{margin:0}
+body.warm.adm .gt-head .sub{margin:2px 0 0}
+body.warm.adm .gt-bar{display:grid;grid-template-columns:1fr 52px;align-items:center;gap:12px}
+body.warm.adm .gt-wrap{position:relative;height:30px;display:flex;align-items:center}
+body.warm.adm .gt-track{position:relative;flex:1;height:10px;border-radius:99px;background:#F1EBE4}
+body.warm.adm .gt-bar.big .gt-wrap{height:40px}
+body.warm.adm .gt-bar.big .gt-track{height:16px}
+body.warm.adm .gt-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--band-todo,#CFC3B5)}
+body.warm.adm .gt-track.b-ready .gt-fill{background:var(--band-ready)}
+body.warm.adm .gt-track.b-nearly .gt-fill{background:var(--band-nearly)}
+body.warm.adm .gt-track.b-developing .gt-fill{background:var(--band-developing)}
+body.warm.adm .gt-track.b-gap .gt-fill{background:var(--band-gap)}
+/* The target: a pole with a small flag, like the flag on the trainee's bars. */
+body.warm.adm .gt-flag{position:absolute;top:-10px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--ink);border-radius:2px;pointer-events:none;transition:left .12s cubic-bezier(.2,.8,.2,1)}
+body.warm.adm .gt-flag::after{content:"";position:absolute;left:3px;top:0;width:12px;height:9px;background:var(--coat);clip-path:polygon(0 0,100% 50%,0 100%)}
+body.warm.adm .gt-bar.big .gt-flag{top:-13px;bottom:-6px;width:4px;margin-left:-2px}
+body.warm.adm .gt-bar.big .gt-flag::after{left:4px;width:15px;height:11px}
+/* The native slider sits over the bar, its thumb exactly over the flag (the input is one thumb wider than the bar). */
+body.warm.adm .gt-range{position:absolute;left:-11px;width:calc(100% + 22px);top:0;bottom:0;height:100%;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;border:0;padding:0}
+body.warm.adm .gt-range::-webkit-slider-runnable-track{background:transparent;height:100%}
+body.warm.adm .gt-range::-moz-range-track{background:transparent;height:100%}
+body.warm.adm .gt-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:100%;background:transparent;border:0;cursor:grab}
+body.warm.adm .gt-range::-moz-range-thumb{width:22px;height:100%;background:transparent;border:0;cursor:grab}
+body.warm.adm .gt-range:focus-visible{outline:2px solid var(--coat);outline-offset:2px;border-radius:8px}
+body.warm.adm .gt-val{font-size:18px;font-weight:800;color:var(--ink);text-align:right}
+body.warm.adm .gt-bar.big .gt-val{font-size:24px}
+body.warm.adm .gt-open{justify-self:start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-2);background:var(--paper);border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;color:var(--ink-2);cursor:pointer}
+body.warm.adm .gt-open.on{background:var(--coat-tint);border-color:var(--coat);color:var(--coat-ink)}
+body.warm.adm .gt-list{display:grid;gap:4px;padding:4px 0 2px;border-top:1px solid var(--line)}
+body.warm.adm .gt-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+body.warm.adm .gt-name{display:grid;line-height:1.2}
+body.warm.adm .gt-name small{color:var(--ink-3);font-weight:600}
+body.warm.adm .gt-follow{justify-self:start;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:700;color:var(--coat-ink);text-decoration:underline;cursor:pointer}
+body.warm.adm .gt-desc{display:grid;gap:6px}
+body.warm.adm .gt-desc label{font-weight:700;color:var(--ink-2)}
+body.warm.adm .gt-desc textarea{width:100%;resize:vertical}
+body.warm.adm .gt-acts{display:flex;justify-content:flex-end}
+body.warm.adm .gt-acts .btn,body.warm.adm .gt-open{gap:6px}
+body.warm.adm .gt-note{border-left:3px solid var(--coat);background:var(--coat-tint);border-radius:0 12px 12px 0;padding:10px 14px;display:grid;gap:6px;justify-items:start}
+body.warm.adm .gt-note p{margin:0}
+body.warm.adm .gt-hand{font-family:var(--hand);font-size:24px;font-weight:700;color:var(--coat-ink);line-height:1.15}
+body.warm.adm .gt-why{color:var(--ink-2)}
+body.warm.adm .gt-save{display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:620px){body.warm.adm .gt-grid{grid-template-columns:1fr} body.warm.adm .gt-row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){body.warm.adm .gt-flag{transition:none}}
+body.warm.adm :is(.gt-list,.gt-note,.gt-follow)[hidden]{display:none}
+body.warm.adm .gt-sub{margin:2px 0 0;color:var(--ink-3);font-weight:600}
+body.warm.adm .gt-head .st{white-space:nowrap;flex:none}

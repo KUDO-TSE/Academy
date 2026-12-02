@@ -46,8 +46,22 @@ const label = (k) => SCENARIOS.find((s) => s.key === k)?.label || k;
 const short = (k) => SCENARIOS.find((s) => s.key === k)?.short || k;
 
 export async function getSettings() {
-  const r = await q("SELECT value FROM app_settings WHERE key='programme'");
-  return { ...DEFAULT_SETTINGS, ...(r.rows[0]?.value || {}) };
+  const [r, g] = await Promise.all([q("SELECT value FROM app_settings WHERE key='programme'"), q("SELECT value FROM app_settings WHERE key='group_targets'")]);
+  return { ...DEFAULT_SETTINGS, ...(r.rows[0]?.value || {}), groupTargets: g.rows[0]?.value || {} };
+}
+
+/** The target an admin set for a group (the person's team) on the Targets page, or null when the team has none. */
+export const groupTargetOf = (u, settings) => {
+  const g = settings?.groupTargets?.[u?.team];
+  return g && (g.general != null || Object.keys(g.courses || {}).length) ? g : null;
+};
+/** Target per course for this person: the team's targets when an admin set them, otherwise the Program target by depth.
+ *  A course set by hand on the Targets page wins; the others follow the team's general target, less for courses
+ *  you hand over. */
+export function targetsFor(u, settings) {
+  const g = groupTargetOf(u, settings);
+  const base = g?.general ?? settings.target;
+  return Object.fromEntries(SCENARIO_KEYS.map((s) => [s, clamp(Math.round(g?.courses?.[s] ?? targetFor(depthOf(s), base)), 30, 100)]));
 }
 
 /** Load everything the engine needs, for one user or for all trainees. */
@@ -172,10 +186,10 @@ export function computeLevels(u, ctx, { forPlanning = false } = {}) {
 
 /** Personal priority per scenario: size of the gap, weighted by what the team needs and what this person's clients bring. */
 export function personalPriority(u, levels, ctx) {
-  const target = ctx.settings.target;
+  const tgs = targetsFor(u, ctx.settings);
   return SCENARIO_KEYS.map((s) => {
     const L = levels.per[s];
-    const tg = targetFor(depthOf(s), target);
+    const tg = tgs[s];
     const gap = Math.max(0, tg - L.est) / tg;
     const teamP = ctx.teamPriority[s]?.priority ?? 30;
     const m = MODULE_BY_KEY[MODULE_FOR_SCENARIO[s]];
@@ -240,7 +254,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   // Structure is planned from assessments, the baseline check and the KUDO Trainer's inputs only. The trainee's own module checks
   // move their live levels and progress but do not reshuffle the plan, so approved plans stay stable.
   const levels = computeLevels(u, ctx, { forPlanning: true });
-  const target = ctx.settings.target;
+  const target = groupTargetOf(u, ctx.settings)?.general ?? ctx.settings.target;
   const ov = u.plan_overrides || {};
   const pri = personalPriority(u, levels, ctx);
   const priBy = Object.fromEntries(pri.map((p) => [p.scenario, p]));
@@ -284,7 +298,8 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   const estimatedFocus = focus.some((s) => ['self', 'estimated', 'none'].includes(levels.per[s].source));
   if (!levels.hasPerScenarioTest || estimatedFocus) add({ key: 'baseline', kind: 'baseline', phase: 1, week: 1, title: 'Baseline check: one question per course', why: 'You have no test result per course yet, so this short check replaces the estimate and sharpens your Program.', minutes: 15, mandatory: true });
   if (missed.length) add({ key: 'missed', kind: 'missed', phase: 1, week: 1, title: `Revisit the ${missed.length} question${missed.length > 1 ? 's' : ''} you missed in your initial assessment`, why: 'Answer each one out loud before revealing the answer: retrieval makes it stick.', minutes: 20, mandatory: true });
-  const tgt = (s) => targetFor(depthOf(s), target);
+  const tgs = targetsFor(u, ctx.settings);
+  const tgt = (s) => tgs[s];
   // Every module a trainee takes (curriculum.js, TRAINEE_MODULES), a new one included: the Platform, the focus, the
   // others by personal priority, then any module without a scenario.
   const order = [...new Set(['platform', ...focus.map((s) => MODULE_FOR_SCENARIO[s]), ...pri.map((p) => p.module), ...TRAINEE_MODULES.map((m) => m.key)])].filter((k) => TRAINEE_MODULES.some((m) => m.key === k));
@@ -426,6 +441,8 @@ export function stepScore(it, attempts, subs) {
 export function liveState(u, planRow, ctx) {
   const levels = computeLevels(u, ctx);
   const data = planRow.data, target = data.target;
+  // A team target set on the Targets page applies right away, without a new plan; otherwise the approved plan's.
+  const groupTgs = groupTargetOf(u, ctx.settings) ? targetsFor(u, ctx.settings) : null;
   const attempts = ctx.attempts.get(u.id) || [], prog = new Map((ctx.progress.get(u.id) || []).map((p) => [p.item_key, p]));
   const inputs = ctx.inputs.get(u.id) || [];
   const start = planRow.started_on ? new Date(planRow.started_on) : null;
@@ -464,7 +481,7 @@ export function liveState(u, planRow, ctx) {
   const expected = items.filter((i) => i.week < week).length;
   const doneBy = items.filter((i) => i.week < week && i.done).length;
   const levelRows = SCENARIOS.map((s) => {
-    const L = levels.per[s.key]; const tg = data.targets?.[s.key] ?? targetFor(depthOf(s.key), target);
+    const L = levels.per[s.key]; const tg = groupTgs?.[s.key] ?? data.targets?.[s.key] ?? targetFor(depthOf(s.key), target);
     return { scenario: s.key, label: s.label, short: s.short, now: L.est, baseline: data.baseline?.[s.key]?.v ?? L.baseline, source: L.source, note: L.note, target: tg, projected: Math.max(L.est, data.projected?.[s.key] ?? tg), band: band(L.est, tg), focus: data.focus.includes(s.key), depth: MODULE_BY_KEY[MODULE_FOR_SCENARIO[s.key]]?.depth, history: L.history };
   });
   const avg = (a) => round(a.reduce((x, y) => x + y, 0) / a.length);

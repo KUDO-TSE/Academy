@@ -356,6 +356,13 @@ The same warm look as the trainee side, calmer and denser (`body.warm.adm` in `p
 - Weekly Challenge **leagues**: the Program league, and the Everyone league (8 questions on KUDO essentials and concepts) for Month 0 and other tracks. Standings, podiums and the Hall of Fame are per league.
 - Extra courses (`essentials`, `concepts`, `field`) are outside MODULES, so the Program, cards, releases and the 12-question challenge are unchanged. Their KUDO facts come from the existing courses only.
 
+## Team targets (admin, 2 Dec 2026)
+
+- **Targets** page (menu, People): one card per team (the person's Team field). The knowledge bar is where the team is now (average of its people in the 12-week Program, test accounts left out); the flag on it is the target, dragged to raise or lower it. **By course** opens one bar per course.
+- A course nobody touched follows the general target, 10 points lower for courses handed over to Technical Support. A course set by hand keeps its own value until "Follow the general target".
+- Saving applies right away, with no new plan: course targets, bands, "courses at target", focus ranking for new plans and KUDOG's answers all read the team's targets (`targetsFor` in server/engine.js). Without team targets, the Program target applies. Stored in `app_settings` key `group_targets`.
+- **Not sure?** Describe the team in plain English and press **Suggest a target**: KUDOG with Claude when `ANTHROPIC_API_KEY` is set (added by the owner in Railway), otherwise built-in rules (the strongest ability named sets the level; courses named go higher, or lower when the sentence says they are not needed). Nothing is saved until the admin reviews and saves.
+
 ## Launch checklist (admin, 2 Dec 2026)
 - Admin menu, Launch: everything left before the Academy opens on 17 December, grouped by kind of work (recordings, facts to check, team-track facts, decisions, setup, people and data, launch day, what Claude builds, after launch).
 - Any admin takes an item ("I'll take it"), does it, and marks it done with a note: the link to a file, a fact, a decision. Items that wait on others say so; Claude's items are read-only.

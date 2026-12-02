@@ -1,4 +1,5 @@
 import { coachRouter, groupAdminRouter, checkCoachAI } from './coach.js';
+import { targetsRouter } from './group-targets.js';
 import express from 'express';
 import helmet from 'helmet';
 import session from 'express-session';
@@ -177,6 +178,7 @@ export async function createApp() {
   app.use('/api/admin', requireAdmin, sessionsRouter);
   app.use('/api/admin', requireAdmin, releasesRouter);
   app.use('/api/admin', requireAdmin, groupAdminRouter);
+  app.use('/api/admin', requireAdmin, targetsRouter);
   app.use('/api/admin', requireAdmin, adminActivity);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 
