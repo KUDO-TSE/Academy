@@ -353,37 +353,40 @@ export async function importView() {
   const roundBox = h('div'), noteBox = h('p', { class: 'muted small' }), tplLink = h('a', { href: '#' }), out = h('div');
   const upd = () => { const i = IMPORTS[type.value]; noteBox.textContent = i.note + (type.value === 'profile' ? META.scenarios.map((s) => s.key).join(', ') : ''); tplLink.href = `/templates/${i.tpl}`; tplLink.textContent = `Download template (${i.tpl})`; tplLink.setAttribute('download', i.tpl); roundBox.replaceChildren(i.round ? h('div', { class: 'card flat', style: 'margin-bottom:14px;background:var(--bg-app)' }, h('div', { class: 'grid g2' }, field('Round key', key, 'Lowercase, numbers, hyphens'), field('Round label', lab, 'End with “Self Assessment” or “Knowledge Test”')), h('div', { class: 'grid g2' }, field('Date taken', when), field('Order', sort, 'Older rounds first: 1, 2, 3…'))) : ''); };
   type.addEventListener('change', upd); upd();
-  const run = h('button', { class: 'btn primary', on: { click: async () => { out.replaceChildren(); run.disabled = true; try { const r = await api('POST', '/api/admin/import', { kind: type.value, csv: txt.value, round_key: key.value, round_label: lab.value, taken_on: when.value || null, sort: Number(sort.value) }); out.append(h('div', { class: r.errors?.length ? 'err' : 'ok' }, `${r.rows} rows read. ` + Object.entries(r).filter(([k]) => ['created', 'updated', 'saved'].includes(k)).map(([k, v]) => `${v} ${k}`).join(', ') + (r.errors?.length ? `. ${r.errors.length} problem${r.errors.length > 1 ? 's' : ''}:` : '.')), ...[r.matched?.length ? h('div', { class: 'muted small' }, h('b', null, 'Already in the Academy, updated: '), h('ul', null, r.matched.map((x) => h('li', null, x)))) : null, r.errors?.length ? h('ul', null, r.errors.slice(0, 30).map((e) => h('li', null, e))) : null].filter(Boolean)); if (type.value === 'roster' && !r.errors?.length) { toast('Roster imported: opening Users & access.'); setTimeout(() => { location.hash = 'users'; }, 1200); } } catch (e) { out.append(h('div', { class: 'err' }, e.message)); } run.disabled = false; } } }, 'Import');
+  const run = h('button', { class: 'btn primary', on: { click: async () => { out.replaceChildren(); run.disabled = true; try { const r = await api('POST', '/api/admin/import', { kind: type.value, csv: txt.value, round_key: key.value, round_label: lab.value, taken_on: when.value || null, sort: Number(sort.value) }); out.append(h('div', { class: r.errors?.length ? 'err' : 'ok' }, `${r.rows} rows read. ` + Object.entries(r).filter(([k]) => ['created', 'updated', 'saved'].includes(k)).map(([k, v]) => `${v} ${k}`).join(', ') + (r.errors?.length ? `. ${r.errors.length} problem${r.errors.length > 1 ? 's' : ''}:` : '.')), ...[r.check?.length ? h('div', { class: 'err' }, h('b', null, 'To check: '), h('ul', null, r.check.map((x) => h('li', null, x)))) : null, r.matched?.length ? h('div', { class: 'muted small' }, h('b', null, 'Already in the Academy, kept as they are: '), h('ul', null, r.matched.map((x) => h('li', null, x)))) : null, r.errors?.length ? h('ul', null, r.errors.slice(0, 30).map((e) => h('li', null, e))) : null].filter(Boolean)); if (type.value === 'roster' && !r.errors?.length) { toast('Roster imported: opening Users & access.'); setTimeout(() => { location.hash = 'users'; }, 1200); } } catch (e) { out.append(h('div', { class: 'err' }, e.message)); } run.disabled = false; } } }, 'Import');
   return h('div', { class: 'page' }, ...importsHead('imports', 'Load the roster, assessment results and question banks from a CSV file. People are matched by email.'),
     h('div', { class: 'card', style: 'max-width:860px' }, field('What are you importing?', type), noteBox, h('p', { class: 'small' }, tplLink), roundBox, field('CSV file', file), field('Or paste CSV', txt), h('div', { class: 'row' }, run), h('div', { style: 'margin-top:14px' }, out)));
 }
 
 // ---------------------------------------------------------------- Users & access
-/** The same person twice (same name, or the same name before the @ on kudo.ai and kudoway.com). For each pair, keep the
- *  older account (or the one already used) and remove the other, if it never signed in and has no results. */
-function dupCard(groups) {
-  const when = (d) => (d ? fmtDate(d) : 'never');
+/** Accounts outside kudo.ai, brought to the Academy IDs (<id>@kudo.ai): the same ID as an account already in the
+ *  Academy, remove the imported copy (the original stays as it is); the same name under another ID, the admin decides;
+ *  otherwise the account becomes <id>@kudo.ai. Accounts that signed in or have results are never removed. */
+function idCard(items) {
   const reload = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
-  const pairs = groups.map((g) => {
-    const used = (u) => !!u.last_login_at || u.activity > 0;
-    const keep = g.find(used) || g[0];
-    const removable = g.filter((u) => u !== keep && !used(u) && u.role !== 'admin');
-    return { g, keep, removable };
-  });
-  const merge = async (keep, drop) => { await api('POST', '/api/admin/duplicates/merge', { keep: keep.id, remove: drop.id }); };
-  const all = pairs.flatMap((p) => p.removable.map((d) => [p.keep, d]));
+  const pick = new Map();
+  const box = (it, d, on) => { pick.set(it.id, on ? d : null); return h('input', { type: 'checkbox', checked: on, disabled: it.used && d === 'remove', style: 'width:auto', on: { change: (e) => pick.set(it.id, e.target.checked ? d : null) } }); };
+  const line = (it, ctl, txt) => h('li', null, h('label', { class: 'idc-row' }, ctl, h('span', null, h('b', null, it.name), h('small', null, `${it.email} · ${txt}`))));
+  const rm = items.filter((x) => x.action === 'remove'), ck = items.filter((x) => x.action === 'check'), rn = items.filter((x) => x.action === 'rename');
+  const sec = (title, sub, list) => (list.length ? h('div', { class: 'idc-sec' }, h('h3', null, `${title} (${list.length})`), h('p', { class: 'muted small' }, sub), h('ul', { class: 'idc-list' }, list)) : null);
+  const apply = h('button', { class: 'btn primary', on: { click: async () => {
+    const chosen = [...pick.entries()].filter(([, d]) => d).map(([id, d]) => ({ id, do: d }));
+    if (!chosen.length) return toast('Nothing selected.');
+    const nr = chosen.filter((c) => c.do === 'remove').length, nn = chosen.length - nr;
+    if (!confirm(`Remove ${nr} imported cop${nr === 1 ? 'y' : 'ies'} and give ${nn} account${nn === 1 ? '' : 's'} their @kudo.ai ID?`)) return;
+    try { const r = await api('POST', '/api/admin/academy-ids/apply', { items: chosen }); toast(`${r.removed} removed, ${r.renamed} moved to @kudo.ai${r.skipped.length ? `, ${r.skipped.length} skipped` : ''}.`); reload(); } catch (e) { toast(e.message, true); }
+  } } }, 'Apply');
   return h('section', { class: 'card dup-card' },
-    h('div', { class: 'row', style: 'justify-content:space-between;align-items:flex-start;gap:12px' },
-      h('div', null, h('h2', null, `Possible duplicates (${groups.length})`), h('p', { class: 'sub' }, 'The same person with two accounts. Merging keeps the account already in use (its email, password and results) and takes the track, team and region of the other, then removes it.')),
-      all.length > 1 ? h('button', { class: 'btn primary', on: { click: async () => { if (!confirm(`Merge ${all.length} duplicates? The removed accounts never signed in and have no results.`)) return; try { for (const [k, d] of all) await merge(k, d); toast(`${all.length} duplicates merged.`); reload(); } catch (e) { toast(e.message, true); } } } }, `Merge all ${all.length}`) : null),
-    h('ul', { class: 'dup-list' }, pairs.map(({ g, keep, removable }) => h('li', null,
-      h('div', { class: 'dup-who' }, g.map((u) => h('div', { class: u === keep ? 'is-keep' : '' }, h('b', null, u.name), h('small', null, `${u.email} · added ${fmtDate(u.created_at)} · last sign-in ${when(u.last_login_at)}${u.activity ? ` · ${u.activity} results` : ''}`), u === keep ? status('Kept', 'ok', 'check') : null))),
-      removable.length ? h('div', { class: 'dup-acts' }, removable.map((d) => h('button', { class: 'btn sm', on: { click: async () => { if (!confirm(`Keep ${keep.email} and remove ${d.email}?`)) return; try { await merge(keep, d); toast('Merged.'); reload(); } catch (e) { toast(e.message, true); } } } }, `Keep ${keep.email}, remove ${d.email}`)))
-        : h('p', { class: 'muted small' }, 'Both accounts are in use: check with the person which one to keep, then delete the other from its row.')))));
+    h('h2', null, 'Bring the import to the Academy IDs'),
+    h('p', { class: 'sub' }, 'Academy IDs are <name>@kudo.ai. People are matched on what comes before the @. Accounts already in the Academy stay exactly as they are.'),
+    sec('Already in the Academy', 'Same ID as an existing account: the imported copy is removed.', rm.map((it) => line(it, box(it, 'remove', !it.used), it.used ? `${it.why}. It has signed in or has results: not removed` : it.why))),
+    sec('Same name, another ID: you decide', 'Tick to remove the imported copy (same person). Leave unticked and it stays as a new person.', ck.map((it) => line(it, box(it, 'remove', false), `${it.why}. If not ticked it becomes ${it.to}`))),
+    sec('New in the Academy', 'They get their Academy ID on kudo.ai, with the generic password.', rn.map((it) => line(it, box(it, 'rename', true), `becomes ${it.to}`))),
+    h('div', { class: 'row', style: 'margin-top:12px' }, apply));
 }
 export async function usersView() {
   await meta();
-  const [list, { user: me }, dups] = await Promise.all([api('GET', '/api/admin/users'), api('GET', '/api/auth/me'), api('GET', '/api/admin/duplicates').catch(() => [])]);
+  const [list, { user: me }, ids] = await Promise.all([api('GET', '/api/admin/users'), api('GET', '/api/auth/me'), api('GET', '/api/admin/academy-ids').catch(() => [])]);
   const myId = me?.id;
   const add = () => {
     const email = h('input', { type: 'email', placeholder: 'name@kudo.ai' }), name = h('input', { type: 'text' }), role = select([['trainee', 'Trainee'], ['admin', 'Admin']], 'trainee'), region = select([['', 'Not set'], ...META.regions.map((r) => [r, r])], ''), team = select([['', 'Not set'], ...META.teams.map((r) => [r, r])], '');
@@ -410,7 +413,7 @@ export async function usersView() {
     pageHead('Users & access', 'Who can sign in. Admins see the whole team; trainees only see their own work.', h('a', { class: 'btn', href: '#imports' }, 'Import from CSV'), h('button', { class: 'btn primary', on: { click: add } }, 'Add a person')),
     tiles(tile('people', people.length, 'trainees', null, { tone: 'blue' }), tile('key', admins.length, 'admins', null, { tone: 'coral' }),
       tile('clock', real.filter((u) => u.active && u.must_change_password).length, 'have not signed in yet', 'still on the generic password', { tone: 'amber' })),
-    dups.length ? dupCard(dups) : null,
+    ids.length ? idCard(ids) : null,
     h('h2', { class: 'pl-h' }, 'Admins'), h('div', { class: 'card ul-list' }, admins.map(row)),
     h('h2', { class: 'pl-h' }, 'Trainees'), h('div', { class: 'card ul-list' }, people.length ? people.map(row) : h('p', { class: 'muted' }, 'No trainees yet: add a person or import the roster.')),
     tests ? h('p', { class: 'muted small', style: 'margin-top:10px' }, `${tests} test trainee${tests > 1 ? 's are' : ' is'} under `, h('a', { href: '#try' }, 'Try as a trainee'), '.') : null);

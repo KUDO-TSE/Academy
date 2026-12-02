@@ -940,18 +940,23 @@ test('roster import: optional track and newcomer columns', async () => {
   assert.equal(rows[0].weight, 0, 'other tracks stay out of the team figures');
 });
 
-test('roster import recognizes people already in the Academy; duplicates can be merged', async () => {
-  await imp.importRoster([{ email: 'dupe.person@kudo.ai', name: 'Dupé Person', region: 'EMEA', team: 'Sales' }]);
-  const r = await imp.importRoster([{ email: 'dupe.person@kudoway.com', name: 'Dupe Person', track: 'marketing' }, { email: 'other.addr@kudoway.com', name: 'Dupe Person' }]);
-  assert.equal(r.created, 0, 'the same person is not created twice'); assert.equal(r.updated, 2); assert.equal(r.matched.length, 2);
-  assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE name ILIKE 'dup%person'")).rows[0].n, 1);
-  // Duplicates made before the fix: listed, and merged into the older account.
-  await q("INSERT INTO users (email,name,role,password_hash,track) VALUES ('twice.one@kudo.ai','Twice One','trainee','x','client'), ('twice.one@kudoway.com','Twice One','trainee','x','finance')");
+test('Academy IDs: people matched on the ID before the @, originals kept as they are, new people on @kudo.ai', async () => {
+  await imp.importRoster([{ email: 'origid@kudo.ai', name: 'Orig Id', region: 'EMEA', team: 'Sales' }]);
+  await q("UPDATE users SET team='Sales', region='EMEA' WHERE email='origid@kudo.ai'");
+  const r = await imp.importRoster([{ email: 'origid@kudoway.com', name: 'Orig Id', region: 'APAC', team: 'Cross-team', track: 'marketing' },
+    { email: 'newbie@kudoway.com', name: 'New Bie' }, { email: 'olivier@kudoway.com', name: 'Orig Id' }]);
+  assert.equal(r.matched.length, 1); assert.equal(r.created, 2); assert.equal(r.check.length, 1, 'same name, another ID: reported');
+  const orig = (await q("SELECT team, region, track FROM users WHERE email='origid@kudo.ai'")).rows[0];
+  assert.deepEqual(orig, { team: 'Sales', region: 'EMEA', track: 'client' }, 'the original stays as it is');
+  assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email='newbie@kudo.ai'")).rows[0].n, 1, 'new people get <id>@kudo.ai');
+  // Copies imported before the fix, on another domain: the plan removes them or gives them their kudo.ai ID.
+  await q("INSERT INTO users (email,name,role,password_hash) VALUES ('origid@example.org','Orig Id','trainee','x'), ('fresh@kudoway.com','Fresh One','trainee','x')");
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
-  const d = (await adm('GET', '/api/admin/duplicates')).json;
-  const g = d.find((x) => x.some((u) => u.email === 'twice.one@kudo.ai')); assert.ok(g && g.length === 2);
-  const keep = g.find((u) => u.email === 'twice.one@kudo.ai'), drop = g.find((u) => u.email === 'twice.one@kudoway.com');
-  assert.equal((await adm('POST', '/api/admin/duplicates/merge', { keep: keep.id, remove: drop.id })).status, 200);
-  const left = (await q("SELECT email, track FROM users WHERE name='Twice One'")).rows;
-  assert.deepEqual(left, [{ email: 'twice.one@kudo.ai', track: 'finance' }], 'older account kept, with the newer track');
+  const plan = (await adm('GET', '/api/admin/academy-ids')).json;
+  const copy = plan.find((x) => x.email === 'origid@example.org'), fresh = plan.find((x) => x.email === 'fresh@kudoway.com');
+  assert.equal(copy.action, 'remove'); assert.equal(fresh.action, 'rename'); assert.equal(fresh.to, 'fresh@kudo.ai');
+  const done = (await adm('POST', '/api/admin/academy-ids/apply', { items: [{ id: copy.id, do: 'remove' }, { id: fresh.id, do: 'rename' }] })).json;
+  assert.equal(done.removed, 1); assert.equal(done.renamed, 1);
+  assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email IN ('origid@example.org','fresh@kudoway.com')")).rows[0].n, 0);
+  assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email='fresh@kudo.ai'")).rows[0].n, 1);
 });

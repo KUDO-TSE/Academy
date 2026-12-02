@@ -12,27 +12,23 @@ async function userIdByEmail(email) {
   const r = await q('SELECT id FROM users WHERE lower(email)=lower($1)', [email]);
   return r.rows[0]?.id ?? null;
 }
-// The same person may already be in the Academy under another address: kudo.ai and kudoway.com are both KUDO
-// addresses, and test accounts aside, a person is one account. Match by email, then by the same name before the @
-// on a KUDO domain, then by the same full name (accents and case ignored), when exactly one account fits.
+// Academy IDs are <name or name+initial>@kudo.ai. A person is identified by what comes before the @, whatever the
+// domain: a roster row matches the account with the same ID, and a new person gets <id>@kudo.ai. The same full name
+// under another ID is not merged automatically: it is reported, for an admin to check (Users & access).
 export const KUDO_DOMAINS = ['kudo.ai', 'kudoway.com'];
+export const ACADEMY_DOMAIN = 'kudo.ai';
 export const normName = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export const localOf = (email) => String(email || '').toLowerCase().split('@')[0];
 async function findPerson(email, name) {
   const byEmail = await userIdByEmail(email);
-  if (byEmail) return { id: byEmail, how: null };
-  const [local, domain] = email.split('@');
-  if (KUDO_DOMAINS.includes(domain)) {
-    const r = await q(`SELECT id,email FROM users WHERE NOT is_demo AND lower(split_part(email,'@',1))=$1 AND lower(split_part(email,'@',2)) = ANY($2)`, [local, KUDO_DOMAINS]);
-    if (r.rows.length === 1) return { id: r.rows[0].id, how: `same person as ${r.rows[0].email}` };
-  }
+  if (byEmail) return { id: byEmail, how: null, check: null };
+  const r = await q("SELECT id,email,name FROM users WHERE NOT is_demo AND lower(split_part(email,'@',1))=$1", [localOf(email)]);
+  if (r.rows.length === 1) return { id: r.rows[0].id, how: `already in the Academy as ${r.rows[0].email}`, check: null };
   const nn = normName(name);
-  if (nn.includes(' ')) {
-    const r = await q('SELECT id,email,name FROM users WHERE NOT is_demo');
-    const hits = r.rows.filter((u) => normName(u.name) === nn);
-    if (hits.length === 1) return { id: hits[0].id, how: `same name as ${hits[0].email}` };
-  }
-  return { id: null, how: null };
+  const same = nn.includes(' ') ? (await q('SELECT email,name FROM users WHERE NOT is_demo')).rows.filter((u) => normName(u.name) === nn) : [];
+  return { id: null, how: null, check: same.length ? `${name}: same name as ${same.map((u) => u.email).join(', ')}, but another ID. Check it in Users & access.` : null };
 }
+
 
 export async function upsertRound({ key, label, kind, taken_on, sort }) {
   const r = await q(
@@ -43,13 +39,15 @@ export async function upsertRound({ key, label, kind, taken_on, sort }) {
   return r.rows[0].id;
 }
 
-/** rows: email,name,role,region,team,weight. New accounts get the generic password and must change it at first sign-in. Existing accounts keep their password. */
+/** rows: email,name,role,region,team,weight,track,newcomer. New accounts get the generic password and must change it at first sign-in. Existing accounts keep their password. */
 export async function importRoster(rows) {
-  const report = { created: 0, updated: 0, errors: [], matched: [] };
+  const report = { created: 0, updated: 0, errors: [], matched: [], check: [] };
   const h = await hash(initialPassword());
   for (const [i, row] of rows.entries()) {
-    const email = s(row.email).toLowerCase();
-    if (!isEmail(email)) { report.errors.push(`Row ${i + 2}: invalid email "${s(row.email)}"`); continue; }
+    const given = s(row.email).toLowerCase();
+    if (!isEmail(given)) { report.errors.push(`Row ${i + 2}: invalid email "${s(row.email)}"`); continue; }
+    // KUDO addresses become the Academy ID on kudo.ai.
+    const email = KUDO_DOMAINS.includes(given.split('@')[1]) ? `${localOf(given)}@${ACADEMY_DOMAIN}` : given;
     const name = s(row.name) || email.split('@')[0];
     const role = s(row.role).toLowerCase() === 'admin' ? 'admin' : 'trainee';
     const team = s(row.team) || null;
@@ -61,7 +59,11 @@ export async function importRoster(rows) {
     const weight = s(row.weight) !== '' ? Number(row.weight) : (track && track !== 'client' ? 0 : (DEFAULT_WEIGHT[team] ?? 1));
     if (!Number.isFinite(weight) || weight < 0 || weight > 1) { report.errors.push(`Row ${i + 2}: weight must be between 0 and 1`); continue; }
     const found = await findPerson(email, name), ex = found.id;
-    if (found.how) report.matched.push(`${name}: ${found.how}, updated (not created again)`);
+    // Matched an existing account from another address (kudoway.com for kudo.ai, say): it is the same person, kept as it is.
+    if (ex && !found.how && given !== email) found.how = `already in the Academy as ${email}`;
+    if (found.how) report.matched.push(`${name}: ${found.how}, kept as it is`);
+    if (found.check) report.check.push(found.check);
+    if (ex && found.how) { report.updated++; continue; }
     if (ex) {
       // A person listed in the roster is trained, so an admin who appears here also keeps their own trainee data.
       await q(`UPDATE users SET name=$2, region=$3, team=$4, weight=$5, is_trainee = is_trainee OR role='admin', track=COALESCE($6, track), stage=CASE WHEN $6::text IS NULL AND $7::text IS NULL THEN stage ELSE $7 END WHERE id=$1`, [ex, name, s(row.region) || null, team, weight, track, stage]);

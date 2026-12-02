@@ -445,11 +445,55 @@ adminRouter.post('/duplicates/merge', async (req, res, next) => {
     if (d.is_demo || k.is_demo) return bad(res, 'Test accounts are managed under Try as a trainee.');
     if (d.last_login_at || await activityOf(drop)) return bad(res, `${d.email} has signed in or has results: it cannot be removed here.`);
     if (d.role === 'admin') return bad(res, 'An admin account cannot be removed here.');
-    await q('UPDATE users SET track=$2, stage=$3, team=COALESCE($4, team), region=COALESCE($5, region), weight=$6 WHERE id=$1', [keep, d.track, d.stage, d.team, d.region, d.weight]);
     await q('UPDATE sessions SET user_ids=array_remove(user_ids,$1) WHERE $1 = ANY(user_ids)', [drop]).catch(() => {});
     await q('DELETE FROM users WHERE id=$1', [drop]);
     await refreshPlan(keep).catch(() => {});
     await audit(req, 'user.merge', d.email, `into ${k.email}`);
     res.json({ ok: true, kept: k.email, removed: d.email });
+  } catch (e) { next(e); }
+});
+
+// ---------------------------------------------------------------- Academy IDs (<id>@kudo.ai)
+// Accounts outside kudo.ai (a roster imported with other addresses) are brought to the Academy IDs: the same ID
+// before the @ as an account already in the Academy: the imported copy is removed and the original stays as it is;
+// the same full name under another ID: an admin decides; otherwise the account becomes <id>@kudo.ai.
+// Nothing is removed if it has signed in or has results.
+async function idPlan() {
+  const users = (await q('SELECT id,email,name,role,track,team,created_at,last_login_at FROM users WHERE NOT is_demo ORDER BY created_at, id')).rows;
+  const out = [];
+  for (const u of users) {
+    const [local, domain] = u.email.toLowerCase().split('@');
+    if (domain === imp.ACADEMY_DOMAIN || u.role === 'admin') continue;
+    const activity = await activityOf(u.id), used = !!u.last_login_at || activity > 0;
+    const sameId = users.filter((x) => x.id !== u.id && imp.localOf(x.email) === local);
+    const sameName = users.filter((x) => x.id !== u.id && imp.normName(x.name) === imp.normName(u.name) && imp.localOf(x.email) !== local);
+    const base = { id: u.id, email: u.email, name: u.name, track: u.track, used };
+    if (sameId.length) out.push({ ...base, action: 'remove', other: sameId.map((x) => x.email), why: `Already in the Academy as ${sameId.map((x) => x.email).join(', ')}` });
+    else if (sameName.length) out.push({ ...base, action: 'check', other: sameName.map((x) => x.email), to: `${local}@${imp.ACADEMY_DOMAIN}`, why: `Same name as ${sameName.map((x) => x.email).join(', ')}, another ID` });
+    else out.push({ ...base, action: 'rename', to: `${local}@${imp.ACADEMY_DOMAIN}`, why: 'New in the Academy' });
+  }
+  return out;
+}
+adminRouter.get('/academy-ids', async (_req, res, next) => { try { res.json(await idPlan()); } catch (e) { next(e); } });
+adminRouter.post('/academy-ids/apply', async (req, res, next) => {
+  try {
+    const want = Array.isArray(req.body?.items) ? req.body.items : [];
+    const plan = new Map((await idPlan()).map((x) => [x.id, x]));
+    const done = { removed: 0, renamed: 0, skipped: [] };
+    for (const w of want) {
+      const p = plan.get(Number(w.id)); if (!p) continue;
+      if (w.do === 'remove') {
+        if (p.used) { done.skipped.push(`${p.email}: signed in or has results`); continue; }
+        await q('UPDATE sessions SET user_ids=array_remove(user_ids,$1) WHERE $1 = ANY(user_ids)', [p.id]).catch(() => {});
+        await q('DELETE FROM users WHERE id=$1', [p.id]); done.removed++;
+        await audit(req, 'user.remove_duplicate', p.email, p.why);
+      } else if (w.do === 'rename') {
+        const to = `${imp.localOf(p.email)}@${imp.ACADEMY_DOMAIN}`;
+        if ((await q('SELECT 1 FROM users WHERE lower(email)=$1', [to])).rowCount) { done.skipped.push(`${p.email}: ${to} is taken`); continue; }
+        await q('UPDATE users SET email=$2 WHERE id=$1', [p.id, to]); done.renamed++;
+        await audit(req, 'user.academy_id', p.email, to);
+      }
+    }
+    res.json(done);
   } catch (e) { next(e); }
 });

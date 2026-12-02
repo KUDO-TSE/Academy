@@ -3871,3 +3871,9 @@ body.warm.adm .dup-who{display:grid;gap:6px}
 body.warm.adm .dup-who > div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 body.warm.adm .dup-who small{color:var(--ink-3)}
 body.warm.adm .dup-acts{display:flex;flex-direction:column;gap:6px}
+body.warm.adm .idc-sec{margin-top:14px}
+body.warm.adm .idc-sec h3{margin:0 0 2px}
+body.warm.adm .idc-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+body.warm.adm .idc-row{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);cursor:pointer}
+body.warm.adm .idc-row span{display:grid}
+body.warm.adm .idc-row small{color:var(--ink-3)}
