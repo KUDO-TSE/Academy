@@ -93,11 +93,13 @@ export const ITEMS = [
     closed: 'Settled 2 Dec: KUDO works on the mobile version of Teams. The course already says so.'},
   { key: 'conf-glossary-tools', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Two glossary tools: do they exist today?',
     what: 'The Glossary course teaches the actions trainees set per term (Recognize, Do-not-translate, Translate as, Block), applied to the meeting before it starts. A Help Center article (May 2026) also names two other tools: "Sounds Like" (you write how a name sounds, so the AI recognizes it) and a "Voice Pronunciation Tool" (you set how the AI voice says a word). The same article advises setting the glossary at least 24 hours before an important event.',
-    how: 'The November 2026 Help Center glossary articles (Get started with KUDO glossaries; Create a glossary and add terms) list the five actions only and name neither tool, which suggests they are gone. Open a glossary in KUDO and look for these two tools. Answer three things in the note: does "Sounds Like" exist, does the "Voice Pronunciation Tool" exist, and should trainees learn the 24-hour advice?', doneWhen: 'The note answers the three questions.' },
+    how: 'The November 2026 Help Center glossary articles (Get started with KUDO glossaries; Create a glossary and add terms) list the five actions only and name neither tool, which suggests they are gone. Open a glossary in KUDO and look for these two tools. Answer three things in the note: does "Sounds Like" exist, does the "Voice Pronunciation Tool" exist, and should trainees learn the 24-hour advice?', doneWhen: 'The note answers the three questions.',
+    closed: 'Settled 2 Dec: "Sounds Like" no longer exists (the newer glossary actions replaced it); the Voice Pronunciation Tool does not exist yet and is not taught or advertised; trainees learn to set the glossary at least 24 hours before an important event. Applied in the AI course, its story, a new question and KUDOG.' },
   { key: 'conf-glossary-recognize', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Recognize limit: 500 or 1,000 terms per glossary?',
     what: 'The Help Center limits article (November 2026) says Recognize 1,000 terms per glossary. The platform counter in the Help Center screenshots shows Recognize 0/500 and 2/500, and the Glossaries Cheat Sheet (October 2026) says 500. The course tells trainees to read the counter and asks no question on this number until it is settled.',
     how: 'Open any glossary in a KUDO client account and read the Recognize counter at the top (for example 0 / 500). Write the number in the note.', doneWhen: 'The note gives the Recognize limit shown in the platform.',
-    closed: 'Settled 2 Dec: Recognize is 1,000 terms per glossary. Applied in the AI course, its story, the glossary sandbox counter and KUDOG.' },
+    closed: 'Settled 2 Dec: Recognize is 1,000 terms per glossary. Applied in the AI course, its story, the glossary sandbox counter and KUDOG.',
+    amend: 'Confirmed in chat on 2 Dec: Recognize is 1,000 per glossary (Replace 500, Block 500, Do-not-translate 1,000, Translate as 2,000).' },
   { key: 'conf-webex-bot-domain', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Webex: the KUDO bot\'s email domain, and does it need recording rights?',
     what: 'The Webex Help Center lets admins allow only approved email domains, or block selected domains (their way to keep AI bots out). To tell a client\'s Webex admin what to allow, trainees need the email domain the KUDO bot joins with. The Help Center also describes no guest recording permission like Zoom\'s: confirm the Webex bot needs none.',
     how: 'Ask Technical Support or check the bot in a test Webex meeting (participant details). Answer in the note: the bot\'s email domain, and whether any Webex recording setting matters.', doneWhen: 'The note gives the domain and the recording answer.',
@@ -139,7 +141,8 @@ export const ITEMS = [
   // ---------------------------------------------------------------- setup
   { key: 'vimeo', grp: 'setup', who: 'any', due: '2026-12-09', title: 'Let the lesson videos play in the Academy',
     what: 'The six explainer videos on Vimeo (Teams, Zoom, Hybrid, Widget, RTMP, HLS) play inside their lessons. If Vimeo blocks them, trainees see "Because of its privacy settings, this video cannot be played here".',
-    how: 'In Vimeo, set each video\'s Embed privacy to allow academy.kudo.ai (or Anywhere). Then open each lesson in Try as a trainee and press play.', doneWhen: 'All six play in their lessons.' },
+    how: 'In Vimeo, set each video\'s Embed privacy to allow academy.kudo.ai (or Anywhere). Then open each lesson in Try as a trainee and press play.', doneWhen: 'All six play in their lessons.',
+    closed: 'Done 2 Dec: confirmed on Vimeo.' },
   { key: 'kudog-marker', grp: 'setup', who: 'nils', due: '2026-12-12', title: 'KUDOG holding a marker, for the Team wall',
     what: 'A render in the style of the Home scenes: KUDOG standing, slightly turned to the board, holding an uncapped black marker. Transparent background, about 1000 × 1000 px.',
     how: 'Share the file with Claude.', doneWhen: 'The file is with Claude. Until then he stands beside the board.' },
@@ -147,7 +150,8 @@ export const ITEMS = [
   // ---------------------------------------------------------------- people and data
   { key: 'roster', grp: 'people', who: 'any', due: '2026-12-12', title: 'Add the real team',
     what: 'Everyone who takes the Academy, with email, name, region and team.',
-    how: 'Users & access, Import from CSV (or Add a person, one by one). Delete the file from your computer afterwards.', doneWhen: 'Everyone is listed in Users & access.' },
+    how: 'Users & access, Import from CSV (or Add a person, one by one). Delete the file from your computer afterwards.', doneWhen: 'Everyone is listed in Users & access.',
+    closed: 'Done 2 Dec: the real team is imported, with the Academy IDs on @kudo.ai.' },
   { key: 'tracks', grp: 'people', who: 'any', due: '2026-12-12', title: 'Give everyone their track', waits: ['roster'],
     what: 'Client-facing people take the 12-week Program. Marketing, Finance, Infosec, Engineering and Product, and everyone else get their own short track. Tick New to KUDO for newcomers: they start with Month 0.',
     how: 'Users & access, open a person, Account tab, Track. The Team page then filters by track.', doneWhen: 'Every person has the right track.' },
@@ -182,7 +186,7 @@ export const ITEMS = [
   { key: 'c-lenses', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'The Finance, Infosec and Marketing courses', waits: ['track-finance', 'track-infosec', 'track-marketing'],
     what: 'One short course per team, from the facts supplied. Until then those tracks take KUDO essentials and existing courses.' },
   { key: 'c-lessons-facts', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'Apply the checked facts and decisions', waits: ['fact-discovery', 'dec-practice-sandbox'],
-    what: 'Lessons, exercises and KUDOG\'s knowledge follow the answers. Done so far: End Meeting, the RingCentral Meeting ID, ON24, RTMP start, interpreter lead time, sandbox scoring.' },
+    what: 'Lessons, exercises and KUDOG\'s knowledge follow the answers. Done so far: End Meeting, the RingCentral Meeting ID, ON24, RTMP start, interpreter lead time, sandbox scoring, the AI type names, 48 kbps, Mobile Link and WebLink, Teams on mobile, the glossary tools and the 24-hour advice, the Recognize limit, Webex recording and chat, roles, Zoom (bot, not Marketplace). Still waiting: the client-call questions and the Practice decision.' },
   { key: 'c-expert-pace', grp: 'claude', who: 'claude', due: '2026-12-14', title: 'Apply the expert times to the sandboxes', waits: ['expert-pace'],
     what: 'Each sandbox\'s expert time follows the KUDO Trainer\'s runs, and any step that differs from KUDO is fixed.' },
   { key: 'c-zip', grp: 'claude', who: 'claude', due: '2026-12-16', title: 'Jack\'s handover pack, up to date', waits: ['c-operator', 'c-mocks'],
@@ -207,6 +211,7 @@ export async function syncLaunch() {
              ON CONFLICT (key) DO UPDATE SET grp=$2, who=$3, due=$4, title=$5, what=$6, how=$7, done_when=$8, waits=$9, sort=$10, retired=false`,
     [it.key, it.grp, it.who, it.due, it.title, it.what || '', it.how || '', it.doneWhen || '', it.waits || [], i]);
     if (it.closed) await q(`UPDATE launch_items SET status='done', done_at=COALESCE(done_at, now()), note=COALESCE(NULLIF(note,''), $2), updated_at=now() WHERE key=$1 AND status<>'done'`, [it.key, it.closed]);
+    if (it.amend) await q("UPDATE launch_items SET note = $2 || CASE WHEN COALESCE(note,'') = '' THEN '' ELSE E'\\n' || note END WHERE key=$1 AND position($2 in COALESCE(note,'')) = 0", [it.key, it.amend]);
   }
   // Items no longer in this file leave the list (their history stays in the database).
   await q("UPDATE launch_items SET retired=true WHERE source='plan' AND NOT (key = ANY($1))", [keys]);
