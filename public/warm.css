@@ -3433,7 +3433,7 @@ body.warm .nav a[data-r$="wall"]{position:relative}
 body.warm .tw-navdot{width:9px;height:9px;border-radius:50%;background:var(--coral);margin-left:auto;flex:none}
 
 /* Trainee menu groups: Learn, Play, Keep up. A quiet label, a little air above; Guided tour closes Keep up. */
-body.warm .nav li.sep{padding:18px 14px 6px;font-size:12.5px;font-weight:800;letter-spacing:.01em;color:var(--ink-3);text-transform:none}
+body.warm .nav li.sep{padding:18px 14px 6px;font-size:12.5px;font-weight:800;letter-spacing:.01em;color:var(--coat-ink);text-transform:none}
 body.warm .nav li.sep:first-of-type{padding-top:14px}
 body.warm .nav .nav-tour{margin-top:0;border-top:0;padding-top:0}
 
@@ -3498,3 +3498,12 @@ body.warm .tw-page .page-head .tw-intro{margin-top:8px}
   body.warm .tw-kd{position:relative;bottom:auto;margin:0 -4px -40px 0;justify-self:end}
   body.warm .tw-kd .kd-live{width:132px!important;height:132px!important}
 }
+
+/* Menu hover: the pill warms in, the label slides a touch to the right and the icon turns KUDOG brown with a small
+   lift. One easing, under 200 ms; nothing moves for people who ask for less motion. */
+body.warm .nav a{transition:background-color .18s cubic-bezier(.2,.8,.2,1),color .18s cubic-bezier(.2,.8,.2,1),padding-left .18s cubic-bezier(.2,.8,.2,1)}
+body.warm .nav a svg{transition:transform .18s cubic-bezier(.2,.8,.2,1),color .18s cubic-bezier(.2,.8,.2,1)}
+body.warm .nav a:not(.active):hover{background:#FCF6EF;color:var(--ink);padding-left:20px}
+body.warm .nav a:not(.active):hover svg{color:var(--coat);transform:translateY(-1px) rotate(-8deg) scale(1.08)}
+body.warm .nav a:focus-visible{outline:2px solid var(--coat);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){body.warm .nav a,body.warm .nav a svg{transition:none}body.warm .nav a:not(.active):hover{padding-left:16px}body.warm .nav a:not(.active):hover svg{transform:none}}
