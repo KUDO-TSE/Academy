@@ -1,3 +1,4 @@
-email,name,role,region,team,weight
-jane.doe@example.com,Jane Doe,trainee,EMEA,Sales,
-sam.lee@example.com,Sam Lee,trainee,APAC,Meeting Services,
+email,name,role,region,team,weight,track,newcomer
+jane.doe@example.com,Jane Doe,trainee,EMEA,Sales,,client,
+sam.lee@example.com,Sam Lee,trainee,APAC,Meeting Services,,client,yes
+alex.kim@example.com,Alex Kim,trainee,AMER,Cross-team,,engineering,

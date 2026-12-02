@@ -337,7 +337,7 @@ export async function plansView() {
 
 // ---------------------------------------------------------------- Imports
 const IMPORTS = {
-  roster: { label: 'Roster (create / update accounts)', tpl: 'roster.csv', note: 'New people get the generic password and must change it at first sign-in. Existing people keep their password.' },
+  roster: { label: 'Roster (create / update accounts)', tpl: 'roster.csv', note: 'New people get the generic password and must change it at first sign-in. Existing people keep their password. Optional columns: track (client, marketing, finance, infosec, engineering, general; client if empty) and newcomer (yes: Month 0, client-facing only).' },
   profile: { label: 'Profile (demand, struggle tags)', tpl: 'profile.csv', note: 'Scenario keys: ' },
   self: { label: 'Self Assessment results', tpl: 'self_assessment.csv', round: true, note: 'Ratings 1 to 5. Use scenario "overall" for the overall average.' },
   live: { label: 'Knowledge test scores', tpl: 'live_scores.csv', round: true, note: 'Correct and total per scenario. Use scenario "overall" for the whole test.' },

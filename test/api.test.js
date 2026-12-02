@@ -927,3 +927,15 @@ test('launch checklist: synced from the plan, any admin takes and closes items, 
   const t = client(); await t('POST', '/api/auth/login', { email: 'fin@test.local', password: 'Track-meadow-pass-73' });
   assert.equal((await t('GET', '/api/admin/launch')).status, 403, 'admins only');
 });
+
+test('roster import: optional track and newcomer columns', async () => {
+  const r = await imp.importRoster([
+    { email: 'eng.import@test.local', name: 'Eng Import', region: 'APAC', team: 'Cross-team', track: 'engineering' },
+    { email: 'new.import@test.local', name: 'New Import', region: 'EMEA', team: 'Sales', track: 'client', newcomer: 'yes' },
+    { email: 'bad.import@test.local', name: 'Bad Import', track: 'sales' },
+  ]);
+  assert.equal(r.created, 2); assert.equal(r.errors.length, 1, 'an unknown track is refused');
+  const rows = (await q("SELECT email, track, stage, weight::float AS weight FROM users WHERE email IN ('eng.import@test.local','new.import@test.local') ORDER BY email")).rows;
+  assert.deepEqual(rows.map((x) => [x.track, x.stage]), [['engineering', null], ['client', 'onboarding']]);
+  assert.equal(rows[0].weight, 0, 'other tracks stay out of the team figures');
+});

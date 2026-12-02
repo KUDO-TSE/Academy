@@ -1,6 +1,7 @@
 import { q } from './db.js';
 import { hash, initialPassword } from './auth.js';
 import { SCENARIO_KEYS, DEFAULT_WEIGHT } from './scenarios.js';
+import { TRACKS } from './tracks.js';
 
 const s = (v) => (v == null ? '' : String(v).trim());
 const n = (v) => (s(v) === '' ? null : Number(v));
@@ -31,16 +32,21 @@ export async function importRoster(rows) {
     const name = s(row.name) || email.split('@')[0];
     const role = s(row.role).toLowerCase() === 'admin' ? 'admin' : 'trainee';
     const team = s(row.team) || null;
-    const weight = s(row.weight) !== '' ? Number(row.weight) : (DEFAULT_WEIGHT[team] ?? 1);
+    // Optional columns: track (a key of TRACKS, client by default) and newcomer (yes: Month 0, client-facing only).
+    const trackIn = s(row.track).toLowerCase();
+    if (trackIn && !TRACKS[trackIn]) { report.errors.push(`Row ${i + 2}: unknown track "${s(row.track)}" (use ${Object.keys(TRACKS).join(', ')})`); continue; }
+    const track = trackIn || null;
+    const stage = (track || 'client') === 'client' && /^(yes|y|true|1)$/i.test(s(row.newcomer)) ? 'onboarding' : null;
+    const weight = s(row.weight) !== '' ? Number(row.weight) : (track && track !== 'client' ? 0 : (DEFAULT_WEIGHT[team] ?? 1));
     if (!Number.isFinite(weight) || weight < 0 || weight > 1) { report.errors.push(`Row ${i + 2}: weight must be between 0 and 1`); continue; }
     const ex = await userIdByEmail(email);
     if (ex) {
       // A person listed in the roster is trained, so an admin who appears here also keeps their own trainee data.
-      await q(`UPDATE users SET name=$2, region=$3, team=$4, weight=$5, is_trainee = is_trainee OR role='admin' WHERE id=$1`, [ex, name, s(row.region) || null, team, weight]);
+      await q(`UPDATE users SET name=$2, region=$3, team=$4, weight=$5, is_trainee = is_trainee OR role='admin', track=COALESCE($6, track), stage=CASE WHEN $6::text IS NULL AND $7::text IS NULL THEN stage ELSE $7 END WHERE id=$1`, [ex, name, s(row.region) || null, team, weight, track, stage]);
       report.updated++;
     } else {
-      await q(`INSERT INTO users (email,name,role,region,team,weight,password_hash,must_change_password) VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE)`,
-        [email, name, role, s(row.region) || null, team, weight, h]);
+      await q(`INSERT INTO users (email,name,role,region,team,weight,password_hash,must_change_password,track,stage) VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE,COALESCE($8,'client'),$9)`,
+        [email, name, role, s(row.region) || null, team, weight, h, track, stage]);
       report.created++;
     }
   }
