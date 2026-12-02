@@ -47,11 +47,15 @@ const PACE = { on: ['On track', 'p-ok'], close: ['Slightly behind', 'p-mid'], be
 const PACE_IC = { on: 'M5 12.5l4.2 4.2L19 7', close: 'M12 7v5l3 2', behind: 'M12 7v6M12 16.5v.5' };
 const paceIcon = (k) => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${k === 'on' ? '' : '<circle cx="12" cy="12" r="9"/>'}<path d="${PACE_IC[k]}"/></svg>`; return t.content.firstChild; };
 
-/** Everyone on one line from 0 to 100: a faint dot where they started, a solid avatar where they are now, the target
- *  as a dashed line. People close together move to the next lane so no one hides another. */
-function readinessTrack(people, target) {
+/** Everyone on one line: a faint dot where they started, a solid avatar where they are now. Each team's target is a
+ *  dashed line with the team's name (one line when every team has the same target). People close together move to the
+ *  next lane so no one hides another. Before a plan is approved, the knowledge test result stands in. */
+function readinessTrack(people) {
   const pts = people.filter((p) => p.ready?.now != null).sort((a, b) => a.ready.now - b.ready.now);
-  const lo = Math.max(0, Math.floor((Math.min(...pts.map((p) => Math.min(p.ready.start ?? p.ready.now, p.ready.now)), target) - 8) / 10) * 10);
+  const byT = new Map(); for (const p of people) { if (p.target == null) continue; if (!byT.has(p.target)) byT.set(p.target, new Set()); byT.get(p.target).add(p.teamTarget ? p.team : 'Program target'); }
+  const targets = [...byT.entries()].sort((a, b) => a[0] - b[0]);
+  const lowT = targets.length ? targets[0][0] : 80;
+  const lo = Math.max(0, Math.floor((Math.min(...pts.map((p) => Math.min(p.ready.start ?? p.ready.now, p.ready.now)), lowT) - 8) / 10) * 10);
   const x = (v) => ((v - lo) / (100 - lo)) * 100;
   const lanes = [];
   const marks = pts.map((p) => {
@@ -59,20 +63,24 @@ function readinessTrack(people, target) {
     let lane = lanes.findIndex((end) => x(from) - end > 7); if (lane < 0) { lane = lanes.length; lanes.push(0); }
     lanes[lane] = x(to);
     const up = p.ready.now >= (p.ready.start ?? p.ready.now);
-    return h('a', { class: `rt-p ${p.ready.now >= target ? 'is-ready' : ''}`, href: `#person-${p.id}`, style: `--l:${lane};--a:${x(from)}%;--b:${x(to)}%`, title: `${p.name}: ${pct(p.ready.start)} at the start, ${pct(p.ready.now)} now`, 'aria-label': `${p.name}, readiness ${pct(p.ready.now)}` },
+    const tip = p.ready.test ? `${p.name} (${p.team || 'no team'}): ${pct(p.ready.now)} on the knowledge test, target ${p.target}%` : `${p.name} (${p.team || 'no team'}): ${pct(p.ready.start)} at the start, ${pct(p.ready.now)} now, target ${p.target}%`;
+    return h('a', { class: `rt-p ${p.ready.now >= p.target ? 'is-ready' : ''}`, href: `#person-${p.id}`, style: `--l:${lane};--a:${x(from)}%;--b:${x(to)}%`, title: tip, 'aria-label': tip },
       h('span', { class: 'rt-line' }), h('span', { class: 'rt-start', style: `left:${up ? 0 : 100}%` }), h('span', { class: 'rt-av', style: `left:${up ? 100 : 0}%` }, initials(p.name)));
   });
   const ticks = []; for (let v = lo; v <= 100; v += 10) ticks.push(h('span', { class: 'rt-tick', style: `left:${x(v)}%` }, `${v}%`));
-  return h('div', { class: 'rt', style: `--lanes:${Math.max(1, lanes.length)}` },
-    h('div', { class: 'rt-field' }, h('span', { class: 'rt-target', style: `left:${x(target)}%` }, h('b', null, `Target ${target}%`)), ...marks),
+  const single = targets.length <= 1;
+  const tlines = targets.map(([t, teams], i) => h('span', { class: 'rt-target', style: `left:${x(t)}%;--tl:${i}` }, h('b', { class: x(t) > 70 ? 'to-left' : '' }, single ? `Target ${t}%` : `${[...teams].sort((a, b) => (a === 'Program target') - (b === 'Program target') || a.localeCompare(b)).join(', ')} ${t}%`)));
+  return h('div', { class: `rt${single ? '' : ' multi'}`, style: `--lanes:${Math.max(1, lanes.length)};--tn:${Math.max(1, targets.length)}` },
+    h('div', { class: 'rt-field' }, ...tlines, ...marks),
     h('div', { class: 'rt-axis' }, ...ticks));
 }
-/** The weakest courses for the team: knowledge test average per course, lowest first, with the target notch. */
-function weakCourses(byScenario, target) {
-  const rows = byScenario.filter((s) => s.live != null).sort((a, b) => a.live - b.live).slice(0, 5);
+/** The weakest courses for the team: knowledge test average per course, lowest first, with the course's target notch. */
+function weakCourses(byScenario) {
+  const rows = byScenario.filter((s) => s.live != null).sort((a, b) => (a.live - a.target) - (b.live - b.target)).slice(0, 5);
   if (!rows.length) return h('p', { class: 'muted small' }, 'Shows once knowledge test results are in, course by course.');
-  return h('ul', { class: 'wk-list' }, rows.map((s) => h('li', null, h('span', { class: 'wk-n' }, scLabel(s.scenario)),
-    h('span', { class: 'wk-bar' }, h('i', { class: s.live >= target ? 'p-ok' : s.live >= target - 15 ? 'p-mid' : 'p-low', style: `width:${Math.round(s.live)}%` }), h('em', { style: `left:${target}%` })), h('b', null, pct(s.live)))));
+  return h('ul', { class: 'wc-list' }, rows.map((s) => h('li', { title: `${scLabel(s.scenario)}: ${pct(s.live)} on the knowledge test, target ${s.target}%` },
+    h('span', { class: 'wc-name' }, scLabel(s.scenario)), h('b', null, pct(s.live)),
+    h('span', { class: 'wk-bar' }, h('i', { class: s.live >= s.target ? 'p-ok' : s.live >= s.target - 15 ? 'p-mid' : 'p-low', style: `width:${Math.round(s.live)}%` }), h('em', { style: `left:${s.target}%` })))));
 }
 function personCard(p, target) {
   const r = p.ready, pace = p.pace && PACE[p.pace];
@@ -93,7 +101,7 @@ export async function teamView() {
   let [list, d, prog] = await Promise.all([api('GET', '/api/admin/trainees'), api('GET', '/api/admin/overview'), api('GET', '/api/admin/programme')]);
   const byId = new Map(prog.rows.map((r) => [r.id, r]));
   const target = prog.settings?.target || 80;
-  for (const p of list) { const r = byId.get(p.id); p.ready = r?.readiness || null; p.pace = r?.progress?.pace || null; p.week = r?.week || null; p.planPct = r?.progress ? r.progress.pct : null; }
+  for (const p of list) { const r = byId.get(p.id); p.target = r?.target ?? target; p.teamTarget = !!r?.teamTarget; p.ready = r?.readiness?.now != null ? r.readiness : p.live != null ? { start: p.live, now: p.live, test: true } : null; p.pace = r?.progress?.pace || null; p.week = r?.week || null; p.planPct = r?.progress ? r.progress.pct : null; }
   // The Program figures count the client-facing people on their 12 weeks only: Month 0 and the other tracks have their own paths.
   const all = list;
   const inProgram = (p) => (p.track || 'client') === 'client' && p.stage !== 'onboarding';
@@ -110,13 +118,15 @@ export async function teamView() {
   const withPace = list.filter((p) => p.pace);
   const n = (k) => withPace.filter((p) => p.pace === k).length;
   const tested = list.filter((p) => p.live != null).length;
-  const readyN = list.filter((p) => p.ready?.now >= target).length;
+  const readyN = list.filter((p) => p.ready?.now != null && p.ready.now >= p.target).length;
+  const tset = [...new Set(list.map((p) => p.target))];
+  const noPlan = list.some((p) => p.ready?.test);
   return h('div', { class: 'page tm-page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} in the 12-week Program${all.length > list.length ? `, ${all.length - list.length} on Month 0 or another track` : ''}. Click anyone for their results, plan, notes and 1:1s.`)),
       h('a', { class: 'btn', href: '/api/admin/export/results.csv' }, 'Export results (CSV)')),
     h('section', { class: 'card tm-hero' },
-      h('div', { class: 'tm-hero-h' }, h('h2', null, 'Where everyone stands'), h('p', null, `${readyN} of ${list.length} at the ${target}% target, from where they started to today. Point at anyone for their figures.`)),
-      readinessTrack(list, target)),
+      h('div', { class: 'tm-hero-h' }, h('h2', null, 'Where everyone stands'), h('p', null, `${readyN} of ${list.length} at ${tset.length > 1 ? 'their team\'s target' : `the ${tset[0] ?? target}% target`}, ${noPlan ? 'from the knowledge test until their plan starts' : 'from where they started to today'}. Point at anyone for their figures.`)),
+      readinessTrack(list)),
     h('div', { class: 'tm-tiles' },
       h('div', { class: 'card tm-tile' }, h('h2', null, 'Keeping pace'),
         withPace.length ? h('div', { class: 'pace-bar', role: 'img', 'aria-label': `${n('on')} on track, ${n('close')} slightly behind, ${n('behind')} behind` }, ...['on', 'close', 'behind'].filter((k) => n(k)).map((k) => h('span', { class: PACE[k][1], style: `flex:${n(k)}` }, String(n(k))))) : h('p', { class: 'muted' }, 'No approved plans yet.'),
@@ -125,7 +135,7 @@ export async function teamView() {
         h('div', null, scoreRing(list.length ? Math.round((tested / list.length) * 100) : 0, { label: `${tested}/${list.length}` }), h('span', null, 'took the knowledge test')),
         h('div', null, scoreRing(d.planTotals.total ? Math.round((d.planTotals.done / d.planTotals.total) * 100) : 0), h('span', null, 'of all plan steps done')),
         h('div', null, scoreRing(d.avgLive != null ? Math.round(d.avgLive) : 0, { target, label: pct(d.avgLive) }), h('span', null, 'average test score'))),
-      h('div', { class: 'card tm-tile' }, h('h2', null, 'Weakest courses'), weakCourses(d.byScenario, target), h('a', { href: '#priorities', class: 'small' }, 'Full training priorities'))),
+      h('div', { class: 'card tm-tile' }, h('h2', null, 'Weakest courses'), weakCourses(d.byScenario), h('a', { href: '#priorities', class: 'small' }, 'Full training priorities'))),
     h('div', { class: 'row tm-filters' },
       h('h2', null, 'People'),
       h('input', { type: 'search', placeholder: 'Search a name or email', 'aria-label': 'Search', on: { input: (e) => { q = e.target.value.toLowerCase(); draw(); } } }),
@@ -363,25 +373,34 @@ export async function importView() {
  *  Academy, remove the imported copy (the original stays as it is); the same name under another ID, the admin decides;
  *  otherwise the account becomes <id>@kudo.ai. Accounts that signed in or have results are never removed. */
 function idCard(items) {
+  // One line per person: the account kept (the one with results), the ID it takes (a choice when the person has had
+  // several) and the copies removed. Ticked by default; untick anyone who is not the same person.
   const reload = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   const pick = new Map();
-  const box = (it, d, on) => { pick.set(it.id, on ? d : null); return h('input', { type: 'checkbox', checked: on, disabled: it.used && d === 'remove', style: 'width:auto', on: { change: (e) => pick.set(it.id, e.target.checked ? d : null) } }); };
-  const line = (it, ctl, txt) => h('li', null, h('label', { class: 'idc-row' }, ctl, h('span', null, h('b', null, it.name), h('small', null, `${it.email} · ${txt}`))));
-  const rm = items.filter((x) => x.action === 'remove'), ck = items.filter((x) => x.action === 'check'), rn = items.filter((x) => x.action === 'rename');
-  const sec = (title, sub, list) => (list.length ? h('div', { class: 'idc-sec' }, h('h3', null, `${title} (${list.length})`), h('p', { class: 'muted small' }, sub), h('ul', { class: 'idc-list' }, list)) : null);
+  const line = (it) => {
+    pick.set(it.keep, { on: true, to: it.to });
+    const tick = h('input', { type: 'checkbox', checked: true, style: 'width:auto', 'aria-label': `Apply for ${it.name}`, on: { change: (e) => { pick.get(it.keep).on = e.target.checked; } } });
+    const id = it.choices.length > 1
+      ? select(it.choices.map((c) => [c, c]), it.to, { class: 'idc-to', 'aria-label': `Academy ID for ${it.name}`, on: { change: (e) => { pick.get(it.keep).to = e.target.value; } } })
+      : h('b', { class: 'idc-to' }, it.to);
+    const keepTxt = `${it.email}${it.scores ? ', with the initial assessment' : ''}`;
+    const rm = it.remove.map((o) => (o.used ? `${o.email} (signed in or has results: kept)` : o.email));
+    return h('li', { class: 'idc-row' }, tick,
+      h('div', null, h('b', null, it.name),
+        h('small', null, `Keeps ${keepTxt}`), h('div', { class: 'idc-id' }, h('span', null, 'Academy ID'), id),
+        rm.length ? h('small', null, `Removes the copy ${rm.join(', ')}`) : null));
+  };
+  const groups = [['same-id', 'Same ID, imported twice'], ['same-name', 'Same person, another ID'], ['rename', 'Moving to @kudo.ai']];
   const apply = h('button', { class: 'btn primary', on: { click: async () => {
-    const chosen = [...pick.entries()].filter(([, d]) => d).map(([id, d]) => ({ id, do: d }));
+    const chosen = [...pick.entries()].filter(([, v]) => v.on).map(([keep, v]) => ({ keep, to: v.to }));
     if (!chosen.length) return toast('Nothing selected.');
-    const nr = chosen.filter((c) => c.do === 'remove').length, nn = chosen.length - nr;
-    if (!confirm(`Remove ${nr} imported cop${nr === 1 ? 'y' : 'ies'} and give ${nn} account${nn === 1 ? '' : 's'} their @kudo.ai ID?`)) return;
-    try { const r = await api('POST', '/api/admin/academy-ids/apply', { items: chosen }); toast(`${r.removed} removed, ${r.renamed} moved to @kudo.ai${r.skipped.length ? `, ${r.skipped.length} skipped` : ''}.`); reload(); } catch (e) { toast(e.message, true); }
+    if (!confirm(`Give ${chosen.length} ${chosen.length === 1 ? 'person' : 'people'} their Academy ID and remove their imported copies?`)) return;
+    try { const r = await api('POST', '/api/admin/academy-ids/apply', { items: chosen }); toast(`${r.renamed} ID${r.renamed === 1 ? '' : 's'} set, ${r.removed} cop${r.removed === 1 ? 'y' : 'ies'} removed${r.skipped.length ? `. Skipped: ${r.skipped.join('; ')}` : ''}.`, r.skipped.length > 0); reload(); } catch (e) { toast(e.message, true); }
   } } }, 'Apply');
   return h('section', { class: 'card dup-card' },
     h('h2', null, 'Bring the import to the Academy IDs'),
-    h('p', { class: 'sub' }, 'Academy IDs are <name>@kudo.ai. People are matched on what comes before the @. Accounts already in the Academy stay exactly as they are.'),
-    sec('Already in the Academy', 'Same ID as an existing account: the imported copy is removed.', rm.map((it) => line(it, box(it, 'remove', !it.used), it.used ? `${it.why}. It has signed in or has results: not removed` : it.why))),
-    sec('Same name, another ID: you decide', 'Tick to remove the imported copy (same person). Leave unticked and it stays as a new person.', ck.map((it) => line(it, box(it, 'remove', false), `${it.why}. If not ticked it becomes ${it.to}`))),
-    sec('New in the Academy', 'They get their Academy ID on kudo.ai, with the generic password.', rn.map((it) => line(it, box(it, 'rename', true), `becomes ${it.to}`))),
+    h('p', { class: 'sub' }, 'Academy IDs are <id>@kudo.ai, with the ID from the KUDO email each person was given. The account with results is kept exactly as it is; only its ID changes.'),
+    ...groups.map(([k, title]) => { const list = items.filter((x) => x.kind === k); return list.length ? h('div', { class: 'idc-sec' }, h('h3', null, `${title} (${list.length})`), h('ul', { class: 'idc-list' }, list.map(line))) : null; }),
     h('div', { class: 'row', style: 'margin-top:12px' }, apply));
 }
 export async function usersView() {

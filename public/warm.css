@@ -3931,3 +3931,18 @@ body.warm.adm .gt-save{display:flex;gap:10px;justify-content:flex-end;border-top
 body.warm.adm :is(.gt-list,.gt-note,.gt-follow)[hidden]{display:none}
 body.warm.adm .gt-sub{margin:2px 0 0;color:var(--ink-3);font-weight:600}
 body.warm.adm .gt-head .st{white-space:nowrap;flex:none}
+body.warm.adm .idc-row{cursor:default}
+body.warm.adm .idc-row > div{display:grid;gap:2px}
+body.warm.adm .idc-id{display:flex;align-items:center;gap:8px;margin:2px 0}
+body.warm.adm .idc-id span{display:inline;font-size:13px;font-weight:700;color:var(--ink-2)}
+body.warm.adm .idc-to{width:auto;min-width:200px;padding:4px 8px}
+/* Team page: one dashed target per team (labels stacked), weakest courses with the full course name */
+body.warm.adm .rt-field{height:calc(var(--lanes) * 46px + 26px + (var(--tn,1) - 1) * 18px)}
+body.warm.adm .rt-p{top:calc(var(--l) * 46px + 30px + (var(--tn,1) - 1) * 18px)}
+body.warm.adm .rt.multi .rt-target b{top:calc(-4px + var(--tl,0) * 18px);font-size:12px;background:#fff;padding:0 4px;border-radius:4px}
+body.warm.adm .wc-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
+body.warm.adm .wc-list li{display:grid;grid-template-columns:1fr auto;gap:3px 10px;align-items:center;font-size:14px}
+body.warm.adm .wc-name{font-weight:700;color:var(--ink-2);line-height:1.25}
+body.warm.adm .wc-list b{text-align:right;font-variant-numeric:tabular-nums}
+body.warm.adm .wc-list .wk-bar{grid-column:1 / -1}
+body.warm.adm .rt-target b.to-left{left:auto;right:6px}

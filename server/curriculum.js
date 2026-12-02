@@ -683,37 +683,57 @@ export const MODULES = [
     ],
   },
   {
-    key: 'glossary', title: 'KUDO Glossary', scenario: null, related: ['ai'], track: 'cross', depth: 'setup', minutes: 45, delivery: 'ai',
-    summary: 'The briefing pack for the AI: the five actions, the limits and how a glossary reaches each meeting.',
+    key: 'glossary', title: 'KUDO Glossary', scenario: null, related: ['ai'], track: 'cross', depth: 'setup', minutes: 50, delivery: 'ai',
+    summary: 'The briefing pack for the AI: the five actions, where the terms come from, building a glossary in the KUDO platform and choosing it for a meeting.',
     objectives: [
       'Choose the right action for a term.',
       'State the limits and who can create glossaries.',
       'Apply a glossary to a meeting and know what happens live.',
+      'Build a glossary in the KUDO platform from the client\'s materials: create it, add, import or generate terms.',
     ],
     sections: [
       { title: 'Five actions', points: [
-        'Recognize helps the AI hear a term (KUDO, not kudos). Replace enforces a spelling. Block keeps a term out. Do-not-translate keeps a name as it is. Translate as uses an approved translation, in up to 32 languages.',
+        'Recognize: a term that is often misheard is recognized correctly ("KUDO", not "kudos"). Replace: corrects a spelling or enforces a preferred one ("mobilink" becomes "Mobile Link"). Block: keeps a term out of the output (a product not announced yet).',
+        'Do-not-translate: keeps a name in its original language ("Live Insights" stays in English in a French meeting). Translate as: uses an approved translation for each language (the client\'s approved French title for "Client Manager"), up to 32 languages in one entry.',
         'Do-not-translate and Translate as work only with Audio + Captions. Human Interpretation and Captions-Only meetings support Recognize, Replace and Block.',
+        'A Do-not-translate or Translate as term does not need Recognize to work. If it is not recognized correctly in a meeting, add it with Recognize too.',
         'Minimum for every event: the client\'s company, product and presenter names.',
       ] },
-      { title: 'Limits', points: [
-        'Unlimited glossaries per account, one per meeting. Only the Client role creates them.',
-        'Per glossary: Recognize 1,000 terms, Do-not-translate 1,000, Replace 500, Block 500, Translate as 2,000 entries. AI generation: up to 100 terms per request, 1,000 per day per account.',
+      { title: 'Where the terms come from', points: [
+        'Agenda and session titles: product names, program names, event branding, so Do-not-translate.',
+        'Speaker list: names that are hard to spell or easy to mishear, so Recognize, or Replace to enforce a spelling. Slides and handouts: acronyms and how people say them, so Replace.',
+        'Terminology lists and style guides: approved translations, so Translate as. Briefing notes: codenames and topics that must not appear, so Block.',
+        'Transcripts of past meetings: words misrecognized or mistranslated before. Start there: they need attention most.',
       ] },
-      { title: 'Using it', points: [
-        'My glossaries, Create glossary, then Add term, Import terms (KUDO template, one action per import) or Generate terms with AI, reviewed before adding.',
-        'In the meeting: My glossaries tab, Use for this meeting. Otherwise the default glossary applies. It carries over to Zoom, Webex and Google Meet.',
-        'Live, a Client can add terms and restart translation: captions pause about five seconds. Not in the KUDO app in Teams: finish the glossary first.',
+      { title: 'Limits', points: [
+        'Unlimited glossaries per account, one per meeting. Only the Client role creates and edits them.',
+        'Per glossary: Replace 500, Block 500, Do-not-translate 1,000, Translate as 2,000 entries (one row = one entry, whatever the number of languages). Recognize: the platform counter and the cheat sheet show 500, the Help Center limits article says 1,000; read the counter on the glossary page.',
+        'Generate terms with AI: 10 to 100 terms per request, 1,000 per day for the whole account, reset at 00:00 UTC.',
+        'Only terms in the meeting\'s languages apply and count: a term with English as speaking language does not apply in a meeting with another source language.',
+      ] },
+      { title: 'Build it in the KUDO platform', points: [
+        'Sign in to the KUDO platform with a Client account. In the left menu, My glossaries. Two tabs: Terms (every term, with its action, glossary and language) and Glossaries (the account\'s glossaries; the default one is labeled Default glossary).',
+        'Glossaries tab, Create glossary: Glossary name (required, for example the event), Glossary description (optional, shown under the name), Save. Select the name to open it: the filters at the top show each action with its count and limit, for example Recognize 1/500.',
+        'New terms, Add term: choose the Glossary action, then the Term and Speaking language (All languages by default). Replace also needs Replace with. Translate as: one row per language under Translations, Add translation for more. Pick the glossary in Add to glossary, Save. The same term for the same language cannot be added twice.',
+        'New terms, Import terms: one action per import. Download template (XLSX), fill it, then Click to upload or Or paste data directly, Add to glossary, Import. No commas, one translation per term per language, up to 12 words or 100 characters per term. Duplicates are refused row by row.',
+        'New terms, Generate terms: Recognize, Translate as or Do-not-translate only. Speaking language (or Glossary language(s) for Translate as), Topic or industry (required), Number of terms, and optionally Add text with the agenda or script (files and URLs are not supported yet). Review, edit or deselect each suggestion, then add them: terms already in the glossary are skipped. AI suggestions can contain errors.',
+      ] },
+      { title: 'Using it in a meeting', points: [
+        'My meetings, open the meeting, the My glossaries tab, the menu next to the glossary, Use for this meeting. The glossary is then labeled Use for this meeting, and Terms in this meeting shows the count per action against the limit. Without a choice, the account\'s Default glossary applies.',
+        'One glossary per meeting: put all the meeting\'s terms in the same glossary. Set as default for all meetings changes the account default, not only this meeting.',
+        'Zoom, Webex, Google Meet and ON24: the glossary chosen for the meeting on the KUDO platform applies automatically, nothing to set up again there.',
+        'KUDO app in Microsoft Teams: choose the glossary in My glossaries in the KUDO meeting interface (Use for this meeting, or a default). Terms are managed in the KUDO platform, not in Teams, and live changes do not apply in Teams: finish the glossary before the meeting.',
+        'On the other platforms, a Client can add terms during the meeting and restart translation: captions pause about five seconds.',
       ] },
     ],
-    learn: [video('Glossary'), hc('44101630720663', 'Get started with KUDO glossaries'), hc('44219832457367', 'What are the limits for KUDO glossaries?'), hc('28614844039703', 'Which glossary action should I use for a term?'), hc('44133495219991', 'How do KUDO glossaries work in Microsoft Teams meetings?')],
+    learn: [video('Glossary'), hc('44101630720663', 'Get started with KUDO glossaries'), hc('44219832457367', 'What are the limits for KUDO glossaries?'), hc('28614844039703', 'Which glossary action should I use for a term?'), hc('44218969734423', 'Create a glossary and add terms in KUDO'), hc('44133495219991', 'How do KUDO glossaries work in Microsoft Teams meetings?')],
     practice: ['Build a 10-term glossary for a fictional client event using at least four actions, and apply it to a test meeting.'],
     escalate: ['Glossary not applied on a platform where it should carry over: Technical Support with the meeting ID.'],
     quiz: [
       { q: 'The AI keeps writing "kudos" instead of "KUDO". Which action?', o: ['Block', 'Recognize', 'Translate as', 'Do-not-translate'], a: 1, why: 'Recognize helps the AI hear the term correctly.' },
       { q: 'How many glossaries can a meeting use?', o: ['One', 'Five', 'Ten', 'Unlimited'], a: 0, why: 'Unlimited per account, one per meeting.' },
       { q: 'Which actions need Audio + Captions?', o: ['Recognize and Block', 'Replace and Block', 'Do-not-translate and Translate as', 'All five'], a: 2, why: 'Do-not-translate and Translate as only work with Audio + Captions.' },
-      { q: 'What is the Replace limit per glossary?', o: ['100', '500', '1,000', '2,000'], a: 1, why: 'Replace and Block: 500. Recognize and Do-not-translate: 1,000. Translate as: 2,000 entries.' },
+      { q: 'What is the Replace limit per glossary?', o: ['100', '500', '1,000', '2,000'], a: 1, why: 'Replace and Block: 500. Do-not-translate: 1,000. Translate as: 2,000 entries.' },
     ],
   },
   {
@@ -847,7 +867,9 @@ export const MERGED_INTO = { foundations: 'platform', network: 'platform', gloss
     ...ai.sections,
     take('glossary', 'Five actions', 'Glossary: the five actions'),
     take('glossary', 'Limits', 'Glossary: the limits'),
-    take('glossary', 'Using it', 'Glossary: using it in a meeting'),
+    take('glossary', 'Where the terms come from', 'Glossary: where the terms come from'),
+    take('glossary', 'Build it in the KUDO platform', 'Glossary: build it in the KUDO platform'),
+    take('glossary', 'Using it in a meeting', 'Glossary: using it in a meeting'),
   ];
   ai.objectives.push(M.foundations.objectives[1], ...M.glossary.objectives);
   ai.escalate.push(...M.glossary.escalate);
@@ -899,7 +921,7 @@ export const SOURCE_DECISIONS = [
   { topic: 'Google Meet walkthrough', decision: 'From the Academy owner\'s screen recording of a Google Meet session (30 November 2026): link created from meet.google.com (Create a meeting for later), AI speech translation meeting with External meeting, platform Google Meet and the Meet link; speaker languages are added to the translation languages automatically; the Host field is hidden with External meeting; the bot asks to join as "1 unverified user, KUDO AI Translator bot" and is admitted by the host; it shows a KUDO QR code as its video and posts the Mobile Link in the chat; the Mobile Link page offers Original audio and each translation language, then voice and captions. The recording itself is not published (it shows a personal account).' },
   { topic: 'Human Interpretation on bot platforms', decision: 'From the KUDO release notes, confirmed by the Academy owner: Human Interpretation works through the bot on Zoom and Microsoft Teams since KUDO 67.6 (May 2026, account by account), on Webex for all clients since KUDO 69.5 (26 November 2026). Google Meet: AI Translation. ON24 is taught as the widget model with manual capture and ingest (Academy owner, 2 Dec 2026).' },
   { topic: 'Bot join time', decision: 'AI meetings: 1 minute before the start. Human Interpretation meetings: 15 minutes before. The Guide says 15 minutes for Zoom and external platforms, which are AI meetings.' },
-  { topic: 'Glossary limits', decision: 'Glossary video and Help Center: unlimited glossaries, one per meeting; Recognize and Do-not-translate 1,000, Replace and Block 500, Translate as 2,000 entries. The Guide figures (5 glossaries, 500 terms) are outdated.' },
+  { topic: 'Glossary limits', decision: 'Help Center (limits article, November 2026): unlimited glossaries, one per meeting; Replace and Block 500, Do-not-translate 1,000, Translate as 2,000 entries, Generate 100 per request and 1,000 per day (00:00 UTC). Recognize is in conflict: the limits article says 1,000, while the platform counter in the Help Center screenshots (Recognize 0/500, 2/500) and the Glossaries Cheat Sheet (October 2026) say 500. The course tells trainees to read the counter; to be confirmed (Launch checklist). The Guide figures (5 glossaries, 500 terms) are outdated.' },
   { topic: 'Venue Audio IN', decision: 'Human Interpretation only (confirmed by Nils). Venue Audio OUT works for both.' },
   { topic: 'Interpreter lead time', decision: 'The sooner the better; Language Services can usually do 48 hours, down to 24 hours for common pairs. Rarer languages (Tigrinya, Lao, Somali) need more notice than common ones (English, French, German, Spanish); the cancellation terms also shape it (confirmed 2 Dec 2026). The Marketplace video says 12 hours, which is outdated.' },
   { topic: 'Teams bot join time', decision: 'Kept at about 1 minute before for AI meetings (Nils\'s rule and the Teams video). The Help Center article "Set up a Teams meeting with the KUDO app" says about 10 minutes: to be aligned.' },

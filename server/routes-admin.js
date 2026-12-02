@@ -7,7 +7,7 @@ import { hash, initialPassword } from './auth.js';
 import { SCENARIOS, SCENARIO_KEYS, REGIONS, TEAMS, DEFAULT_WEIGHT, CRITICAL_STEPS } from './scenarios.js';
 import { computePriorities, computeOneToOne, latestByUser } from './scoring.js';
 import * as imp from './importers.js';
-import { refreshAll, refreshPlan } from './engine.js';
+import { refreshAll, refreshPlan, getSettings, targetsFor } from './engine.js';
 
 export const adminRouter = Router();
 const bad = (res, msg) => res.status(400).json({ error: msg });
@@ -46,8 +46,12 @@ adminRouter.get('/overview', async (_req, res, next) => {
     });
     const people = users.map(per);
     const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+    const settings = await getSettings();
+    const tgs = users.map((u) => targetsFor(u, settings));
     const byScenario = SCENARIOS.map((s) => ({
       scenario: s.key,
+      // The course target across the team: the average of each person's target (team targets differ).
+      target: tgs.length ? Math.round(tgs.reduce((a, t) => a + t[s.key], 0) / tgs.length) : targetsFor({}, settings)[s.key],
       self: avg(users.map((u) => self.get(u.id)?.[s.key]?.pct).filter((v) => v != null)),
       live: avg(users.map((u) => live.get(u.id)?.[s.key]?.pct).filter((v) => v != null)),
     }));
@@ -458,39 +462,65 @@ adminRouter.post('/duplicates/merge', async (req, res, next) => {
 // before the @ as an account already in the Academy: the imported copy is removed and the original stays as it is;
 // the same full name under another ID: an admin decides; otherwise the account becomes <id>@kudo.ai.
 // Nothing is removed if it has signed in or has results.
+/** One entry per person who still needs their Academy ID. Accounts are the same person when they share the ID before
+ *  the @, or the same name (known first-name aliases resolved). The account with the results is the one kept, exactly
+ *  as it is (initial assessment, team, track); it takes the ID from the KUDO email the person was given, on @kudo.ai.
+ *  The other copies are removed, never one that signed in or has results. */
 async function idPlan() {
-  const users = (await q('SELECT id,email,name,role,track,team,created_at,last_login_at FROM users WHERE NOT is_demo ORDER BY created_at, id')).rows;
+  const users = (await q('SELECT id,email,name,role,track,team,created_at,last_login_at FROM users WHERE NOT is_demo AND role <> $1 ORDER BY created_at, id', ['admin'])).rows;
+  const scored = new Set((await q('SELECT DISTINCT user_id FROM scores')).rows.map((r) => r.user_id));
+  // Group: union of same ID and same person key.
+  const parent = new Map(users.map((u) => [u.id, u.id]));
+  const find = (x) => { while (parent.get(x) !== x) x = parent.get(x); return x; };
+  const join = (a, b) => parent.set(find(a), find(b));
+  const by = (keyFn) => { const m = new Map(); for (const u of users) { const k = keyFn(u); if (!k) continue; if (m.has(k)) join(u.id, m.get(k)); else m.set(k, u.id); } };
+  by((u) => imp.localOf(u.email));
+  by((u) => { const k = imp.personKey(u.name); return k.includes(' ') ? k : null; });
+  const groups = new Map();
+  for (const u of users) { const r = find(u.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(u); }
   const out = [];
-  for (const u of users) {
-    const [local, domain] = u.email.toLowerCase().split('@');
-    if (domain === imp.ACADEMY_DOMAIN || u.role === 'admin') continue;
-    const activity = await activityOf(u.id), used = !!u.last_login_at || activity > 0;
-    const sameId = users.filter((x) => x.id !== u.id && imp.localOf(x.email) === local);
-    const sameName = users.filter((x) => x.id !== u.id && imp.normName(x.name) === imp.normName(u.name) && imp.localOf(x.email) !== local);
-    const base = { id: u.id, email: u.email, name: u.name, track: u.track, used };
-    if (sameId.length) out.push({ ...base, action: 'remove', other: sameId.map((x) => x.email), why: `Already in the Academy as ${sameId.map((x) => x.email).join(', ')}` });
-    else if (sameName.length) out.push({ ...base, action: 'check', other: sameName.map((x) => x.email), to: `${local}@${imp.ACADEMY_DOMAIN}`, why: `Same name as ${sameName.map((x) => x.email).join(', ')}, another ID` });
-    else out.push({ ...base, action: 'rename', to: `${local}@${imp.ACADEMY_DOMAIN}`, why: 'New in the Academy' });
+  for (const g of groups.values()) {
+    const people = [];
+    for (const u of g) {
+      const activity = await activityOf(u.id), scores = scored.has(u.id);
+      people.push({ id: u.id, email: u.email, name: u.name, track: u.track, team: u.team, scores, used: !!u.last_login_at || activity > 0 || scores, weight: (scores ? 4 : 0) + (activity > 0 ? 2 : 0) + (u.last_login_at ? 1 : 0), created_at: u.created_at });
+    }
+    const keep = [...people].sort((a, b) => b.weight - a.weight || new Date(a.created_at) - new Date(b.created_at) || a.id - b.id)[0];
+    // The ID to keep: from the most recent KUDO email given for this person (the import), else the kept account's.
+    const given = [...people].filter((p) => imp.KUDO_DOMAINS.includes(p.email.toLowerCase().split('@')[1])).sort((a, b) => new Date(b.created_at) - new Date(a.created_at) || b.id - a.id)[0] || keep;
+    const choices = [...new Set(people.map((p) => `${imp.localOf(p.email)}@${imp.ACADEMY_DOMAIN}`))];
+    const to = `${imp.localOf(given.email)}@${imp.ACADEMY_DOMAIN}`;
+    const others = people.filter((p) => p.id !== keep.id);
+    if (!others.length && keep.email.toLowerCase() === to) continue; // already right
+    const sameId = others.length && others.every((p) => imp.localOf(p.email) === imp.localOf(keep.email));
+    out.push({
+      keep: keep.id, name: keep.name, email: keep.email, team: keep.team, track: keep.track, scores: keep.scores, to, choices,
+      remove: others.map((p) => ({ id: p.id, email: p.email, name: p.name, used: p.used })),
+      kind: !others.length ? 'rename' : sameId ? 'same-id' : 'same-name',
+    });
   }
   return out;
 }
 adminRouter.get('/academy-ids', async (_req, res, next) => { try { res.json(await idPlan()); } catch (e) { next(e); } });
+/** items: [{ keep: id, to: 'id@kudo.ai' }]: removes the other copies (never one in use), then gives the kept account its ID. */
 adminRouter.post('/academy-ids/apply', async (req, res, next) => {
   try {
     const want = Array.isArray(req.body?.items) ? req.body.items : [];
-    const plan = new Map((await idPlan()).map((x) => [x.id, x]));
+    const plan = new Map((await idPlan()).map((x) => [x.keep, x]));
     const done = { removed: 0, renamed: 0, skipped: [] };
     for (const w of want) {
-      const p = plan.get(Number(w.id)); if (!p) continue;
-      if (w.do === 'remove') {
-        if (p.used) { done.skipped.push(`${p.email}: signed in or has results`); continue; }
-        await q('UPDATE sessions SET user_ids=array_remove(user_ids,$1) WHERE $1 = ANY(user_ids)', [p.id]).catch(() => {});
-        await q('DELETE FROM users WHERE id=$1', [p.id]); done.removed++;
-        await audit(req, 'user.remove_duplicate', p.email, p.why);
-      } else if (w.do === 'rename') {
-        const to = `${imp.localOf(p.email)}@${imp.ACADEMY_DOMAIN}`;
-        if ((await q('SELECT 1 FROM users WHERE lower(email)=$1', [to])).rowCount) { done.skipped.push(`${p.email}: ${to} is taken`); continue; }
-        await q('UPDATE users SET email=$2 WHERE id=$1', [p.id, to]); done.renamed++;
+      const p = plan.get(Number(w.keep)); if (!p) continue;
+      const to = String(w.to || p.to).toLowerCase().trim();
+      if (!p.choices.includes(to)) { done.skipped.push(`${p.name}: ${to} is not one of this person's IDs`); continue; }
+      for (const o of p.remove) {
+        if (o.used) { done.skipped.push(`${o.email}: signed in or has results, kept`); continue; }
+        await q('UPDATE sessions SET user_ids=array_remove(user_ids,$1) WHERE $1 = ANY(user_ids)', [o.id]).catch(() => {});
+        await q('DELETE FROM users WHERE id=$1', [o.id]); done.removed++;
+        await audit(req, 'user.remove_duplicate', o.email, `same person as ${p.email}`);
+      }
+      if (p.email.toLowerCase() !== to) {
+        if ((await q('SELECT 1 FROM users WHERE lower(email)=$1 AND id<>$2', [to, p.keep])).rowCount) { done.skipped.push(`${p.name}: ${to} is taken`); continue; }
+        await q('UPDATE users SET email=$2 WHERE id=$1', [p.keep, to]); done.renamed++;
         await audit(req, 'user.academy_id', p.email, to);
       }
     }

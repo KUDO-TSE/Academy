@@ -43,7 +43,7 @@ import { STORIES } from './stories.js';
 import { CH_N, EVERYONE_N, leagueOf, weekOf, weekSet, setFor, runOf, startRun, finishRun, standing, hallOfFame, isOpen } from './challenge.js';
 import { DEMO_FILTER, resetDemo, createDemo } from './demo.js';
 const AUTO = () => process.env.AUTO_REVIEW !== 'off';
-import { loadContext, refreshPlan, refreshAll, approvePlan, diffPlans, liveState, buildPlan, getSettings, PASS, PHASES, computeLevels, personalPriority, explainScore } from './engine.js';
+import { loadContext, refreshPlan, refreshAll, approvePlan, diffPlans, liveState, buildPlan, getSettings, PASS, PHASES, computeLevels, personalPriority, explainScore, targetsFor, groupTargetOf } from './engine.js';
 
 const bad = (res, msg) => res.status(400).json({ error: msg });
 const SELF_TICK = ['lesson', 'missed', 'teach']; // practice is reviewed by the system when submitted
@@ -613,6 +613,9 @@ adminProgramme.get('/programme', async (_req, res, next) => {
         id: u.id, name: u.name, team: u.team, region: u.region, demo: u.is_demo,
         status: approved ? (draft ? 'changes' : 'approved') : 'draft', focus: (draft || approved)?.data.focus || [],
         progress: st?.progress || null, week: st?.week || null, readiness: st?.readiness || null, next: st?.next[0]?.title || null,
+        // The readiness target for this person: the average of their course targets (their team's when set).
+        teamTarget: !!groupTargetOf(u, ctx.settings),
+        target: (() => { const t = Object.values(targetsFor(u, ctx.settings)); return Math.round(t.reduce((a, b) => a + b, 0) / t.length); })(),
         jackNext: st?.jackNext.map((i) => i.title) || [], awaiting,
       };
     });

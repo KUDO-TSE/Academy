@@ -949,18 +949,35 @@ test('Academy IDs: people matched on the ID before the @, originals kept as they
   const orig = (await q("SELECT team, region, track FROM users WHERE email='origid@kudo.ai'")).rows[0];
   assert.deepEqual(orig, { team: 'Sales', region: 'EMEA', track: 'client' }, 'the original stays as it is');
   assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email='newbie@kudo.ai'")).rows[0].n, 1, 'new people get <id>@kudo.ai');
-  // Copies imported before the fix, on another domain: the plan removes them or gives them their kudo.ai ID.
+  // Copies imported before the fix, on another domain: the account with results is kept and takes the given ID.
   await q("INSERT INTO users (email,name,role,password_hash) VALUES ('origid@example.org','Orig Id','trainee','x'), ('fresh@kudoway.com','Fresh One','trainee','x')");
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
   const plan = (await adm('GET', '/api/admin/academy-ids')).json;
-  const copy = plan.find((x) => x.email === 'origid@example.org'), fresh = plan.find((x) => x.email === 'fresh@kudoway.com');
-  assert.equal(copy.action, 'remove'); assert.equal(fresh.action, 'rename'); assert.equal(fresh.to, 'fresh@kudo.ai');
-  const done = (await adm('POST', '/api/admin/academy-ids/apply', { items: [{ id: copy.id, do: 'remove' }, { id: fresh.id, do: 'rename' }] })).json;
-  assert.equal(done.removed, 1); assert.equal(done.renamed, 1);
+  const fresh = plan.find((x) => x.email === 'fresh@kudoway.com');
+  assert.equal(fresh.kind, 'rename'); assert.equal(fresh.to, 'fresh@kudo.ai');
+  const origG = plan.find((x) => x.remove.some((o) => o.email === 'origid@example.org'));
+  assert.ok(origG, 'the copy is grouped with the original');
+  const done = (await adm('POST', '/api/admin/academy-ids/apply', { items: plan.filter((x) => [fresh.keep, origG.keep].includes(x.keep)).map((x) => ({ keep: x.keep, to: x.to })) })).json;
+  assert.ok(done.renamed >= 1); assert.ok(done.removed >= 1);
   assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email IN ('origid@example.org','fresh@kudoway.com')")).rows[0].n, 0);
   assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email='fresh@kudo.ai'")).rows[0].n, 1);
+  // Nick: the original (with the initial assessment) under one ID, the roster gives another: the original takes it.
+  await q("INSERT INTO users (email,name,role,password_hash,created_at) VALUES ('nickb@kudo.ai','Nick Blake','trainee','x', now() - interval '30 days'), ('nick.blake@kudo.ai','Nick Blake','trainee','x', now())");
+  const nickId = (await q("SELECT id FROM users WHERE email='nickb@kudo.ai'")).rows[0].id;
+  const rid = (await q("SELECT id FROM rounds LIMIT 1")).rows[0]?.id;
+  if (rid) await q("INSERT INTO scores (user_id,round_id,scenario,pct,correct,total) VALUES ($1,$2,'teams',50,1,2)", [nickId, rid]);
+  // Chie is Richelle: a first-name alias, same person.
+  await q("INSERT INTO users (email,name,role,password_hash) VALUES ('richelle@kudoway.com','Richelle Adevoso','trainee','x'), ('richelle@kudo.ai','Chie Adevoso','trainee','x')");
+  const p2 = (await adm('GET', '/api/admin/academy-ids')).json;
+  const nick = p2.find((x) => x.name === 'Nick Blake');
+  assert.equal(nick.keep, nickId, 'the account with results is kept'); assert.equal(nick.to, 'nick.blake@kudo.ai', 'the ID from the given KUDO email');
+  assert.deepEqual(nick.choices.sort(), ['nick.blake@kudo.ai', 'nickb@kudo.ai']);
+  assert.ok(p2.find((x) => x.remove.some((o) => o.email === 'richelle@kudoway.com') || x.email === 'richelle@kudoway.com'), 'Chie and Richelle grouped');
+  const d2 = (await adm('POST', '/api/admin/academy-ids/apply', { items: [{ keep: nick.keep, to: 'nick.blake@kudo.ai' }] })).json;
+  assert.equal(d2.renamed, 1);
+  assert.equal((await q("SELECT email FROM users WHERE id=$1", [nickId])).rows[0].email, 'nick.blake@kudo.ai');
+  assert.equal((await q("SELECT count(*)::int AS n FROM users WHERE email LIKE 'nick%'")).rows[0].n, 1);
 });
-
 test('team targets: set per team on the Targets page, applied right away, suggested from a description', async () => {
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
   const ann = client(); await ann('POST', '/api/auth/login', { email: 'ann@test.local', password: 'Brand-new-pass-77' });

@@ -1,12 +1,14 @@
 // Sandbox: a replica of the KUDO screens a scenario needs, rebuilt from an expert's screen recording.
 // The trainee does the task here instead of in a test account. Everything they do is recorded (clicks, fields,
 // screens, time, detours, hints) and the run is scored: outcome first, then path, then time.
-// Eleven exercises (see SCENARIOS); scenarios with a brief start with a client call. Test data only.
+// Twelve exercises (see SCENARIOS); scenarios with a brief start with a client call. Test data only.
 import { h, api, toast, svg, metaRow, mark } from './ui.js';
 import { kudogConfirm } from './kudog.js';
 import { kudogNote } from './assess-ui.js';
 // Line icons (stroke) in the style of the KUDO screens.
 const I = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', ban: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>', swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>', spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>', up: '<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/>', dots: '<circle cx="12" cy="5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="19" r="1.3"/>',
   cog: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
   cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>', clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   lang: '<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5 7M11 6c-.6 3.4-3 6.4-6 8M13 20l4-9 4 9M14.5 17h5"/>', play: '<path d="M8 5l11 7-11 7z"/>', edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
@@ -283,6 +285,14 @@ export const SCENARIOS = {
     expertSeconds: 300,
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'preview', 'recordings'],
   },
+  'glossary-1': {
+    module: 'ai', num: 12, title: 'Build the client\'s glossary and use it in their meeting',
+    request: 'The client runs "Brightwave Partner Webinar" (already scheduled: AI speech & captions, English speaker, French, Spanish and Japanese). From their notes, create a glossary named "Brightwave Partner Webinar" with a short description, add these terms, then make it the glossary of that meeting only. Notes: (1) the speaker, Ngozi Okafor, is often misheard; (2) people say "B-Studio": it must appear as "Brightwave Studio"; (3) "Brightwave Studio" is a product name and stays in English; (4) "Project Falcon" is not announced and must never appear; (5) approved translations of "Account Manager": French "Responsable de compte", Spanish "Gerente de cuenta" (Japanese is not approved yet: leave it out).',
+    expert: ['Log in with the Client account', 'My glossaries, Glossaries tab, Create glossary', 'Glossary name and description, Save', 'Open the glossary, New terms, Add term', 'Recognize: Ngozi Okafor', 'Replace: B-Studio, Replace with Brightwave Studio', 'Do-not-translate: Brightwave Studio', 'Block: Project Falcon', 'Translate as: English Account Manager, French Responsable de compte, Spanish Gerente de cuenta', 'My meetings, open Brightwave Partner Webinar', 'My glossaries tab, the menu next to the glossary, Use for this meeting, OK', 'Check Terms in this meeting'],
+    expertSeconds: 240,
+    screens: ['login', 'home', 'glossaries', 'gpage', 'meetings', 'meeting', 'mglossaries'],
+    setup: ({ base }) => { const m = base({ name: 'Brightwave Partner Webinar', date: 'Thu, Dec 03, 2026', time: '16:00 - 17:00', dur: '1 hour', speakers: ['English'], translations: ['French (France)', 'Spanish (Spain)', 'Japanese'], status: 'scheduled' }); return { list: [m], mine: m }; },
+  },
   'zoom-1': {
     module: 'zoom', num: 5, title: 'Bring KUDO AI translation into the client\'s Zoom meeting', apps: ['vmeet'],
     request: 'Build what the client needs from your notes: schedule the meeting in their Zoom and link it in KUDO. Run it: start the meeting (KUDO starts with it), let the bot in, check what attendees get. Afterwards, get the translated recordings from KUDO.',
@@ -324,7 +334,9 @@ export function sandboxView(key, { onExit } = {}) {
   // Everything a trainee can see in the replica. Screens the scenario does not need are fully built too, so the
   // replica never hints at the path; entering one is logged silently as a detour and shows only in the report.
   const S = { screen: 'login', menu: null, modal: null, meeting: null, form: null, picker: null, t0: Date.now(), events: [], hints: 0, flags: {}, finished: false,
-    glossaries: [['Default Glossary', 120, 14, 0, 0, 106, 0], ['Acme Launch', 64, 20, 10, 2, 30, 2], ['Board Meetings', 41, 12, 0, 4, 25, 0], ['Product Names', 88, 30, 8, 0, 50, 0], ['Medical Terms', 37, 37, 0, 0, 0, 0]].map(([name, terms, rec, tr, block, dnt, rep], i) => ({ name, terms, rec, tr, block, dnt, rep, def: i === 0 })) };
+    // The client's glossaries: a few sample terms each, plus terms counted but not listed (older imports).
+    glossaries: [['Default Glossary', 'Terms for every meeting of the account', [14, 0, 0, 106, 0], [['KUDO', 'rec'], ['Mobile Link', 'dnt']]], ['Acme Launch', 'Product launch, March', [20, 10, 2, 30, 2], [['Acme Cloud', 'dnt']]], ['Board Meetings', '', [12, 0, 4, 25, 0], []], ['Product Names', 'All product and feature names', [30, 8, 0, 50, 0], []], ['Medical Terms', 'Medical Symposium', [37, 0, 0, 0, 0], []]]
+      .map(([name, desc, [rec, tr, block, dnt, rep], items], i) => ({ name, desc, def: i === 0, created: ['12 Mar 2026', '2 Sep 2026', '18 Jun 2026', '5 Oct 2026', '1 Oct 2026'][i], modified: ['20 Nov 2026', '2 Sep 2026', '18 Jun 2026', '8 Oct 2026', '14 Oct 2026'][i], hidden: { rec, tr, block, dnt, rep }, items: items.map(([term, act]) => ({ term, act, lang: 'All languages' })) })) };
   const RELEVANT = new Set(sc.screens || []);
   // Flags score the trainee's own meeting only; actions on the sample meetings go to a scratch object.
   const F = () => (S.meeting && S.meeting === S.mine ? S.flags : (S.scratch = S.scratch || {}));
@@ -404,7 +416,7 @@ export function sandboxView(key, { onExit } = {}) {
     if (!RELEVANT.has(screen)) detour(what || screen);
     draw(); app.scrollTop = 0; app.querySelector('.k-main')?.scrollTo?.(0, 0);
   };
-  const URL = { login: 'users/sign_in', home: '', meetings: 'sessions', glossaries: 'glossaries', usage: 'usage', 'new-ai': 'sessions/new?ai_interpretation=true', 'new-hi': 'sessions/new', meeting: 'sessions/800212907037', users: 'sessions/800212907037/users', participants: 'sessions/800212907037/participants', operators: 'sessions/800212907037/operators', viewers: 'sessions/800212907037/viewers', edit: 'sessions/800212907037/edit', polls: 'sessions/800212907037/polls', 'poll-new': 'sessions/800212907037/polls/new', poll: 'sessions/800212907037/polls/2', files: 'sessions/800212907037/documents', messages: 'sessions/800212907037/messages', recordings: 'sessions/800212907037/recordings', av: 'sessions/800212907037/configurations', features: 'sessions/800212907037/security', mglossaries: 'sessions/800212907037/meeting_glossaries', stats: 'sessions/800212907037/report', broadcast: 'sessions/800212907037/broadcasts', rtmp: 'sessions/800212907037/broadcasts/new?str=rtmp', interpreters: 'sessions/800212907037/interpreters' };
+  const URL = { login: 'users/sign_in', home: '', meetings: 'sessions', glossaries: 'glossaries', gpage: 'glossaries/1048', usage: 'usage', 'new-ai': 'sessions/new?ai_interpretation=true', 'new-hi': 'sessions/new', meeting: 'sessions/800212907037', users: 'sessions/800212907037/users', participants: 'sessions/800212907037/participants', operators: 'sessions/800212907037/operators', viewers: 'sessions/800212907037/viewers', edit: 'sessions/800212907037/edit', polls: 'sessions/800212907037/polls', 'poll-new': 'sessions/800212907037/polls/new', poll: 'sessions/800212907037/polls/2', files: 'sessions/800212907037/documents', messages: 'sessions/800212907037/messages', recordings: 'sessions/800212907037/recordings', av: 'sessions/800212907037/configurations', features: 'sessions/800212907037/security', mglossaries: 'sessions/800212907037/meeting_glossaries', stats: 'sessions/800212907037/report', broadcast: 'sessions/800212907037/broadcasts', rtmp: 'sessions/800212907037/broadcasts/new?str=rtmp', interpreters: 'sessions/800212907037/interpreters' };
   const url = () => `live.kudoway.eu/${URL[S.screen] ?? ''}`;
 
   // ---------------------------------------------------------------- shared pieces
@@ -421,7 +433,7 @@ export function sandboxView(key, { onExit } = {}) {
   const sidebar = () => h('aside', { class: 'k-side' },
     h('div', { class: 'k-newwrap' }, h('button', { class: 'k-new', type: 'button', on: { click: () => { S.menu = S.menu === 'new' ? null : 'new'; log('click', 'New meeting'); draw(); } } }, ic('plus'), ' New meeting ▾'),
       S.menu === 'new' ? h('div', { class: 'k-menu' }, h('button', { type: 'button', on: { click: () => startForm('hi') } }, 'Human interpretation'), h('button', { type: 'button', on: { click: () => startForm('ai') } }, 'AI speech translation')) : null),
-    ...[['home', 'Home'], ['meetings', 'My meetings'], ['glossaries', 'My glossaries', 'New'], ['usage', 'Usage & analytics']].map(([k, l, badge]) => h('button', { class: `k-nav ${S.screen === k || (k === 'meetings' && S.meeting && !['home', 'glossaries', 'usage', 'login', 'new-ai', 'new-hi'].includes(S.screen)) ? 'on' : ''}`, type: 'button', on: { click: () => go(k, l) } }, l, badge ? h('span', { class: 'k-badge' }, badge) : null)),
+    ...[['home', 'Home'], ['meetings', 'My meetings'], ['glossaries', 'My glossaries', 'New'], ['usage', 'Usage & analytics']].map(([k, l, badge]) => h('button', { class: `k-nav ${S.screen === k || (k === 'glossaries' && S.screen === 'gpage') || (k === 'meetings' && S.meeting && !['home', 'glossaries', 'gpage', 'usage', 'login', 'new-ai', 'new-hi'].includes(S.screen)) ? 'on' : ''}`, type: 'button', on: { click: () => go(k, l) } }, l, badge ? h('span', { class: 'k-badge' }, badge) : null)),
     h('div', { class: 'k-acct' }, h('span', { class: 'k-av' }, 'DN'), 'Demo NDK ▾'));
   const top = () => h('header', { class: 'k-top' }, h('img', { src: '/kudo-logo-navy.png', alt: 'KUDO', class: 'k-logo' }), h('span', { class: 'k-top-r' }, ic('help', 20), ic('bell', 20)));
   const shell = (...main) => h('div', { class: 'k-shell' }, top(), h('div', { class: 'k-body' }, sidebar(), h('main', { class: 'k-main' }, ...main)));
@@ -501,21 +513,204 @@ export function sandboxView(key, { onExit } = {}) {
           h('tbody', null, list.length ? list.map(row) : h('tr', null, h('td', { colspan: 7, class: 'k-empty' }, 'No meetings to show')))),
         h('div', { class: 'k-pager' }, h('span', { class: 'k-mini' }, `Showing ${list.length ? 1 : 0} to ${list.length} of ${total} meetings`), h('span', { class: 'k-mini' }, tab === 'previous' ? '‹  1  2  3  4  5  …  61  ›   10 per page ▾' : '‹  1  ›   10 per page ▾'))));
   }
-  function glossaryTable(inMeeting) {
+  // ---------------------------------------------------------------- glossaries (My glossaries, the glossary page,
+  // and the meeting's My glossaries tab), rebuilt from the Help Center screenshots (Get started with KUDO glossaries,
+  // Create a glossary and add terms in KUDO). The counters show each action's limit as the platform does.
+  const ACT = { rec: ['Recognize', 'eye', 'The term will be detected and preserved in its recognized form.'], tr: ['Translate as', 'lang', 'The term will be translated with the translation you enter for each language.'], block: ['Block', 'ban', 'The term will be kept out of the output.'], dnt: ['Do-not-translate', 'lock', 'The term will stay in its original language.'], rep: ['Replace', 'swap', 'The recognized term will be replaced with the text you enter.'] };
+  const ACT_ORDER = ['rec', 'tr', 'block', 'dnt', 'rep'];
+  const LIMIT = { rec: 500, tr: 2000, block: 500, dnt: 1000, rep: 500 };
+  const GLANGS = ['All languages', 'English', 'French', 'Spanish', 'Japanese', 'German', 'Italian', 'Portuguese', 'Arabic', 'Chinese', 'Korean', 'Dutch'];
+  const TRLANGS = GLANGS.slice(1);
+  const gCount = (g, a) => (g.hidden?.[a] || 0) + g.items.filter((t) => t.act === a).length;
+  const gTotal = (g) => ACT_ORDER.reduce((t, a) => t + gCount(g, a), 0);
+  const termText = (t) => (t.act === 'tr' ? Object.entries(t.tr).map(([l, v]) => `${l}: ${v}`).join('\n') : t.act === 'rep' ? `${t.term} → ${t.with}` : t.term);
+  const actPill = (a) => h('span', { class: `k-act a-${a}` }, ic(ACT[a][1], 13), ACT[a][0]);
+  const actChips = (g) => h('span', { class: 'k-actchips' }, ACT_ORDER.filter((a) => gCount(g, a)).map((a) => h('span', { class: `k-actchip a-${a}`, title: ACT[a][0] }, ic(ACT[a][1], 12), String(gCount(g, a)))));
+  S.gl = { tab: 'glossaries', filter: 'all', q: '', open: null, daily: 8 };
+  const touch = (g) => { g.modified = '26 Nov 2026'; };
+  // Filters with counts (and the limit on a glossary's own page).
+  const gFilters = (list, withLimit) => h('div', { class: 'k-gfilter' },
+    h('button', { class: `k-gchip ${S.gl.filter === 'all' ? 'on' : ''}`, type: 'button', on: { click: () => { S.gl.filter = 'all'; draw(); } } }, 'All actions', h('b', null, String(list.reduce((t, g) => t + gTotal(g), 0)))),
+    ...ACT_ORDER.map((a) => h('button', { class: `k-gchip ${S.gl.filter === a ? 'on' : ''}`, type: 'button', on: { click: () => { S.gl.filter = a; log('click', `Filter: ${ACT[a][0]}`); draw(); } } }, ic(ACT[a][1], 13), ACT[a][0], h('b', null, withLimit ? `${list.reduce((t, g) => t + gCount(g, a), 0)} / ${LIMIT[a].toLocaleString('en-US')}` : String(list.reduce((t, g) => t + gCount(g, a), 0))))));
+  const newTermsBtn = () => h('div', { class: 'k-rel' }, h('button', { class: 'k-btn', type: 'button', on: { click: () => { S.menu = S.menu === 'newterms' ? null : 'newterms'; log('click', 'New terms'); draw(); } } }, ic('plus', 14), ' New terms ▾'),
+    S.menu === 'newterms' ? h('div', { class: 'k-menu right' },
+      h('button', { type: 'button', on: { click: () => openTerm('add') } }, ic('plus', 14), ' Add term'),
+      h('button', { type: 'button', on: { click: () => openTerm('import') } }, ic('up', 14), ' Import terms'),
+      h('button', { type: 'button', on: { click: () => openTerm('gen') } }, ic('spark', 14), ' Generate terms')) : null);
+  function openTerm(kind) {
+    const into = S.screen === 'gpage' ? S.gl.open : (S.glossaries.find((g) => g.def) || S.glossaries[0]);
+    S.menu = null;
+    S.modal = { kind: `t-${kind}`, act: kind === 'gen' ? 'rec' : 'rec', term: '', lang: 'All languages', with: '', tr: [['English', ''], ['French', '']], into: into.name, again: false, paste: '', topic: '', n: 50, text: '', sugg: null, err: '' };
+    log('click', kind === 'add' ? 'Add term' : kind === 'import' ? 'Import terms' : 'Generate terms');
+    draw();
+  }
+  function termsTable(items) {
+    const list = items.filter(({ t }) => (S.gl.filter === 'all' || t.act === S.gl.filter) && (!S.gl.q || termText(t).toLowerCase().includes(S.gl.q.toLowerCase())));
+    return h('table', { class: 'k-tbl' }, h('thead', null, h('tr', null, h('th', { class: 'k-cb' }, h('input', { type: 'checkbox', 'aria-label': 'Select all' })), ['Term', 'Action', 'Language(s)', ...(items.some((x) => x.g) ? ['Glossary'] : []), ''].map((x) => h('th', null, x)))),
+      h('tbody', null, list.length ? list.map(({ t, g }) => h('tr', null, h('td', { class: 'k-cb' }, h('input', { type: 'checkbox', 'aria-label': `Select ${t.term}` })),
+        h('td', null, h('span', { class: 'k-term' }, termText(t))), h('td', null, actPill(t.act)), h('td', null, t.act === 'tr' ? Object.keys(t.tr).join(', ') : t.lang), g ? h('td', null, g.name) : null,
+        h('td', { class: 'k-rel' }, h('button', { class: 'k-dots', type: 'button', 'aria-label': 'Term menu', on: { click: () => { S.menu = S.menu === `t:${termText(t)}` ? null : `t:${termText(t)}`; draw(); } } }, '⋮'),
+          S.menu === `t:${termText(t)}` ? h('div', { class: 'k-menu right' }, h('button', { type: 'button', on: { click: () => { const gg = g || S.gl.open; gg.items = gg.items.filter((x) => x !== t); touch(gg); log('remove', `Deleted term: ${termText(t)} (${ACT[t.act][0]})`); S.menu = null; toastK('Term deleted'); draw(); } } }, 'Delete')) : null)))
+        : h('tr', null, h('td', { colspan: 6, class: 'k-empty' }, h('div', null, ic('search', 18)), h('b', null, 'No matching terms'), h('div', { class: 'k-mini' }, 'Try another search or action filter.')))));
+  }
+  function glossariesScreen() {
+    const tab = S.gl.tab, G = S.glossaries;
+    const allItems = G.flatMap((g) => g.items.map((t) => ({ t, g })));
+    const glist = G.filter((g) => !S.gl.q || g.name.toLowerCase().includes(S.gl.q.toLowerCase()));
+    const gmenu = (g) => S.menu === `gl:${g.name}` ? h('div', { class: 'k-menu right' },
+      h('button', { type: 'button', on: { click: () => { S.gl.open = g; S.gl.filter = 'all'; S.gl.q = ''; go('gpage', `Opened glossary: ${g.name}`); } } }, 'View terms'),
+      h('button', { type: 'button', on: { click: () => { S.modal = { kind: 'gconfirm', g, def: true }; S.menu = null; draw(); } } }, 'Set as default for all meetings')) : null;
+    return shell(
+      h('h1', { class: 'k-h1' }, 'My glossaries'),
+      h('div', { class: 'k-rowsp' }, h('div', { class: 'k-utabs' }, ...[['terms', 'Terms', allItems.length], ['glossaries', 'Glossaries', G.length]].map(([k, l, n]) => h('button', { class: `k-utab ${tab === k ? 'on' : ''}`, type: 'button', on: { click: () => { S.gl.tab = k; S.gl.filter = 'all'; S.gl.q = ''; log('click', `Tab: ${l}`); draw(); } } }, l, h('span', { class: 'k-n' }, String(n))))),
+        h('input', { class: 'k-in k-search', placeholder: tab === 'terms' ? 'Search terms...' : 'Search glossaries...', value: S.gl.q, on: { change: (e) => { S.gl.q = e.target.value; draw(); } } })),
+      h('section', { class: 'k-card' },
+        h('div', { class: 'k-rowsp' }, gFilters(tab === 'terms' ? [{ items: allItems.map((x) => x.t) }] : G, false),
+          tab === 'terms' ? newTermsBtn() : h('button', { class: 'k-btn', type: 'button', on: { click: () => { S.modal = { kind: 'g-create', name: '', desc: '', again: false, err: '' }; log('click', 'Create glossary'); draw(); } } }, ic('plus', 14), ' Create glossary')),
+        tab === 'terms' ? termsTable(allItems)
+          : h('table', { class: 'k-tbl' }, h('thead', null, h('tr', null, ['Glossary name', 'Terms', 'Actions', 'Date created', 'Last modified', ''].map((x) => h('th', null, x)))),
+            h('tbody', null, glist.map((g) => h('tr', null,
+              h('td', null, h('button', { class: 'k-link', type: 'button', on: { click: () => { S.gl.open = g; S.gl.filter = 'all'; S.gl.q = ''; go('gpage', `Opened glossary: ${g.name}`); } } }, g.name), g.def ? h('span', { class: 'k-tag' }, 'Default glossary') : null, g.desc ? h('div', { class: 'k-mini' }, g.desc) : null),
+              h('td', null, String(gTotal(g))), h('td', null, actChips(g)), h('td', null, g.created), h('td', null, g.modified),
+              h('td', { class: 'k-rel' }, h('button', { class: 'k-dots', type: 'button', 'aria-label': `Menu for ${g.name}`, on: { click: () => { S.menu = S.menu === `gl:${g.name}` ? null : `gl:${g.name}`; log('click', `Glossary menu: ${g.name}`); draw(); } } }, '⋮'), gmenu(g)))))),
+        tab === 'glossaries' ? pager(glist.length) : null),
+      glossaryModal());
+  }
+  function gpageScreen() {
+    const g = S.gl.open; if (!g) return glossariesScreen();
+    return shell(
+      h('button', { class: 'k-back', type: 'button', on: { click: () => { S.gl.tab = 'glossaries'; go('glossaries', 'Back to My glossaries'); } } }, '‹ My glossaries'),
+      h('section', { class: 'k-card' },
+        h('div', { class: 'k-rowsp' }, h('div', null, h('h1', { class: 'k-h1', style: 'margin:0' }, g.name), g.desc ? h('div', { class: 'k-mini' }, g.desc) : null), h('div', { class: 'k-row' }, newTermsBtn(), h('button', { class: 'k-dots', type: 'button', 'aria-label': 'Glossary menu' }, '⋮'))),
+        gFilters([g], true),
+        termsTable(g.items.map((t) => ({ t, g: null }))),
+        g.hidden && ACT_ORDER.some((a) => g.hidden[a]) ? h('div', { class: 'k-mini', style: 'margin-top:6px' }, `Showing ${g.items.length} of ${gTotal(g)} terms`) : null),
+      glossaryModal());
+  }
+  // Create glossary, Add term, Import terms, Generate terms with AI.
+  function glossaryModal() {
+    const M = S.modal; if (!M) return null;
+    const close = () => { S.modal = null; draw(); };
+    const gsel = () => select(S.glossaries.map((g) => g.name), M.into, (v) => { M.into = v; log('pick', `Add to glossary: ${v}`); });
+    const actSeg = (list) => h('div', { class: 'k-actseg' }, list.map((a) => h('button', { class: `${M.act === a ? 'on' : ''}`, type: 'button', on: { click: () => { M.act = a; M.err = ''; log('pick', `Glossary action: ${ACT[a][0]}`); draw(); } } }, ic(ACT[a][1], 14), ACT[a][0])));
+    const err = M.err ? warn(M.err) : null;
+    if (M.kind === 'gconfirm') {
+      return modal('Confirm default glossary change', [h('p', null, `Set "${M.g.name}" as your default glossary for all meetings?`)], [['Cancel', close, 'ghost'], ['OK', () => { S.glossaries.forEach((x) => { x.def = x === M.g; }); log('change', `Default glossary: ${M.g.name}`); S.flags.setDefault = M.g.name; S.modal = null; toastK('Default glossary updated'); draw(); }]]);
+    }
+    if (M.kind === 'g-create') {
+      const save = () => {
+        const n = M.name.trim(); if (!n) { M.err = 'Glossary name is required'; return draw(); }
+        if (S.glossaries.some((g) => g.name.toLowerCase() === n.toLowerCase())) { M.err = 'A glossary with this name already exists'; return draw(); }
+        const g = { name: n, desc: M.desc.trim(), def: false, created: '26 Nov 2026', modified: '26 Nov 2026', items: [], mine: true };
+        S.glossaries.push(g); log('save', `Created glossary: ${n}${g.desc ? ' (with a description)' : ''}`); toastK('Glossary created');
+        if (M.again) { S.modal = { kind: 'g-create', name: '', desc: '', again: true, err: '' }; } else S.modal = null;
+        draw();
+      };
+      return modal('Create a glossary', [row('Glossary name *', h('input', { class: 'k-in', value: M.name, placeholder: 'e.g. KUDO Products & Services', on: { input: (e) => { M.name = e.target.value; } } })),
+        row('Glossary description', h('textarea', { class: 'k-in', rows: 2, placeholder: 'What is this glossary for?', on: { input: (e) => { M.desc = e.target.value; } } }, M.desc)),
+        check(M.again, 'Create another glossary', (v) => { M.again = v; }), err], [['Cancel', close, 'ghost'], ['Save', save]]);
+    }
+    if (M.kind === 't-add') {
+      const fields = M.act === 'tr'
+        ? [row('Translations', ...M.tr.map((pair, i) => h('div', { class: 'k-trrow' }, select(TRLANGS, pair[0], (v) => { pair[0] = v; }), h('input', { class: 'k-in', value: pair[1], placeholder: `Term in ${pair[0]}`, on: { input: (e) => { pair[1] = e.target.value; } } }),
+            M.tr.length > 1 ? h('button', { class: 'k-dots', type: 'button', 'aria-label': 'Remove translation', on: { click: () => { M.tr.splice(i, 1); draw(); } } }, '×') : null)),
+          h('button', { class: 'k-link', type: 'button', on: { click: () => { M.tr.push([TRLANGS.find((l) => !M.tr.some((p) => p[0] === l)) || 'German', '']); log('click', 'Add translation'); draw(); } } }, '+ Add translation'))]
+        : [row('Term', h('input', { class: 'k-in', value: M.term, placeholder: M.act === 'rep' ? 'The term as it is recognized' : 'Enter a term', on: { input: (e) => { M.term = e.target.value; } } })),
+          ...(M.act === 'rep' ? [row('Replace with', h('input', { class: 'k-in', value: M.with, placeholder: 'The text that appears instead', on: { input: (e) => { M.with = e.target.value; } } }))] : []),
+          row('Speaking language', select(GLANGS, M.lang, (v) => { M.lang = v; log('pick', `Speaking language: ${v}`); }))];
+      const save = () => {
+        const g = S.glossaries.find((x) => x.name === M.into);
+        let t;
+        if (M.act === 'tr') {
+          const pairs = M.tr.filter(([, v]) => v.trim()); const langs = pairs.map(([l]) => l);
+          if (pairs.length < 2) { M.err = 'Enter the term in at least two languages'; return draw(); }
+          if (new Set(langs).size !== langs.length) { M.err = 'Enter only one translation per language'; return draw(); }
+          t = { term: pairs[0][1].trim(), act: 'tr', tr: Object.fromEntries(pairs.map(([l, v]) => [l, v.trim()])) };
+        } else {
+          if (!M.term.trim()) { M.err = 'Term is required'; return draw(); }
+          if (M.act === 'rep' && !M.with.trim()) { M.err = 'Replace with is required'; return draw(); }
+          t = { term: M.term.trim(), act: M.act, lang: M.lang, ...(M.act === 'rep' ? { with: M.with.trim() } : {}) };
+        }
+        if (g.items.some((x) => x.act === t.act && x.term.toLowerCase() === t.term.toLowerCase() && (x.lang || '') === (t.lang || ''))) { M.err = 'This term already exists in the selected glossary for the same language'; return draw(); }
+        g.items.push(t); touch(g);
+        log('save', `Added term: ${termText(t).replace(/\n/g, ', ')} (${ACT[t.act][0]}${t.lang && t.lang !== 'All languages' ? `, ${t.lang}` : ''}) to ${g.name}`);
+        toastK('Term added');
+        if (M.again) Object.assign(M, { term: '', with: '', tr: [['English', ''], ['French', '']], err: '' }); else S.modal = null;
+        draw();
+      };
+      return modal('Add term', [row('Glossary action', actSeg(ACT_ORDER), h('small', { class: 'k-mini' }, ACT[M.act][2])), ...fields, row('Add to glossary', gsel()),
+        check(M.again, 'Add a new term after saving current one', (v) => { M.again = v; }), err], [['Cancel', close, 'ghost'], ['Save', save]]);
+    }
+    if (M.kind === 't-import') {
+      const layout = { rec: 'Term in column A. Source language in column B (optional). No header row.', block: 'Term in column A. Source language in column B (optional). No header row.', dnt: 'Term in column A. No header row.', rep: 'Original term in column A, replacement in column B, source language in column C. No header row.', tr: 'One language per column, with language names in row 1. Each row below is one term with its translations.' }[M.act];
+      const run = () => {
+        const g = S.glossaries.find((x) => x.name === M.into);
+        const lines = M.paste.split(/\r?\n/).map((l) => l.split(/\t|;|\|/).map((c) => c.trim())).filter((c) => c[0]);
+        if (!lines.length) { M.err = 'Upload a file or paste data first'; return draw(); }
+        let added = 0; const dup = [];
+        if (M.act === 'tr') {
+          const head = lines.shift();
+          lines.forEach((r, i) => { const tr = Object.fromEntries(head.map((l, k) => [l, r[k]]).filter(([l, v]) => l && v)); const first = Object.values(tr)[0]; if (!first) return; if (g.items.some((x) => x.act === 'tr' && x.term.toLowerCase() === first.toLowerCase())) { dup.push(i + 2); return; } g.items.push({ term: first, act: 'tr', tr }); added++; });
+        } else {
+          lines.forEach((r, i) => { const t = { term: r[0], act: M.act, lang: (M.act === 'rep' ? r[2] : r[1]) || 'All languages', ...(M.act === 'rep' ? { with: r[1] || '' } : {}) }; if (M.act === 'rep' && !t.with) return; if (g.items.some((x) => x.act === t.act && x.term.toLowerCase() === t.term.toLowerCase())) { dup.push(i + 1); return; } g.items.push(t); added++; });
+        }
+        if (dup.length) { M.err = dup.map((r) => `Row ${r} – Duplicate term in import`).join('. '); log('input', `Import: ${dup.length} duplicate rows`); return draw(); }
+        touch(g); log('save', `Imported ${added} ${ACT[M.act][0]} term${added === 1 ? '' : 's'} into ${g.name}`); toastK(`${added} terms imported`); S.modal = null; draw();
+      };
+      return modal('Import terms', [row('Glossary action', actSeg(ACT_ORDER), h('small', { class: 'k-mini' }, 'Each import adds terms for one action.')),
+        row('Template', h('button', { class: 'k-btn soft', type: 'button', on: { click: () => { log('click', `Download template: ${ACT[M.act][0]}`); toastK('Template downloaded (XLSX)'); } } }, ic('dl', 14), ' Download template'), h('small', { class: 'k-mini' }, layout)),
+        h('div', { class: 'k-drop' }, ic('up', 20), h('b', null, 'Click to upload'), ' or drag your file here', h('div', { class: 'k-mini' }, 'XLSX, from the KUDO template. No commas in entries.')),
+        row('Or paste data directly', h('textarea', { class: 'k-in', rows: 4, placeholder: M.act === 'rep' ? 'original term [Tab] replacement [Tab] language' : M.act === 'tr' ? 'English [Tab] French [Tab] Spanish\nClient Manager [Tab] Responsable client [Tab] Gerente de cuenta' : 'One term per line', on: { input: (e) => { M.paste = e.target.value; } } }, M.paste)),
+        row('Add to glossary', gsel()), err], [['Cancel', close, 'ghost'], ['Import', run]]);
+    }
+    if (M.kind === 't-gen') {
+      // Suggestions come from the topic and the pasted text: capitalized names and product-like words it finds.
+      const suggest = () => {
+        if (!M.topic.trim()) { M.err = 'Topic or industry is required'; return draw(); }
+        const g = S.glossaries.find((x) => x.name === M.into);
+        const words = [...new Set((`${M.text} `).match(/\b[A-Z][A-Za-z0-9]+(?:[ -][A-Z][A-Za-z0-9]+)*\b/g) || [])].filter((w) => w.length > 2 && !/^(The|This|And|Our|We|Before|First|Second|Third|Good|Today|If|Thank|For|In|On|With|You|It)$/.test(w));
+        const base = words.length ? words : ['Keynote', 'Q&A', 'Breakout session'];
+        M.sugg = base.slice(0, Math.min(M.n, 12)).map((w) => ({ term: w, on: !g.items.some((x) => x.term.toLowerCase() === w.toLowerCase()), have: g.items.some((x) => x.term.toLowerCase() === w.toLowerCase()) }));
+        S.gl.daily += M.sugg.length; log('click', `Generate terms (${M.sugg.length} suggested)`); M.err = ''; draw();
+      };
+      const add = () => {
+        const g = S.glossaries.find((x) => x.name === M.into); const pick = M.sugg.filter((x) => x.on && !x.have);
+        pick.forEach((x) => g.items.push(M.act === 'tr' ? { term: x.term, act: 'tr', tr: { English: x.term } } : { term: x.term, act: M.act, lang: M.lang }));
+        touch(g); log('save', `Added ${pick.length} generated term${pick.length === 1 ? '' : 's'} (${ACT[M.act][0]}) to ${g.name}`); toastK(`${pick.length} terms added`); S.modal = null; draw();
+      };
+      if (M.sugg) {
+        return modal('Generate terms with AI', [h('p', { class: 'k-mini' }, 'Review the suggestions: edit or deselect any term before you add them. Terms already in your glossary are skipped.'),
+          h('div', { class: 'k-sugg' }, M.sugg.map((x) => h('label', { class: `k-check ${x.have ? 'off' : ''}` }, h('input', { type: 'checkbox', checked: x.on && !x.have, disabled: x.have, on: { change: (e) => { x.on = e.target.checked; } } }), ' ', x.term, x.have ? h('small', { class: 'k-mini' }, ' already in the glossary') : null))),
+          h('small', { class: 'k-mini' }, 'AI suggestions can contain errors: review each one.')], [['Back', () => { M.sugg = null; draw(); }, 'ghost'], ['Add terms', add]]);
+      }
+      return modal('Generate terms with AI', [h('p', { class: 'k-mini' }, 'Describe your topic and KUDO will suggest relevant glossary terms. Terms already in your glossary will be automatically skipped.'),
+        row('Glossary action', actSeg(['rec', 'tr', 'dnt']), h('small', { class: 'k-mini' }, ACT[M.act][2])),
+        row(M.act === 'tr' ? 'Glossary language(s)' : 'Speaking language', select(GLANGS.slice(1), M.lang === 'All languages' ? 'English' : M.lang, (v) => { M.lang = v; })),
+        row('Topic or industry *', h('input', { class: 'k-in', value: M.topic, placeholder: 'eg. International patent law conference', on: { input: (e) => { M.topic = e.target.value; } } })),
+        row(h('span', null, 'Number of terms ', h('small', { class: 'k-mini' }, `(Daily limit: ${S.gl.daily} / 1,000 used)`)), h('div', { class: 'k-row' }, h('input', { type: 'range', min: 10, max: 100, value: M.n, on: { input: (e) => { M.n = Number(e.target.value); e.target.nextSibling.textContent = `${M.n} terms`; } } }), h('b', null, `${M.n} terms`))),
+        row(h('span', null, 'Reference sources ', h('small', { class: 'k-mini' }, '– optional')), h('div', { class: 'k-row' }, h('button', { class: 'k-btn soft on', type: 'button' }, 'Add text'), h('button', { class: 'k-btn soft', type: 'button', disabled: true }, 'Add file'), h('button', { class: 'k-btn soft', type: 'button', disabled: true }, 'Add URL')),
+          h('textarea', { class: 'k-in', rows: 3, placeholder: 'Paste an agenda, brief, or document excerpt – KUDO will extract terms from your actual content for more precise results.', on: { input: (e) => { M.text = e.target.value; } } }, M.text)),
+        row('Add to glossary', gsel()), err], [['Cancel', close, 'ghost'], ['Generate terms', suggest]]);
+    }
+    return null;
+  }
+  // The meeting's My glossaries tab: one glossary per meeting; terms counted only in the meeting's languages.
+  const meetingLangs = (m) => new Set([...m.speakers, ...m.translations].map((l) => l.replace(/ \(.*\)$/, '')));
+  const inMeeting = (t, m) => { const L = meetingLangs(m); return t.act === 'tr' ? Object.keys(t.tr).filter((l) => L.has(l)).length >= 2 : t.lang === 'All languages' || m.speakers.includes(t.lang); };
+  function glossaryTable() {
     const m = S.meeting;
-    const used = inMeeting ? (m.glossary || S.glossaries.find((g) => g.def).name) : null;
-    const menu = (g) => S.menu === `g:${g.name}` ? h('div', { class: 'k-menu right' }, ...(inMeeting ? [h('button', { type: 'button', on: { click: () => { S.modal = { kind: 'gconfirm', g, def: false }; S.menu = null; draw(); } } }, 'Use for this meeting')] : []),
-      h('button', { type: 'button', on: { click: () => { S.modal = { kind: 'gconfirm', g, def: true }; S.menu = null; draw(); } } }, 'Set as default for all meetings'), h('button', { type: 'button', on: { click: () => { log('click', `View terms: ${g.name}`); toastK(`${g.name}: ${g.terms} terms`); S.menu = null; draw(); } } }, 'View terms')) : null;
-    const chip = (n, label) => h('span', { class: 'k-gchip' }, `${label} ${n}`);
-    return [h('div', { class: 'k-gfilter' }, chip(5, 'All actions'), chip(5, 'Recognize'), chip(1, 'Translate as'), chip(2, 'Block'), chip(4, 'Do-not-translate'), chip(1, 'Replace'), h('input', { class: 'k-in k-search', placeholder: 'Search glossaries...' })),
-      inMeeting ? h('div', { class: 'k-mini', style: 'margin:6px 0 10px' }, 'Terms in this meeting   0 / 500   0 / 2,000   0 / 500   0 / 1,000   0 / 500') : null,
+    const used = S.glossaries.find((g) => g.name === m.glossary) || S.glossaries.find((g) => g.def);
+    const n = (a) => (used.hidden?.[a] || 0) + used.items.filter((t) => t.act === a && inMeeting(t, m)).length;
+    const menu = (g) => S.menu === `g:${g.name}` ? h('div', { class: 'k-menu right' }, h('button', { type: 'button', on: { click: () => { S.modal = { kind: 'gconfirm-m', g }; S.menu = null; draw(); } } }, 'Use for this meeting'),
+      h('button', { type: 'button', on: { click: () => { S.modal = { kind: 'gconfirm', g, def: true }; S.menu = null; draw(); } } }, 'Set as default for all meetings')) : null;
+    return [gFilters(S.glossaries, false), h('input', { class: 'k-in k-search', style: 'margin:8px 0', placeholder: 'Search glossaries...' }),
+      h('div', { class: 'k-intm' }, h('span', null, 'Terms in this meeting'), ...ACT_ORDER.map((a) => h('span', { class: 'k-gchip sm', title: ACT[a][0] }, ic(ACT[a][1], 12), `${n(a)} / ${LIMIT[a].toLocaleString('en-US')}`))),
       h('table', { class: 'k-tbl' }, h('thead', null, h('tr', null, ['Glossary name', 'Terms', 'Actions', ''].map((x) => h('th', null, x)))),
-        h('tbody', null, S.glossaries.map((g) => h('tr', null, h('td', null, h('b', null, g.name), inMeeting && used === g.name ? h('span', { class: 'k-tag green' }, 'Use for this meeting') : null, g.def ? h('span', { class: 'k-tag' }, 'Default glossary') : null),
-          h('td', null, String(g.terms)), h('td', null, h('span', { class: 'k-gchip sm' }, `◉ ${g.rec}`), h('span', { class: 'k-gchip sm' }, `⊘ ${g.dnt}`)),
-          h('td', { class: 'k-rel' }, h('button', { class: 'k-dots', type: 'button', on: { click: () => { S.menu = S.menu === `g:${g.name}` ? null : `g:${g.name}`; log('click', `Glossary menu: ${g.name}`); draw(); } } }, '⋮'), menu(g)))))),
+        h('tbody', null, S.glossaries.map((g) => h('tr', null, h('td', null, h('b', null, g.name), used === g && m.glossary ? h('span', { class: 'k-tag green' }, 'Use for this meeting') : null, g.def ? h('span', { class: 'k-tag' }, 'Default glossary') : null),
+          h('td', null, String(gTotal(g))), h('td', null, actChips(g)),
+          h('td', { class: 'k-rel' }, h('button', { class: 'k-dots', type: 'button', 'aria-label': `Menu for ${g.name}`, on: { click: () => { S.menu = S.menu === `g:${g.name}` ? null : `g:${g.name}`; log('click', `Glossary menu: ${g.name}`); draw(); } } }, '⋮'), menu(g)))))),
       pager(S.glossaries.length)];
   }
-  function glossariesScreen() { return shell(h('div', { class: 'k-rowsp' }, h('h1', { class: 'k-h1' }, 'My glossaries'), h('button', { class: 'k-btn', type: 'button', on: { click: () => { log('click', 'Create glossary'); toastK('Glossary creation is not part of this sandbox yet'); } } }, '+ Create glossary')), h('section', { class: 'k-card' }, ...glossaryTable(false))); }
   function usageScreen() {
     return shell(h('h1', { class: 'k-h1' }, 'Usage & analytics'), h('div', { class: 'k-grid2' }, h('div', { class: 'k-panel' }, h('h3', null, 'Platform hours'), h('div', { class: 'k-big' }, '412.5', h('small', null, ' / 500 available')), h('div', { class: 'k-bar' }, h('i', { style: 'width:82%' }))),
       h('div', { class: 'k-panel' }, h('h3', null, 'This billing cycle'), h('div', { class: 'k-stats' }, ...[['Completed', '38'], ['Upcoming', '4'], ['Booked', '52 h 30 m'], ['Consumed', '41 h 10 m']].map(([k, v]) => h('div', null, h('small', null, k), h('b', null, v)))))),
@@ -946,10 +1141,12 @@ export function sandboxView(key, { onExit } = {}) {
       h('div', { class: 'k-row end' }, h('button', { class: 'k-btn soft', type: 'button', on: { click: () => { log('save', 'Meeting features saved'); toastK('Meeting features updated'); } } }, 'Save')));
   }
   function mGlossariesScreen() {
-    const g = S.modal?.kind === 'gconfirm' ? S.modal : null;
-    return shell(tabs(), h('section', { class: 'k-card' }, ...glossaryTable(true)),
-      g ? modal(g.def ? 'Confirm default glossary change' : 'Confirm glossary change', [h('p', null, g.def ? 'Set this as your default glossary for all meetings?' : 'Use this glossary for this meeting?')], [['Cancel', () => { S.modal = null; draw(); }, 'ghost'], ['OK', () => { if (g.def) { S.glossaries.forEach((x) => { x.def = x === g.g; }); log('change', `Default glossary: ${g.g.name}`); } else { S.meeting.glossary = g.g.name; log('change', `Glossary for this meeting: ${g.g.name}`); } S.modal = null; toastK('Glossary updated'); draw(); }]]) : null);
+    const M = S.modal;
+    const g = M?.kind === 'gconfirm-m' ? M : null;
+    return shell(tabs(), h('section', { class: 'k-card' }, ...glossaryTable()),
+      g ? modal('Confirm glossary change', [h('p', null, `Use "${g.g.name}" for this meeting?`)], [['Cancel', () => { S.modal = null; draw(); }, 'ghost'], ['OK', () => { S.meeting.glossary = g.g.name; if (S.meeting === S.mine) S.flags.usedGlossary = g.g.name; log('change', `Glossary for this meeting: ${g.g.name}`); S.modal = null; toastK('Glossary updated'); draw(); }]]) : glossaryModal());
   }
+
   // Meeting statistics (finished meetings): the report, as in the client portal.
   function statsScreen() {
     const m = S.meeting, mine = m === S.mine;
@@ -1287,6 +1484,51 @@ export function sandboxView(key, { onExit } = {}) {
         if (F.cancelled) t.push(['Canceled the meeting', 10]);
         return t; },
     },
+    'glossary-1': (() => {
+      const GN = 'brightwave partner webinar';
+      const gl = () => S.glossaries.find((g) => g.mine && g.name.trim().toLowerCase() === GN);
+      const has = (g, act, term, extra = () => true) => !!g && g.items.some((t) => t.act === act && t.term.trim().toLowerCase() === term && extra(t));
+      const eq = (a, b) => String(a || '').trim().toLowerCase() === b.toLowerCase();
+      const trOk = (g) => has(g, 'tr', 'account manager', (t) => eq(t.tr.English, 'Account Manager') && eq(t.tr.French, 'Responsable de compte') && eq(t.tr.Spanish, 'Gerente de cuenta'))
+        || (!!g && g.items.some((t) => t.act === 'tr' && eq(t.tr.English, 'Account Manager') && eq(t.tr.French, 'Responsable de compte') && eq(t.tr.Spanish, 'Gerente de cuenta')));
+      const repOk = (g) => has(g, 'rep', 'b-studio', (t) => eq(t.with, 'Brightwave Studio'));
+      return {
+        next() {
+          const g = gl();
+          if (!g) return 'My glossaries, the Glossaries tab, then Create glossary: name it "Brightwave Partner Webinar".';
+          if (!has(g, 'rec', 'ngozi okafor')) return 'Open the glossary, New terms, Add term: Recognize for the speaker, Ngozi Okafor.';
+          if (!repOk(g)) return 'Add term with Replace: Term "B-Studio", Replace with "Brightwave Studio".';
+          if (!has(g, 'dnt', 'brightwave studio')) return 'Add term with Do-not-translate: Brightwave Studio stays in English.';
+          if (!has(g, 'block', 'project falcon')) return 'Add term with Block: Project Falcon must never appear.';
+          if (!trOk(g)) return 'Add term with Translate as: English "Account Manager", then Add translation for French and Spanish with the approved terms.';
+          if (S.flags.usedGlossary !== g.name) return 'My meetings, open Brightwave Partner Webinar, the My glossaries tab, the menu next to your glossary, Use for this meeting.';
+          return null;
+        },
+        checks() {
+          const g = gl(), m = S.mine;
+          const counted = !!g && g.items.length > 0 && g.items.every((t) => inMeeting(t, m));
+          return [
+            ['Glossary "Brightwave Partner Webinar" created', !!g, 8],
+            ['A description that says what it is for', !!g && !!g.desc, 2],
+            ['Speaker name with Recognize', has(g, 'rec', 'ngozi okafor'), 12],
+            ['"B-Studio" replaced with "Brightwave Studio"', repOk(g), 12],
+            ['"Brightwave Studio" with Do-not-translate', has(g, 'dnt', 'brightwave studio'), 12],
+            ['"Project Falcon" with Block', has(g, 'block', 'project falcon'), 12],
+            ['"Account Manager" with Translate as: approved French and Spanish', trOk(g), 14],
+            ['Every term applies in this meeting (speaking language All languages or English)', counted, 8],
+            ['Glossary used for this meeting', !!g && S.flags.usedGlossary === g.name && m.glossary === g.name, 20],
+          ];
+        },
+        traps() {
+          const t = [], g = gl();
+          if (S.flags.setDefault) t.push([`Changed the account's default glossary to "${S.flags.setDefault}": it applies to every meeting, not only this one`, 5]);
+          const other = S.glossaries.filter((x) => x !== g).some((x) => x.items.some((i) => /ngozi|b-studio|falcon|account manager|brightwave/i.test(termText(i))));
+          if (other) t.push(['Added the client\'s terms to another glossary: a meeting uses one glossary only', 3]);
+          if (g && g.items.some((i) => i.act === 'tr' && i.tr.Japanese)) t.push(['Added a Japanese translation that is not approved yet', 2]);
+          return t;
+        },
+      };
+    })(),
     'zoom-1': vmRules(),
     'meet-1': vmRules(),
     'webex-1': vmRules(),
@@ -1798,7 +2040,7 @@ export function sandboxView(key, { onExit } = {}) {
       h('div', { class: 'vm-list' }, h('h3', null, 'Today'), h('div', { class: 'vm-item k-click', on: { click: () => { t.view = 'event'; t.form = { start: ev.start }; t.etab = 'details'; log('click', `Teams: open ${ev.title}`); draw(); } } }, h('div', null, h('b', null, ev.title), h('small', { class: 'k-mini' }, `Today ${ev.start} - ${hourEnd(ev.start)}, Teams meeting`)), h('span', { class: 'pv-gap' }), h('span', { class: 'k-mini' }, 'Open')),
         h('div', { class: 'vm-item' }, h('div', null, h('b', null, 'Team sync'), h('small', { class: 'k-mini' }, 'Today 16:00 - 16:30, Teams meeting')))));
   }
-  const SCREENS = { preview: previewScreen, rtmp: rtmpScreen, interpreters: interpretersScreen, broadcast: broadcastScreen, login: loginScreen, home: homeScreen, meetings: meetingsScreen, glossaries: glossariesScreen, usage: usageScreen, 'new-ai': () => formScreen('new'), 'new-hi': () => formScreen('new'), edit: () => formScreen('edit'), meeting: meetingScreen,
+  const SCREENS = { gpage: gpageScreen, preview: previewScreen, rtmp: rtmpScreen, interpreters: interpretersScreen, broadcast: broadcastScreen, login: loginScreen, home: homeScreen, meetings: meetingsScreen, glossaries: glossariesScreen, usage: usageScreen, 'new-ai': () => formScreen('new'), 'new-hi': () => formScreen('new'), edit: () => formScreen('edit'), meeting: meetingScreen,
     users: () => usersScreen('all'), participants: () => usersScreen('participants'), operators: () => usersScreen('operators'), viewers: () => usersScreen('viewers'), polls: pollsScreen, 'poll-new': pollNewScreen, poll: pollScreen, files: filesScreen, messages: messagesScreen, recordings: recordingsScreen, av: avScreen, features: featuresScreen, mglossaries: mGlossariesScreen, stats: statsScreen };
   function draw() {
     if (sc.apps?.includes('vmeet')) botTick();

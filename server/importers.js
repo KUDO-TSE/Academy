@@ -19,13 +19,17 @@ export const KUDO_DOMAINS = ['kudo.ai', 'kudoway.com'];
 export const ACADEMY_DOMAIN = 'kudo.ai';
 export const normName = (n) => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 export const localOf = (email) => String(email || '').toLowerCase().split('@')[0];
+// People listed in BambooHR under another first name than in the Academy (confirmed by Nils, 2 Dec 2026).
+export const NAME_ALIASES = { chie: 'richelle', tin: 'kristine', k: 'karina', isti: 'istvan' };
+/** The same person whatever first name they go by: the normalized name with known aliases resolved. */
+export const personKey = (n) => { const t = normName(n).split(' ').filter(Boolean); if (t.length > 1 && NAME_ALIASES[t[0]]) t[0] = NAME_ALIASES[t[0]]; return t.join(' '); };
 async function findPerson(email, name) {
   const byEmail = await userIdByEmail(email);
   if (byEmail) return { id: byEmail, how: null, check: null };
   const r = await q("SELECT id,email,name FROM users WHERE NOT is_demo AND lower(split_part(email,'@',1))=$1", [localOf(email)]);
   if (r.rows.length === 1) return { id: r.rows[0].id, how: `already in the Academy as ${r.rows[0].email}`, check: null };
-  const nn = normName(name);
-  const same = nn.includes(' ') ? (await q('SELECT email,name FROM users WHERE NOT is_demo')).rows.filter((u) => normName(u.name) === nn) : [];
+  const nn = personKey(name);
+  const same = nn.includes(' ') ? (await q('SELECT email,name FROM users WHERE NOT is_demo')).rows.filter((u) => personKey(u.name) === nn) : [];
   return { id: null, how: null, check: same.length ? `${name}: same name as ${same.map((u) => u.email).join(', ')}, but another ID. Check it in Users & access.` : null };
 }
 

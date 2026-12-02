@@ -31,7 +31,7 @@ export const ITEMS = [
     what: 'Record the Microsoft Teams admin center (app approval and policies), ON24 (Console Builder) and RingCentral Events (app settings).',
     how: REC_HOW, doneWhen: 'One link per tool is in the note.' },
   { key: 'rec-kudo-screens', grp: 'record', who: 'any', due: '2026-12-09', title: 'KUDO screens not recorded yet',
-    what: 'The live meeting page, Create glossary and its term screens, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page, partial booking, and the full Usage & analytics.',
+    what: 'The live meeting page, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page, partial booking, and the full Usage & analytics.',
     how: REC_HOW, doneWhen: 'Each screen listed appears in a recording linked in the note.' },
   { key: 'rec-sharing', grp: 'record', who: 'any', due: '2026-12-10', title: 'Screen sharing in KUDO',
     what: 'Share a Chrome tab with sound, then a window.', how: REC_HOW, doneWhen: 'The link is in the note.' },
@@ -93,7 +93,10 @@ export const ITEMS = [
     closed: 'Settled 2 Dec: KUDO works on the mobile version of Teams. The course already says so.'},
   { key: 'conf-glossary-tools', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Two glossary tools: do they exist today?',
     what: 'The Glossary course teaches the actions trainees set per term (Recognize, Do-not-translate, Translate as, Block), applied to the meeting before it starts. A Help Center article (May 2026) also names two other tools: "Sounds Like" (you write how a name sounds, so the AI recognizes it) and a "Voice Pronunciation Tool" (you set how the AI voice says a word). The same article advises setting the glossary at least 24 hours before an important event.',
-    how: 'Open a glossary in KUDO and look for these two tools. Answer three things in the note: does "Sounds Like" exist, does the "Voice Pronunciation Tool" exist, and should trainees learn the 24-hour advice?', doneWhen: 'The note answers the three questions.' },
+    how: 'The November 2026 Help Center glossary articles (Get started with KUDO glossaries; Create a glossary and add terms) list the five actions only and name neither tool, which suggests they are gone. Open a glossary in KUDO and look for these two tools. Answer three things in the note: does "Sounds Like" exist, does the "Voice Pronunciation Tool" exist, and should trainees learn the 24-hour advice?', doneWhen: 'The note answers the three questions.' },
+  { key: 'conf-glossary-recognize', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Recognize limit: 500 or 1,000 terms per glossary?',
+    what: 'The Help Center limits article (November 2026) says Recognize 1,000 terms per glossary. The platform counter in the Help Center screenshots shows Recognize 0/500 and 2/500, and the Glossaries Cheat Sheet (October 2026) says 500. The course tells trainees to read the counter and asks no question on this number until it is settled.',
+    how: 'Open any glossary in a KUDO client account and read the Recognize counter at the top (for example 0 / 500). Write the number in the note.', doneWhen: 'The note gives the Recognize limit shown in the platform.' },
   { key: 'conf-roles', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Can one person hold several roles?',
     what: 'The roles article (May 2026) says in most cases no: each link opens one role. You confirmed that one account can hold several roles, with the email as login, connected in one place at a time. The Academy follows your confirmation.',
     how: 'Confirm the Academy keeps your version, or say what to adjust.', doneWhen: 'The note says which version is right.' ,
@@ -125,8 +128,8 @@ export const ITEMS = [
 
   { key: 'expert-pace', grp: 'people', who: 'trainer', due: '2026-12-12', title: 'Set the expert pace of each sandbox',
     what: 'Each sandbox scores time against an expert run (10% of the score). Today the expert times are estimates. The KUDO Trainer sets them.',
-    how: 'Try as a trainee, then run each of the 11 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that does not match KUDO.',
-    doneWhen: 'The note has a time for each of the 11 exercises.' },
+    how: 'Try as a trainee, then run each of the 12 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that does not match KUDO.',
+    doneWhen: 'The note has a time for each of the 12 exercises.' },
 
   // ---------------------------------------------------------------- setup
   { key: 'vimeo', grp: 'setup', who: 'any', due: '2026-12-09', title: 'Let the lesson videos play in the Academy',
