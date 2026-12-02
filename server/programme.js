@@ -635,6 +635,20 @@ adminProgramme.put('/programme/settings', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Start the waiting plans again from today's courses: every plan not approved yet (real trainees only) and the old
+// imported development-plan steps (the first version of the Academy) are removed, then each plan is rebuilt at once.
+// Approved plans, results, notes and sessions are kept.
+adminProgramme.post('/programme/rebuild-waiting', async (req, res, next) => {
+  try {
+    const drafts = await q("DELETE FROM plans p USING users u WHERE u.id=p.user_id AND NOT u.is_demo AND p.status='draft' RETURNING p.id");
+    const legacy = await q('DELETE FROM plan_items pi USING users u WHERE u.id=pi.user_id AND NOT u.is_demo RETURNING pi.id');
+    await refreshAll();
+    const rebuilt = (await q("SELECT count(*)::int n FROM plans p JOIN users u ON u.id=p.user_id WHERE NOT u.is_demo AND p.status='draft'")).rows[0].n;
+    await audit(req, 'programme.rebuild_waiting', null, `${drafts.rowCount} waiting plans and ${legacy.rowCount} old plan steps removed, ${rebuilt} rebuilt`);
+    res.json({ removed: drafts.rowCount, legacy: legacy.rowCount, rebuilt });
+  } catch (e) { next(e); }
+});
+
 adminProgramme.post('/programme/approve-all', async (req, res, next) => {
   try {
     await refreshAll();

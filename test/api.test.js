@@ -1000,3 +1000,14 @@ test('team targets: set per team on the Targets page, applied right away, sugges
   await adm('PUT', `/api/admin/group-targets/${encodeURIComponent('Partnerships')}`, { reset: true });
   assert.deepEqual(await lv(), before, 'back to the Program target');
 });
+
+test('rebuild waiting plans: drafts and old plan steps removed, rebuilt from today\'s courses, approved plans kept', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const approvedBefore = (await q("SELECT count(*)::int n FROM plans WHERE status='approved'")).rows[0].n;
+  const r = await adm('POST', '/api/admin/programme/rebuild-waiting');
+  assert.equal(r.status, 200); assert.equal(typeof r.json.removed, 'number'); assert.equal(typeof r.json.rebuilt, 'number');
+  assert.ok((await q("SELECT count(*)::int n FROM plans WHERE status='approved'")).rows[0].n >= approvedBefore, 'approved plans are kept');
+  assert.equal((await q('SELECT count(*)::int n FROM plan_items pi JOIN users u ON u.id=pi.user_id WHERE NOT u.is_demo')).rows[0].n, 0);
+  const ann = client(); await ann('POST', '/api/auth/login', { email: 'ann@test.local', password: 'Brand-new-pass-77' });
+  assert.equal((await ann('POST', '/api/admin/programme/rebuild-waiting')).status, 403);
+});

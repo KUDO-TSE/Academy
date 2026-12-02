@@ -24,7 +24,8 @@ export async function programmeOverview() {
   const awaiting = d.rows.reduce((a, r) => a + r.awaiting, 0);
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Plans'), h('p', null, 'Each trainee\'s 12-week plan is built from their results and your notes. A trainee only sees a plan, or a change to it, once you approve it.')),
-      h('button', { class: 'btn primary', disabled: !drafts, on: { click: async () => { if (!confirmBox(`Approve ${drafts} plan${drafts > 1 ? 's' : ''}?`)) return; const r = await api('POST', '/api/admin/programme/approve-all'); toast(`${r.approved} plans approved`); location.reload(); } } }, drafts ? `Approve all ${drafts} waiting` : 'All plans approved')),
+      h('div', { class: 'row' }, h('button', { class: 'btn', disabled: !drafts, on: { click: () => rebuildWaiting(drafts) } }, 'Rebuild waiting plans'),
+      h('button', { class: 'btn primary', disabled: !drafts, on: { click: async () => { if (!confirmBox(`Approve ${drafts} plan${drafts > 1 ? 's' : ''}?`)) return; const r = await api('POST', '/api/admin/programme/approve-all'); toast(`${r.approved} plans approved`); location.reload(); } } }, drafts ? `Approve all ${drafts} waiting` : 'All plans approved'))),
     tiles(tile('check', drafts, 'plans waiting for your approval', 'new plans or changes', { tone: 'amber' }),
       tile('pen', awaiting, 'practice to sign off', 'marked done by trainees', { tone: 'green' }),
       tile('calendar', jackItems.length, 'sessions to book', 'kick-offs, coaching, check-ins, mock calls', { tone: 'coral', go: () => document.getElementById('pl-book')?.scrollIntoView({ behavior: 'smooth' }) })),
@@ -37,6 +38,17 @@ export async function programmeOverview() {
     jackItems.length ? h('div', { class: 'card', id: 'pl-book', style: 'margin-top:16px' }, h('h2', null, 'Sessions to book'), h('p', { class: 'sub' }, 'The next open KUDO Trainer sessions in approved plans. Log each one as an input on the person\'s page: that ticks it off.'),
       jackItems.map((x) => h('div', { class: 'row spread', style: 'padding:7px 0;border-top:1px solid var(--border-soft)' }, h('span', null, h('b', null, x.who), `, ${x.t}`), h('a', { href: `#person-${x.id}`, on: { click: () => sessionStorage.setItem('personTab', 'inputs') } }, 'Log it')))) : null);
 }
+/** Remove every plan waiting for approval (and the old imported plan steps) and build them again from today's courses. */
+function rebuildWaiting(n) {
+  modal('Rebuild the waiting plans?', h('div', null,
+    h('p', null, `The ${n} plan${n === 1 ? '' : 's'} waiting for approval are removed and built again from today's courses and results. The old plan steps imported with the first version of the Academy are removed too.`),
+    h('p', null, 'Approved plans, results, notes and sessions stay as they are. The new plans wait for your approval.')),
+  { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async (e) => {
+    e.target.disabled = true;
+    try { const r = await api('POST', '/api/admin/programme/rebuild-waiting'); close(); toast(`${r.removed} waiting plans removed and ${r.rebuilt} rebuilt${r.legacy ? `, ${r.legacy} old plan steps removed` : ''}`); location.reload(); }
+    catch (err) { toast(err.message, true); e.target.disabled = false; }
+  } } }, 'Rebuild them')] });
+}
 /** One trainee's plan at a glance: status, the 12 weeks as a strip (done weeks filled, this week outlined), how far
  *  readiness moved and where it heads, and the next step. Waiting plans lead with the button to review them. */
 function planCard(r, target) {
@@ -44,7 +56,8 @@ function planCard(r, target) {
   const wk = r.week || 0;
   const strip = h('div', { class: 'pl-weeks', role: 'img', 'aria-label': r.week ? `Week ${wk} of 12` : 'Not started' },
     ...Array.from({ length: 12 }, (_, i) => h('span', { class: i + 1 < wk ? 'past' : i + 1 === wk ? 'now' : '' })));
-  const rd = r.readiness;
+  // Self-serve tracks and Month 0 have no readiness.
+  const rd = r.readiness?.now != null ? r.readiness : null;
   const pos = (v) => `${Math.max(0, Math.min(100, ((v - 50) / 50) * 100))}%`;
   const scale = rd ? h('div', { class: 'pl-rd', title: `Readiness: started ${rd.start}%, now ${rd.now}%, heading for ${rd.end}%` },
     h('span', { class: 'pl-rd-track' }, h('span', { class: 'pl-rd-fill', style: `left:${pos(Math.min(rd.start, rd.now))};width:calc(${pos(Math.max(rd.start, rd.now))} - ${pos(Math.min(rd.start, rd.now))})` }),

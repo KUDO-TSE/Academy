@@ -133,7 +133,7 @@ export async function teamView() {
         h('ul', { class: 'pace-key' }, ['on', 'close', 'behind'].map((k) => h('li', { class: PACE[k][1] }, paceIcon(k), `${n(k)} ${PACE[k][0].toLowerCase()}`)))),
       h('div', { class: 'card tm-tile tm-rings' },
         h('div', null, scoreRing(list.length ? Math.round((tested / list.length) * 100) : 0, { label: `${tested}/${list.length}` }), h('span', null, 'took the knowledge test')),
-        h('div', null, scoreRing(d.planTotals.total ? Math.round((d.planTotals.done / d.planTotals.total) * 100) : 0), h('span', null, 'of all plan steps done')),
+        (() => { const pr = prog.rows.filter((r) => !r.demo && r.progress && byId.has(r.id) && list.some((p) => p.id === r.id)); const tot = pr.reduce((a, r) => a + r.progress.total, 0), done = pr.reduce((a, r) => a + r.progress.done, 0); return h('div', null, scoreRing(tot ? Math.round((done / tot) * 100) : 0), h('span', null, 'of all plan steps done')); })(),
         h('div', null, scoreRing(d.avgLive != null ? Math.round(d.avgLive) : 0, { target, label: pct(d.avgLive) }), h('span', null, 'average test score'))),
       h('div', { class: 'card tm-tile' }, h('h2', null, 'Weakest courses'), weakCourses(d.byScenario), h('a', { href: '#priorities', class: 'small' }, 'Full training priorities'))),
     h('div', { class: 'row tm-filters' },
