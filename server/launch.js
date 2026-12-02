@@ -69,6 +69,11 @@ export const ITEMS = [
     what: 'Approved positioning lines, the claims Marketing may and may not make (AI quality, languages, numbers), and the client names cleared for use.',
     how: 'Ask the Marketing lead. Paste the facts or a link to an approved document in the note.', doneWhen: 'The facts are in the note.' },
 
+  { key: 'review-prompts', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Check the new Explain it and quick recall questions',
+    what: 'Explain it now asks for the idea, not the clicks (14 courses). The written practice became a timed quick recall: a stage of the client\'s journey, a hidden question, keywords (14 courses). All built from facts already in each course.',
+    how: 'Courses, open a course: its Practice and Explain it show the question and the points that are scored. Try one quick recall in Try as a trainee. Write anything to change in the note: course, question, point.',
+    doneWhen: 'The note lists the changes, or says they are fine.' },
+
   // ---------------------------------------------------------------- decisions
   { key: 'dec-rtmp', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Does starting an RTMP broadcast need a confirmation step?',
     what: 'The RTMP sandbox and lesson follow the answer.', how: 'Check in KUDO.', doneWhen: 'Yes or no in the note.' ,

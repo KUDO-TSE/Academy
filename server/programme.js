@@ -238,7 +238,7 @@ meProgramme.get('/modules/:key', async (req, res, next) => {
       attempts: at.rows.filter((a) => a.kind === 'check'), walkAttempts: at.rows.filter((a) => a.kind === 'scenario'),
       progress: prog.rows, feedbackGiven: fb.rowCount > 0,
       walkthrough: walkthroughIntro(key), explain: EXPLAIN[key] ? { prompt: EXPLAIN[key].prompt } : null, submissions: subs.rows.filter((x) => x.kind !== 'practice'), rubric: RUBRIC,
-      practiceTask: PRACTICE[key] ? { prompt: PRACTICE[key].prompt, type: PRACTICE[key].type } : null, practiceSubmissions: subs.rows.filter((x) => x.kind === 'practice'),
+      practiceTask: PRACTICE[key] ? (PRACTICE[key].type === 'recall' ? await recallState(uid, key) : { prompt: PRACTICE[key].prompt, type: PRACTICE[key].type }) : null, practiceSubmissions: subs.rows.filter((x) => x.kind === 'practice'),
       caseStudy: CASES[key] || null, story: STORIES[key] || null, video: (await videoLinks())[key] || null, conceptVideo: (await conceptLinks())[key] || null, faq: (await faqFor(key)).map(({ question, answer }) => ({ question, answer })), updates: await updatesFor(key), updatedLines: editedIn(key),
       scenarioLabel: SCENARIOS.find((s) => s.key === m.scenario)?.label || null, related: (m.related || []).map((s) => SCENARIOS.find((x) => x.key === s)?.short || s),
     });
@@ -324,6 +324,39 @@ meProgramme.post('/modules/:key/feedback', async (req, res, next) => {
 });
 
 const AUDIO_MIME = /^audio\/(webm|ogg|mp4|mpeg|wav|x-m4a)(;.*)?$/;
+// ---------------------------------------------------------------- quick recall (practice)
+// The question stays hidden until the trainee reveals it; revealing starts the timer, kept on the server, so a reload
+// resumes the same countdown. A recall revealed and left to run out without sending counts as an empty answer.
+const GRACE = 20; // seconds for the network after the timer ends
+async function recallState(uid, key) {
+  const t = PRACTICE[key];
+  const r = (await q('SELECT started_at, EXTRACT(EPOCH FROM now()-started_at)::float AS gone FROM recall_starts WHERE user_id=$1 AND module_key=$2', [uid, key])).rows[0];
+  const left = r ? Math.max(0, Math.round(t.secs - r.gone)) : null;
+  const live = r && r.gone < t.secs + GRACE;
+  return { type: 'recall', stage: t.stage, secs: t.secs, prompt: live ? t.prompt : null, left: live ? left : null };
+}
+async function closeExpiredRecall(req, key) {
+  const t = PRACTICE[key], uid = req.user.id;
+  const r = (await q('SELECT started_at, EXTRACT(EPOCH FROM now()-started_at)::float AS gone FROM recall_starts WHERE user_id=$1 AND module_key=$2', [uid, key])).rows[0];
+  if (!r || r.gone < t.secs + GRACE) return;
+  await q('DELETE FROM recall_starts WHERE user_id=$1 AND module_key=$2', [uid, key]);
+  const cycle = await currentCycle();
+  const first = (await q("SELECT 1 FROM submissions WHERE user_id=$1 AND module_key=$2 AND kind='practice' AND cycle=$3 AND counts", [uid, key, cycle])).rowCount === 0;
+  const ins = await q("INSERT INTO submissions (user_id,module_key,text_answer,audio_seconds,status,kind,counts,cycle) VALUES ($1,$2,'',$3,$4,'practice',$5,$6) RETURNING id", [uid, key, t.secs, AUTO() ? 'processing' : 'submitted', first, cycle]);
+  await audit(req, 'practice.timeout', key, null);
+  if (AUTO()) enqueue(ins.rows[0].id);
+}
+meProgramme.post('/modules/:key/recall/start', async (req, res, next) => {
+  try {
+    const key = req.params.key, t = PRACTICE[key];
+    if (!t || t.type !== 'recall') return res.status(404).json({ error: 'Not found.' });
+    if (await notYet(req, res, key)) return;
+    await closeExpiredRecall(req, key);
+    await q('INSERT INTO recall_starts (user_id,module_key) VALUES ($1,$2) ON CONFLICT (user_id,module_key) DO NOTHING', [req.user.id, key]);
+    await audit(req, 'practice.reveal', key, null);
+    res.json(await recallState(req.user.id, key));
+  } catch (e) { next(e); }
+});
 meProgramme.post('/explain/:key', async (req, res, next) => {
   try {
     const key = req.params.key; const b = req.body || {};
@@ -337,8 +370,17 @@ meProgramme.post('/explain/:key', async (req, res, next) => {
       audio = Buffer.from(b.audio, 'base64'); mime = String(b.mime).split(';')[0];
       if (audio.length > 6 * 1024 * 1024) return bad(res, 'The recording is too long. Keep it under 3 minutes.');
     }
-    if (!audio && (!text || text.trim().length < 40)) return bad(res, 'Record it, or write at least a few sentences.');
-    const secs = Number.isFinite(Number(b.seconds)) ? Math.min(600, Math.round(Number(b.seconds))) : null;
+    const recall = kind === 'practice' && PRACTICE[key].type === 'recall';
+    let secs = Number.isFinite(Number(b.seconds)) ? Math.min(600, Math.round(Number(b.seconds))) : null;
+    if (recall) {
+      // Only within the time the question was revealed for; the time taken comes from the server.
+      const st = (await q('SELECT EXTRACT(EPOCH FROM now()-started_at)::float AS gone FROM recall_starts WHERE user_id=$1 AND module_key=$2', [req.user.id, key])).rows[0];
+      if (!st) return bad(res, 'Reveal the question first: that starts the timer.');
+      if (st.gone > PRACTICE[key].secs + GRACE) { await closeExpiredRecall(req, key); return bad(res, 'The time ran out before it was sent: it was recorded as an empty answer.'); }
+      if (audio) return bad(res, 'A quick recall is written.');
+      secs = Math.min(PRACTICE[key].secs, Math.round(st.gone));
+      await q('DELETE FROM recall_starts WHERE user_id=$1 AND module_key=$2', [req.user.id, key]);
+    } else if (!audio && (!text || text.trim().length < 40)) return bad(res, 'Record it, or write at least a few sentences.');
     const cycle = await currentCycle();
     const first = (await q('SELECT 1 FROM submissions WHERE user_id=$1 AND module_key=$2 AND kind=$3 AND cycle=$4 AND counts', [req.user.id, key, kind, cycle])).rowCount === 0;
     const r = await q('INSERT INTO submissions (user_id,module_key,text_answer,audio,audio_mime,audio_seconds,status,kind,counts,cycle) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id', [req.user.id, key, text, audio, mime, secs, AUTO() ? 'processing' : 'submitted', kind, first, cycle]);

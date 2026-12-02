@@ -203,7 +203,7 @@ function resultBox(s, rubric) {
     rt ? kdLine(rt[1]) : null,
     s.review_comment ? h('p', { class: 'ex-comment' }, s.review_comment) : null,
     auto.points && !reviewed ? h('ul', { class: 'ex-pts' }, auto.points.map((p) => h('li', { class: p.covered ? 'ok' : 'no' }, h('span', { class: 'qr-ic', 'aria-label': p.covered ? 'Covered' : 'Missed' }, svg(p.covered ? TICK : CROSS)), h('span', null, p.point)))) : null,
-    s.rubric ? h('div', { class: 'ex-rub' }, rubric.map((c) => { const fbOnly = !reviewed && (auto.feedbackOnly || []).includes(c.key);
+    s.rubric ? h('div', { class: 'ex-rub' }, rubric.filter((c) => s.rubric[c.key] != null && !(s.kind === 'practice' && c.key === 'clear')).map((c) => { const fbOnly = !reviewed && (auto.feedbackOnly || []).includes(c.key);
       return h('div', { class: `ex-rub-row ${fbOnly ? 'tip' : ''}` }, h('span', null, c.label, fbOnly ? h('small', null, 'a tip, it does not count') : null), meter(s.rubric[c.key])); })) : null,
     s.counts === false ? h('p', { class: 'qr-sub' }, 'Practice attempt: your recorded result is your first submission.') : s.counts ? h('p', { class: 'qr-sub' }, s.kind === 'practice' ? 'Your first submission: this is your recorded result. Try again any time to practice.' : `Your first submission: this is your recorded result${reviewed ? ', with your KUDO Trainer\'s score' : '. If your KUDO Trainer reviews it, their score replaces this one'}. Try again any time to practice.`) : null,
     auto.missed?.length && !reviewed ? h('details', { class: 'ex-more' }, h('summary', null, 'Where the missed points are in the course'), auto.missed.map((x) => h('p', null, h('b', null, `${x.point}: `), x.lesson))) : null,
@@ -213,6 +213,7 @@ function resultBox(s, rubric) {
 }
 
 export function explainCard(moduleKey, ex, submissions, rubric, { onDone, kind = 'explain', type = 'speak' } = {}) {
+  if (type === 'recall') return recallCard(moduleKey, ex, submissions, rubric, { onDone });
   const box = h('div', { class: 'ex' });
   const resultArea = h('div', { class: 'ex-out' });
   const showResult = (s) => {
@@ -280,9 +281,9 @@ export function explainCard(moduleKey, ex, submissions, rubric, { onDone, kind =
   const tabs = h('div', { class: 'st-switch ex-switch', role: 'tablist' }, [['say', 'Say it'], ['write', 'Write it']].map(([k, l]) => h('button', { type: 'button', role: 'tab', 'data-k': k, on: { click: () => setMode(k) } }, l)));
   const setMode = (k) => { mode = k; sayPane.hidden = k !== 'say'; writePane.hidden = k !== 'write'; tabs.querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.k === k); b.setAttribute('aria-selected', String(b.dataset.k === k)); }); };
   setMode(mode);
-  const intro = { speak: 'Your turn. Say it the way you would on the call.', write: 'Your turn. Write it the way you would really send it.', steps: 'Do it in a test account first, then describe exactly what you did.' }[type];
+  const intro = { speak: kind === 'explain' ? 'Your turn. Explain the idea so the client understands it and feels confident: what it is, why it fits, what it means for them. No click paths.' : 'Your turn. Say it the way you would on the call.', write: 'Your turn. Write it the way you would really send it.', steps: 'Do it in a test account first, then describe exactly what you did.' }[type];
   box.append(kdLine(intro), h('blockquote', { class: 'explain-prompt' }, ex.prompt), tabs, sayPane, writePane, h('div', { class: 'ex-foot' }, send,
-    h('p', { class: 'qr-why' }, `Reviewed on the key points, clarity, and when you said to hand over: usually automatically within a minute. ${submissions.length ? 'Your first submission is your recorded result; new ones are practice.' : 'Your first submission is the result we keep, so take your time.'}`)), resultArea);
+    h('p', { class: 'qr-why' }, `${kind === 'explain' ? 'Reviewed on the key ideas, whether the client would be clear and confident, and when you said to hand over' : 'Reviewed on the key points and when you said to hand over'}: usually automatically within a minute. ${submissions.length ? 'Your first submission is your recorded result; new ones are practice.' : 'Your first submission is the result we keep, so take your time.'}`)), resultArea);
   return box;
 }
 
@@ -599,4 +600,64 @@ export async function surveyView() {
       kdLine(s.done ? 'You already answered, thank you! You can still update your answers.' : `${total} questions, about five minutes. Your answers shape the next Program.`))),
     h('div', { class: 'sv-wrap' }, prog, s.questions.map((x, i) => h('fieldset', { class: 'qz-q' }, h('legend', null, h('span', { class: 'qz-n', 'aria-hidden': 'true' }, i + 1), h('span', { class: 'qz-qt' }, x.q)), q(x))),
       h('div', { class: 'qz-end' }, h('button', { class: 'btn primary qz-send', on: { click: async () => { try { await api('POST', '/api/me/survey', { answers }); toast('Thank you'); location.hash = `${document.body.dataset.me ? 'me-' : ''}programme`; } catch (e) { toast(e.message, true); } } } }, 'Send my answers'))));
+}
+
+// ------------------------------------------------------------------ quick recall (practice)
+/** A stage of the client's journey, a hidden question, a timer. Revealing the question starts the countdown (kept by the
+ *  server, so a reload resumes it). Keywords are enough: what matters is scored, not the writing. At zero it sends itself. */
+function recallCard(moduleKey, task, submissions, rubric, { onDone } = {}) {
+  const box = h('div', { class: 'ex rc' });
+  const resultArea = h('div', { class: 'ex-out' });
+  const poll = async (id, tries = 0) => {
+    try {
+      const s = await api('GET', `/api/me/explain/result/${id}`);
+      if (s.status === 'processing' && tries < 60) { resultArea.replaceChildren(h('div', { class: 'ex-wait' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'KUDOG is reading your answer'))); setTimeout(() => poll(id, tries + 1), 2000); return; }
+      resultArea.replaceChildren(resultBox(s, rubric)); if (s.status !== 'processing') onDone?.({ silent: true });
+    } catch (e) { resultArea.replaceChildren(h('p', { class: 'qr-why' }, e.message)); }
+  };
+  const last = submissions[0];
+  if (last) { if (last.status === 'processing') poll(last.id); else if (last.status === 'submitted') resultArea.append(kdLine('Sent. Your KUDO Trainer reviews it: the feedback will appear here.')); else resultArea.append(resultBox(last, rubric)); }
+  const body = h('div', { class: 'rc-body' });
+  let tick = null, sent = false;
+  const fmt = (x) => `${Math.floor(x / 60)}:${String(Math.max(0, Math.floor(x % 60))).padStart(2, '0')}`;
+  const run = (st) => {
+    const ends = Date.now() + st.left * 1000;
+    const text = h('textarea', { rows: 7, 'aria-label': 'What matters, in keywords', placeholder: 'Keywords are enough, one per line or separated by commas.' });
+    const clock = h('b', { class: 'rc-clock', 'aria-live': 'off' }, fmt(st.left));
+    const bar = h('i', { style: 'width:100%' });
+    const send = h('button', { class: 'btn primary', type: 'button' }, 'Send now');
+    const go = async (auto = false) => {
+      if (sent) return; sent = true; clearInterval(tick); send.disabled = true; text.readOnly = true;
+      try {
+        const r = await api('POST', `/api/me/explain/${moduleKey}`, { text: text.value.trim() || null, kind: 'practice' });
+        body.replaceChildren(kdLine(auto ? 'Time! I sent what you wrote.' : 'Sent. Let me read it.'));
+        if (r.status === 'processing') poll(r.id); else { resultArea.replaceChildren(kdLine('Sent. Your KUDO Trainer reviews it: the feedback will appear here.')); onDone?.({ silent: true }); }
+      } catch (e) { toast(e.message, true); body.replaceChildren(kdLine(e.message)); onDone?.({ silent: true }); }
+    };
+    send.addEventListener('click', () => go(false));
+    tick = setInterval(() => {
+      if (!box.isConnected) { clearInterval(tick); return; }
+      const left = (ends - Date.now()) / 1000;
+      clock.textContent = fmt(Math.ceil(left)); bar.style.width = `${Math.max(0, (left / st.secs) * 100)}%`;
+      box.classList.toggle('rc-low', left <= 15);
+      if (left <= 0) go(true);
+    }, 250);
+    body.replaceChildren(
+      h('div', { class: 'rc-top' }, h('span', { class: 'rc-stage' }, st.stage), h('span', { class: 'rc-time' }, clock, h('span', { class: 'rc-bar' }, bar))),
+      h('blockquote', { class: 'explain-prompt' }, st.prompt), text, h('div', { class: 'ex-foot' }, send));
+    setTimeout(() => text.focus(), 50);
+  };
+  const reveal = async () => {
+    try { const st = await api('POST', `/api/me/modules/${moduleKey}/recall/start`); run(st); } catch (e) { toast(e.message, true); }
+  };
+  if (task.prompt && task.left != null) run(task);
+  else body.append(
+    kdLine(`A quick recall: ${task.secs} seconds to write what matters for the client at this stage. Keywords are enough, no need to polish.`),
+    h('div', { class: 'rc-hidden' },
+      h('span', { class: 'rc-stage' }, `Stage: ${task.stage}`),
+      h('p', null, `The question stays hidden until you reveal it. Revealing it starts the ${task.secs}-second timer, and at zero your answer is sent.`),
+      h('button', { class: 'btn primary', type: 'button', on: { click: reveal } }, 'Reveal the question and start')),
+    h('p', { class: 'qr-why' }, submissions.length ? 'Your first answer is your recorded result; new ones are practice.' : 'Your first answer is the one that counts.'));
+  box.append(body, resultArea);
+  return box;
 }

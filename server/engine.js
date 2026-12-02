@@ -88,8 +88,9 @@ export async function loadContext(userId = null) {
   };
 }
 
-// An explain-it rubric as a 0-100 score: accuracy, completeness and hand-over, each 1 to 3 (clarity is feedback only).
-export const explainScore = (r) => { const k = ['accurate', 'complete', 'handover'].filter((x) => [1, 2, 3].includes(r?.[x])); return k.length ? ((k.reduce((t, x) => t + r[x], 0) / k.length - 1) / 2) * 100 : null; };
+// A rubric as a 0-100 score: each scored criterion 1 to 3. Clear and confident counts for Explain it; a quick recall has
+// no clarity score (null), so it is left out there.
+export const explainScore = (r) => { const k = ['accurate', 'complete', 'clear', 'handover'].filter((x) => [1, 2, 3].includes(r?.[x])); return k.length ? ((k.reduce((t, x) => t + r[x], 0) / k.length - 1) / 2) * 100 : null; };
 
 /** Where the trainee is now: a 0-100 estimate per scenario, with where it came from. */
 export function computeLevels(u, ctx, { forPlanning = false } = {}) {
@@ -117,7 +118,7 @@ export function computeLevels(u, ctx, { forPlanning = false } = {}) {
   for (const i of ctx.inputs.get(u.id) || []) if (after(i.happened_on)) events.push({ at: i.happened_on, type: 'input', i });
   // Explain-it recordings of record count like a test: the automatic score, replaced by the KUDO Trainer's when they review it.
   for (const sb of ctx.subs.get(u.id) || []) if ((sb.kind || 'explain') === 'explain' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'explain', sb });
-  // Practise counts too: the written or recorded practice task of record, and each sandbox exercise's first run.
+  // Practise counts too: the quick recall or spoken practice task of record, and each sandbox exercise's first run.
   for (const sb of ctx.subs.get(u.id) || []) if (sb.kind === 'practice' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'practice', module: sb.module_key, score: explainScore(sb.rubric), what: 'Practice', reviewed: sb.status === 'reviewed' });
   for (const r of ctx.sbx?.get(u.id) || []) if (SANDBOX[r.scenario] && r.score != null && after(r.created_at)) events.push({ at: r.created_at, type: 'practice', module: SANDBOX[r.scenario], score: r.score, what: 'Sandbox' });
   events.sort((x, y) => new Date(x.at) - new Date(y.at));
@@ -266,7 +267,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
     if (!full) { add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Prove it: ${m.title}`, why: s ? `Your estimate is ${levels.per[s].est}%, so a check is enough to confirm it.` : 'A short check to confirm what you know.', minutes: 10 }); return; }
     const practiceFirst = s && (priBy[s]?.over || pref === 'Practicing real scenarios / Roleplay with a colleague');
     const lesson = { key: `${mkey}.lesson`, kind: 'lesson', module: mkey, scenario: s, phase, week, title: `Learn: ${m.title}`, why, tip, minutes: m.minutes, mandatory: true };
-    const practice = { key: `${mkey}.practice`, kind: 'practice', module: mkey, scenario: s, phase, week, title: `Practice: ${m.title}`, why: practiceFirst && priBy[s]?.over ? 'Try it first: doing the task shows where the gaps are before you read.' : 'Do it, then submit it in the lesson (written or recorded). It is reviewed within a minute and signed off when it passes.', minutes: 30, mandatory: true, signoff: focusItem };
+    const practice = { key: `${mkey}.practice`, kind: 'practice', module: mkey, scenario: s, phase, week, title: `Practice: ${m.title}`, why: practiceFirst && priBy[s]?.over ? 'Try it first: doing the task shows where the gaps are before you read.' : 'The sandbox where the course has one, then a quick recall (or a short spoken task): reviewed within a minute and signed off when it passes.', minutes: 30, mandatory: true, signoff: focusItem };
     // Every module is a full course: the lesson and the practice task (practice first for the over-confident), then
     // the walkthrough when the module has one, the explain-it when the module has one, and the course test. Every step is mandatory.
     if (practiceFirst) add(practice), add(lesson); else add(lesson), add(practice);

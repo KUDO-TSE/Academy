@@ -468,3 +468,11 @@ CREATE TABLE IF NOT EXISTS launch_items (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   updated_by INT REFERENCES users(id) ON DELETE SET NULL
 );
+
+-- Quick recall (practice): when the trainee revealed the question; the timer runs from here.
+CREATE TABLE IF NOT EXISTS recall_starts (
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  module_key TEXT NOT NULL,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, module_key)
+);

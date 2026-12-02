@@ -415,8 +415,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           lessonMark, nextBar('lesson')) : null;
   const practiceCard = has.practice ? stepCard('practice', 'practice-card', stepHead('practice', 'Practice'),
           practiceItem?.done ? h('div', { class: 'ok', style: 'margin-bottom:8px' }, practiceItem.signed_off ? 'Practice passed and signed off' : 'Practice done') : null,
-          admin ? h('div', null, h('div', { class: 'explain-prompt' }, m.practiceFull.prompt), h('div', { class: 'muted small' }, `Format: ${{ write: 'written', speak: 'spoken', steps: 'step-by-step account' }[m.practiceFull.type]}. Reviewed automatically.`), h('b', null, 'Key points'), h('ul', null, m.practiceFull.points.map((p) => h('li', null, p))))
-            : SANDBOX_FOR[m.key] && !sbxReplaces(m.key) ? h('div', null, sandboxBlock(m.key), h('h3', { class: 'sbx-then' }, 'Then the written task'), explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }))
+          admin ? h('div', null, h('div', { class: 'explain-prompt' }, m.practiceFull.prompt), h('div', { class: 'muted small' }, `Format: ${{ recall: `quick recall, ${m.practiceFull.secs} seconds, stage: ${m.practiceFull.stage}`, write: 'written', speak: 'spoken', steps: 'step-by-step account' }[m.practiceFull.type]}. Reviewed automatically.`), h('b', null, 'Key points'), h('ul', null, m.practiceFull.points.map((p) => h('li', null, p))))
+            : SANDBOX_FOR[m.key] && !sbxReplaces(m.key) ? h('div', null, sandboxBlock(m.key), h('h3', { class: 'sbx-then' }, 'Then the quick recall'), explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }))
             // The sandbox stands in for the practice task here: no written alternative (explaining it is the Explain it step).
             : SANDBOX_FOR[m.key] ? sandboxBlock(m.key)
             : explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }),
@@ -524,7 +524,7 @@ function updatesBlock(list, edited = 0) {
 }
 
 // ------------------------------------------------------------------ sandbox practice
-// Every sandbox exercise of a module, in scenario order. One that "replaces" stands in for the written practice task.
+// Every sandbox exercise of a module, in scenario order. One that "replaces" stands in for the quick recall.
 const SANDBOX_FOR = {};
 Object.entries(SANDBOXES).sort((a, b) => a[1].num - b[1].num).forEach(([k, v]) => { (SANDBOX_FOR[v.module] = SANDBOX_FOR[v.module] || []).push(k); });
 const sbxReplaces = (mk) => (SANDBOX_FOR[mk] || []).some((k) => SANDBOXES[k].replaces);

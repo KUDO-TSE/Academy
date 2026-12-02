@@ -323,11 +323,11 @@ test('explain-it recordings are reviewed automatically and spot-checks reach the
   await imp.importRoster([{ email: 'cara@test.local', name: 'Cara Three', region: 'EMEA', team: 'Sales' }]);
   const ann = client(); await ann('POST', '/api/auth/login', { email: 'cara@test.local', password: GEN });
   await ann('POST', '/api/auth/change-password', { current: GEN, next: 'Quiet-meadow-pass-48' });
-  const good = "KUDO for Teams fits your all-hands: your colleagues stay in Teams and open the KUDO panel in the toolbar to pick a voice, captions or both in their language. Your host adds KUDO from the Teams calendar and sets the languages; whoever adds it owns the meeting and can sync it. Your IT approves the app in the Teams admin center and decides the bot policy, so let us start now. On the day someone admits the bot from the lobby, and if it leaves you use Add Bot. A town hall or webinar would need the Mobile Link, with our Technical Support.";
+  const good = "With KUDO, your 400 colleagues stay in Teams and choose to hear a voice, read captions, or both, in their own language from the KUDO panel. KUDO joins your all-hands as a bot. The person who runs the meeting adds it, so they own the setup. Your IT team approves the app and the bot policy first, and that approval takes time, so we start early. On the day, someone in the meeting admits the bot from the lobby. For town halls and webinars, attendees can also use the Mobile Link, and Technical Support helps us plan it.";
   const r = await ann('POST', '/api/me/explain/teams', { text: good });
   assert.equal(r.json.status, 'processing', JSON.stringify(r));
   let s; for (let i = 0; i < 80; i++) { s = (await ann('GET', `/api/me/explain/result/${r.json.id}`)).json; if (s.status !== 'processing') break; await new Promise((ok) => setTimeout(ok, 1500)); }
-  assert.equal(s.status, 'auto'); assert.equal(s.auto.rating, 'solid'); assert.ok(s.review_comment.includes('key points'));
+  assert.equal(s.status, 'auto'); assert.equal(s.auto.rating, 'solid'); assert.ok(s.review_comment.includes('key points')); assert.equal(s.rubric.clear, 3, 'clear and confident for the client');
   const retry = await ann('POST', '/api/me/explain/teams', { text: 'You just add KUDO to the meeting and it works, nothing special to set up at all really.' });
   assert.equal(retry.json.counts, false, 'a second recording is practice');
   for (let i = 0; i < 80; i++) { s = (await ann('GET', `/api/me/explain/result/${retry.json.id}`)).json; if (s.status !== 'processing') break; await new Promise((ok) => setTimeout(ok, 1500)); }
@@ -336,9 +336,14 @@ test('explain-it recordings are reviewed automatically and spot-checks reach the
   for (let i = 0; i < 80; i++) { s = (await ann('GET', `/api/me/explain/result/${weak.json.id}`)).json; if (s.status !== 'processing') break; await new Promise((ok) => setTimeout(ok, 1500)); }
   assert.equal(s.auto.rating, 'gap'); assert.equal(s.needs_human, true, 'gaps go to Jack as spot-checks');
   assert.equal((await ann('POST', `/api/me/explain/${r.json.id}/ask-jack`)).status, 200);
-  // Practice: a good email is reviewed and signed off on its own; practice can no longer be ticked by hand.
-  const email = "Hello, before your first KUDO event in Teams, please approve the KUDO app in the Teams admin center and check the permission policy allows hosts to use third-party apps. Please also review the external bot policy: by default the bot waits in the lobby until someone admits it. Microsoft can take 24 hours or more, so please start today. Anyone who cannot use the app can follow on the Mobile Link in a browser.";
-  const pr = await ann('POST', '/api/me/explain/teams', { text: email, kind: 'practice' });
+  // Practice: a quick recall. The question is hidden until revealed (that starts the timer); keywords are enough.
+  assert.equal((await ann('POST', '/api/me/explain/teams', { text: 'approve the app', kind: 'practice' })).status, 400, 'reveal first');
+  const hidden = (await ann('GET', '/api/me/modules/teams')).json.practiceTask;
+  assert.equal(hidden.type, 'recall'); assert.equal(hidden.prompt, null, 'the question stays hidden'); assert.ok(hidden.stage);
+  const shown = (await ann('POST', '/api/me/modules/teams/recall/start')).json;
+  assert.ok(shown.prompt && shown.left > 0, 'revealing starts the timer');
+  const pr = await ann('POST', '/api/me/explain/teams', { text: 'approve the app in the admin center\nthird-party apps policy\nbot waits in the lobby\nstart now, approval takes 24 hours\nmobile link as fallback', kind: 'practice' });
+  assert.equal(pr.status, 200, JSON.stringify(pr.json));
   for (let i = 0; i < 80; i++) { s = (await ann('GET', `/api/me/explain/result/${pr.json.id}`)).json; if (s.status !== 'processing') break; await new Promise((ok) => setTimeout(ok, 1500)); }
   assert.notEqual(s.auto.rating, 'gap', JSON.stringify(s.auto.points));
   const caraId = (await q("SELECT id FROM users WHERE email='cara@test.local'")).rows[0].id;
@@ -646,7 +651,7 @@ test('explain-it of record counts like a test, and the KUDO Trainer\'s review re
   const lvl = async () => (await d('GET', '/api/me/progress-live')).json;
   const before = (await lvl()).scenarios.find((s) => s.key === 'widget').now;
   const sid = (await q("INSERT INTO submissions (user_id,module_key,kind,counts,status,rubric,auto,text_answer) VALUES ($1,'widget','explain',true,'auto',$2,$3,'x') RETURNING id",
-    [id, { accurate: 1, complete: 1, clear: 3, handover: 1 }, { rating: 'gap' }])).rows[0].id;
+    [id, { accurate: 1, complete: 1, clear: 1, handover: 1 }, { rating: 'gap' }])).rows[0].id;
   const auto = await lvl();
   const w1 = auto.scenarios.find((s) => s.key === 'widget').now;
   assert.ok(w1 < before, `a weak automatic score lowers the level (${before} → ${w1})`);

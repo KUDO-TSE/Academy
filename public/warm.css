@@ -3849,3 +3849,16 @@ body.warm.adm .lc-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;ju
   body.warm.adm .lc-item{grid-template-columns:36px 1fr}
   body.warm.adm .lc-acts{grid-column:2;justify-content:flex-start;max-width:none}
 }
+
+/* Quick recall (practice): a stage, a hidden question, a timer */
+body.warm .rc-hidden{display:grid;justify-items:start;gap:10px;padding:18px 20px;border-radius:16px;border:2px dashed #E9C79A;background:#FFF8EE;margin:10px 0}
+body.warm .rc-hidden p{margin:0;max-width:60ch;color:var(--ink-2)}
+body.warm .rc-stage{display:inline-block;font-weight:800;color:#7A4A12}
+body.warm .rc-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:6px 0 8px}
+body.warm .rc-time{display:grid;justify-items:end;gap:4px;min-width:140px}
+body.warm .rc-clock{font-size:28px;font-variant-numeric:tabular-nums;color:#3E2A16}
+body.warm .rc-bar{display:block;width:140px;height:8px;border-radius:999px;background:#F1E6D8;overflow:hidden}
+body.warm .rc-bar i{display:block;height:100%;background:#E8913A;border-radius:999px;transition:width .25s linear}
+body.warm .rc.rc-low .rc-clock{color:#B4432F}
+body.warm .rc.rc-low .rc-bar i{background:#D9573F}
+@media (prefers-reduced-motion:reduce){body.warm .rc-bar i{transition:none}}

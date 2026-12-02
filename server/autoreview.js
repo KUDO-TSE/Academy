@@ -32,6 +32,8 @@ const KW = {
   glossary: [['client role', 'client account'], ['recognize', 'replace', 'block', 'do-not-translate', 'do not translate', 'translate as', 'action'], ['company name', 'product name', 'presenter', 'speaker name', 'names'], ['before the meeting', 'before it starts', 'apply', 'use for this meeting'], ['pause', 'restart', 'teams', 'live']],
 };
 const HANDOVER = ['technical support', 'tech support', 'support team', 'tse', 'language services', 'it team', 'your it', 'admin', 'escalat', 'hand over', 'hand it over', 'involve', 'bring in', 'loop in', 'kudo team', 'client manager'];
+const CLICKS = /\b(click|clicks|select|tick|toggle|menu|button|dropdown|drop-down|go to settings|tab)\b/g;
+const HEDGES = /\b(i think|maybe|i guess|not sure|probably|i believe|kind of|sort of)\b/g;
 const FILLERS = /\b(um+|uh+|erm|you know|kind of|sort of|basically|like,)\b/gi;
 
 let models = null;
@@ -94,10 +96,10 @@ const sentences = (t) => { const s = t.split(/(?<=[.!?])\s+|\n+/).map((x) => x.t
 const cos = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 
 /** Score an explanation. Returns rubric scores, covered and missed points, flags and a note for the trainee. */
-export const specFor = (kind, moduleKey) => (kind === 'practice' ? PRACTICE[moduleKey] : EXPLAIN[moduleKey] ? { ...EXPLAIN[moduleKey], kw: KW[moduleKey] } : null);
+export const specFor = (kind, moduleKey) => (kind === 'practice' ? PRACTICE[moduleKey] : EXPLAIN[moduleKey] ? { ...EXPLAIN[moduleKey], kw: EXPLAIN[moduleKey].kw || KW[moduleKey] } : null);
 
 export async function assess(moduleKey, text, seconds, spec = specFor('explain', moduleKey)) {
-  const ex = spec; const m = MODULE_BY_KEY[moduleKey];
+  const ex = spec; const m = MODULE_BY_KEY[moduleKey]; const recall = ex.type === 'recall';
   const { emb } = await loadModels();
   const vec = async (t) => Array.from((await emb(t, { pooling: 'mean', normalize: true })).data);
   const lower = ` ${text.toLowerCase()} `;
@@ -107,7 +109,8 @@ export async function assess(moduleKey, text, seconds, spec = specFor('explain',
     const pv = await vec(p);
     const sims = wv.map((v) => cos(v, pv)); const best = Math.max(...sims);
     const kw = (ex.kw?.[i] || []).some((k) => lower.includes(k));
-    const covered = best >= 0.62 || (best >= 0.4 && kw);
+    // Quick recall is keywords, not prose: a keyword alone is enough there.
+    const covered = recall ? (kw || best >= 0.55) : (best >= 0.62 || (best >= 0.4 && kw));
     const unsure = !covered && (best >= 0.5 || kw);
     points.push({ point: p, covered, unsure, sim: Math.round(best * 100) / 100, quote: covered ? windows[sims.indexOf(best)].slice(0, 220) : null });
   }
@@ -121,14 +124,19 @@ export async function assess(moduleKey, text, seconds, spec = specFor('explain',
   const needsHandover = m.depth === 'handover' || ex.points.some((p) => /Technical Support|hand over|hand-over|Language Services|\bIT\b/.test(p));
 
   const complete = coverage >= 0.8 ? 3 : coverage >= 0.5 ? 2 : 1;
-  const clear = words < 30 ? 1 : (wpm && (wpm < 90 || wpm > 190)) || fillerRate > 0.06 ? 2 : 3;
+  // Clear and confident for the client (Explain it): the idea in plain words, not a click path, not hedged, not one
+  // endless sentence. Pace and filler words stay tips: they would mark down non-native speakers for something that is
+  // not about understanding.
+  const clicks = (lower.match(CLICKS) || []).length, hedges = (lower.match(HEDGES) || []).length;
+  const sents = text.split(/(?<=[.!?])\s+|\n+/).filter((x) => x.trim().split(/\s+/).length > 2);
+  const avgLen = sents.length ? words / sents.length : words;
+  const issues = [words && clicks / words > 0.03, hedges > 1, avgLen > 32].filter(Boolean).length;
+  const clear = recall ? null : words < 30 ? 1 : issues === 0 ? 3 : issues === 1 ? 2 : 1;
   const ho = handover ? 3 : needsHandover ? 1 : 2;
   const unsureCount = points.filter((x) => x.unsure).length;
   const accurate = coverage >= 0.8 && unsureCount === 0 ? 3 : coverage >= 0.4 ? 2 : 1; // facts are not marked wrong automatically
   const rubric = { accurate, complete, clear, handover: ho };
-  // Clarity (pace, filler words) is feedback only: it is not yet validated against the KUDO Trainer's reviews and would mark down
-  // non-native speakers for something that is not KUDO knowledge. It does not count towards the rating or the level.
-  const SCORED = ['accurate', 'complete', 'handover'];
+  const SCORED = recall ? ['accurate', 'complete', 'handover'] : ['accurate', 'complete', 'clear', 'handover'];
   const avg = SCORED.reduce((a, k) => a + rubric[k], 0) / SCORED.length;
   const rating = avg >= 2.5 ? 'solid' : avg >= 1.75 ? 'developing' : 'gap';
 
@@ -140,20 +148,24 @@ export async function assess(moduleKey, text, seconds, spec = specFor('explain',
 
   const flags = [];
   if (unsureCount) flags.push(`${unsureCount} key point${unsureCount > 1 ? 's' : ''} possibly covered but not clearly`);
-  if (words < 40) flags.push('Very short answer');
+  if (words < (recall ? 4 : 40)) flags.push('Very short answer');
   if (!text.trim()) flags.push('Nothing could be transcribed');
   const tips = [];
+  if (!recall && words && clicks / words > 0.03) tips.push('It reads like a click path. Say what it is and what it means for the client; the steps can come later.');
+  if (!recall && hedges > 1) tips.push('A few "I think" or "maybe": say it plainly, so the client feels sure.');
+  if (!recall && avgLen > 32) tips.push('Long sentences: one idea per sentence is easier to follow.');
   if (wpm && wpm > 190) tips.push(`You spoke at about ${wpm} words a minute: slow down a little, clients need time to follow.`);
   if (wpm && wpm < 90) tips.push(`About ${wpm} words a minute: aim for a steadier flow, as if you were on the call.`);
   if (fillerRate > 0.06) tips.push(`${fillers} filler words ("um", "like", "basically"): pausing is better than filling.`);
   if (needsHandover && !handover) tips.push('Say who you would involve and when (for example Technical Support or Language Services). That is part of the answer.');
   const covered = points.filter((x) => x.covered).map((x) => x.point);
   const note = [
-    covered.length ? `You covered ${covered.length} of ${points.length} key points: ${covered.join('; ')}.` : 'None of the key points came through clearly.',
+    recall ? (covered.length ? `You named ${covered.length} of the ${points.length} things that matter: ${covered.join('; ')}.` : 'None of the things that matter came through.')
+      : covered.length ? `You covered ${covered.length} of ${points.length} key points: ${covered.join('; ')}.` : 'None of the key points came through clearly.',
     missed.length ? `Next time, add: ${missed.map((x) => x.point).join('; ')}. See "${missed[0].section}" in the lesson.` : 'Every key point was there.',
     ...tips,
   ].join(' ');
-  return { rubric, feedbackOnly: ['clear'], rating, avg: Math.round(avg * 100) / 100, points, missed, flags, metrics: { words, wpm, fillers, handover }, note };
+  return { rubric, feedbackOnly: [], rating, avg: Math.round(avg * 100) / 100, points, missed, flags, metrics: { words, wpm, fillers, handover }, note };
 }
 
 /** Process one submission end to end and record the result. */
