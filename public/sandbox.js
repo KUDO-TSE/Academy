@@ -81,7 +81,7 @@ export const SCENARIOS = {
   'platform-1': {
     module: 'platform', title: 'Run a meeting, add a language live, find the recording',
     request: `A client runs "${NAME}" with AI Translation. Create the meeting with English as the speaker language and French and German as translation languages. Add the Host (${HOST}) and make sure the meeting is recorded. Start it. While it is live, the client asks for Spanish: add it. Then end the meeting and show where the client will find the recordings.`,
-    expert: ['Log in with the Client account', 'New meeting, AI speech translation', 'Name, date and time', 'Speaker language English; translation languages French and German', 'Tick "Automatically record this meeting when it starts"', 'Save', 'Users, Participants', 'Add participant: the Host\'s email, Next', 'Make host', 'Start meeting', 'Edit meeting: add Spanish, Update', 'Restart translation service', 'End meeting', 'Content, Recordings & transcripts', 'Download: one file per language'],
+    expert: ['Log in with the Client account', 'New meeting, AI speech translation', 'Name, date and time', 'Speaker language English; translation languages French and German', 'Tick "Automatically record this meeting when it starts"', 'Save', 'Users, Participants', 'Add participant: the Host\'s email, Next', 'Make host', 'Start meeting', 'Edit meeting: add Spanish, Update', 'Restart translation service', 'End Meeting', 'Content, Recordings & transcripts', 'Download: one file per language'],
     expertSeconds: 180, num: 1, replaces: true,
     // Screens the task needs. Anything else is fully built but logged as a detour.
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'participants', 'users', 'edit', 'recordings'],
@@ -735,7 +735,7 @@ export function sandboxView(key, { onExit } = {}) {
   function meetingScreen() {
     const m = S.meeting;
     const actions = m.status === 'scheduled' ? [iconBtn(ic('play'), 'Start meeting', () => { log('click', 'Start meeting'); S.modal = { kind: 'start' }; draw(); }, 'go'), iconBtn(ic('edit'), 'Edit meeting', editForm), iconBtn(ic('x'), 'Cancel meeting', () => { log('trap', 'Cancel meeting clicked'); S.modal = { kind: 'cancel' }; draw(); }, 'stop')]
-      : m.status === 'live' ? [iconBtn(ic('restart'), 'Restart translation service', () => { log('click', 'Restart translation service'); if (m.pendingRestart) { m.pendingRestart = false; F().restarted = true; } else F().restartNoChange = (F().restartNoChange || 0) + 1; toastK('Translation service restart in progress. Service should resume shortly'); draw(); }), iconBtn(ic('edit'), 'Edit meeting', editForm), iconBtn(ic('stop'), 'End meeting', () => { log('click', 'End meeting'); if (!confirm('End the meeting for everyone? An AI meeting cannot be restarted.')) return; m.status = 'finished'; F().ended = true; F().endedBeforeSpanish = !(F().liveAdded || []).some(es); toastK('Meeting has been stopped'); draw(); }, 'stop')]
+      : m.status === 'live' ? [iconBtn(ic('restart'), 'Restart translation service', () => { log('click', 'Restart translation service'); if (m.pendingRestart) { m.pendingRestart = false; F().restarted = true; } else F().restartNoChange = (F().restartNoChange || 0) + 1; toastK('Translation service restart in progress. Service should resume shortly'); draw(); }), iconBtn(ic('edit'), 'Edit meeting', editForm), iconBtn(ic('stop'), 'End Meeting', () => { log('click', 'End Meeting'); if (!confirm('End the meeting for everyone? An AI meeting cannot be restarted.')) return; m.status = 'finished'; F().ended = true; F().endedBeforeSpanish = !(F().liveAdded || []).some(es); toastK('Meeting has been stopped'); draw(); }, 'stop')]
         : [iconBtn(ic('edit'), 'Edit meeting', () => { detour('Edit a finished meeting'); toastK('The meeting is finished'); })];
     const a = m.adv;
     return withModal(page(h('div', { class: 'k-cardh' }, h('b', null, ic('doc'), ' Overview'), h('div', { class: 'k-acts' }, ...actions)),
@@ -1002,7 +1002,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (!S.vm.ended && S.vm.bot === 'denied') return 'The bot was turned away: KUDO Overview, "Add bot", then let it in this time.';
         if (!S.vm.ended && !S.flags.sawBotChat) return 'Open the Chat: the bot posted the Mobile Link for attendees.';
         if (!S.vm.ended) return sc.vm === 'meet' ? 'The meeting is over: Leave call, then End the call (for everyone).' : sc.vm === 'webex' ? 'The meeting is over: the red X, then End meeting for all.' : 'The meeting is over: End it for all.';
-        if (m.status === 'live') return 'KUDO stays open for the 1-hour grace period (no Force close): End meeting on the KUDO Overview.';
+        if (m.status === 'live') return 'KUDO stays open for the 1-hour grace period (no Force close): End Meeting on the KUDO Overview.';
         if (!S.flags.foundRecording) return 'KUDO portal: open the meeting, Content, Recordings & transcripts, then Download.';
         return null;
       },

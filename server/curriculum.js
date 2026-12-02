@@ -207,7 +207,7 @@ export const MODULES = [
         'From the meeting dashboard, Book Interpreters: dates, times, subject matter and any regional variants, then Complete Booking.',
         'Upload preparation materials under Users, Interpreters (slides, glossaries, speaker list, agenda). The Documents tab does not reach interpreters.',
         'Tell the KUDO Project Manager or Language Services about any change to date, languages or schedule. Cancellation charges may apply within 72 hours.',
-        'Lead time: the sooner the better. Language Services can usually accommodate 48 hours before the meeting, down to 24 hours for common pairs such as French-English or German-English.',
+        'Lead time: the sooner the better. Language Services can usually accommodate 48 hours before the meeting, down to 24 hours for common pairs such as French-English or German-English. Common languages such as English, French, German and Spanish are easier to staff than rarer ones such as Tigrinya, Lao or Somali: for those, book as early as possible. The cancellation terms count too: once booked, changes within 72 hours cost.',
       ] },
       { title: 'When the client brings its own interpreters', points: [
         'Skip Book Interpreters. Add each interpreter under Users, Interpreters with their email (and their name the first time): KUDO emails each one an invitation with their link.',
@@ -734,7 +734,7 @@ export const MODULES = [
       { title: 'How clients reach it', points: [
         'Schedule the meeting with its languages, then Book Interpreters from the meeting. Book only part of a meeting if needed; add subject matter and tags.',
         'Upload preparation materials under Users, Interpreters. Interpreters join at least 15 minutes early.',
-        'Lead time: the sooner the better for the best match. Language Services can usually do 48 hours, down to 24 hours for common pairs.',
+        'Lead time: the sooner the better for the best match. Language Services can usually do 48 hours, down to 24 hours for common pairs. Common languages such as English, French, German and Spanish are easier to staff than rarer ones such as Tigrinya, Lao or Somali: for those, book as early as possible. The cancellation terms count too: once booked, changes within 72 hours cost.',
         'Booking: the Marketplace shows an interpreter credits estimate for the languages and the duration, and asks the client to confirm before the booking is placed.',
         'Cancellation: free more than 72 hours ahead, 50% between 72 and 24 hours, 100% under 24 hours. Changes to date, time or languages go to Language Services.',
       ] },
@@ -745,6 +745,7 @@ export const MODULES = [
     quiz: [
       { q: 'What helps KUDO match the right interpreters when a client books?', o: ['Nothing: matching is by language only', 'The subject matter and tags added to the booking', 'The number of attendees', 'The meeting title'], a: 1, why: 'Subject matter and tags tell Language Services which expertise the meeting needs.' },
       { q: 'What lead time do you give a client for interpreters?', o: ['12 hours is enough for any language pair', '48 hours usually, 24 for common pairs', 'One month minimum for any human interpretation', 'Same day is always possible for common pairs'], a: 1, why: 'Language Services can usually do 48 hours, down to 24 hours for common pairs like French-English.' },
+      { q: 'A client needs Tigrinya and Lao interpreters for a meeting next month. What do you advise?', o: ['Book now: rarer languages are harder to staff, so the earlier the better', 'Wait until 48 hours before, like any pair', 'Book 24 hours before: that works for every language', 'Rare languages cannot be booked through KUDO'], a: 0, why: 'The sooner the better for every booking, and even more for rarer languages such as Tigrinya, Lao or Somali: common languages are easier to staff.' },
       { q: 'A client cancels 50 hours before the meeting. What applies?', o: ['No charge', '50%', '100%', 'It depends on the interpreter'], a: 1, why: 'Between 72 and 24 hours: 50%. More than 72 hours: free. Under 24 hours: 100%.' },
     ],
   },
@@ -863,7 +864,7 @@ export const SOURCE_DECISIONS = [
   { topic: 'Bot join time', decision: 'AI meetings: 1 minute before the start. Human Interpretation meetings: 15 minutes before. The Guide says 15 minutes for Zoom and external platforms, which are AI meetings.' },
   { topic: 'Glossary limits', decision: 'Glossary video and Help Center: unlimited glossaries, one per meeting; Recognize and Do-not-translate 1,000, Replace and Block 500, Translate as 2,000 entries. The Guide figures (5 glossaries, 500 terms) are outdated.' },
   { topic: 'Venue Audio IN', decision: 'Human Interpretation only (confirmed by Nils). Venue Audio OUT works for both.' },
-  { topic: 'Interpreter lead time', decision: 'The sooner the better; Language Services can usually do 48 hours, down to 24 hours for common pairs. The Marketplace video says 12 hours, which is outdated.' },
+  { topic: 'Interpreter lead time', decision: 'The sooner the better; Language Services can usually do 48 hours, down to 24 hours for common pairs. Rarer languages (Tigrinya, Lao, Somali) need more notice than common ones (English, French, German, Spanish); the cancellation terms also shape it (confirmed 2 Dec 2026). The Marketplace video says 12 hours, which is outdated.' },
   { topic: 'Teams bot join time', decision: 'Kept at about 1 minute before for AI meetings (Nils\'s rule and the Teams video). The Help Center article "Set up a Teams meeting with the KUDO app" says about 10 minutes: to be aligned.' },
   { topic: 'Teams recurring meetings', decision: 'Help Center (October 2026): recurring scheduled meetings are supported. The Guide says never use them, which is outdated. Breakout rooms are still not supported.' },
 ];

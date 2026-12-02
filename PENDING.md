@@ -16,13 +16,8 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
   - Finance and accounting: how KUDO is priced and invoiced (credits, minutes, interpreter hours), what a quote includes, cancellation terms as Finance applies them.
   - Infosec and IT: data handling and retention (recordings, transcripts, captions), where data is hosted, certifications and the standard security questionnaire answers.
   - Marketing: approved positioning lines, the claims marketing may and may not make (AI quality, languages, numbers), customer names cleared for use.
-- **Open decisions:**
-  - Does starting an RTMP broadcast need a confirmation step?
-  - Interpreter booking lead time used in the exercises.
-  - Should a passed sandbox sign off the practice for scenarios 4 to 8, 10, 11, 12 and 15 (today only scenario 1 does)?
-  - Should sandbox runs count towards the level?
-  - Who records the expert runs: the KUDO Trainer, or a product specialist per area?
-  - The sandbox scoring split (outcome / path / time).
+- **Open decision:** in courses with a sandbox, is the sandbox enough for Practice, as in the Platform course (sandbox alone), or do trainees keep the written task too?
+- **KUDO Trainer:** run each of the 11 sandbox exercises once to set the expert times (on the Launch page).
 
 ## Next to build (Claude)
 - Seasons after the 17 Dec reveal: What changed and Up to date (from releases), refreshers, an Expert level, mentoring newcomers, a yearly re-baseline, seasonal card sets.
@@ -35,6 +30,9 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 - End Meeting closes the meeting for good: every participant is dropped and redirected to a page saying the meeting is now closed.
 - RingCentral Events: only the Meeting ID digits from the link; the whole link reads as a wrong Meeting ID.
 - ON24 is still live under the name ON24.
+- RTMP: no confirmation step when starting the broadcast.
+- Interpreter lead time: the sooner the better; rarer languages (Tigrinya, Lao, Somali) need more notice than English, French, German or Spanish; cancellation terms shape it.
+- Sandbox first runs count towards readiness like other exercises (already the case); later runs are practice. The scoring split stays 70/20/10. The KUDO Trainer records the expert runs.
 - Bot join: 1 minute before AI meetings, 15 minutes before Human Interpretation meetings (source of truth).
 - Recurring Teams meetings supported; End Meeting is the label; the KUDO meeting starts by itself at the Teams start time; Teams attendees in the KUDO app count as Viewers (the app is a built-in WebLink).
 - Operator: the client's own person or assigned by Meeting Services (white glove), for every solution; one account can hold several roles, the email is the login and connects in one place at a time.

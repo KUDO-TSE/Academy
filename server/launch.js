@@ -6,7 +6,7 @@ import { q } from './db.js';
 
 export const LAUNCH_DATE = '2026-12-17';
 
-// who: 'any' (any admin can do it), 'nils' (Nils decides or supplies it), 'claude' (Claude builds it; admins only follow)
+// who: 'any' (any admin can do it), 'nils' (Nils decides or supplies it), 'trainer' (the KUDO Trainer), 'claude' (Claude builds it; admins only follow)
 // waits: keys of the items that must be done first.
 export const GROUPS = [
   ['record', 'Recordings to make', 'Screen recordings Claude needs to rebuild KUDO and client screens. No client names or real participant data on screen.'],
@@ -71,14 +71,25 @@ export const ITEMS = [
 
   // ---------------------------------------------------------------- decisions
   { key: 'dec-rtmp', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Does starting an RTMP broadcast need a confirmation step?',
-    what: 'The RTMP sandbox and lesson follow the answer.', how: 'Check in KUDO.', doneWhen: 'Yes or no in the note.' },
+    what: 'The RTMP sandbox and lesson follow the answer.', how: 'Check in KUDO.', doneWhen: 'Yes or no in the note.' ,
+    closed: 'Settled 2 Dec: no confirmation. One click on Start broadcast and the button turns to Stop broadcast. The RTMP sandbox already works that way; KUDOG knows it.'},
   { key: 'dec-lead-time', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Interpreter booking lead time used in the exercises',
-    what: 'The exercises need one figure for how far ahead interpreters must be booked.', how: '', doneWhen: 'The figure is in the note.' },
-  { key: 'dec-signoff', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Should a passed sandbox sign off the practice?',
-    what: 'Today only scenario 1 does. The question is for scenarios 4 to 8, 10, 11, 12 and 15.', how: '', doneWhen: 'The decision is in the note.' },
-  { key: 'dec-sandbox-level', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Should sandbox runs count towards the level?', what: 'Today they do not move readiness.', how: '', doneWhen: 'The decision is in the note.' },
-  { key: 'dec-expert-runs', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Who records the expert runs of the sandboxes?', what: 'The KUDO Trainer, or a product specialist per area.', how: '', doneWhen: 'The name or role is in the note.' },
-  { key: 'dec-sandbox-split', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'The sandbox scoring split', what: 'Today: outcome 70%, path 20%, time 10%. Keep it or change it?', how: '', doneWhen: 'The split is in the note.' },
+    what: 'The exercises need one figure for how far ahead interpreters must be booked.', how: '', doneWhen: 'The figure is in the note.' ,
+    closed: 'Settled 2 Dec: no single figure. The sooner the better; common languages (English, French, German, Spanish) are easier to staff than rarer ones (Tigrinya, Lao, Somali); the cancellation terms shape it too. Added to the Interpretation and Marketplace courses, the story, a new question, and KUDOG.'},
+  { key: 'dec-practice-sandbox', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'In courses with a sandbox, is the sandbox enough for Practice?',
+    what: 'In the KUDO Platform course, the sandbox is the whole Practice step: pass it and Practice is done. In the other courses with a sandbox (Interpretation, Teams, Zoom, Google Meet and Webex, Widget and RingCentral Events, RTMP, HLS), trainees do the sandbox and then a short written task, and Practice is done only with both. Should those courses work like Platform (the sandbox alone), or keep both? Claude\'s suggestion: the sandbox alone, since the Explain it step already asks trainees to put it in words.',
+    how: 'Write "Sandbox alone" or "Keep both" in the note.', doneWhen: 'The choice is in the note.' },
+  { key: 'dec-sandbox-level', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Should sandbox runs count towards the level?', what: 'Today they do not move readiness.', how: '', doneWhen: 'The decision is in the note.' ,
+    closed: 'Settled 2 Dec: yes, like the other exercises. The first run counts towards readiness, later runs are practice. The Academy already works this way.'},
+  { key: 'dec-expert-runs', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Who records the expert runs of the sandboxes?', what: 'The KUDO Trainer, or a product specialist per area.', how: '', doneWhen: 'The name or role is in the note.' ,
+    closed: "Settled 2 Dec: the KUDO Trainer. See the new item 'Set the expert pace of each sandbox'."},
+  { key: 'dec-sandbox-split', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'The sandbox scoring split', what: 'Today: outcome 70%, path 20%, time 10%. Keep it or change it?', how: '', doneWhen: 'The split is in the note.' ,
+    closed: 'Settled 2 Dec: keep outcome 70%, path 20%, time 10%.'},
+
+  { key: 'expert-pace', grp: 'people', who: 'trainer', due: '2026-12-12', title: 'Set the expert pace of each sandbox',
+    what: 'Each sandbox scores time against an expert run (10% of the score). Today the expert times are estimates. The KUDO Trainer sets them.',
+    how: 'Try as a trainee, then run each of the 11 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that does not match KUDO.',
+    doneWhen: 'The note has a time for each of the 11 exercises.' },
 
   // ---------------------------------------------------------------- setup
   { key: 'vimeo', grp: 'setup', who: 'any', due: '2026-12-09', title: 'Let the lesson videos play in the Academy',
@@ -125,8 +136,10 @@ export const ITEMS = [
     what: 'The slides follow the real screens.' },
   { key: 'c-lenses', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'The Finance, Infosec and Marketing courses', waits: ['track-finance', 'track-infosec', 'track-marketing'],
     what: 'One short course per team, from the facts supplied. Until then those tracks take KUDO essentials and existing courses.' },
-  { key: 'c-lessons-facts', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'Apply the checked facts and decisions', waits: ['fact-end-meeting', 'fact-mobile-link', 'fact-discovery', 'dec-rtmp', 'dec-lead-time'],
-    what: 'Lessons, exercises and KUDOG\'s knowledge follow the answers.' },
+  { key: 'c-lessons-facts', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'Apply the checked facts and decisions', waits: ['fact-discovery', 'dec-practice-sandbox'],
+    what: 'Lessons, exercises and KUDOG\'s knowledge follow the answers. Done so far: End Meeting, the RingCentral Meeting ID, ON24, RTMP start, interpreter lead time, sandbox scoring.' },
+  { key: 'c-expert-pace', grp: 'claude', who: 'claude', due: '2026-12-14', title: 'Apply the expert times to the sandboxes', waits: ['expert-pace'],
+    what: 'Each sandbox\'s expert time follows the KUDO Trainer\'s runs, and any step that differs from KUDO is fixed.' },
   { key: 'c-zip', grp: 'claude', who: 'claude', due: '2026-12-16', title: 'Jack\'s handover pack, up to date', waits: ['c-operator', 'c-mocks'],
     what: 'One current version once the recordings are in.' },
 
