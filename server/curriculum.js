@@ -97,8 +97,11 @@ export const MODULES = [
         'Participant: speaks with mic and camera, picks the language to listen to and the captions to read.',
         'Host: a participant you promote (Users, Participants, Make host). Can start and stop the recording, run polls, share documents, mute a microphone or turn off a camera, remove someone and end the meeting.',
         'Operator: added under Users, Operators, joins with the Operator link. Watches the Technical Support and interpreter chats, listens to the language channels and keeps an eye on the user list. Agree in advance whether they also run the recording, the polls, documents or the end of the meeting.',
+        'Who operates: the client\'s own trained person, or KUDO\'s Meeting Services team runs the event white-glove and assigns an Operator. That option exists for every KUDO solution.',
+        'The Operator needs a KUDO account with the Operator role. One account can hold several roles, so one person needs one email. The email is the login ID, and a login is connected in one place at a time: signing in on a second device disconnects the first.',
         'Viewer: watches and listens in the language they choose, never speaks. The right seat when the audience is larger than the speakers.',
         'Removing someone is final: they cannot come back into that meeting. For a noisy line, mute the microphone instead.',
+        'Cameras and microphones: KUDO can take more, but recommend at most 25 people on camera or microphone, so every participant\'s bandwidth keeps up.',
       ] },
       { title: 'In the meeting: polls, documents, screen sharing', points: [
         'Polls are prepared when scheduling. The Host or Operator starts one, attendees answer, then the Host or Operator ends it and publishes the results: until then attendees do not see them.',
@@ -154,6 +157,7 @@ export const MODULES = [
       { title: 'Languages and detection', points: [
         'Speaker languages are what people speak. Translation languages are what attendees hear or read.',
         'Automatic Language Detection: choose up to ten speaker languages when scheduling. Only those are detected, and it cannot be switched on later: create a new session instead.',
+        'Joining as a speaker: each speaker selects the language they will speak, or Automatic when the meeting has Automatic Language Detection on. Brief speakers on which one applies before the day.',
         'Switching is not instant: KUDO needs several seconds and a few phrases. Speak one at a time and never change language mid-sentence. Fewer configured languages means faster detection.',
         'For fast panels, a technician can switch the speaker language manually instead.',
       ] },
@@ -265,6 +269,7 @@ export const MODULES = [
         'For important meetings, rehearse in the live Teams meeting with a host, a KUDO Operator, a speaker and a test attendee, and practice recovering the bot (+ Add Bot, or Restart Bot Service by the Operator) before attendees join.',
       ] },
       { title: 'On the day', points: [
+        'Nothing to start in KUDO: the KUDO meeting starts by itself at the Teams start time.',
         'AI meetings: the bot arrives about 1 minute before the start and waits in the lobby even if the lobby is open. That is expected. The host sees "KUDO AI Translator bot" (marked Unverified) in the waiting room and clicks Admit.',
         'Once in, the bot shows a QR code on its video and posts in the meeting chat: "This is the KUDO AI Translator bot, which provides secure real-time speech translation and captions in this meeting", with the Mobile Link for anyone joining from a phone or another computer.',
         'KUDO bot timeout: the bot disconnects if no participant is detected after 10 minutes, or if it waits too long in the lobby. Click + Add bot in the KUDO tab and admit it again. If another organization hosts the meeting, their organizer admits it.',
@@ -276,8 +281,8 @@ export const MODULES = [
         'The in-app limit is 1,000 attendees; the Mobile Link takes the overflow, so share both links for big events.',
         'Recordings are in KUDO (Recordings & transcripts in the KUDO tab, or the Content tab of the KUDO portal), not in the Teams recording. Files are deleted after 30 days.',
         'Download them from the KUDO client account that scheduled the meeting: Previous Meetings, the session, Content, then Recordings or Transcripts (one per language). Only recorded meetings have them; allow time for processing. Missing: check the recording, the account and the processing, then KUDO Support.',
-        'When the translation is finished, end the KUDO session from the KUDO app on the meeting (Stop Meeting, shown as End Meeting): it stops the session and disconnects the bot.',
-        'The Post-Meeting Report\'s Viewer Language Statistics count unique viewers per language channel joined through the KUDO Meeting, the Mobile Link or the KUDO Widget; the Floor count also includes anyone who only opened the language selector. How attendees in the Teams KUDO panel are counted is not documented: check with Technical Support before promising Teams figures.',
+        'When the translation is finished, end the KUDO session with End Meeting in the KUDO app on the meeting: it stops the session and disconnects the bot.',
+        'The Post-Meeting Report\'s Viewer Language Statistics count unique viewers per language channel joined through the KUDO Meeting, the Mobile Link or the KUDO Widget; the Floor count also includes anyone who only opened the language selector. Attendees who follow in the KUDO app in Teams count as Viewers: for KUDO, the app in Teams is a built-in version of the WebLink.',
       ] },
     ],
     learn: [video('KUDO for Teams'), guide('Product 05 KUDO for MS Teams'), hc('44072899383319', 'Allow the KUDO app in your Teams environment'), hc('43884055707031', 'Which Teams meeting types and apps support KUDO?'), hc('44116343509783', 'Why is the KUDO bot waiting in the lobby?'), hc('43884276472087', 'Why is KUDO translation playing through the wrong device in Teams?'), hc('44074923541143', 'Set up a Teams meeting with the KUDO app')],
@@ -555,6 +560,10 @@ export const MODULES = [
         'Venue Audio IN brings the booths working in the room into KUDO: in Dante Controller the conference system sends, PC 2 receives; in KUDO each language is matched to its Dante receive channel, then published (each shows Live). Human Interpretation only.',
         'Venue Audio OUT sends the booths working on KUDO to the room: PC 2 sends, the conference system receives; in KUDO each language is matched to its Dante transmit channel and subscribed. It also feeds PA systems, recorders or listening devices. AI and Human Interpretation.',
         'The Audio Manager is a technical person, usually the AV engineer, running Dante Virtual Soundcard on Windows (WDM, 16 by 16 channels) on a wired connection. The browser tab stays open all meeting.',
+      ] },
+      { title: 'Votes in a hybrid meeting', points: [
+        'When both groups must vote, KUDO gives them one voting solution: remote attendees vote in the KUDO Live interface, onsite attendees vote in the KUDO app on their phone.',
+        'Onsite voters join as voting-only participants: the same features as a participant, but no microphone and no speaker. They use the room\'s conference system to speak and listen, so there is no echo or feedback if both microphones were opened.',
       ] },
       { title: 'Hand over', points: [
         'The first Dante routing is a technical project, not a day-of setup: involve KUDO Technical Support from the start.',
