@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { q, audit } from './db.js';
 import { SCENARIOS, SCENARIO_KEYS } from './scenarios.js';
 import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, SOURCE_DECISIONS, ACADEMY_FOLDER } from './curriculum.js';
+import { BACKGROUND } from './tracks.js';
 import { POOLS, draw, publicItem, grade, walk, walkthroughIntro, itemById } from './assess.js';
 import { EXPLAIN, RUBRIC, SURVEY, WALKTHROUGHS, PRACTICE } from './curriculum-extra.js';
 import { CASES } from './curriculum-bank.js';
@@ -39,7 +40,7 @@ export function vimeoEmbed(url) {
 import { enqueue } from './autoreview.js';
 import { SANDBOX, SANDBOX_SIGNS } from './sandboxes.js';
 import { STORIES } from './stories.js';
-import { CH_N, weekOf, weekSet, setFor, runOf, startRun, finishRun, standing, hallOfFame, isOpen } from './challenge.js';
+import { CH_N, EVERYONE_N, leagueOf, weekOf, weekSet, setFor, runOf, startRun, finishRun, standing, hallOfFame, isOpen } from './challenge.js';
 import { DEMO_FILTER, resetDemo, createDemo } from './demo.js';
 const AUTO = () => process.env.AUTO_REVIEW !== 'off';
 import { loadContext, refreshPlan, refreshAll, approvePlan, diffPlans, liveState, buildPlan, getSettings, PASS, PHASES, computeLevels, personalPriority, explainScore } from './engine.js';
@@ -70,7 +71,9 @@ export async function programmeFor(userId, { useDraft = false } = {}) {
   const visits = Number((await q('SELECT count(*)::int AS n FROM user_visits WHERE user_id=$1', [userId]).catch(() => ({ rows: [{ n: 2 }] }))).rows[0]?.n ?? 2);
   const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: ctx.settings, phases: PHASES, modules: moduleMeta(), depth: DEPTH, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
   if (!row) return { ...base, status: 'pending' };
-  return { ...base, status: row.status, version: row.version, ...reword({ plan: row.data, state: liveState(u, row, ctx) }) };
+  // Month 0 and the other tracks carry their own single phase: the pages show it instead of the three months.
+  const own = (row.data.selfServe || row.data.stage) && row.data.phases?.length ? { phases: row.data.phases } : {};
+  return { ...base, ...own, status: row.status, version: row.version, ...reword({ plan: row.data, state: liveState(u, row, ctx) }) };
 }
 
 // Plans saved before 29 Nov 2026 say "October" for the initial assessment and "Check:" for the Prove it step: show
@@ -203,6 +206,21 @@ meProgramme.get('/sandbox/:key', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// What a newcomer brings (tracks.js BACKGROUND): five answers, not scored. Ticks the "Tell us what you bring" step.
+meProgramme.get('/background', async (req, res, next) => {
+  try { res.json({ questions: BACKGROUND, answers: (await q('SELECT background FROM users WHERE id=$1', [req.user.id])).rows[0]?.background || null }); } catch (e) { next(e); }
+});
+meProgramme.post('/background', async (req, res, next) => {
+  try {
+    const a = req.body?.answers || {};
+    const clean = Object.fromEntries(BACKGROUND.map((b) => [b.key, b.o.includes(a[b.key]) ? a[b.key] : null]));
+    if (Object.values(clean).some((v) => v == null)) return bad(res, 'Pick one answer for each question.');
+    await q('UPDATE users SET background=$2 WHERE id=$1', [req.user.id, clean]);
+    await audit(req, 'background.save', null, null);
+    await refreshPlan(req.user.id);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
 meProgramme.get('/modules/:key', async (req, res, next) => {
   try {
     const key = req.params.key, uid = req.user.id;
@@ -216,7 +234,7 @@ meProgramme.get('/modules/:key', async (req, res, next) => {
       q('SELECT id,kind,counts,status,rubric,review_comment,text_answer,transcript,auto,needs_human,human_requested,audio_seconds,(audio IS NOT NULL) AS has_audio,self_points,created_at,reviewed_at FROM submissions WHERE user_id=$1 AND module_key=$2 ORDER BY created_at DESC', [uid, key]),
     ]);
     res.json({ opening: await courseOpening(uid, key),
-      ...rest, check: draw(key, undefined, { reserve: await reserveOpen() }).map(publicItem), poolSize: POOLS[key].length, pass: PASS,
+      ...rest, check: draw(key, key === 'concepts' ? 15 : undefined, { reserve: await reserveOpen() }).map(publicItem), poolSize: POOLS[key].length, pass: PASS,
       attempts: at.rows.filter((a) => a.kind === 'check'), walkAttempts: at.rows.filter((a) => a.kind === 'scenario'),
       progress: prog.rows, feedbackGiven: fb.rowCount > 0,
       walkthrough: walkthroughIntro(key), explain: EXPLAIN[key] ? { prompt: EXPLAIN[key].prompt } : null, submissions: subs.rows.filter((x) => x.kind !== 'practice'), rubric: RUBRIC,
@@ -263,8 +281,10 @@ meProgramme.post('/modules/:key/attempt', async (req, res, next) => {
     const { counts, record } = await attemptCounts(req.user.id, key, 'check', itemKey, cycle);
     await q("INSERT INTO quiz_attempts (user_id,module_key,item_key,correct,total,knowledge,cbm,kind,answers,counts,cycle) VALUES ($1,$2,$3,$4,$5,$6,$7,'check',$8,$9,$10)", [req.user.id, key, itemKey, g.correct, g.total, g.knowledge, g.cbm, compact(g), counts, cycle]);
     await audit(req, counts ? 'check.recorded' : 'check.practice', key, `${g.correct}/${g.total}`);
+    // A newcomer's baseline closes Month 0: their 12-week Program is built next, for the KUDO Trainer to approve.
+    if (key === 'baseline' && counts) await q("UPDATE users SET stage=NULL WHERE id=$1 AND stage='onboarding'", [req.user.id]);
     const status = counts ? await refreshPlan(req.user.id) : 'unchanged';
-    res.json({ ...g, passed: key === 'baseline' || g.correct / g.total >= PASS, planChanged: status === 'draft', counts, record: counts ? { correct: g.correct, total: g.total } : record });
+    res.json({ ...g, passed: key === 'baseline' || key === 'concepts' || g.correct / g.total >= PASS, planChanged: status === 'draft', counts, record: counts ? { correct: g.correct, total: g.total } : record });
   } catch (e) { next(e); }
 });
 
@@ -379,7 +399,7 @@ async function challengeState(uid) {
 // GET gives the state without the questions (so looking at the page never starts the clock); start shows them.
 async function challengeInfo(uid) {
   const [state, run, st, hall] = await Promise.all([challengeState(uid), runOf(uid), standing(uid), hallOfFame(uid)]);
-  return { ...state, n: CH_N, week: st.week, open: st.open, hall, started: !!run && !run.finished_at, run: run?.finished_at ? { correct: Number(run.correct), total: run.total, seconds: run.seconds } : null, doneThisWeek: !!run?.finished_at, standing: st };
+  return { ...state, n: st.league === 'everyone' ? EVERYONE_N : CH_N, league: st.league, week: st.week, open: st.open, hall, started: !!run && !run.finished_at, run: run?.finished_at ? { correct: Number(run.correct), total: run.total, seconds: run.seconds } : null, doneThisWeek: !!run?.finished_at, standing: st };
 }
 meProgramme.get('/challenge', async (req, res, next) => {
   try { res.json(await challengeInfo(req.user.id)); } catch (e) { next(e); }
@@ -389,12 +409,13 @@ meProgramme.post('/challenge/start', async (req, res, next) => {
     if (!isOpen()) return bad(res, 'This week\'s challenge closed on Sunday at 8:00. The next one opens on Monday.');
     const run = await startRun(req.user.id, weekOf(), req.realAdmin?.id || null);
     if (run.finished_at) return bad(res, 'You have already taken this week\'s challenge. A new one opens on Monday.');
-    res.json({ items: setFor(weekOf(), req.user.id).map(publicItem), startedAt: run.started_at, now: new Date().toISOString(), n: CH_N });
+    const league = await leagueOf(req.user.id), items = setFor(weekOf(), req.user.id, league);
+    res.json({ items: items.map(publicItem), startedAt: run.started_at, now: new Date().toISOString(), n: items.length, league });
   } catch (e) { next(e); }
 });
 meProgramme.post('/challenge', async (req, res, next) => {
   try {
-    const week = weekOf(), ids = new Set(weekSet(week).map((x) => x.id));
+    const week = weekOf(), ids = new Set(weekSet(week, await leagueOf(req.user.id)).map((x) => x.id));
     const run = await runOf(req.user.id, week);
     if (!isOpen()) return bad(res, 'This week\'s challenge closed on Sunday at 8:00. The next one opens on Monday.');
     if (!run) return bad(res, 'Start the challenge first.');

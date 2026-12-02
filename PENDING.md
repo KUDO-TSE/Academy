@@ -15,6 +15,10 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
   - Platform story: ending the meeting makes "every partner drop out"; "ten minutes on Monday decides whether Thursday runs itself".
   - RingCentral story: pasting the whole Mobile Link "gives no access" (treated as a wrong Meeting ID).
   - Client calls (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS exercises): the seven deciding questions and the client's answers per exercise are KUDO's real discovery list for that request (anything missing?).
+- **Facts for the team tracks (2 Dec):** the Finance, Infosec and Marketing tracks run on KUDO essentials and existing courses until these are in. Each needs a short role lens course, from facts you supply:
+  - Finance and accounting: how KUDO is priced and invoiced (credits, minutes, interpreter hours), what a quote includes, cancellation terms as Finance applies them.
+  - Infosec and IT: data handling and retention (recordings, transcripts, captions), where data is hosted, certifications and the standard security questionnaire answers.
+  - Marketing: approved positioning lines, the claims marketing may and may not make (AI quality, languages, numbers), customer names cleared for use.
 - **Open decisions:**
   - Does starting an RTMP broadcast need a confirmation step?
   - Interpreter booking lead time used in the exercises.
@@ -24,6 +28,7 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
   - The sandbox scoring split (outcome / path / time).
 
 ## Next to build (Claude)
+- Seasons after the 17 Dec reveal: What changed and Up to date (from releases), refreshers, an Expert level, mentoring newcomers, a yearly re-baseline, seasonal card sets.
 - "Be the Operator" sandbox exercise (chats, mute, recording, poll published, End meeting), once the live meeting recording as Operator is in.
 - Third-party look-alikes for ON24 and RingCentral Events, from the recordings (Zoom, Teams, Google Meet and Webex done 27 Nov).
 - Correct the slide mocks of the client tools from the recordings.

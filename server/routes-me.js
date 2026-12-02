@@ -7,7 +7,7 @@ export const meRouter = Router();
 // Everything here is scoped to the signed-in user (req.user.id). No route takes a user id from the request.
 async function myData(uid) {
   const [user, rounds, scores, qs, missed, plan, targets, notes] = await Promise.all([
-    q('SELECT id,name,email,region,team,role,profile,last_login_at FROM users WHERE id=$1', [uid]),
+    q('SELECT id,name,email,region,team,role,profile,last_login_at,track,stage,background FROM users WHERE id=$1', [uid]),
     q('SELECT id,key,label,kind,taken_on,sort FROM rounds ORDER BY sort,id'),
     q('SELECT round_id,scenario,pct,correct,total FROM scores WHERE user_id=$1', [uid]),
     q(`SELECT qr.round_id, qr.qnum, qr.correct, qu.scenario, qu.level, qu.question, qu.answer

@@ -8,7 +8,7 @@ import { kudogFilm, kudogQuips } from './kudog.js';
 const tick = (s = 14) => svg(`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`);
 export const weeksLabel = (p) => (p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]} to ${p.weeks[1]}`);
 export const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`);
-const KIND = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Prove it', review: 'Refresher', baseline: 'Baseline', missed: 'Revisit', teach: 'Teach-back', pair: 'Pairing', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone' };
+const KIND = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Prove it', review: 'Refresher', baseline: 'Baseline', missed: 'Revisit', teach: 'Teach-back', pair: 'Pairing', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone', about: 'About you' };
 const KIND_CHIP = { lesson: 'blue', practice: 'amber', check: 'green', review: 'green', scenario: 'grey', explain: 'grey', baseline: 'green' };
 const mine = (i) => (i.owner || 'you') === 'you';
 const STEP = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
@@ -206,6 +206,7 @@ const joinAnd = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')
 /** In a few words, what a month teaches: its courses (full ones first), then the sessions with the KUDO Trainer. */
 // What each module teaches, as a short action, for the month cards (the five topics now sit inside these modules).
 const MOD_ABOUT = {
+  essentials: 'say what KUDO does and who is who in a meeting', field: 'recognize what clients run into most',
   platform: 'run a meeting on the KUDO platform', ai: 'get the best from AI Translation', hi: 'book interpreters through Marketplace',
   teams: 'add KUDO to Microsoft Teams', zoom: 'bring the KUDO bot into Zoom', external: 'take the KUDO bot to other meeting platforms',
   onsite: 'serve a room through the Mobile Link', meetnow: 'translate on the go with Meet Now', widget: 'embed the Widget on event platforms',
@@ -218,7 +219,7 @@ export function monthRecap(its, { levels = [], modules = [], n = 1, last = 3 } =
   if (!about.length) return its.some((i) => i.kind === 'milestone') ? 'To finish, your final reviews and the retest.' : 'A lighter month: catch up or get ahead.';
   const [first, ...rest] = about;
   const then = rest.length ? `, then how to ${joinAnd(rest)}` : '';
-  if (n === 1) return `You start with the essentials: you will learn how to ${first}${then}.`;
+  if (n <= 1 || last === 1) return `You start with the essentials: you will learn how to ${first}${then}.`;
   if (n >= last) return `To finish, you will learn how to ${first}${then}, before your mock client call and the retest.`;
   return `Building on that, you will learn how to ${first}${then}.`;
 }
@@ -401,6 +402,8 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   };
   draw();
   if (focus) setTimeout(() => { const row = body.querySelector(`[data-mod="${CSS.escape(focus)}"]`); if (!row) return; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('ct-flash'); setTimeout(() => row.classList.remove('ct-flash'), 3400); }, 350);
+  // Month 0 and the other tracks have one block of weeks: no month tabs, a title that says what it is.
+  if (phases.length === 1) return h('section', { class: 'card month-plan plan-weeks one-phase' }, h('div', { class: 'sec-head' }, h('h2', null, phases[0].n === 0 ? 'My Month 0' : 'My plan'), h('p', { class: 'sub' }, phases[0].aim || 'Week by week, one course at a time.')), body);
   return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, 'My Program'), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practice, decide, explain and prove.')), tabs, body);
 }
 
@@ -521,7 +524,7 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
   ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach((e) => addEventListener(e, nudge, { passive: true, capture: true }));
   setTimeout(() => { still = setInterval(tick, 1000); }, 6000);
   const snaps = homeSnaps({ st, api });
-  const doors = h('nav', { class: 'hh-cards', 'aria-label': 'Where to go' }, DOORS.map(([route, , title, text]) =>
+  const doors = h('nav', { class: 'hh-cards', 'aria-label': 'Where to go' }, DOORS.filter(([route]) => route !== 'progress' || !['track', 'onboarding'].includes(st?.kind)).map(([route, , title, text]) =>
     h('a', { class: `card hh-card hh-${route}`, href: readOnly ? null : `#${route}`,
       on: { pointerenter: () => { hovering = true; quips.clear(); say(text, 'talking'); }, focus: () => { hovering = true; quips.clear(); say(text, 'talking'); },
         pointerleave: () => { hovering = false; rest(); }, blur: () => { hovering = false; rest(); } } },
@@ -550,7 +553,9 @@ function homeSnaps({ st, api }) {
     if (t) results.replaceChildren(h('b', null, `${Math.round(t.score)}%`), ` on your latest test, ${t.title}.`);
   }).catch(() => {});
   const r = st?.readiness || {};
-  const progress = r.now == null ? line('Your readiness appears after your initial assessment.')
+  const progress = st?.kind === 'onboarding' ? line('Your readiness starts with your 12-week Program, right after your baseline check.')
+    : st?.kind === 'track' ? h('p', { class: 'hh-line' }, h('b', null, `${st.progress?.done || 0} of ${st.progress?.total || 0}`), ' steps of your track done.')
+    : r.now == null ? line('Your readiness appears after your initial assessment.')
     : h('p', { class: 'hh-line' }, h('b', null, `${Math.round(r.now)}%`), ' ready', r.start != null ? `, ${r.now - r.start >= 0 ? '+' : ''}${Math.round(r.now - r.start)} points since you started.` : '.');
   const challenge = line('This week\'s challenge is open.');
   if (api) api('GET', '/api/me/challenge/standing', undefined, { background: true }).then((x) => {

@@ -21,6 +21,7 @@ function itemHref(it) {
   if (it.kind === 'baseline') return '#module-baseline';
   if (it.kind === 'missed') return '#missed';
   if (it.kind === 'survey') return '#survey';
+  if (it.kind === 'about') return '#about';
   if (it.module) return it.kind === 'review' ? `#refresh-${it.module}~${it.key}` : `#module-${it.module}`;
   return null;
 }
@@ -176,7 +177,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
     h('div', { class: 'training-top solo' },
         // Your three focus areas: what they are and why, and where they sit in the Program. No scores here: the
         // results live on Home and My Progress; this page is about the Program.
-        h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'My focus areas'),
+        st.kind && st.kind !== 'program' ? null : h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'My focus areas'),
           h('p', { class: 'sub' }, plan.focusPinned ? 'Chosen with your KUDO Trainer.' : 'Picked from your initial assessment, your clients and your team\'s priorities.', ' They come first in your Program, with extra practice and spaced reviews.'),
           kudogNote(plan.focusPinned ? 'Your KUDO Trainer and I picked these. They come first, with extra practice:' : 'I picked these for you. They come first, with extra practice:'),
           plan.focus.length ? h('ol', { class: 'fc-list' }, plan.focus.map((s2, k) => {
@@ -248,7 +249,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
 
   // Which steps this module has, numbered in order.
   const ex = m.explain || m.explainFull;
-  const has = { lesson: !baseline, practice: !baseline && !!(m.practiceTask || m.practiceFull), scenario: !baseline && !!(m.walkthrough || m.walkthroughFull), explain: !baseline && !!ex, check: true };
+  const has = { lesson: !baseline && !m.noLesson, practice: !baseline && !!(m.practiceTask || m.practiceFull), scenario: !baseline && !!(m.walkthrough || m.walkthroughFull), explain: !baseline && !!ex, check: true };
   const kinds = STEP_ORDER.filter((k) => has[k]);
   const num = (k) => kinds.indexOf(k) + 1;
   const steps = {}; // kind -> { card, chip }
@@ -275,7 +276,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     if (admin || baseline || !steps[k]?.card) return;
     shownStep = k;
     // Learn told as a story gets the full width: the slides need room; objectives and resources sit below it.
-    lessonCard.closest('.g-8-4')?.classList.toggle('learn-wide', k === 'lesson' && !!m.story);
+    lessonCard?.closest('.g-8-4')?.classList.toggle('learn-wide', k === 'lesson' && !!m.story);
     for (const kk of Object.keys(steps)) if (steps[kk].card) steps[kk].card.hidden = kk !== k;
     tracker.querySelectorAll('.mtrack-step').forEach((b) => { const on = b.dataset.k === k; b.classList.toggle('is-open', on); b.setAttribute('aria-pressed', String(on)); });
   };
@@ -422,7 +423,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           nextBar('practice')) : null;
   const checkCard = stepCard('check', 'check-card', baseline ? h('div', { class: 'step-head' }, h('h2', null, 'Baseline check: one question per course')) : stepHead('check', 'Prove it', null),
       last && !baseline ? h('div', { class: 'ck-rec' }, scoreRing(Math.round((last.correct / last.total) * 100), { target: Math.round((m.pass || 0.8) * 100), pass: (last.correct / last.total) >= (m.pass || 0.8) }), h('div', null, h('b', null, 'Your first-attempt score'), h('p', null, `${fmtDate(last.created_at)}. Retakes are practice, with a new mix of questions each time: they do not change it.`))) : null,
-      last && !baseline ? null : kudogNote(baseline ? 'No pass mark here: answer honestly, it aims your Program at the right gaps.' : `Your first attempt is the one that counts, so take your time. Aim for ${Math.round((m.pass || 0.8) * 100)}%.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
+      last && !baseline ? null : kudogNote(baseline || m.noLesson ? 'No pass mark here: answer honestly and say how sure you are. It shows what you already know.' : `Your first attempt is the one that counts, so take your time. Aim for ${Math.round((m.pass || 0.8) * 100)}%.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
 
   // Not this course's week yet: Learn is open, the scored steps wait for the week the Program gives the course. Each
   // waiting card keeps its title and KUDOG says when it opens (no padlock); the server refuses early attempts too.
@@ -435,7 +436,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const page = h('div', { class: 'page lesson' },
     h('a', { href: admin ? '#curriculum' : '#training', class: 'muted back-link' }, admin ? 'Back to Curriculum' : 'Back to My Courses'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null,
-      firstWk && !admin ? h('span', { class: `chip mchip m${firstWk.phase || Math.ceil(firstWk.week / 4)}` }, `Month ${firstWk.phase || Math.ceil(firstWk.week / 4)}, week ${firstWk.week}`) : null,
+      firstWk && !admin ? h('span', { class: `chip mchip m${firstWk.phase ?? Math.ceil(firstWk.week / 4)}` }, `Month ${firstWk.phase ?? Math.ceil(firstWk.week / 4)}, week ${firstWk.week}`) : null,
       h('h1', null, m.title), h('p', null, m.summary),
       h('div', { class: 'lesson-meta' }, metaRow([m.depth ? `${DEPTH_LABEL[m.depth]} depth` : null, m.minutes ? `about ${m.minutes} min` : null, m.delivery && m.delivery !== 'both' ? (m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation') : null]),
         m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this course: Set up (you do it yourself), Hand over (you prepare it and pass it on), Know (you can explain it).')) : null),
@@ -445,7 +446,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     baseline ? null : h('div', { class: 'grid g-8-4' },
       // Trainees: every step in the work column, one shown at a time. The admin preview keeps the full layout.
       admin ? h('div', { class: 'stack' }, lessonCard, practiceCard) : h('div', { class: 'stack' }, lessonCard, practiceCard, walkCard, explainBox, checkCard),
-      h('div', { class: 'stack' },
+      m.noLesson ? h('div') : h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h2', null, 'What you\'ll be able to do'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o)))),
         h('div', { class: 'card' }, h('h2', null, 'Resources to go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
           m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'chip res-k' }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null)))),

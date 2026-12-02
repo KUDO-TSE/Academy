@@ -3806,3 +3806,5 @@ body.warm.adm .tabs{scrollbar-width:none;overflow:visible}body.warm.adm .tabs::-
 body.warm .btn.results{background:#4F8A3C;border-color:#4F8A3C;color:#fff}
 body.warm .btn.results:hover{background:#43782F;border-color:#43782F}
 body.warm .btn.results:focus-visible{outline:2px solid #4F8A3C;outline-offset:2px}
+/* Month 0 and other tracks have three Home cards: the last one takes the full row. */
+body.warm .hh-cards > .hh-card:last-child:nth-child(3){grid-column:1 / -1}

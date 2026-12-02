@@ -17,6 +17,7 @@ import { sandboxView, SCENARIOS as SANDBOXES } from './sandbox.js';
 import { newsView } from './views-news.js';
 import { activityView } from './views-activity.js';
 import { wallView, wallDot } from './wall.js';
+import { aboutView } from './about.js';
 
 const root = document.getElementById('app');
 let me = null;
@@ -120,7 +121,11 @@ async function logout() { try { await api('POST', '/api/auth/logout'); } catch {
 // ------------------------------------------------------------ Shell
 function shell() {
   const sepAt = NAV_ADMIN.findIndex((x) => x[0] === 'SEP' && x[1] === 'Admin');
-  const nav = me.role === 'admin' ? [...NAV_ADMIN.slice(0, sepAt), ...(me.isTrainee ? [['SEP', 'My Academy'], ...NAV_ME] : []), ...NAV_ADMIN.slice(sepAt)] : NAV_TRAINEE;
+  // My Progress (readiness) starts with the 12-week Program: not shown in Month 0 or on the self-serve tracks.
+  const plainTrack = (me.track && me.track !== 'client') || me.stage === 'onboarding';
+  const navTrainee = NAV_TRAINEE.filter(([k]) => !(plainTrack && k === 'progress'));
+  document.body.dataset.track = me.track || 'client';
+  const nav = me.role === 'admin' ? [...NAV_ADMIN.slice(0, sepAt), ...(me.isTrainee ? [['SEP', 'My Academy'], ...NAV_ME] : []), ...NAV_ADMIN.slice(sepAt)] : navTrainee;
   const list = h('ul', { class: 'nav' }, nav.map(([k, l, ic]) => k === 'SEP' ? h('li', { class: 'sep' }, l) : h('li', null, h('a', { href: `#${k}`, 'data-r': k }, icon(ic), l))),
     h('li', { class: 'nav-tour' }, h('a', { href: '#', class: 'tour-link', on: { click: (e) => { e.preventDefault(); runTour(); } } }, icon('info'), 'Guided tour')));
   const menu = h('div', { class: 'menu', hidden: true }, h('button', { type: 'button', on: { click: () => { menu.hidden = true; changePasswordModal(); } } }, 'Change password'), h('button', { type: 'button', class: 'out', on: { click: logout } }, 'Log out'));
@@ -133,7 +138,7 @@ function shell() {
   // Phones: the menu folds into a drawer behind a button; trainees also get a tab bar at the bottom.
   const toggle = h('button', { class: 'nav-toggle', type: 'button', 'aria-label': 'Menu', 'aria-expanded': 'false', on: { click: (e) => { e.stopPropagation(); const open = !document.body.classList.contains('nav-open'); document.body.classList.toggle('nav-open', open); toggle.setAttribute('aria-expanded', String(open)); } } },
     h('span'), h('span'), h('span'));
-  const traineeTabs = me.role !== 'admin' ? h('nav', { class: 'tabbar', 'aria-label': 'Main' }, NAV_TRAINEE.filter(([k]) => k !== 'SEP' && k !== 'news' && k !== 'activity' && k !== 'challenge' && k !== 'wall').map(([k, l, ic]) => h('a', { href: `#${k}`, 'data-r': k }, icon(ic), h('span', null, l.replace(/^My (.)/, (_m, c) => c.toUpperCase()))))) : null;
+  const traineeTabs = me.role !== 'admin' ? h('nav', { class: 'tabbar', 'aria-label': 'Main' }, navTrainee.filter(([k]) => k !== 'SEP' && k !== 'news' && k !== 'activity' && k !== 'challenge' && k !== 'wall' && k !== 'about').map(([k, l, ic]) => h('a', { href: `#${k}`, 'data-r': k }, icon(ic), h('span', null, l.replace(/^My (.)/, (_m, c) => c.toUpperCase()))))) : null;
   document.body.dataset.admin = me.role === 'admin' ? '1' : '';
   // Trainees get the warm design (warm.css); the admin side keeps ds.css.
   document.body.classList.toggle('warm', true);
@@ -142,7 +147,7 @@ function shell() {
 }
 
 // ------------------------------------------------------------ Router
-const TRAINEE_ROUTES = { programme: null, training: null, collection: null, wall: () => wallView(), results: resultsView, progress: progressView, news: () => newsView(), activity: () => activityView() };
+const TRAINEE_ROUTES = { programme: null, training: null, collection: null, wall: () => wallView(), about: () => aboutView(), results: resultsView, progress: progressView, news: () => newsView(), activity: () => activityView() };
 const ADMIN_ROUTES = { try: () => P.tryView(me), board: boardView, overview: A.teamView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: releasesView, activity: () => activityView() };
 const isTraineeDyn = (r) => r.startsWith('module-') || r.startsWith('sandbox-') || r.startsWith('refresh-') || r === 'missed' || r === 'survey' || r === 'challenge';
 const isAdminDyn = (r) => r.startsWith('session-') || r.startsWith('release-') || r.startsWith('person-') || r.startsWith('preview') || r.startsWith('pview-') || r.startsWith('curriculum-');
@@ -201,7 +206,7 @@ async function route() {
       else view = await moduleRoute(r.slice(7), { planItems: items, rerender });
     } else {
       const data = await api('GET', '/api/me');
-      view = TRAINEE_ROUTES[r](data, { onChange: () => {} });
+      view = await TRAINEE_ROUTES[r](data, { onChange: () => {} });
     }
     // The status bar right under the page header (where you are, what is done, what is next).
     // Only where it helps you act: Home, My Courses and the course pages (the other pages carry their own story).

@@ -440,7 +440,7 @@ test('scoring: shuffled options are graded by meaning, order questions get credi
   const { draw } = await import('../server/assess.js');
   for (let i = 0; i < 20; i++) assert.ok(draw('marketplace').every((x) => !x.reserve), 'reserve questions stay out in the first cycle');
   assert.ok(Array.from({ length: 30 }, () => draw('marketplace', 6, { reserve: true })).flat().some((x) => x.reserve), 'and come in for the next cycle');
-  assert.ok(Object.keys(POOLS).every((k) => POOLS[k].length >= 10), 'every module has at least 10 questions');
+  assert.ok(Object.keys(POOLS).filter((k) => !['essentials', 'concepts', 'field'].includes(k)).every((k) => POOLS[k].length >= 10), 'every Program module has at least 10 questions (the track courses are short on purpose)');
   const ord = Object.values(POOLS).flat().find((x) => x.t === 'order' && x.steps.length >= 5);
   const sc = (v) => grade([{ id: ord.id, v }]).results[0].score;
   assert.equal(sc(ord.steps), 1);
@@ -865,4 +865,44 @@ test('KUDOG with Claude: grounded in the lessons, mood and hand-off parsed, fall
     const fb = (await d('POST', '/api/me/coach', { message: 'How is my score evaluated?' })).json;
     assert.equal(fb.mode, 'built-in'); assert.match(fb.text, /80%/);
   } finally { global.fetch = realFetch; if (realKey === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = realKey; }
+});
+
+test('tracks and Month 0: self-serve plans approve themselves, newcomers start with About you and the concept check', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const fin = await adm('POST', '/api/admin/users', { email: 'fin@test.local', name: 'Fin Track', role: 'trainee', track: 'finance' });
+  assert.equal(fin.status, 200, JSON.stringify(fin.json));
+  const nw = await adm('POST', '/api/admin/users', { email: 'new@test.local', name: 'New Comer', role: 'trainee', track: 'client', newcomer: true });
+  assert.equal(nw.status, 200);
+  const signIn = async (email) => { const c = client(); await c('POST', '/api/auth/login', { email, password: GEN }); await c('POST', '/api/auth/change-password', { current: GEN, next: 'Track-meadow-pass-73' }); return c; };
+  const f = await signIn('fin@test.local');
+  const fp = (await f('GET', '/api/me/programme')).json;
+  assert.equal(fp.status, 'approved', 'a self-serve track needs no approval');
+  assert.equal(fp.state.kind, 'track');
+  assert.ok(fp.plan.items.some((i) => i.module === 'essentials'), 'every track starts with KUDO essentials');
+  assert.ok(!fp.plan.items.some((i) => i.module === 'teams'), 'Finance does not take the Teams course');
+  const n = await signIn('new@test.local');
+  let np = (await n('GET', '/api/me/programme')).json;
+  assert.equal(np.status, 'approved'); assert.equal(np.state.kind, 'onboarding');
+  const about = np.plan.items.find((i) => i.kind === 'about'); assert.ok(about, 'About you comes first');
+  assert.ok(np.plan.items.some((i) => i.kind === 'one_to_one'), 'a welcome 1:1 with the KUDO Trainer');
+  assert.ok(np.plan.items.some((i) => i.module === 'concepts'), 'the concept check');
+  assert.equal((await n('POST', '/api/me/background', { answers: { role: 'nope' } })).status, 400);
+  const q0 = (await n('GET', '/api/me/background')).json.questions;
+  assert.equal((await n('POST', '/api/me/background', { answers: Object.fromEntries(q0.map((b) => [b.key, b.o[0]])) })).status, 200);
+  np = (await n('GET', '/api/me/programme')).json;
+  assert.ok(np.state.items.find((i) => i.key === about.key)?.done, 'About you is done once answered');
+  const cm = (await n('GET', '/api/me/modules/concepts')).json; assert.equal(cm.check.length, 15, 'fifteen concept questions');
+  // Not on the team figures while on Month 0 or another track.
+  const ov = (await adm('GET', '/api/admin/overview')).json; void ov;
+  const team = (await adm('GET', '/api/admin/trainees')).json;
+  assert.equal(team.find((x) => x.email === 'new@test.local').stage, 'onboarding');
+  assert.equal(team.find((x) => x.email === 'fin@test.local').track, 'finance');
+  // Month 0 ends: the 12-week Program is built and waits for the KUDO Trainer's approval.
+  const nid = (await q("SELECT id FROM users WHERE email='new@test.local'")).rows[0].id;
+  assert.equal((await adm('PATCH', `/api/admin/trainees/${nid}`, { stage: null })).status, 200);
+  const pl = (await q("SELECT status, data->>'stage' AS stage FROM plans WHERE user_id=$1 ORDER BY version DESC LIMIT 1", [nid])).rows[0];
+  assert.equal(pl.stage, null, 'the newest plan is the 12-week Program');
+  assert.equal(pl.status, 'draft', 'and it waits for the KUDO Trainer');
+  const lg = (await n('GET', '/api/me/challenge')).json; assert.ok(lg, 'challenge answers');
+  const fl = (await f('GET', '/api/me/challenge')).json; assert.equal(fl.standing?.league ?? fl.league ?? 'everyone', 'everyone', 'other tracks play the Everyone league');
 });

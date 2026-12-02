@@ -11,6 +11,8 @@
 import { q } from './db.js';
 import { SCENARIOS, SCENARIO_KEYS, CRITICAL_STEPS } from './scenarios.js';
 import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, TRAINEE_MODULES } from './curriculum.js';
+import { TRACKS, trackOf, isSelfServe, CONCEPT_AREAS } from './tracks.js';
+import { POOLS } from './assess.js';
 import { computePriorities, latestByUser } from './scoring.js';
 import { WALKTHROUGHS, EXPLAIN } from './curriculum-extra.js';
 import { SANDBOX } from './sandboxes.js';
@@ -51,7 +53,7 @@ export async function getSettings() {
 /** Load everything the engine needs, for one user or for all trainees. */
 export async function loadContext(userId = null) {
   const [users, scoreRows, rounds, qres, attempts, inputs, progress, crit, settings, subs, surveys, sbx] = await Promise.all([
-    q(`SELECT id,name,email,region,team,weight,demand_scenario,struggle_scenarios,profile,plan_overrides,is_demo,role,is_trainee,last_login_at
+    q(`SELECT id,name,email,region,team,weight,demand_scenario,struggle_scenarios,profile,plan_overrides,is_demo,role,is_trainee,last_login_at,track,stage,background
          FROM users WHERE (role='trainee' OR is_trainee) AND active ORDER BY name`),
     q(`SELECT s.user_id,s.scenario,s.pct,s.correct,s.total,r.kind,r.sort,r.id AS round_id,r.taken_on FROM scores s JOIN rounds r ON r.id=s.round_id`),
     q('SELECT id,key,label,kind,taken_on,sort FROM rounds ORDER BY sort,id'),
@@ -68,7 +70,8 @@ export async function loadContext(userId = null) {
     q(`SELECT user_id,scenario,score,created_at FROM sandbox_runs WHERE record ${userId ? 'AND user_id=$1' : ''} ORDER BY created_at`, userId ? [userId] : undefined),
   ]);
   const critical = { ...CRITICAL_STEPS }; for (const r of crit.rows) critical[r.key] = r.critical_steps;
-  const real = users.rows.filter((u) => !u.is_demo);
+  // Team figures: the client-facing team in the Program only (not test accounts, other tracks or newcomers in Month 0).
+  const real = users.rows.filter((u) => !u.is_demo && (u.track || 'client') === 'client' && u.stage !== 'onboarding');
   const self = latestByUser(scoreRows.rows, 'self'), live = latestByUser(scoreRows.rows, 'live');
   const teamPriority = Object.fromEntries(computePriorities({ users: real, selfByUser: self, liveByUser: live, critical }).map((p) => [p.scenario, p]));
   // How far self ratings sit above test scores across the team, used to correct self-only estimates.
@@ -190,7 +193,49 @@ export function personalPriority(u, levels, ctx) {
 
 /** Build the plan structure (what gets approved). */
 export const STABLE_POINTS = 15; // a level change smaller than this is within the noise of a 6-question check
+/** A self-serve track (Marketing, Finance, Infosec, Engineering, everyone else): its courses one a week, Learn and
+ *  Prove it only, at Know depth. No KUDO Trainer items, approved automatically. */
+function buildTrackPlan(u, ctx) {
+  const t = TRACKS[trackOf(u)];
+  const items = [];
+  t.courses.forEach((mk, i) => {
+    const m = MODULE_BY_KEY[mk]; if (!m) return;
+    const week = i + 1;
+    items.push({ key: `${mk}.lesson`, kind: 'lesson', module: mk, scenario: m.scenario || null, phase: 1, week, title: `Learn: ${m.title}`, why: `Part of the ${t.label} track.`, owner: 'you', mandatory: true, minutes: Math.min(m.minutes || 30, 45) });
+    items.push({ key: `${mk}.check`, kind: 'check', module: mk, scenario: m.scenario || null, phase: 1, week, title: `Prove it: ${m.title}`, why: 'A short check: your first attempt is the one that counts.', owner: 'you', mandatory: true, minutes: 10 });
+  });
+  const weeks = Math.max(1, t.courses.length);
+  const phases = [{ n: 1, name: t.label, short: t.short, weeks: [1, weeks], aim: t.about }];
+  const data = { built_at: new Date().toISOString(), track: trackOf(u), selfServe: true, target: ctx.settings.target, goal: `The ${t.label} track: ${t.about}`, phases, focus: [], items, skipped: [], targets: {}, projected: {}, baseline: {}, rationale: [`${t.label} track: self-serve, one course a week, approved automatically.`] };
+  return { data, signature: JSON.stringify(['track', trackOf(u), items.map((i) => `${i.key}@${i.week}`)]), levels: null };
+}
+
+/** Month 0 for a client-facing newcomer: a welcome 1:1, what they bring, the concept check, KUDO essentials, the Learn
+ *  step of the courses behind the concepts they missed, then the baseline check that opens their 12 weeks. */
+function buildOnboardingPlan(u, ctx) {
+  const items = [];
+  const add = (it) => items.push({ owner: 'you', mandatory: true, minutes: 20, phase: 0, ...it });
+  add({ key: 'welcome', kind: 'one_to_one', week: 1, title: 'Welcome 1:1 with your KUDO Trainer', why: 'Meet your KUDO Trainer, see how the Academy works and what your first month looks like.', owner: 'jack', minutes: 30 });
+  add({ key: 'about', kind: 'about', week: 1, title: 'Tell us what you bring', why: 'Five quick questions about your background, so your first month skips what you already know.', minutes: 3 });
+  add({ key: 'concepts.check', kind: 'check', module: 'concepts', week: 1, title: 'Getting to know you: 15 short situations', why: 'No KUDO product questions: it shows what you already know. There is no pass mark.', minutes: 15 });
+  add({ key: 'essentials.lesson', kind: 'lesson', module: 'essentials', week: 1, title: 'Learn: KUDO essentials', why: 'What KUDO does, the two ways it delivers languages and where it runs.', minutes: 40 });
+  add({ key: 'essentials.check', kind: 'check', module: 'essentials', week: 2, title: 'Prove it: KUDO essentials', why: 'A short check on the essentials.', minutes: 10 });
+  // The concept areas missed in the check (fewer than two right out of three) open the Learn step of their course.
+  const att = (ctx.attempts.get(u.id) || []).find((a) => a.module_key === 'concepts' && a.kind === 'check' && a.counts !== false);
+  const byId = new Map((POOLS.concepts || []).map((x) => [x.id, x]));
+  const res = att ? (typeof att.answers === 'string' ? JSON.parse(att.answers) : att.answers || []) : [];
+  const weak = att ? CONCEPT_AREAS.filter((a) => a.module && res.filter((r) => byId.get(r.id)?.area === a.key).reduce((t, r) => t + (r.score >= 1 ? 1 : 0), 0) < 2) : [];
+  const learn = [...new Set(['platform', ...weak.map((a) => a.module)])];
+  learn.forEach((mk, i) => { const m = MODULE_BY_KEY[mk]; add({ key: `${mk}.lesson`, kind: 'lesson', module: mk, scenario: m.scenario || null, week: Math.min(3, 2 + Math.floor(i / 2)), title: `Learn: ${m.title}`, why: mk === 'platform' ? 'The platform every KUDO solution builds on.' : `Your answers on ${CONCEPT_AREAS.find((a) => a.module === mk)?.label.toLowerCase()} show this is worth reading first.`, minutes: m.minutes }); });
+  add({ key: 'baseline', kind: 'baseline', week: 4, title: 'Baseline check: one question per course', why: 'The same check as the whole team. It opens your 12-week Program, aimed at your real gaps.', minutes: 15 });
+  const phases = [{ n: 0, name: 'Month 0', short: 'Month 0', weeks: [1, 4], aim: 'Onboarding: essentials, the concepts KUDO builds on, then your baseline.' }];
+  const data = { built_at: new Date().toISOString(), track: 'client', stage: 'onboarding', target: ctx.settings.target, goal: 'Your first month: the essentials, then the baseline check that opens your 12-week Program.', phases, focus: [], items, skipped: [], targets: {}, projected: {}, baseline: {}, weak: weak.map((a) => a.key), rationale: ['Newcomer: Month 0 before the 12-week Program.'] };
+  return { data, signature: JSON.stringify(['onboarding', items.map((i) => `${i.key}@${i.week}`)]), levels: null };
+}
+
 export function buildPlan(u, ctx, { keepFocus = null } = {}) {
+  if (isSelfServe(u)) return buildTrackPlan(u, ctx);
+  if (u.stage === 'onboarding') return buildOnboardingPlan(u, ctx);
   // Structure is planned from assessments, the baseline check and the KUDO Trainer's inputs only. The trainee's own module checks
   // move their live levels and progress but do not reshuffle the plan, so approved plans stay stable.
   const levels = computeLevels(u, ctx, { forPlanning: true });
@@ -314,18 +359,21 @@ export async function refreshPlan(userId, ctx = null) {
   const r = await q("SELECT id,version,status,signature,data FROM plans WHERE user_id=$1 AND status IN ('draft','approved') ORDER BY version DESC", [userId]);
   const draft = r.rows.find((p) => p.status === 'draft'), approved = r.rows.find((p) => p.status === 'approved');
   let { data, signature } = buildPlan(u, ctx);
+  const special = !!(data.selfServe || data.stage);
   // Stability: within the same assessment cycle, the focus only changes when a level has really moved. A swap driven by
   // differences under STABLE_POINTS (one question on a 6-question check) keeps the approved focus.
   const ad = approved?.data;
-  if (ad && !data.focusPinned && !ad.focusPinned && !data.focusChosen && ad.baseline_round === data.baseline_round && JSON.stringify(ad.focus) !== JSON.stringify(data.focus)) {
+  if (!special && ad && !data.focusPinned && !ad.focusPinned && !data.focusChosen && ad.baseline_round === data.baseline_round && JSON.stringify(ad.focus) !== JSON.stringify(data.focus)) {
     const swapped = [...new Set([...ad.focus, ...data.focus])].filter((s) => !(ad.focus.includes(s) && data.focus.includes(s)));
     const moved = swapped.some((s) => Math.abs((data.baseline[s]?.v ?? 0) - (ad.baseline?.[s]?.v ?? 0)) >= STABLE_POINTS);
     if (!moved) ({ data, signature } = buildPlan(u, ctx, { keepFocus: ad.focus }));
   }
   const maxV = (await q('SELECT COALESCE(max(version),0)::int v FROM plans WHERE user_id=$1', [userId])).rows[0].v;
   if (approved && approved.signature === signature) { if (draft) await q('DELETE FROM plans WHERE id=$1', [draft.id]); return 'unchanged'; }
-  if (draft) { if (draft.signature !== signature) await q('UPDATE plans SET data=$2, signature=$3, created_at=now() WHERE id=$1', [draft.id, data, signature]); return 'draft'; }
+  if (draft) { if (draft.signature !== signature) await q('UPDATE plans SET data=$2, signature=$3, created_at=now() WHERE id=$1', [draft.id, data, signature]); if (data.selfServe || data.stage) { await approvePlan(userId, null); return 'approved'; } return 'draft'; }
   await q("INSERT INTO plans (user_id,version,status,data,signature) VALUES ($1,$2,'draft',$3,$4)", [userId, maxV + 1, data, signature]);
+  // Self-serve tracks and Month 0 never wait for the KUDO Trainer: approved as soon as built. The 12-week Program does.
+  if (data.selfServe || data.stage) { await approvePlan(userId, null); return 'approved'; }
   return 'draft';
 }
 export async function refreshAll() {
@@ -335,9 +383,10 @@ export async function refreshAll() {
 }
 
 export async function approvePlan(userId, adminId) {
-  const r = await q("SELECT id FROM plans WHERE user_id=$1 AND status='draft' ORDER BY version DESC LIMIT 1", [userId]);
+  const r = await q("SELECT id, data->>'stage' AS stage, data->>'track' AS track FROM plans WHERE user_id=$1 AND status='draft' ORDER BY version DESC LIMIT 1", [userId]);
   if (!r.rowCount) return false;
-  const prev = await q("SELECT started_on FROM plans WHERE user_id=$1 AND started_on IS NOT NULL ORDER BY version LIMIT 1", [userId]);
+  // The start date carries over between versions of the same kind of plan; Month 0, the Program and a track each start fresh.
+  const prev = await q("SELECT started_on FROM plans WHERE user_id=$1 AND started_on IS NOT NULL AND (data->>'stage') IS NOT DISTINCT FROM $2 AND COALESCE(data->>'track','client') = COALESCE($3,'client') ORDER BY version LIMIT 1", [userId, r.rows[0].stage, r.rows[0].track]);
   await q("UPDATE plans SET status='superseded' WHERE user_id=$1 AND status='approved'", [userId]);
   await q("UPDATE plans SET status='approved', approved_at=now(), approved_by=$2, started_on=COALESCE($3, CURRENT_DATE) WHERE id=$1", [r.rows[0].id, adminId, prev.rows[0]?.started_on || null]);
   return true;
@@ -385,6 +434,7 @@ export function liveState(u, planRow, ctx) {
     else if (it.kind === 'scenario') done = attempts.some((a) => a.module_key === it.module && a.kind === 'scenario');
     else if (it.kind === 'explain') { const sb = subs.filter((x) => x.module_key === it.module && (x.kind || 'explain') === 'explain' && x.counts !== false)[0]; done = !!sb; const rt = sb?.status === 'reviewed' ? 'reviewed by your KUDO Trainer' : sb?.auto?.rating; how = sb ? (sb.status === 'processing' ? 'Being scored, about a minute' : rt ? `Recorded result: ${rt}` : null) : null; }
     else if (it.kind === 'survey') done = !!ctx.surveys?.has(u.id);
+    else if (it.kind === 'about') done = !!u.background;
     else if (it.kind === 'one_to_one') { const inp = inputs.find((i) => i.item_key === it.key); done = !!inp || prog.has(it.key); how = inp ? `Logged by your KUDO Trainer on ${new Date(inp.happened_on).toISOString().slice(0, 10)}` : null; }
     else if (it.kind === 'milestone') done = !!(latestLive && data.baseline_round && latestLive.id !== data.baseline_round) || prog.has(it.key);
     else done = prog.has(it.key);
@@ -439,13 +489,16 @@ export function liveState(u, planRow, ctx) {
     }
     if (progression.length > 41) progression.splice(1, progression.length - 41);
   }
+  // Month 0 and the self-serve tracks have no readiness: it starts with the 12-week Program.
+  const plain = !!(data.selfServe || data.stage);
   return {
-    items, week, weeks: WEEKS, started_on: planRow.started_on, trajectory, progression,
+    kind: data.selfServe ? 'track' : data.stage || 'program', trackLabel: data.selfServe ? data.phases?.[0]?.name : null,
+    items, week, weeks: plain ? (data.phases?.[0]?.weeks?.[1] || WEEKS) : WEEKS, started_on: planRow.started_on, trajectory: plain ? [] : trajectory, progression: plain ? [] : progression,
     progress: { done: doneN, total: items.length, pct: items.length ? round((doneN / items.length) * 100) : 0, pace: expected ? (doneBy >= expected ? 'on' : doneBy >= expected - 2 ? 'close' : 'behind') : 'on' },
     next: mine.filter((i) => !i.done).slice(0, 3),
     jackNext: items.filter((i) => i.owner === 'jack' && !i.done).slice(0, 2),
-    levels: levelRows,
-    readiness: { start: avg(levelRows.map((l) => l.baseline)), now: avg(levelRows.map((l) => l.now)), end: avg(levelRows.map((l) => l.projected)), ready: levelRows.filter((l) => l.now >= l.target).length, of: levelRows.length },
+    levels: plain ? [] : levelRows,
+    readiness: plain ? { start: null, now: null, end: null, ready: 0, of: 0 } : { start: avg(levelRows.map((l) => l.baseline)), now: avg(levelRows.map((l) => l.now)), end: avg(levelRows.map((l) => l.projected)), ready: levelRows.filter((l) => l.now >= l.target).length, of: levelRows.length },
     outcomes: Object.entries(DEPTH).map(([k, d]) => ({ depth: k, label: d.label, can: d.can, scenarios: levelRows.filter((l) => l.depth === k).map((l) => l.short) })).filter((o) => o.scenarios.length),
   };
 }

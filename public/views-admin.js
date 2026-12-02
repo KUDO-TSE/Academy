@@ -84,18 +84,25 @@ function personCard(p, target) {
       h('div', { class: 'pc-facts' },
         h('div', null, h('span', null, 'Knowledge test'), p.live != null ? h('b', null, pct(p.live), ' ', gapNote(p.self, p.live)) : h('b', { class: 'muted' }, 'Not taken')),
         h('div', null, h('span', null, p.week ? `Plan: week ${p.week} of 12, ${pl}% done` : 'Plan'), pl != null ? h('span', { class: 'pc-bar' }, h('i', { style: `width:${Math.max(pl, 2)}%` })) : h('b', { class: 'muted' }, 'Not started')))),
-    pace ? h('div', { class: `pc-pace ${pace[1]}` }, paceIcon(p.pace), pace[0]) : h('div', { class: 'pc-pace none' }, 'Plan waiting for approval'));
+    p.stage === 'onboarding' ? h('div', { class: 'pc-pace none' }, 'Month 0: onboarding, then their 12 weeks')
+      : (p.track || 'client') !== 'client' ? h('div', { class: 'pc-pace none' }, `${trackLabel(p)} track, self-serve`)
+      : pace ? h('div', { class: `pc-pace ${pace[1]}` }, paceIcon(p.pace), pace[0]) : h('div', { class: 'pc-pace none' }, 'Plan waiting for approval'));
 }
 export async function teamView() {
   await meta();
-  const [list, d, prog] = await Promise.all([api('GET', '/api/admin/trainees'), api('GET', '/api/admin/overview'), api('GET', '/api/admin/programme')]);
+  let [list, d, prog] = await Promise.all([api('GET', '/api/admin/trainees'), api('GET', '/api/admin/overview'), api('GET', '/api/admin/programme')]);
   const byId = new Map(prog.rows.map((r) => [r.id, r]));
   const target = prog.settings?.target || 80;
   for (const p of list) { const r = byId.get(p.id); p.ready = r?.readiness || null; p.pace = r?.progress?.pace || null; p.week = r?.week || null; p.planPct = r?.progress ? r.progress.pct : null; }
-  let q = '', region = '', team = '', noTest = false;
+  // The Program figures count the client-facing people on their 12 weeks only: Month 0 and the other tracks have their own paths.
+  const all = list;
+  const inProgram = (p) => (p.track || 'client') === 'client' && p.stage !== 'onboarding';
+  const whoOf = (p) => (p.stage === 'onboarding' ? 'month0' : (p.track || 'client'));
+  list = all.filter(inProgram);
+  let q = '', region = '', team = '', noTest = false, who = 'client';
   const grid = h('div', { class: 'pc-grid' });
   const draw = () => {
-    const rows = list.filter((p) => (!q || (p.name + p.email).toLowerCase().includes(q)) && (!region || p.region === region) && (!team || p.team === team) && (!noTest || p.live == null))
+    const rows = all.filter((p) => (!who || whoOf(p) === who) && (!q || (p.name + p.email).toLowerCase().includes(q)) && (!region || p.region === region) && (!team || p.team === team) && (!noTest || p.live == null))
       .sort((a, b) => ({ behind: 0, close: 1, on: 2 }[a.pace] ?? 3) - ({ behind: 0, close: 1, on: 2 }[b.pace] ?? 3) || a.name.localeCompare(b.name));
     grid.replaceChildren(...(rows.length ? rows.map((p) => personCard(p, target)) : [h('p', { class: 'muted' }, 'No one matches.')]));
   };
@@ -105,7 +112,7 @@ export async function teamView() {
   const tested = list.filter((p) => p.live != null).length;
   const readyN = list.filter((p) => p.ready?.now >= target).length;
   return h('div', { class: 'page tm-page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} trainees. Click anyone for their results, plan, notes and 1:1s.`)),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} in the 12-week Program${all.length > list.length ? `, ${all.length - list.length} on Month 0 or another track` : ''}. Click anyone for their results, plan, notes and 1:1s.`)),
       h('a', { class: 'btn', href: '/api/admin/export/results.csv' }, 'Export results (CSV)')),
     h('section', { class: 'card tm-hero' },
       h('div', { class: 'tm-hero-h' }, h('h2', null, 'Where everyone stands'), h('p', null, `${readyN} of ${list.length} at the ${target}% target, from where they started to today. Point at anyone for their figures.`)),
@@ -124,6 +131,7 @@ export async function teamView() {
       h('input', { type: 'search', placeholder: 'Search a name or email', 'aria-label': 'Search', on: { input: (e) => { q = e.target.value.toLowerCase(); draw(); } } }),
       select([['', 'All regions'], ...META.regions.map((r) => [r, r])], '', { 'aria-label': 'Region', on: { change: (e) => { region = e.target.value; draw(); } } }),
       select([['', 'All teams'], ...META.teams.map((r) => [r, r])], '', { 'aria-label': 'Team', on: { change: (e) => { team = e.target.value; draw(); } } }),
+      select([['client', 'In the 12-week Program'], ['month0', 'Month 0 (newcomers)'], ...META.tracks.filter((t) => t.key !== 'client').map((t) => [t.key, `${t.label} track`]), ['', 'Everyone']].map(([k, l]) => [k, `${l} (${all.filter((p) => !k || whoOf(p) === k).length})`]), 'client', { 'aria-label': 'Track', on: { change: (e) => { who = e.target.value; draw(); } } }),
       h('label', { class: 'tm-check' }, h('input', { type: 'checkbox', on: { change: (e) => { noTest = e.target.checked; draw(); } } }), 'Test not taken yet')),
     grid,
     h('p', { class: 'muted small tm-foot' }, 'Behind first, then slightly behind, then on track. ', h('a', { href: '#logic' }, 'How the Academy reads the numbers')));
@@ -237,6 +245,16 @@ function tabCoaching(d, reload) {
     h('div', { class: 'card' }, h('h2', null, 'Notes'), d.notes.length ? d.notes.map((n) => h('div', { class: 'note-box', style: n.shared ? '' : 'border-color:var(--ink-400);background:var(--bg-app)' }, h('div', null, n.body), h('div', { class: 'when row spread' }, h('span', null, `${n.shared ? 'Shared' : 'Private'}, ${n.author || 'Unknown'}, ${fmtDate(n.created_at)}`), h('button', { class: 'btn sm danger', on: { click: async () => { if (!confirm('Delete this note?')) return; try { await api('DELETE', `/api/admin/notes/${n.id}`); reload(); } catch (e) { toast(e.message, true); } } } }, 'Delete')))) : h('div', { class: 'muted' }, 'No notes yet.')));
 }
 
+/** Track and Month 0: what this person takes in the Academy. Saving rebuilds their plan straight away. */
+function trackCard(u, reload) {
+  const track = select(META.tracks.map((t) => [t.key, t.label]), u.track || 'client');
+  const newcomer = h('input', { type: 'checkbox', checked: u.stage === 'onboarding', style: 'width:auto' });
+  const about = h('p', { class: 'muted small' }, META.tracks.find((t) => t.key === (u.track || 'client'))?.about || '');
+  const nwRow = h('label', { class: 'tm-check', hidden: (u.track || 'client') !== 'client' }, newcomer, 'Month 0: new to KUDO, onboarding before the 12-week Program');
+  track.addEventListener('change', () => { about.textContent = META.tracks.find((t) => t.key === track.value)?.about || ''; nwRow.hidden = track.value !== 'client'; });
+  return h('div', { class: 'card' }, h('h2', null, 'Track'), h('p', { class: 'sub' }, 'What they take in the Academy. Other tracks are self-serve: no approvals or sessions for you.'), field('Track', track), about, nwRow,
+    h('button', { class: 'btn', on: { click: async () => { if (!confirm('Change the track? Their plan is rebuilt for it.')) return; try { await api('PATCH', `/api/admin/trainees/${u.id}`, { track: track.value, stage: track.value === 'client' && newcomer.checked ? 'onboarding' : null }); toast('Saved: their plan follows the new track.'); reload(); } catch (e) { toast(e.message, true); } } } }, 'Save the track'));
+}
 function tabProfile(d, reload) {
   const u = d.user;
   const name = h('input', { type: 'text', value: u.name }), region = select([['', 'Not set'], ...META.regions.map((r) => [r, r])], u.region), team = select([['', 'Not set'], ...META.teams.map((r) => [r, r])], u.team);
@@ -246,6 +264,7 @@ function tabProfile(d, reload) {
   return h('div', { class: 'grid g2 top' },
     h('div', { class: 'card' }, h('h2', null, 'Profile'), h('div', { style: 'margin-top:12px' }, field('Name', name), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), field('Priority weight', weight, '1 = CM & Sales. 0.5 = other departments. 0 = excluded from priority scoring.'), field('Scenario clients bring most', dem)), h('button', { class: 'btn primary', on: { click: save } }, 'Save profile')),
     h('div', { class: 'stack' },
+      trackCard(u, reload),
       h('div', { class: 'card' }, h('h2', null, 'Struggle tags'), h('p', { class: 'sub' }, 'Scenarios their “dreaded question” relates to. Feeds the 15% struggle part of the priority score.'), h('div', { class: 'pick-list' }, sts.map((x) => h('label', null, x.el, x.s.label))), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', on: { click: save } }, 'Save tags'))),
       h('div', { class: 'card' }, h('h2', null, 'Access'), h('p', { class: 'sub' }, metaRow([u.email, u.role === 'admin' ? 'Admin' : 'Trainee', u.active ? 'Active' : 'Deactivated', u.must_change_password ? 'has not set their own password yet' : null])),
         h('div', { class: 'row' },
@@ -346,7 +365,12 @@ export async function usersView() {
   const myId = me?.id;
   const add = () => {
     const email = h('input', { type: 'email', placeholder: 'name@kudo.ai' }), name = h('input', { type: 'text' }), role = select([['trainee', 'Trainee'], ['admin', 'Admin']], 'trainee'), region = select([['', 'Not set'], ...META.regions.map((r) => [r, r])], ''), team = select([['', 'Not set'], ...META.teams.map((r) => [r, r])], '');
-    modal('Add a person', h('div', null, field('Email', email), field('Name', name), field('Access', role), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), h('p', { class: 'muted small' }, 'They sign in with the generic password and are asked to choose their own.')), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/admin/users', { email: email.value, name: name.value, role: role.value, region: region.value, team: team.value }); close(); toast('Account created'); location.hash = 'users'; window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } } } }, 'Create')] });
+    const track = select(META.tracks.map((t) => [t.key, t.label]), 'client');
+    const newcomer = h('input', { type: 'checkbox', style: 'width:auto' });
+    const nwRow = h('label', { class: 'tm-check' }, newcomer, 'New to KUDO: starts with Month 0 (onboarding) before the 12-week Program');
+    const about = h('p', { class: 'muted small' }, META.tracks[0].about);
+    track.addEventListener('change', () => { const t = META.tracks.find((x) => x.key === track.value); about.textContent = t.about; nwRow.hidden = track.value !== 'client'; });
+    modal('Add a person', h('div', null, field('Email', email), field('Name', name), field('Access', role), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), field('Track', track), about, nwRow, h('p', { class: 'muted small' }, 'They sign in with the generic password and are asked to choose their own.')), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/admin/users', { email: email.value, name: name.value, role: role.value, region: region.value, team: team.value, track: track.value, newcomer: track.value === 'client' && newcomer.checked }); close(); toast('Account created'); location.hash = 'users'; window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } } } }, 'Create')] });
   };
   // Test trainees live under Try as a trainee: not listed here, so this list is the real team and its admins.
   const tests = list.filter((u) => u.is_demo).length;
@@ -354,7 +378,7 @@ export async function usersView() {
   const ago = (d) => { if (!d) return 'Never signed in'; const n = Math.floor((Date.now() - new Date(d).getTime()) / 86400000); return n < 1 ? 'Signed in today' : n === 1 ? 'Signed in yesterday' : n < 30 ? `Signed in ${n} days ago` : `Last sign-in ${fmtDate(d)}`; };
   const row = (u) => h('div', { class: 'ul-row' },
     h('span', { class: `avatar ${u.role === 'admin' ? 'is-admin' : ''}` }, initials(u.name)),
-    h('div', { class: 'ul-who' }, h('b', null, u.name), h('small', null, u.email)),
+    h('div', { class: 'ul-who' }, h('b', null, u.name), h('small', null, u.role === 'admin' ? u.email : `${u.email}, ${trackLabel(u)}`)),
     h('div', { class: 'ul-st' }, !u.active ? status('Deactivated', 'bad', 'lock') : u.must_change_password ? status('Has not chosen a password yet', 'wait', 'key') : status(ago(u.last_login_at), 'ok', 'check')),
     h('div', { class: 'ul-acts' }, u.role === 'trainee' ? h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Open') : null,
       h('button', { class: 'btn sm', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password? They choose a new one at their next sign-in.`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
@@ -371,6 +395,8 @@ export async function usersView() {
 
 // ---------------------------------------------------------------- Activity
 // Each logged action as a plain sentence, with an icon and a tone. Unknown actions fall back to their raw name.
+/** A trainee's track in words, with Month 0 for a newcomer. */
+export const trackLabel = (u) => { const t = META?.tracks?.find((x) => x.key === (u.track || 'client')); return `${t ? t.label : 'Client-facing'}${u.stage === 'onboarding' ? ', Month 0' : ''}`; };
 const AUD = { login: ['signed in', 'key', 'ok'], 'login.fail': ['failed to sign in', 'alert', 'bad'], logout: ['signed out', 'key', 'off'],
   'password.change': ['changed their password', 'key', 'ok'], 'user.create': ['added a person', 'person', 'info'], 'user.delete': ['deleted a person', 'person', 'bad'], 'user.update': ['edited a person', 'person', 'info'], 'user.reset_password': ['reset a password', 'key', 'wait'],
   'act_as.start': ['stepped into a test trainee', 'play', 'info'], 'demo.create': ['created a test trainee', 'person', 'info'], 'demo.reset': ['reset a test trainee', 'person', 'wait'],

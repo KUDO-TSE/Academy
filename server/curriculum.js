@@ -5,6 +5,7 @@
 // handover = spot the trigger, brief Technical Support, stay in the conversation.
 
 export const ACADEMY_FOLDER = 'https://kudolive.sharepoint.com/:f:/g/techsupport/IgC9rpe-0QEST7B7F2PXuJVnAeeaXCwU-OcQ9IxSHBq6pE0?e=lAaHQC';
+import { EXTRA_MODULES } from './tracks.js';
 const HC = 'https://support.kudoway.com/hc/en-us/articles/';
 const hc = (id, title) => ({ type: 'article', title, url: HC + id });
 const video = (title) => ({ type: 'video', title: `Explainer video: ${title}`, url: ACADEMY_FOLDER, note: 'In the Academy SharePoint folder' });
@@ -847,7 +848,10 @@ export const MERGED_INTO = { foundations: 'platform', network: 'platform', gloss
 }());
 export const TRAINEE_MODULES = MODULES.filter((m) => !m.merged);
 
-export const MODULE_BY_KEY = Object.fromEntries(MODULES.map((m) => [m.key, m]));
+// The track courses (tracks.js: essentials, concepts, field) open by key like any course, but are not in MODULES: they
+// never enter the client-facing Program, the challenge's course list, the cards or the release mapping.
+export { EXTRA_MODULES };
+export const MODULE_BY_KEY = Object.fromEntries([...MODULES, ...EXTRA_MODULES].map((m) => [m.key, m]));
 export const MODULE_FOR_SCENARIO = Object.fromEntries(MODULES.filter((m) => m.scenario).map((m) => [m.scenario, m.key]));
 
 // Decisions where sources disagree (shown in the admin Curriculum page).

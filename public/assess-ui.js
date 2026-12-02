@@ -533,7 +533,7 @@ export async function challengeView() {
     run.replaceChildren(h('h2', null, 'This week\'s challenge'), countdown('This challenge ends in', c.standing.closesAt),
       kudogNote(c.started ? 'You started this one: your clock is still running!' : 'The same questions for everyone. Ready, steady, woof!'),
       // Three plain facts, as on My Progress: a figure, then a few words.
-      h('div', { class: 'ps2-facts wc-facts' }, [[String(c.n), 'questions, one per course'], [c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive), c.weeksSoFar ? 'weeks you took part' : 'weeks you took part so far'],
+      h('div', { class: 'ps2-facts wc-facts' }, [[String(c.n), c.league === 'everyone' ? 'questions on KUDO essentials' : 'questions, one per course'], [c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive), c.weeksSoFar ? 'weeks you took part' : 'weeks you took part so far'],
         [String(c.standing?.rows?.length || 0), (c.standing?.rows?.length || 0) === 1 ? 'trainee took it this week' : 'trainees took it this week']].map(([v, t]) => h('div', { class: 'ps2-fact' }, h('b', null, v), h('span', null, t)))),
       ...(quickLearns && !c.started ? [quickLearns] : []),
       h('div', { class: 'wc-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'),

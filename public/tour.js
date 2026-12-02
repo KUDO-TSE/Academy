@@ -28,7 +28,10 @@ const ADMIN = [
   { route: 'board', sel: '.nav .tour-link', title: 'That is the tour', text: 'Open it again from here at any time. Trainees get their own tour the first time they sign in.' },
 ];
 
-export const tourFor = (me) => (me.role === 'admin' && !me.actingAs ? ADMIN : TRAINEE);
+// Month 0 and the other tracks have no My Progress page and no 12-week Program yet: their tour skips that stop.
+const PLAIN = [{ ...TRAINEE[0], text: 'Your virtual coach in the KUDO Academy. Your plan is short and self-paced: one course at a time, a lesson then a quick test. A few quick stops and you are ready.' },
+  ...TRAINEE.slice(1).filter((s) => s.route !== 'progress').map((s) => (s.route === 'training' ? { ...s, title: 'My Courses: your plan', text: 'Week by week, one course at a time: Learn, then Prove it with the course test, where your first attempt counts.' } : s.sel === '.hh-cards' ? { ...s, text: 'The bar at the top takes you straight back to your course. The cards open My Courses, My Results and My Weekly Challenge: point at one and I will tell you what is inside.' } : s))];
+export const tourFor = (me) => (me.role === 'admin' && !me.actingAs ? ADMIN : ((me.track || 'client') !== 'client' || me.stage === 'onboarding') ? PLAIN : TRAINEE);
 
 // ------------------------------------------------------------------ engine
 let active = null;

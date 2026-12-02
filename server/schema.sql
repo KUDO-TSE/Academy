@@ -437,3 +437,11 @@ CREATE TABLE IF NOT EXISTS brag_paws (
 );
 ALTER TABLE users ADD COLUMN IF NOT EXISTS wall_seen_at TIMESTAMPTZ;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS paws_seen_at TIMESTAMPTZ;
+-- Tracks (tracks.js): client (the client-facing Program, the default), marketing, finance, infosec, engineering, general.
+-- stage 'onboarding' marks a client-facing newcomer in Month 0, until their baseline check. background: their five
+-- answers about what they bring (not scored).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS track TEXT NOT NULL DEFAULT 'client';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS stage TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS background JSONB;
+-- The weekly challenge runs two leagues: the client-facing set, and an easier set for everyone else and newcomers.
+ALTER TABLE challenge_runs ADD COLUMN IF NOT EXISTS league TEXT NOT NULL DEFAULT 'client';

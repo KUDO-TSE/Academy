@@ -1,11 +1,12 @@
 import { Router } from 'express';
+import { TRACKS } from './tracks.js';
 import { parse } from 'csv-parse/sync';
 import { q, audit, pool } from './db.js';
 import { hash, initialPassword } from './auth.js';
 import { SCENARIOS, SCENARIO_KEYS, REGIONS, TEAMS, DEFAULT_WEIGHT, CRITICAL_STEPS } from './scenarios.js';
 import { computePriorities, computeOneToOne, latestByUser } from './scoring.js';
 import * as imp from './importers.js';
-import { refreshAll } from './engine.js';
+import { refreshAll, refreshPlan } from './engine.js';
 
 export const adminRouter = Router();
 const bad = (res, msg) => res.status(400).json({ error: msg });
@@ -22,19 +23,21 @@ async function allScoreRows() {
                        FROM scores s JOIN rounds r ON r.id=s.round_id`);
   return r.rows;
 }
-const trainees = async () => (await q(`SELECT id,name,email,region,team,weight,demand_scenario,struggle_scenarios,active
+const trainees = async () => (await q(`SELECT id,name,email,region,team,weight,demand_scenario,struggle_scenarios,active,track,stage
                                          FROM users WHERE (role='trainee' OR is_trainee) AND active AND NOT is_demo ORDER BY name`)).rows;
 
 adminRouter.get('/meta', async (_req, res) => {
-  res.json({ scenarios: SCENARIOS.map(({ key, label, short }) => ({ key, label, short })), regions: REGIONS, teams: TEAMS, defaultWeights: DEFAULT_WEIGHT, kinds: KINDS });
+  res.json({ tracks: Object.entries(TRACKS).map(([key, t]) => ({ key, label: t.label, short: t.short, about: t.about, pending: t.pending || null })), scenarios: SCENARIOS.map(({ key, label, short }) => ({ key, label, short })), regions: REGIONS, teams: TEAMS, defaultWeights: DEFAULT_WEIGHT, kinds: KINDS });
 });
 
 adminRouter.get('/overview', async (_req, res, next) => {
   try {
-    const [users, rows, rounds, plan, crit] = await Promise.all([
+    const [all0, rows, rounds, plan, crit] = await Promise.all([
       trainees(), allScoreRows(), q('SELECT id,key,label,kind,taken_on,sort FROM rounds ORDER BY sort,id'),
       q(`SELECT user_id, count(*)::int total, count(*) FILTER (WHERE status='done')::int done FROM plan_items GROUP BY user_id`), criticalSteps(),
     ]);
+    // Team figures: the client-facing team in the Program (other tracks and newcomers in Month 0 are left out).
+    const users = all0.filter((u) => (u.track || 'client') === 'client' && u.stage !== 'onboarding');
     const self = latestByUser(rows, 'self'), live = latestByUser(rows, 'live');
     const per = (u) => ({
       id: u.id, name: u.name, region: u.region, team: u.team, weight: Number(u.weight),
@@ -70,7 +73,7 @@ adminRouter.get('/trainees', async (_req, res, next) => {
     const self = latestByUser(rows, 'self'), live = latestByUser(rows, 'live');
     const planBy = new Map(plan.rows.map((r) => [r.user_id, r]));
     res.json(users.map((u) => ({
-      id: u.id, name: u.name, email: u.email, region: u.region, team: u.team, weight: Number(u.weight),
+      id: u.id, name: u.name, email: u.email, region: u.region, team: u.team, weight: Number(u.weight), track: u.track || 'client', stage: u.stage || null,
       self: self.get(u.id)?.overall?.pct ?? null, live: live.get(u.id)?.overall?.pct ?? null,
       liveCorrect: live.get(u.id)?.overall?.correct ?? null, liveTotal: live.get(u.id)?.overall?.total ?? null,
       planTotal: planBy.get(u.id)?.total ?? 0, planDone: planBy.get(u.id)?.done ?? 0,
@@ -82,7 +85,7 @@ adminRouter.get('/trainees/:id', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return bad(res, 'Invalid id.');
-    const u = await q('SELECT id,name,email,role,region,team,weight,demand_scenario,struggle_scenarios,struggle_text,profile,active,last_login_at,must_change_password FROM users WHERE id=$1', [id]);
+    const u = await q('SELECT id,name,email,role,region,team,weight,demand_scenario,struggle_scenarios,struggle_text,profile,active,last_login_at,must_change_password,track,stage,background FROM users WHERE id=$1', [id]);
     if (!u.rowCount) return res.status(404).json({ error: 'Not found.' });
     const [rounds, scores, qs, plan, targets, notes, all, crit] = await Promise.all([
       q('SELECT id,key,label,kind,taken_on,sort FROM rounds ORDER BY sort,id'),
@@ -118,12 +121,16 @@ adminRouter.patch('/trainees/:id', async (req, res, next) => {
     if (b.weight !== undefined) { const w = Number(b.weight); if (!(w >= 0 && w <= 1)) return bad(res, 'Weight must be between 0 and 1.'); f.weight = w; }
     if (b.demand_scenario !== undefined) { if (b.demand_scenario && !SCENARIO_KEYS.includes(b.demand_scenario)) return bad(res, 'Unknown scenario.'); f.demand_scenario = b.demand_scenario || null; }
     if (b.struggle_scenarios !== undefined) { if (!Array.isArray(b.struggle_scenarios) || b.struggle_scenarios.some((x) => !SCENARIO_KEYS.includes(x))) return bad(res, 'Unknown scenario.'); f.struggle_scenarios = b.struggle_scenarios; }
+    if (b.track !== undefined) { if (!TRACKS[b.track]) return bad(res, 'Unknown track.'); f.track = b.track; }
+    if (b.stage !== undefined) { if (![null, 'onboarding'].includes(b.stage)) return bad(res, 'Unknown stage.'); f.stage = b.stage; }
     if (b.active !== undefined) { if (id === req.user.id && !b.active) return bad(res, 'You cannot deactivate your own account.'); f.active = !!b.active; }
     if (b.role !== undefined) { if (!['admin', 'trainee'].includes(b.role)) return bad(res, 'Unknown role.'); if (id === req.user.id && b.role !== 'admin') return bad(res, 'You cannot remove your own admin role.'); f.role = b.role; f.role_locked = true; if (b.role === 'trainee') f.is_trainee = false; }
     const keys = Object.keys(f);
     if (!keys.length) return bad(res, 'Nothing to update.');
     await q(`UPDATE users SET ${keys.map((k, i) => `${k}=$${i + 2}`).join(', ')} WHERE id=$1`, [id, ...keys.map((k) => f[k])]);
     await audit(req, 'user.update', String(id), keys.join(','));
+    // A new track or a newcomer start rebuilds the plan straight away (self-serve and Month 0 plans approve themselves).
+    if (f.track !== undefined || f.stage !== undefined) await refreshPlan(id).catch(() => {});
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -138,11 +145,14 @@ adminRouter.post('/users', async (req, res, next) => {
     if (b.region && !REGIONS.includes(b.region)) return bad(res, 'Unknown region.');
     const team = b.team ? String(b.team).slice(0, 80) : null;
     const h = await hash(initialPassword());
-    const r = await q(`INSERT INTO users (email,name,role,region,team,weight,password_hash,must_change_password)
-                       VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE) ON CONFLICT (lower(email)) DO NOTHING RETURNING id`,
-      [email, String(b.name).trim(), role, b.region || null, team, role === 'admin' ? 0 : (DEFAULT_WEIGHT[team] ?? 1), h]);
+    const track = TRACKS[b.track] ? b.track : 'client';
+    const stage = role === 'trainee' && track === 'client' && b.newcomer ? 'onboarding' : null;
+    const r = await q(`INSERT INTO users (email,name,role,region,team,weight,password_hash,must_change_password,track,stage)
+                       VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE,$8,$9) ON CONFLICT (lower(email)) DO NOTHING RETURNING id`,
+      [email, String(b.name).trim(), role, b.region || null, team, role === 'admin' || track !== 'client' ? 0 : (DEFAULT_WEIGHT[team] ?? 1), h, track, stage]);
     if (!r.rowCount) return bad(res, 'An account with that email already exists.');
     await audit(req, 'user.create', email, role);
+    if (role === 'trainee' && (track !== 'client' || stage)) await refreshPlan(r.rows[0].id).catch(() => {});
     res.json({ id: r.rows[0].id });
   } catch (e) { next(e); }
 });
@@ -185,7 +195,7 @@ adminRouter.delete('/users/:id', async (req, res, next) => {
 
 adminRouter.get('/users', async (_req, res, next) => {
   try {
-    const r = await q('SELECT id,email,name,role,is_trainee,is_demo,region,team,active,must_change_password,last_login_at FROM users ORDER BY role, name');
+    const r = await q('SELECT id,email,name,role,is_trainee,is_demo,region,team,active,must_change_password,last_login_at,track,stage FROM users ORDER BY role, name');
     res.json(r.rows);
   } catch (e) { next(e); }
 });

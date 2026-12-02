@@ -80,7 +80,7 @@ export async function createApp() {
 
   const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.LOGIN_RATE_LIMIT) || 20, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Try again in a few minutes.' } });
 
-  const publicUser = (u, admin = null) => ({ id: u.id, name: u.name, email: u.email, role: u.role, region: u.region, team: u.team, isTrainee: u.role === 'trainee' || !!u.is_trainee, mustChange: !!u.must_change_password, tourSeen: !!u.tour_seen_at, actingAs: admin ? { adminName: admin.name } : null });
+  const publicUser = (u, admin = null) => ({ id: u.id, name: u.name, email: u.email, role: u.role, region: u.region, team: u.team, isTrainee: u.role === 'trainee' || !!u.is_trainee, mustChange: !!u.must_change_password, tourSeen: !!u.tour_seen_at, track: u.track || 'client', stage: u.stage || null, actingAs: admin ? { adminName: admin.name } : null });
 
   app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
     try {

@@ -10,6 +10,13 @@ import { TRAINEE_MODULES } from './curriculum.js';
 import { POOLS } from './assess.js';
 
 export const CH_N = 12;
+// Two leagues: the client-facing Program (one question per course), and Everyone (the other tracks and newcomers in
+// Month 0): 8 questions from KUDO essentials and the concept check. Each league has its own standing and Hall of Fame.
+export const EVERYONE_N = 8;
+export async function leagueOf(uid) {
+  const u = (await q('SELECT track, stage FROM users WHERE id=$1', [uid])).rows[0];
+  return !u || ((u.track || 'client') === 'client' && u.stage !== 'onboarding') ? 'client' : 'everyone';
+}
 const MAX_SECONDS = 3600;
 
 // The challenge lives on Paris time: it opens on Monday at 00:00 and closes on Sunday at 8:00 (CET, or CEST in
@@ -51,7 +58,12 @@ function seeded(text) {
 const shuffle = (a, rnd) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
 
 /** The week's 12 questions: one per module (questions of the first cycle only, never retired or admin-written ones). */
-export function weekSet(week) {
+export function weekSet(week, league = 'client') {
+  if (league === 'everyone') {
+    const rnd = seeded(`kudo-challenge-everyone-${week}`);
+    const pool = ['essentials', 'concepts'].flatMap((k) => (POOLS[k] || []).filter((x) => !x.retired && !x.reserve && !x.field && x.t === 'mcq'));
+    return shuffle(pool, rnd).slice(0, EVERYONE_N);
+  }
   const rnd = seeded(`kudo-challenge-${week}`);
   const keys = shuffle(TRAINEE_MODULES.map((m) => m.key), rnd);
   const out = [];
@@ -63,7 +75,7 @@ export function weekSet(week) {
   return out;
 }
 /** The same set, in this trainee's own order. */
-export const setFor = (week, uid) => shuffle(weekSet(week), seeded(`${week}-${uid}`));
+export const setFor = (week, uid, league = 'client') => shuffle(weekSet(week, league), seeded(`${week}-${uid}`));
 
 // First name and last initial ("Lena M."); the built-in test trainees ("Test Trainee (Halfway)") go by the word in brackets.
 export const shortName = (name = '') => { const tag = String(name).match(/^\s*test trainee\s*\(([^)]+)\)/i)?.[1]; if (tag) return tag; const [f, ...r] = String(name).trim().split(/\s+/); const l = r.filter((x) => !/^\(.*\)$/.test(x))[0]; return l ? `${f} ${l[0].toUpperCase()}.` : f; };
@@ -72,7 +84,7 @@ export async function runOf(uid, week = weekOf()) {
   return (await q('SELECT started_at,finished_at,correct,total,seconds FROM challenge_runs WHERE user_id=$1 AND week=$2', [uid, week])).rows[0] || null;
 }
 export async function startRun(uid, week = weekOf(), playedBy = null) {
-  await q('INSERT INTO challenge_runs (user_id,week,played_by) VALUES ($1,$2,$3) ON CONFLICT (user_id,week) DO NOTHING', [uid, week, playedBy]);
+  await q('INSERT INTO challenge_runs (user_id,week,played_by,league) VALUES ($1,$2,$3,$4) ON CONFLICT (user_id,week) DO NOTHING', [uid, week, playedBy, await leagueOf(uid)]);
   return runOf(uid, week);
 }
 export async function finishRun(uid, g, week = weekOf()) {
@@ -83,12 +95,12 @@ export async function finishRun(uid, g, week = weekOf()) {
 }
 
 /** The ranked rows of a week: real trainees only, or, for a test account's own view, test accounts too. */
-export async function ranked(week, { withTests = false } = {}) {
+export async function ranked(week, { withTests = false, league = 'client' } = {}) {
   // The name is the person who played: on a test account an admin stepped into, the admin's own name.
   const r = await q(`SELECT r.user_id, COALESCE(p.name, u.name) AS name, u.is_demo, r.correct, r.total, r.seconds, r.finished_at
     FROM challenge_runs r JOIN users u ON u.id=r.user_id LEFT JOIN users p ON p.id=r.played_by
-    WHERE r.week=$1 AND r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo)
-    ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC`, [week, withTests]);
+    WHERE r.week=$1 AND r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo) AND r.league=$3
+    ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC`, [week, withTests, league]);
   return r.rows.map((x, i) => ({ rank: i + 1, userId: x.user_id, name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds }));
 }
 const isTestUser = async (uid) => !!(await q('SELECT is_demo FROM users WHERE id=$1', [uid])).rows[0]?.is_demo;
@@ -97,10 +109,10 @@ const isTestUser = async (uid) => !!(await q('SELECT is_demo FROM users WHERE id
  *  Real trainees never see test accounts. A test account sees a test view: real trainees and test accounts together,
  *  so the competition can be tried with several test players. */
 export async function standing(uid) {
-  const week = weekOf(), open = isOpen(), last = lastClosedWeek(), withTests = await isTestUser(uid);
-  const [rows, lastRows] = await Promise.all([ranked(week, { withTests }), last === week ? null : ranked(last, { withTests })]);
+  const week = weekOf(), open = isOpen(), last = lastClosedWeek(), withTests = await isTestUser(uid), league = await leagueOf(uid);
+  const [rows, lastRows] = await Promise.all([ranked(week, { withTests, league }), last === week ? null : ranked(last, { withTests, league })]);
   const strip = ({ userId, ...x }) => ({ ...x, you: userId === uid });
-  const out = { week, open, final: !open, testView: withTests || undefined, closesAt: closesAt(week).toISOString(), nextOpensAt: opensAt(addDays(week, 7)).toISOString(),
+  const out = { week, open, final: !open, league, testView: withTests || undefined, closesAt: closesAt(week).toISOString(), nextOpensAt: opensAt(addDays(week, 7)).toISOString(),
     rows: rows.map(strip), podium: (lastRows || rows).slice(0, 3).map(strip), podiumWeek: last };
   const me = rows.find((x) => x.userId === uid);
   out.place = me ? { rank: me.rank, of: rows.length } : null;
@@ -114,8 +126,8 @@ export async function hallOfFame(uid) {
       SELECT r.week, r.user_id, COALESCE(p.name, u.name) AS name, u.is_demo, r.correct, r.total, r.seconds,
              row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
       FROM challenge_runs r JOIN users u ON u.id=r.user_id LEFT JOIN users p ON p.id=r.played_by
-      WHERE r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo) AND r.week <= $1) x
-    WHERE rnk <= 3 ORDER BY week DESC, rnk`, [lastClosedWeek(), withTests]);
+      WHERE r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo) AND r.week <= $1 AND r.league=$3) x
+    WHERE rnk <= 3 ORDER BY week DESC, rnk`, [lastClosedWeek(), withTests, await leagueOf(uid)]);
   const weeks = new Map();
   for (const x of r.rows) {
     const w = x.week;
@@ -132,8 +144,8 @@ export async function podiumHistory(uid) {
   const r = await q(`SELECT week, rnk FROM (
       SELECT r.user_id, r.week, row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
       FROM challenge_runs r JOIN users u ON u.id=r.user_id
-      WHERE r.finished_at IS NOT NULL AND ($3 OR NOT u.is_demo) AND r.week <= $2) x
-    WHERE user_id=$1 ORDER BY week`, [uid, lastClosedWeek(), withTests]);
+      WHERE r.finished_at IS NOT NULL AND ($3 OR NOT u.is_demo) AND r.week <= $2 AND r.league=$4) x
+    WHERE user_id=$1 ORDER BY week`, [uid, lastClosedWeek(), withTests, await leagueOf(uid)]);
   return r.rows.map((x) => ({ t: new Date(x.week).getTime(), rank: Number(x.rnk) }));
 }
 export async function podiumsOf(uid) {
@@ -141,7 +153,7 @@ export async function podiumsOf(uid) {
   const r = await q(`SELECT rnk, count(*)::int n FROM (
       SELECT r.user_id, row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
       FROM challenge_runs r JOIN users u ON u.id=r.user_id
-      WHERE r.finished_at IS NOT NULL AND ($3 OR NOT u.is_demo) AND r.week <= $2) x
-    WHERE user_id=$1 AND rnk <= 3 GROUP BY rnk`, [uid, lastClosedWeek(), withTests]);
+      WHERE r.finished_at IS NOT NULL AND ($3 OR NOT u.is_demo) AND r.week <= $2 AND r.league=$4) x
+    WHERE user_id=$1 AND rnk <= 3 GROUP BY rnk`, [uid, lastClosedWeek(), withTests, await leagueOf(uid)]);
   return Object.fromEntries(r.rows.map((x) => [Number(x.rnk), x.n]));
 }
