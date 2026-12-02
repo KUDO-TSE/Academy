@@ -358,6 +358,13 @@ The same warm look as the trainee side, calmer and denser (`body.warm.adm` in `p
 - Weekly Challenge **leagues**: the Program league, and the Everyone league (8 questions on KUDO essentials and concepts) for Month 0 and other tracks. Standings, podiums and the Hall of Fame are per league.
 - Extra courses (`essentials`, `concepts`, `field`) are outside MODULES, so the Program, cards, releases and the 12-question challenge are unchanged. Their KUDO facts come from the existing courses only.
 
+## Try as an Admin (practice mode, 2 Dec 2026)
+
+- Admin menu, **Try as an Admin**: the admin's own session switches to a fictional practice team (`server/practice-team.js`: nine practice people across the real teams, with knowledge test results, plans waiting, plans under way, one newcomer in Month 0, one on the marketing track, plus the halfway test trainees). A blue bar shows it on every page.
+- Every admin page reads the test trainees instead of the real ones (`server/scope.js`: an AsyncLocalStorage scope; team-level SQL `NOT is_demo` is read as `is_demo`; `inScope()` in the engine, board, targets and the admin views).
+- Changes are allowed on test trainees only (plans, notes, inputs, reviews, sign-offs, messages, per-person targets) and on the practice copy of team targets (`group_targets_practice`, applied to test trainees only). Courses, content, people, imports, Launch and Program settings answer 403 `PRACTICE`.
+- **Reset the practice team** puts it back to its starting point.
+
 ## Team targets (admin, 2 Dec 2026)
 
 - **Targets** page (menu, People): one card per team (the person's Team field). The knowledge bar is where the team is now (average of its people in the 12-week Program, test accounts left out); the flag on it is the target, dragged to raise or lower it. **By course** opens one bar per course.

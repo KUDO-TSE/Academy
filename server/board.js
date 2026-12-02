@@ -1,5 +1,6 @@
 // The Academy owner's action board: everything waiting on the owner, by type and urgency, plus a suggested week
 // that fits the owner's available hours. Tasks are derived from the live data, so doing the action clears the task.
+import { inScope } from './scope.js';
 import { Router } from 'express';
 import { firstName } from './names.js';
 import { q, audit } from './db.js';
@@ -88,7 +89,7 @@ export async function buildBoard() {
   // colleague consolidates learning and builds the team; the KUDO Trainer makes the introduction, so no one sees another's results.
   const broaden = [];
   for (const p of plans.rows.filter((x) => x.status === 'approved')) {
-    const u = users.get(p.user_id); if (!u || u.is_demo) continue;
+    const u = users.get(p.user_id); if (!u || !inScope(u.is_demo)) continue;
     const wk = p.started_on ? Math.floor((today - new Date(p.started_on)) / (7 * DAY)) + 1 : 0;
     const bw = [7, 11]; // the weeks for every other scenario
     if (wk >= bw[0] && wk <= bw[1] && p.data?.focus?.length) broaden.push({ u, focus: p.data.focus });

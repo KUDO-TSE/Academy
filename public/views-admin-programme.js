@@ -1,4 +1,4 @@
-import { h, api, toast, fmtDate, dateOnly, modal, metaRow, initials } from './ui.js';
+import { h, api, toast, fmtDate, dateOnly, modal, metaRow, initials, inScope } from './ui.js';
 import { programmeView, moduleView, KIND_LABEL, DEPTH_LABEL } from './views-programme.js';
 import { trajectoryChart } from './charts.js';
 import { pageHead, tile, tiles, status, emptyKd, segmented, aicon } from './adm-ui.js';
@@ -16,7 +16,7 @@ export async function programmeOverview() {
   await meta();
   const d = await api('GET', '/api/admin/programme');
   // Test trainees never count: their plans are reached from Try as a trainee, not listed here.
-  d.rows = d.rows.filter((r) => !r.demo);
+  d.rows = d.rows.filter((r) => inScope(r.demo));
   const goal = h('textarea', { rows: 2, maxlength: 400 }, d.settings.goal);
   const target = h('input', { type: 'number', min: 50, max: 100, value: d.settings.target, style: 'width:90px' });
   const drafts = d.rows.filter((r) => r.status !== 'approved').length;
@@ -360,6 +360,22 @@ export async function actAs(id) {
 }
 
 // "Try as a trainee": step straight into the admin's own test trainee (demo.<first name>@kudo.ai), or pick one.
+/** Try as an Admin: switch to practice mode on a fictional team (the test trainees), reset it, or leave. */
+export async function practiceView(me) {
+  const go = async (on) => { try { await api('POST', '/api/auth/practice', { on }); location.hash = on ? 'team' : 'practice'; location.reload(); } catch (e) { toast(e.message, true); } };
+  const reset = async (btn) => { btn.disabled = true; btn.textContent = 'Resetting…'; try { await api('POST', '/api/admin/practice/reset'); toast('The practice team is back to its starting point'); location.reload(); } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Reset the practice team'; } };
+  const what = [
+    ['people', 'A fictional team', 'About a dozen test trainees across Sales, Client Managers, Meeting Services, Language Services, Partnerships and Support, with knowledge test results, plans waiting, plans under way, one newcomer in Month 0 and one on another track.'],
+    ['check', 'Practise every admin task', 'Approve plans, review recordings, sign off practice, log 1:1s, set team targets, read the Team page and Today.'],
+    ['lock', 'Nothing real changes', 'Courses, content, people, imports and Program settings are read-only. Team targets set here only apply to the practice team.'],
+  ];
+  return h('div', { class: 'page' }, pageHead('Try as an Admin', 'Learn the admin side on a fictional team before working with the real one, or check every page and course before handing over.'),
+    h('section', { class: 'card pr-card' },
+      h('ul', { class: 'pr-list' }, what.map(([ic, t, d]) => h('li', null, h('span', { class: 'pr-ic' }, aicon(ic, 20)), h('div', null, h('b', null, t), h('p', null, d))))),
+      h('div', { class: 'row', style: 'gap:10px;margin-top:8px' },
+        me.practice ? [h('button', { class: 'btn primary', on: { click: () => go(false) } }, 'Leave practice mode'), h('button', { class: 'btn', on: { click: (e) => reset(e.currentTarget) } }, 'Reset the practice team')]
+          : h('button', { class: 'btn primary', on: { click: () => go(true) } }, 'Start practice mode'))));
+}
 export async function tryView(me) {
   const list = await api('GET', '/api/admin/demo');
   const first = String(me.email || '').split('@')[0].split(/[._-]/)[0].toLowerCase();

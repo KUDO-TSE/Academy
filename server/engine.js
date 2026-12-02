@@ -16,6 +16,7 @@ import { POOLS } from './assess.js';
 import { computePriorities, latestByUser } from './scoring.js';
 import { WALKTHROUGHS, EXPLAIN } from './curriculum-extra.js';
 import { SANDBOX } from './sandboxes.js';
+import { inScope } from './scope.js';
 
 export const PASS = 0.8;
 export const WEEKS = 12;
@@ -46,13 +47,14 @@ const label = (k) => SCENARIOS.find((s) => s.key === k)?.label || k;
 const short = (k) => SCENARIOS.find((s) => s.key === k)?.short || k;
 
 export async function getSettings() {
-  const [r, g] = await Promise.all([q("SELECT value FROM app_settings WHERE key='programme'"), q("SELECT value FROM app_settings WHERE key='group_targets'")]);
-  return { ...DEFAULT_SETTINGS, ...(r.rows[0]?.value || {}), groupTargets: g.rows[0]?.value || {} };
+  const [r, g, gp] = await Promise.all([q("SELECT value FROM app_settings WHERE key='programme'"), q("SELECT value FROM app_settings WHERE key='group_targets'"), q("SELECT value FROM app_settings WHERE key='group_targets_practice'")]);
+  return { ...DEFAULT_SETTINGS, ...(r.rows[0]?.value || {}), groupTargets: g.rows[0]?.value || {}, groupTargetsPractice: gp.rows[0]?.value || {} };
 }
 
 /** The target an admin set for a group (the person's team) on the Targets page, or null when the team has none. */
 export const groupTargetOf = (u, settings) => {
-  const g = settings?.groupTargets?.[u?.team];
+  // Test trainees follow the practice copy (set in practice mode), real people the real one.
+  const g = (u?.is_demo ? settings?.groupTargetsPractice : settings?.groupTargets)?.[u?.team];
   return g && (g.general != null || Object.keys(g.courses || {}).length) ? g : null;
 };
 /** Target per course for this person: the team's targets when an admin set them, otherwise the Program target by depth.
@@ -85,7 +87,7 @@ export async function loadContext(userId = null) {
   ]);
   const critical = { ...CRITICAL_STEPS }; for (const r of crit.rows) critical[r.key] = r.critical_steps;
   // Team figures: the client-facing team in the Program only (not test accounts, other tracks or newcomers in Month 0).
-  const real = users.rows.filter((u) => !u.is_demo && (u.track || 'client') === 'client' && u.stage !== 'onboarding');
+  const real = users.rows.filter((u) => inScope(u.is_demo) && (u.track || 'client') === 'client' && u.stage !== 'onboarding');
   const self = latestByUser(scoreRows.rows, 'self'), live = latestByUser(scoreRows.rows, 'live');
   const teamPriority = Object.fromEntries(computePriorities({ users: real, selfByUser: self, liveByUser: live, critical }).map((p) => [p.scenario, p]));
   // How far self ratings sit above test scores across the team, used to correct self-only estimates.

@@ -1,6 +1,6 @@
 import * as P from './views-admin-programme.js';
 import { activityPanel } from './views-activity.js';
-import { h, api, toast, modal, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, initials, importsHead, tipI, metaRow } from './ui.js';
+import { h, api, toast, modal, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, initials, importsHead, tipI, metaRow, inScope } from './ui.js';
 import { pairedBars, COLORS } from './charts.js';
 import { scoreRing } from './assess-ui.js';
 import { pageHead, tile, tiles, status, emptyKd, aicon } from './adm-ui.js';
@@ -133,7 +133,7 @@ export async function teamView() {
         h('ul', { class: 'pace-key' }, ['on', 'close', 'behind'].map((k) => h('li', { class: PACE[k][1] }, paceIcon(k), `${n(k)} ${PACE[k][0].toLowerCase()}`)))),
       h('div', { class: 'card tm-tile tm-rings' },
         h('div', null, scoreRing(list.length ? Math.round((tested / list.length) * 100) : 0, { label: `${tested}/${list.length}` }), h('span', null, 'took the knowledge test')),
-        (() => { const pr = prog.rows.filter((r) => !r.demo && r.progress && byId.has(r.id) && list.some((p) => p.id === r.id)); const tot = pr.reduce((a, r) => a + r.progress.total, 0), done = pr.reduce((a, r) => a + r.progress.done, 0); return h('div', null, scoreRing(tot ? Math.round((done / tot) * 100) : 0), h('span', null, 'of all plan steps done')); })(),
+        (() => { const pr = prog.rows.filter((r) => inScope(r.demo) && r.progress && byId.has(r.id) && list.some((p) => p.id === r.id)); const tot = pr.reduce((a, r) => a + r.progress.total, 0), done = pr.reduce((a, r) => a + r.progress.done, 0); return h('div', null, scoreRing(tot ? Math.round((done / tot) * 100) : 0), h('span', null, 'of all plan steps done')); })(),
         h('div', null, scoreRing(d.avgLive != null ? Math.round(d.avgLive) : 0, { target, label: pct(d.avgLive) }), h('span', null, 'average test score'))),
       h('div', { class: 'card tm-tile' }, h('h2', null, 'Weakest courses'), weakCourses(d.byScenario), h('a', { href: '#priorities', class: 'small' }, 'Full training priorities'))),
     h('div', { class: 'row tm-filters' },
@@ -418,7 +418,7 @@ export async function usersView() {
   };
   // Test trainees live under Try as a trainee: not listed here, so this list is the real team and its admins.
   const tests = list.filter((u) => u.is_demo).length;
-  const real = list.filter((u) => !u.is_demo);
+  const real = list.filter((u) => inScope(u.is_demo));
   const ago = (d) => { if (!d) return 'Never signed in'; const n = Math.floor((Date.now() - new Date(d).getTime()) / 86400000); return n < 1 ? 'Signed in today' : n === 1 ? 'Signed in yesterday' : n < 30 ? `Signed in ${n} days ago` : `Last sign-in ${fmtDate(d)}`; };
   const row = (u) => h('div', { class: 'ul-row' },
     h('span', { class: `avatar ${u.role === 'admin' ? 'is-admin' : ''}` }, initials(u.name)),

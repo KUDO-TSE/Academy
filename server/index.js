@@ -1,5 +1,7 @@
 import { coachRouter, groupAdminRouter, checkCoachAI } from './coach.js';
 import { targetsRouter } from './group-targets.js';
+import { scopeMiddleware, practiceGuard } from './scope.js';
+import { ensurePracticeTeam } from './practice-team.js';
 import express from 'express';
 import helmet from 'helmet';
 import session from 'express-session';
@@ -116,7 +118,7 @@ export async function createApp() {
 
   app.get('/api/auth/me', (req, res) => {
     if (!req.user) return res.status(401).json({ error: 'Not signed in.' });
-    res.json({ user: publicUser(req.user, req.realAdmin) });
+    res.json({ user: { ...publicUser(req.user, req.realAdmin), practice: !req.realAdmin && req.user.role === 'admin' && !!req.session?.practice } });
   });
 
   // Guided tour: shown once automatically (on first sign-in), then available from the menu. Done or skipped both count.
@@ -138,6 +140,17 @@ export async function createApp() {
       req.session.actAs = id;
       await audit(req, 'act_as.start', d.rows[0].name);
       req.session.save((err) => (err ? next(err) : res.json({ ok: true })));
+    } catch (e) { next(e); }
+  });
+  // Try as an Admin: the admin's own session switches to the fictional practice team, and back.
+  app.post('/api/auth/practice', async (req, res, next) => {
+    try {
+      if (!req.user || req.realAdmin || req.user.role !== 'admin' || req.user.must_change_password) return res.status(403).json({ error: 'Admin access only.' });
+      const on = req.body?.on === true;
+      if (on) await ensurePracticeTeam();
+      req.session.practice = on;
+      await audit(req, on ? 'practice.start' : 'practice.stop', null);
+      req.session.save((err) => (err ? next(err) : res.json({ ok: true, practice: on })));
     } catch (e) { next(e); }
   });
   app.post('/api/auth/act-as/stop', (req, res, next) => {
@@ -172,6 +185,8 @@ export async function createApp() {
   app.use('/api/me', requireAuth, whatsNewRouter);
   app.use('/api/me', requireAuth, coachRouter);
   app.use('/api/me', requireAuth, meActivity);
+  // Practice mode (Try as an Admin): the admin's scope, and what may change there.
+  app.use('/api/admin', requireAdmin, scopeMiddleware, practiceGuard);
   app.use('/api/admin', requireAdmin, adminRouter);
   app.use('/api/admin', requireAdmin, adminProgramme);
   app.use('/api/admin', requireAdmin, boardRouter);

@@ -2,6 +2,7 @@ import pg from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { scopeText } from './scope.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const { Pool } = pg;
@@ -12,7 +13,8 @@ export const pool = new Pool({
   max: 10,
 });
 
-export const q = (text, params) => pool.query(text, params);
+// Team-level queries read the test trainees instead of the real team while an admin is in practice mode (scope.js).
+export const q = (text, params) => pool.query(scopeText(text), params);
 
 export async function migrate() {
   const sql = fs.readFileSync(path.join(here, 'schema.sql'), 'utf8');

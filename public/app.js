@@ -29,12 +29,13 @@ const NAV_TRAINEE = [['programme', 'Home', 'home'], ['SEP', 'Learn'], ['training
 const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-collection', 'My Collection', 'star'], ['me-wall', 'Team wall', 'team'], ['me-activity', 'My Activities', 'log']];
 // Admin menu: Today first (Jack's to-dos), then People, Content and Admin. Overview, Priorities, Feedback, Imports and
 // Logic notes were folded into Team, Courses and Users & access; their old addresses still open the page they live in.
-const NAV_ADMIN = [['board', 'Today', 'board'], ['launch', 'Launch', 'flag'], ['SEP', 'People'], ['team', 'Team', 'team'], ['programme', 'Plans', 'plan'], ['targets', 'Targets', 'target'], ['reviews', 'Reviews', 'inbox'], ['SEP', 'Content'], ['curriculum', 'Courses', 'book'], ['releases', 'KUDO News', 'news'], ['sessions', 'Session recordings', 'upload'], ['SEP', 'Admin'], ['users', 'Users & access', 'key'], ['try', 'Try as a trainee', 'user'], ['audit', 'Activity log', 'log']];
+const NAV_ADMIN = [['board', 'Today', 'board'], ['launch', 'Launch', 'flag'], ['SEP', 'People'], ['team', 'Team', 'team'], ['programme', 'Plans', 'plan'], ['targets', 'Targets', 'target'], ['reviews', 'Reviews', 'inbox'], ['SEP', 'Content'], ['curriculum', 'Courses', 'book'], ['releases', 'KUDO News', 'news'], ['sessions', 'Session recordings', 'upload'], ['SEP', 'Admin'], ['users', 'Users & access', 'key'], ['try', 'Try as a trainee', 'user'], ['practice', 'Try as an Admin', 'team'], ['audit', 'Activity log', 'log']];
 // Old addresses and pages without a menu entry light up the menu item they belong to.
 const NAV_PARENT = { overview: 'team', priorities: 'team', logic: 'team', feedback: 'curriculum', news: 'releases', imports: 'users' };
 
 async function boot() {
   try { me = (await api('GET', '/api/auth/me')).user; } catch { me = null; }
+  globalThis.__academyPractice = !!me?.practice;
   render();
 }
 
@@ -135,6 +136,9 @@ function shell() {
   const closeMenu = () => { menu.hidden = true; acct.querySelector('.acct-btn')?.setAttribute('aria-expanded', 'false'); };
   document.addEventListener('click', closeMenu);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); acct.querySelector('.acct-btn')?.focus(); } });
+  const practiceBar = me.practice && !me.actingAs ? h('div', { class: 'test-bar practice-bar' }, h('span', null, h('b', null, 'Practice mode. '), 'A fictional team: nothing here touches the real trainees. Courses, content and settings are read-only.'),
+    h('button', { class: 'btn sm', on: { click: () => { location.hash = 'practice'; } } }, 'Reset or leave'),
+    h('button', { class: 'btn sm', on: { click: async () => { await api('POST', '/api/auth/practice', { on: false }); location.hash = 'board'; location.reload(); } } }, 'Leave practice mode')) : null;
   const testBar = me.actingAs ? h('div', { class: 'test-bar' }, h('span', null, h('b', null, 'Test mode. '), `You are ${me.name}. Nothing you do here counts in the team results.`),
     h('button', { class: 'btn sm', on: { click: async () => { await api('POST', '/api/auth/act-as/stop'); location.hash = 'try'; location.reload(); } } }, `Back to admin (${me.actingAs.adminName})`)) : null;
   // Phones: the menu folds into a drawer behind a button; trainees also get a tab bar at the bottom.
@@ -145,12 +149,12 @@ function shell() {
   // Trainees get the warm design (warm.css); the admin side keeps ds.css.
   document.body.classList.toggle('warm', true);
   document.body.classList.toggle('adm', me.role === 'admin');
-  return h('div', { class: `shell ${me.actingAs ? 'testing' : ''} ${traineeTabs ? 'has-tabbar' : ''}` }, h('a', { class: 'skip-link', href: '#main', on: { click: (e) => { e.preventDefault(); const t = document.querySelector('#main h1') || document.getElementById('main'); if (t.tagName === 'H1') t.setAttribute('tabindex', '-1'); t.focus(); } } }, 'Skip to main content'), testBar, h('aside', { class: 'sidebar' }, h('div', { class: 'brand' }, h('img', { src: '/kudo-logo-navy.png', alt: 'KUDO' }), h('span', { class: 'tag' }, 'Academy')), list, acct, toggle), h('main', { class: 'main', id: 'main', tabindex: 0, 'aria-label': 'Page content' }), traineeTabs, (me.role !== 'admin' || me.isTrainee) && !me.mustChange ? coachWidget({ name: me.name }) : null);
+  return h('div', { class: `shell ${me.actingAs || me.practice ? 'testing' : ''} ${traineeTabs ? 'has-tabbar' : ''}` }, h('a', { class: 'skip-link', href: '#main', on: { click: (e) => { e.preventDefault(); const t = document.querySelector('#main h1') || document.getElementById('main'); if (t.tagName === 'H1') t.setAttribute('tabindex', '-1'); t.focus(); } } }, 'Skip to main content'), testBar, practiceBar, h('aside', { class: 'sidebar' }, h('div', { class: 'brand' }, h('img', { src: '/kudo-logo-navy.png', alt: 'KUDO' }), h('span', { class: 'tag' }, 'Academy')), list, acct, toggle), h('main', { class: 'main', id: 'main', tabindex: 0, 'aria-label': 'Page content' }), traineeTabs, (me.role !== 'admin' || me.isTrainee) && !me.mustChange ? coachWidget({ name: me.name }) : null);
 }
 
 // ------------------------------------------------------------ Router
 const TRAINEE_ROUTES = { programme: null, training: null, collection: null, wall: () => wallView(), about: () => aboutView(), results: resultsView, progress: progressView, news: () => newsView(), activity: () => activityView() };
-const ADMIN_ROUTES = { launch: () => launchView(me), targets: () => targetsView(), try: () => P.tryView(me), board: boardView, overview: A.teamView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: releasesView, activity: () => activityView() };
+const ADMIN_ROUTES = { practice: () => P.practiceView(me), launch: () => launchView(me), targets: () => targetsView(), try: () => P.tryView(me), board: boardView, overview: A.teamView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: releasesView, activity: () => activityView() };
 const isTraineeDyn = (r) => r.startsWith('module-') || r.startsWith('sandbox-') || r.startsWith('refresh-') || r === 'missed' || r === 'survey' || r === 'challenge';
 const isAdminDyn = (r) => r.startsWith('session-') || r.startsWith('release-') || r.startsWith('person-') || r.startsWith('preview') || r.startsWith('pview-') || r.startsWith('curriculum-');
 

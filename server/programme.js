@@ -649,10 +649,22 @@ adminProgramme.post('/programme/rebuild-waiting', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Try as an Admin: put the practice team back to its starting point (practice mode only).
+adminProgramme.post('/practice/reset', async (req, res, next) => {
+  try {
+    if (!req.practice) return res.status(400).json({ error: 'Only in practice mode.' });
+    const { resetPracticeTeam } = await import('./practice-team.js');
+    await resetPracticeTeam();
+    await audit(req, 'practice.reset', null);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
 adminProgramme.post('/programme/approve-all', async (req, res, next) => {
   try {
     await refreshAll();
-    const r = await q("SELECT DISTINCT user_id FROM plans WHERE status='draft'");
+    // Real trainees only (test trainees in practice mode: the query is read through scope.js).
+    const r = await q("SELECT DISTINCT p.user_id FROM plans p JOIN users u ON u.id=p.user_id WHERE p.status='draft' AND NOT u.is_demo");
     for (const x of r.rows) await approvePlan(x.user_id, req.user.id);
     await audit(req, 'programme.approve_all', null, `${r.rowCount} plans`);
     res.json({ approved: r.rowCount });

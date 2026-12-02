@@ -22,7 +22,8 @@ export async function boardView() {
   // Test trainees' tasks are not real work: hidden unless asked for (Show them, at the bottom).
   const testTasks = b.tasks.filter((t) => t.demo);
   const showTests = sessionStorage.getItem('boardTests') === '1';
-  if (!showTests) b.tasks = b.tasks.filter((t) => !t.demo);
+  // Practice mode shows the practice team's tasks only.
+  if (globalThis.__academyPractice) b.tasks = b.tasks.filter((t) => t.demo); else if (!showTests) b.tasks = b.tasks.filter((t) => !t.demo);
   const act = async (key, action) => { try { await api('POST', '/api/admin/board/tasks', { key, action }); toast(action === 'snooze' ? 'Snoozed for a week' : 'Marked as handled'); window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } };
   const openBtn = (t) => h('a', { class: 'btn sm primary', href: t.link, on: { click: () => { if (t.tab) sessionStorage.setItem('personTab', t.tab); } } }, { session: 'Log it', milestone: 'Open', approval: 'Review', review: 'Listen', signoff: 'Sign off', nudge: 'Open', pairing: 'Open', learning: 'Review', content: 'Open' }[t.type]);
   const groupHeld = (t) => {

@@ -8,28 +8,30 @@ import { q, audit } from './db.js';
 import { SCENARIOS, SCENARIO_KEYS, TEAMS } from './scenarios.js';
 import { MODULE_BY_KEY, MODULE_FOR_SCENARIO } from './curriculum.js';
 import { loadContext, computeLevels, targetFor, targetsFor, getSettings } from './engine.js';
+import { practice, inScope } from './scope.js';
 
 export const targetsRouter = Router();
-const KEY = 'group_targets';
+// Practice mode keeps its own copy: team targets set there only apply to the test trainees.
+const keyOf = () => (practice() ? 'group_targets_practice' : 'group_targets');
 const LO = 40, HI = 100;
 const clampT = (n) => Math.max(LO, Math.min(HI, Math.round(Number(n))));
 const depthOf = (s) => MODULE_BY_KEY[MODULE_FOR_SCENARIO[s]]?.depth || 'setup';
 const okNum = (v) => v !== null && v !== '' && v !== undefined && Number.isFinite(Number(v));
 
-async function readAll() { return (await q(`SELECT value FROM app_settings WHERE key='${KEY}'`)).rows[0]?.value || {}; }
-async function writeAll(v) { await q("INSERT INTO app_settings (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [KEY, v]); }
+async function readAll() { return (await q('SELECT value FROM app_settings WHERE key=$1', [keyOf()])).rows[0]?.value || {}; }
+async function writeAll(v) { await q("INSERT INTO app_settings (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [keyOf(), v]); }
 
 /** One card per team: who is in it, where they are now (average per course) and the targets that apply. */
 targetsRouter.get('/group-targets', async (_req, res, next) => {
   try {
     const ctx = await loadContext();
-    const all = ctx.settings.groupTargets || {};
-    const inProgram = (u) => !u.is_demo && (u.track || 'client') === 'client' && u.stage !== 'onboarding';
+    const all = (practice() ? ctx.settings.groupTargetsPractice : ctx.settings.groupTargets) || {};
+    const inProgram = (u) => inScope(u.is_demo) && (u.track || 'client') === 'client' && u.stage !== 'onboarding';
     const teams = [...new Set([...TEAMS, ...ctx.users.filter(inProgram).map((u) => u.team).filter(Boolean)])];
     const out = teams.map((team) => {
       const members = ctx.users.filter((u) => inProgram(u) && u.team === team);
       const g = all[team] || {};
-      const tgs = targetsFor({ team }, ctx.settings);
+      const tgs = targetsFor({ team, is_demo: practice() }, ctx.settings);
       const lv = members.map((u) => computeLevels(u, ctx).per);
       const avg = (s) => (lv.length ? Math.round(lv.reduce((t, p) => t + p[s].est, 0) / lv.length) : null);
       const courses = SCENARIOS.map((s) => ({ scenario: s.key, label: s.label, short: s.short, depth: depthOf(s.key), target: tgs[s.key], byHand: okNum(g.courses?.[s.key]), now: avg(s.key) }));

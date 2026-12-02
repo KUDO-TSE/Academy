@@ -1011,3 +1011,26 @@ test('rebuild waiting plans: drafts and old plan steps removed, rebuilt from tod
   const ann = client(); await ann('POST', '/api/auth/login', { email: 'ann@test.local', password: 'Brand-new-pass-77' });
   assert.equal((await ann('POST', '/api/admin/programme/rebuild-waiting')).status, 403);
 });
+
+test('Try as an Admin: practice mode shows the practice team only, keeps content read-only and its targets apart', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const realBefore = (await adm('GET', '/api/admin/trainees')).json;
+  assert.ok(realBefore.every((u) => !String(u.email).startsWith('practice.')));
+  assert.equal((await adm('POST', '/api/auth/practice', { on: true })).status, 200);
+  assert.equal((await adm('GET', '/api/auth/me')).json.user.practice, true);
+  const team = (await adm('GET', '/api/admin/trainees')).json;
+  assert.ok(team.length >= 9 && team.some((u) => u.email === 'practice.amara@kudo.ai'), 'the practice team');
+  assert.ok(!team.some((u) => realBefore.some((r) => r.id === u.id)), 'no real trainee in practice');
+  const ro = await adm('PUT', '/api/admin/programme/settings', { goal: 'x', target: 70 });
+  assert.equal(ro.status, 403); assert.equal(ro.json.code, 'PRACTICE');
+  const realId = realBefore[0].id;
+  assert.equal((await adm('POST', `/api/admin/trainees/${realId}/notes`, { body: 'x' })).status, 403, 'a real trainee cannot be changed');
+  assert.equal((await adm('PUT', '/api/admin/group-targets/Sales', { general: 66 })).status, 200);
+  const amara = team.find((u) => u.email === 'practice.amara@kudo.ai');
+  assert.equal((await adm('PUT', `/api/admin/trainees/${amara.id}/targets`, { targets: [] })).status, 200, 'a practice trainee can be changed');
+  assert.equal((await adm('POST', '/api/admin/practice/reset')).status, 200);
+  await adm('POST', '/api/auth/practice', { on: false });
+  assert.equal((await adm('GET', '/api/auth/me')).json.user.practice, false);
+  assert.equal((await q("SELECT count(*)::int n FROM app_settings WHERE key='group_targets' AND value ? 'Sales'")).rows[0].n, 0, 'real team targets untouched');
+  assert.ok((await adm('GET', '/api/admin/trainees')).json.every((u) => !String(u.email).startsWith('practice.')));
+});

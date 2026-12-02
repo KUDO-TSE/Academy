@@ -3946,3 +3946,11 @@ body.warm.adm .wc-name{font-weight:700;color:var(--ink-2);line-height:1.25}
 body.warm.adm .wc-list b{text-align:right;font-variant-numeric:tabular-nums}
 body.warm.adm .wc-list .wk-bar{grid-column:1 / -1}
 body.warm.adm .rt-target b.to-left{left:auto;right:6px}
+/* Try as an Admin */
+body.warm .test-bar.practice-bar{background:#2F5D8A;color:#fff}
+body.warm .test-bar.practice-bar .btn{background:#fff;color:#2F5D8A;border-color:#fff}
+body.warm.adm .pr-card{max-width:760px}
+body.warm.adm .pr-list{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:14px}
+body.warm.adm .pr-list li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+body.warm.adm .pr-list p{margin:2px 0 0;color:var(--ink-2)}
+body.warm.adm .pr-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--coat-tint);color:var(--coat-ink)}

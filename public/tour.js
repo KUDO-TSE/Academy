@@ -27,6 +27,7 @@ const ADMIN = [
   { route: 'releases', sel: '.nav a[data-r="releases"]', title: 'KUDO News and session recordings', text: 'Import each KUDO release note: trainees read it on KUDO News and I draft the lesson updates for you. Session recordings take your 1:1s and group sessions and turn the questions asked into new content.' },
   { route: 'users', sel: '.nav a[data-r="users"]', title: 'Users & access', text: 'Who can sign in: add people, reset passwords, and import the roster or results from a CSV file.' },
   { route: 'try', sel: '.nav a[data-r="try"]', title: 'Try as a trainee', text: 'Step into a test trainee and take the Program exactly as trainees do. Test trainees never count anywhere.' },
+  { route: 'practice', sel: '.nav a[data-r="practice"]', title: 'Try as an Admin: practise on a fictional team', text: 'Switch your session to a practice team of fictional trainees: approve plans, review recordings, set team targets, read the Team page. Courses and settings stay read-only, and the real team never sees it. Reset the practice team any time.' },
   { route: 'board', sel: '.nav .tour-link', title: 'That is the tour', text: 'Open it again from here at any time. Trainees get their own tour the first time they sign in.' },
 ];
 
