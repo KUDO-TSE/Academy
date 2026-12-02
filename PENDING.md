@@ -4,7 +4,6 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 
 ## Waiting on Nils
 - **KUDOG with a marker (Team wall):** a render in the style of the Home scenes, KUDOG standing, slightly turned to the board, holding an uncapped black marker; transparent background, about 1000 × 1000 px. Until then he stands beside the board and the marker rests on its ledge.
-- **Railway clean-up:** SLACK_WEBHOOK_URL and SLACK_CHANNEL_NAME can be deleted if they were set (the Team wall replaced Slack).
 - **Explainer videos on Vimeo (Teams, Zoom, Hybrid, Widget, RTMP, HLS):** they now play inside their lessons. If trainees see "Because of its privacy settings, this video cannot be played here", set the video's Embed privacy in Vimeo to allow the Academy's address (or Anywhere).
 - **Recordings (announced for 27 Nov):**
   - The client's side of each integration, to rebuild as generic look-alikes and to correct the screen mocks in the lesson slides: Microsoft Teams admin center (app approval and policies), ON24 (Console Builder), RingCentral Events (app settings). Exercises 7 (Google Meet) and 8 (Webex) follow Google's and Cisco's help pages; the bot behaves the same on every platform (confirmed 27 Nov).
@@ -22,7 +21,6 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
   - Should sandbox runs count towards the level?
   - Who records the expert runs: the KUDO Trainer, or a product specialist per area?
   - The sandbox scoring split (outcome / path / time).
-- **Security:** reset the YouTube stream key visible in the RTMP recording.
 
 ## Next to build (Claude)
 - "Be the Operator" sandbox exercise (chats, mute, recording, poll published, End meeting), once the live meeting recording as Operator is in.
