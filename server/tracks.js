@@ -12,7 +12,7 @@ export const TRACKS = {
   client: { label: 'Client-facing', short: 'Client-facing', courses: null, about: 'The full 12-week Program.' },
   marketing: { label: 'Marketing', short: 'Marketing', courses: ['essentials', 'platform', 'ai', 'hi'], about: 'KUDO essentials, then the platform and the two ways KUDO delivers languages.', pending: 'Positioning and claims guidelines' },
   finance: { label: 'Finance and accounting', short: 'Finance', courses: ['essentials', 'platform', 'hi'], about: 'KUDO essentials, then the platform and human interpretation (Marketplace, booking, cancellation terms).', pending: 'Pricing models and how usage becomes an invoice' },
-  infosec: { label: 'Infosec and IT', short: 'Infosec', courses: ['essentials', 'security', 'network', 'platform', 'teams'], about: 'KUDO essentials, security, privacy and compliance, what a client network must allow, then the platform and the Teams IT setup.' },
+  infosec: { label: 'Infosec and IT', short: 'Infosec', courses: ['essentials', 'security', 'platform', 'teams'], about: 'KUDO essentials, security, privacy and compliance, then the platform, with what a client network must allow, and the Teams IT setup.' },
   engineering: { label: 'Engineering and Product', short: 'Engineering', courses: ['essentials', 'field', 'platform', 'ai', 'zoom', 'teams', 'security'], about: 'KUDO essentials, what happens in the field, then the platform, AI Translation and the two main integrations.' },
   general: { label: 'Everyone else', short: 'General', courses: ['essentials'], about: 'KUDO essentials.' },
 };
@@ -47,12 +47,12 @@ export const EXTRA_MODULES = [
     sections: [
       { title: 'What KUDO does', points: [
         'KUDO makes meetings and events multilingual: everyone speaks their language and follows in theirs.',
-        'Two ways to deliver languages. Human Interpretation (HI): professional interpreters work on dedicated language channels. AI Translation: KUDO listens to the speaker and translates live into speech, captions and transcripts.',
+        'It does it in two ways: people or AI. With Human Interpretation, professional interpreters carry each language. With AI Translation, KUDO itself turns each speaker into translated speech, captions and transcripts, live.',
         'The client picks the way when the meeting is created, by the event: people and nuance, or speed and scale.',
       ] },
       { title: 'The two AI types', points: [
-        'Audio + Captions: one speaker, many listeners (keynotes, webinars, town halls). AI voice, captions, multilingual recordings. About 90% of clients use it.',
-        'Captions-Only: discussions where speed matters more than voice. Lower latency, captions and transcripts, no AI speech.',
+        'Most clients (about 90%) choose Audio + Captions: attendees hear a translated voice and read captions. It fits a speaker talking to many listeners, such as a keynote, a webinar or a town hall.',
+        'Captions-Only drops the voice to be faster: the right choice when everyone talks and speed matters more than hearing a voice.',
         'The Glossary briefs the AI on the client\'s terms: company, product and presenter names at the very least.',
       ] },
       { title: 'Where KUDO runs', points: [
@@ -64,7 +64,7 @@ export const EXTRA_MODULES = [
       { title: 'Who is who', points: [
         'The Client account creates meetings. A Host runs the meeting on the day. Participants speak. Interpreters work on their language channel.',
         'An Operator runs the technical side for the client: either the client\'s own trained person, or one assigned by KUDO\'s Meeting Services team as a white-glove service.',
-        'Attendees who only follow use the Mobile Link or the WebLink.',
+        'Attendees who only follow use the Mobile Link on their phone (WebLink is the product name for it) or the Viewer Only link in a browser.',
       ] },
       { title: 'When to bring in the client-facing team', points: [
         'A client asks for a setup, a price, a date or a promise: pass it to the client-facing team, with the client\'s name and the event.',
@@ -181,7 +181,7 @@ export const EXTRA_MODULES = [
       { q: 'Under the GDPR, what is KUDO\'s role?', o: ['Data controller', 'Data processor: the client is the controller', 'Joint controller with Microsoft', 'Neither: GDPR does not apply to meetings'], a: 1, why: 'The organization hosting the meeting decides the purpose: it is the controller. KUDO processes the data for it.' },
       { q: 'A client asks: "Will you train your AI on our board meetings?"', o: ['Yes, to improve quality for them', 'Only when captions are on', 'No: client data is never used to train or improve AI models', 'Only with an opt-out'], a: 2, why: 'Client audio, transcripts and translations are processed to deliver the service only.' },
       { q: 'Who can download a meeting\'s recordings and transcriptions?', o: ['Any participant', 'The Host', 'The Client role only', 'Every interpreter'], a: 2, why: 'Only the Client role (the account holder) downloads them.' },
-      { q: 'How long are recordings kept?', o: ['7 days', '30 days, then deleted automatically', '1 year', 'Forever, until the client deletes them'], a: 1, why: 'They are deleted after 30 days: download them early.' },
+      { q: 'Can KUDO staff listen to a client\'s meeting?', o: ['No, except for technical support with the client\'s authorization', 'Yes, to check translation quality', 'Only the Language Services team', 'Only when the meeting is recorded'], a: 0, why: 'KUDO staff do not access meeting content, except for technical support with the client\'s authorization.' },
       { q: 'A government client needs end-to-end encryption with its own key. What fits?', o: ['Any KUDO account, by default', 'The KUDO Managed Private Cloud', 'A VPN for every attendee', 'Captions-Only'], a: 1, why: 'E2EE with the client\'s own key comes with the Managed Private Cloud.' },
       { q: 'A client wants SSO for the thousands of viewers of a public webinar. What do you say?', o: ['Yes, any role can use SSO', 'SSO covers the roles that sign in; viewers join without signing in, so SSO does not apply to them', 'SSO only works with Okta', 'Viewers must create KUDO accounts first'], a: 1, why: 'Viewer and WebLink viewer roles are built for access without credentials. Requiring SSO for them is a Technical Support conversation.' },
       { q: 'How long does an SSO setup usually take?', o: ['The same day', '1 to 2 weeks after KUDO receives the identity provider details and user list', 'Three months', 'It is self-service in the client account'], a: 1, why: 'KUDO tests and maps each identity provider: 1 to 2 weeks, depending on the client\'s IT.' },

@@ -54,18 +54,25 @@ const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--
 /** A fresh draw for each attempt: at least one of each format the module has, the rest at random. */
 // Reserve items (parallel forms) are kept back until the second assessment cycle opens.
 const usable = (x, reserve) => !x.retired && (reserve || !x.reserve);
+// Two questions that ask the same thing (same situation, other words) never land in the same test: a draw skips a
+// question too close to one already picked, as long as the pool has enough others.
+const STOP = new Set('what when where which with that this they their them your have will does into from about there then than just also only each very more some client clients kudo meeting meetings event events says asks want wants need needs could would should first next before after'.split(' '));
+const wordsOf = (t) => new Set(String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !STOP.has(w)));
+export const sameQuestion = (a, b) => { const A = wordsOf(a.q), B = wordsOf(b.q); if (A.size < 2 || B.size < 2) return false; let i = 0; for (const w of A) if (B.has(w)) i++; return i / Math.min(A.size, B.size) >= 0.6; };
 export function draw(moduleKey, n = DRAW, { reserve = false } = {}) {
   const pool = (POOLS[moduleKey] || []).filter((x) => usable(x, reserve));
-  if (pool.length <= n) return shuffle(pool);
   const picked = [];
-  for (const t of ['multi', 'match', 'order']) { const c = shuffle(pool.filter((x) => x.t === t))[0]; if (c) picked.push(c); }
-  for (const x of shuffle(pool)) { if (picked.length >= n) break; if (!picked.includes(x)) picked.push(x); }
+  const fits = (x) => !picked.includes(x) && !picked.some((p) => sameQuestion(p, x));
+  for (const t of ['multi', 'match', 'order']) { const c = shuffle(pool.filter((x) => x.t === t))[0]; if (c && pool.length > n) picked.push(c); }
+  for (const x of shuffle(pool)) { if (picked.length >= n) break; if (fits(x)) picked.push(x); }
+  // A small pool: fill up with what is left rather than ask fewer questions.
+  for (const x of shuffle(pool)) { if (picked.length >= Math.min(n, pool.length)) break; if (!picked.includes(x)) picked.push(x); }
   return shuffle(picked);
 }
 export function drawMixed(moduleKeys, n = 4, { reserve = false } = {}) {
   const pool = shuffle(moduleKeys.flatMap((k) => POOLS[k] || []).filter((x) => usable(x, reserve)));
   const out = []; const seen = new Set();
-  for (const x of pool) { if (out.length >= n) break; if (seen.has(x.module) && pool.length > n * 2) continue; seen.add(x.module); out.push(x); }
+  for (const x of pool) { if (out.length >= n) break; if (seen.has(x.module) && pool.length > n * 2) continue; if (out.some((p) => sameQuestion(p, x))) continue; seen.add(x.module); out.push(x); }
   return out;
 }
 

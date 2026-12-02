@@ -2474,3 +2474,19 @@ for (const [topic, into] of Object.entries(MERGED_INTO)) {
   let n = 0;
   STORIES[into] = { ...m, slides: slides.map((x) => (x.step != null ? { ...x, step: ++n } : x)) };
 }
+
+// No situation twice in one course: a decision the Decide step asks (the scored walkthrough, curriculum-extra.js) is
+// not also asked in the story. The story keeps the teaching (what to listen for, how it works, step by step), the
+// Decide step keeps the decision. Matched on the client's words (60% of the meaningful words in common).
+import { WALKTHROUGHS } from './curriculum-extra.js';
+{
+  const STOP = new Set('what when where which with that this they their them your have will does into from about there then than just also only each very more some what client clients kudo meeting meetings event events says asks want wants need needs could would should first next before after keep come comes coming'.split(' '));
+  const words = (t) => new Set(String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !STOP.has(w)));
+  const same = (a, b) => { const A = words(a), B = words(b); if (A.size < 2 || B.size < 2) return false; let i = 0; for (const w of A) if (B.has(w)) i++; return i / Math.min(A.size, B.size) >= 0.6; };
+  for (const [k, st] of Object.entries(STORIES)) {
+    const steps = (WALKTHROUGHS[k]?.steps || []).map((s) => s.text);
+    if (!steps.length || !Array.isArray(st.slides)) continue;
+    const kept = st.slides.filter((x) => !(x.kind === 'decide' && steps.some((t) => same(x.quote, t))));
+    if (kept.length !== st.slides.length) { let n = 0; STORIES[k] = { ...st, slides: kept.map((x) => (x.step != null ? { ...x, step: ++n } : x)) }; }
+  }
+}

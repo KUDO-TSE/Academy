@@ -120,7 +120,7 @@ export const MODULES = [
       { title: 'Time, billing and recordings', points: [
         'Usage is billed from when someone joins an active session until it is stopped. There is a one-hour grace period after the end time, or Force Close stops it on time.',
         'Create all sessions of a multi-session day in advance so links are ready.',
-        'Recordings are under Content, Recordings & transcripts, 15 to 20 minutes after the end. Download lists one file per language plus the original audio, each with its transcript, or everything as one zip. Deleted after 30 days.',
+        'Recordings are under Content, Recordings & transcripts, 15 to 20 minutes after the end. Download lists one file per language plus the original audio, each with its transcript, or everything as one zip.',
       ] },
     ],
     learn: [guide('Product 01 KUDO Platform (setup, live, post-meeting)'), hc('40522205896087', 'Schedule and Configure a KUDO AI Meeting'), hc('28327799023127', 'Advanced Settings for KUDO Meetings'), hc('40843242019095', 'Download KUDO Recordings and Transcripts'), hc('360049665174', 'Is KUDO compatible with all browsers?')],
@@ -188,7 +188,7 @@ export const MODULES = [
     escalate: ['Consistently poor output despite clean audio and a restart: Technical Support, with the time, languages and a recording.'],
     quiz: [
       { q: 'How many speaker languages can be set for Automatic Language Detection?', o: ['Up to 3', 'Up to 10', 'Up to 32', 'Unlimited'], a: 1, why: 'Up to ten speaker languages are chosen when scheduling, and only those are detected.' },
-      { q: 'The client forgot to set up Automatic Language Detection and the meeting is live. What now?', o: ['Switch it on in Translation Settings', 'Create a new session', 'Restart the translation service', 'Ask the Host to enable it'], a: 1, why: 'It cannot be switched on later. Create a new session.' },
+      { q: 'The meeting has Automatic Language Detection on. What does each speaker select when joining?', o: ['Automatic', 'The language they will speak', 'The host\'s language', 'Nothing: KUDO picks it from the account'], a: 0, why: 'With Automatic Language Detection on, speakers select Automatic; without it, each selects the language they will speak. Brief them on which one applies before the day.' },
       { q: 'Which factor has the biggest effect on AI translation quality?', o: ['The number of attendees', 'The quality of the captured audio', 'The meeting name', 'The number of translation languages'], a: 1, why: 'Clean audio matters most: good mic, natural pace, no background noise, no overlapping speakers.' },
       { q: 'What can still be changed once the AI meeting is live?', o: ['Speaker languages', 'AI customization', 'Translation languages', 'The AI type'], a: 2, why: 'Translation languages can be updated live. Speaker languages and AI customization are locked.' },
     ],
@@ -359,7 +359,7 @@ export const MODULES = [
     quiz: [
       { q: 'Which Zoom setting stops the KUDO bot from capturing audio?', o: ['A waiting room with the host admitting people', 'End-to-end encryption', 'Enhanced encryption', 'Gallery view for all participants'], a: 1, why: 'With end-to-end encryption on, the bot cannot capture audio. Use Enhanced encryption.' },
       { q: 'Which Zoom meeting is right for KUDO?', o: ['A Zoom Webinar with panelists and attendees', 'The Personal Meeting Room', 'A new, standard, non-recurring Meeting', 'A recurring meeting reused every week'], a: 2, why: 'Standard Meeting, new Meeting ID, not recurring.' },
-      { q: 'The bot is in the Zoom meeting but nothing is translated. What is the likely cause?', o: ['The glossary is missing the speaker names', 'The host did not approve the recording request', 'Too many attendees for the bot to translate at once', 'The meeting name has special characters'], a: 1, why: 'Zoom treats the bot as a recorder. Without approval, the bot hears nothing.' },
+      { q: 'A Zoom attendee wants to hear German but read English. Where is that set?', o: ['On the Mobile Link page: voice and captions are chosen separately', 'In the Zoom interpretation menu', 'In the KUDO meeting settings, by the host', 'It cannot be done: voice and captions use the same language'], a: 0, why: 'On the Mobile Link page attendees pick a language and Join, then choose voice and captions separately, next to Zoom.' },
       { q: 'The client wants KUDO to stop when they close their Zoom meeting. What do you set?', o: ['Nothing: KUDO always ends with Zoom', 'Tick "Force close meeting" when you create the KUDO meeting', 'Remove the bot from Zoom before the end', 'Turn off automatic recording'], a: 1, why: 'With "Force close meeting" KUDO ends with Zoom. Without it, the KUDO meeting stays open for the 1-hour grace period.' },
       { q: 'The KUDO meeting was started early and nobody joined Zoom for a while. The bot is gone. Why, and what do you do?', o: ['The bot only joins once, so create a new meeting', 'The bot disconnects when no participant is detected for 10 minutes: use Add bot or Restart bot service', 'The glossary failed to load: restart the browser', 'Zoom removed it for recording: turn recording off in KUDO'], a: 1, why: 'The KUDO bot timeout is 10 minutes without a participant. Add bot or Restart bot service brings it back.' },
       { q: 'How do Zoom attendees follow the translation?', o: ['In a KUDO tab inside the Zoom meeting window', 'In the KUDO Mobile Link, on a phone or second tab', 'Through the Zoom language interpretation channels in the toolbar', 'In the KUDO app, signed in with a KUDO account'], a: 1, why: 'Through the Mobile Link or its QR code: no login, no app, no Zoom account needed.' },
@@ -416,7 +416,7 @@ export const MODULES = [
       { q: 'In a Google Meet call, the host sees "1 waiting": the request reads "1 unverified user, KUDO AI Translator bot". What does the host do?', o: ['Deny it: unverified users are a security risk', 'Admit it: it is the KUDO bot that brings the translation', 'Ignore it: the bot comes in by itself after a minute', 'Restart bot service in KUDO first'], a: 1, why: 'The bot joins as an external, non-registered guest, so Meet marks it unverified. Admit it; once in, it shows its QR code and posts the Mobile Link in the chat.' },
       { q: 'What do attendees of a Google Meet call get from the KUDO bot to follow in their language?', o: ['A Participant/Speaker link by email', 'A QR code in its video tile and the Mobile Link in the Meet chat', 'A Meet captions setting to switch on', 'Nothing: they hear the translation in Meet'], a: 1, why: 'The bot shows a large KUDO QR code as its video and posts the Mobile Link in the chat. Attendees pick their language there.' },
       { q: 'When does the bot try to join a Google Meet or Webex AI meeting?', o: ['15 minutes before', '1 minute before', 'At the end', 'Only when the host clicks Add bot'], a: 1, why: 'For AI meetings the bot joins 1 minute before the start.' },
-      { q: 'What do you paste in KUDO for a Google Meet call?', o: ['The whole invitation text', 'The Meet link only (meet.google.com and the code)', 'The KUDO Mobile Link', 'The host\'s email'], a: 1, why: 'External meeting needs the meeting link only, never the whole invitation.' },
+      { q: 'The client asks for Microsoft Teams in External meeting. What do they get?', o: ['Limited integration: the bot joins and captures, attendees follow on the Mobile Link', 'The full KUDO for Teams app, inside Teams', 'Nothing: External meeting does not list Teams', 'Translation inside the Teams captions panel'], a: 0, why: 'Teams can be chosen in External meeting with limited integration (capture only). The full KUDO for Teams integration also delivers the translation inside Teams.' },
     ],
   },
   {
@@ -817,7 +817,6 @@ export const MODULES = [
       ] },
       { title: 'Setup and checks', points: [
         'Copy the Mobile Link: the 11 or 12 digit Meeting ID inside it goes into Widget ID under Venue, Stages or Sessions, Apps, KUDO. Name the tab, select Enabled, clear RingCentral captions (English only), save.',
-        'Speaker language cannot change once the meeting starts.',
         'No tab: not enabled. No access: wrong Meeting ID. No audio: the KUDO meeting has not started. Changes not applied: save again and refresh.',
       ] },
     ],
