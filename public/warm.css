@@ -3701,3 +3701,103 @@ body.warm.adm .pl-next span{font-weight:800;color:var(--ink)}
 body.warm.adm .pl-sign{margin:0;font-weight:800;font-size:13.5px}
 /* Today: no leftover dots or borders from the old task cards */
 body.warm.adm .task::before{display:none}
+
+/* ---- Admin shared pieces (adm-ui.js): page head actions, tiles, status words, segmented choice ---- */
+body.warm.adm .ph-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+body.warm.adm{--at-coral:#E07358;--at-amber:#E5A23B;--at-blue:#5B86B8;--at-green:#5C8F45;--at-violet:#9B7BB8;--at-brown:#B07A4A}
+body.warm.adm .at-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 0 18px}
+body.warm.adm .at{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:14px;align-items:center;text-align:left;text-decoration:none;color:inherit;
+  padding:16px 18px;border:0;border-radius:20px;background:#fff;font:inherit;box-shadow:0 1px 0 #F1E6D8,0 10px 26px -22px rgba(90,50,20,.35);border-top:4px solid var(--atc)}
+body.warm.adm .at-coral{--atc:var(--at-coral)}body.warm.adm .at-amber{--atc:var(--at-amber)}body.warm.adm .at-blue{--atc:var(--at-blue)}body.warm.adm .at-green{--atc:var(--at-green)}body.warm.adm .at-violet{--atc:var(--at-violet)}body.warm.adm .at-brown{--atc:var(--at-brown)}
+body.warm.adm .at-ic{grid-row:1/3;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;color:#fff;background:var(--atc)}
+body.warm.adm .at-n{font-size:32px;font-weight:900;line-height:1;color:var(--ink)}
+body.warm.adm .at-l{font-weight:800;font-size:14px;color:var(--ink-2)}
+body.warm.adm .at small{grid-column:1/-1;margin-top:8px;font-size:12.5px;color:var(--ink-3)}
+body.warm.adm .at.is-zero{border-top-color:#EADCCB}body.warm.adm .at.is-zero .at-ic{background:#D8CBBB}body.warm.adm .at.is-zero .at-n{color:var(--ink-3)}
+body.warm.adm .at.is-link{cursor:pointer}body.warm.adm .at.is-link:hover{box-shadow:0 0 0 2px #FCE3C8,0 10px 26px -22px rgba(90,50,20,.35)}
+/* Any remaining figure card looks like a tile too */
+body.warm.adm .card.kpi{border-top:4px solid var(--at-brown)}
+body.warm.adm .st{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px}
+body.warm.adm .st-ok{color:#3E7A2E}body.warm.adm .st-wait{color:#A0640E}body.warm.adm .st-bad{color:#B4432F}body.warm.adm .st-info{color:#2F5684}body.warm.adm .st-off{color:var(--ink-3)}
+body.warm.adm .adm-empty{margin-top:10px}
+body.warm.adm .seg-f{display:grid;grid-template-columns:150px 1fr;column-gap:12px;row-gap:2px;align-items:center}
+body.warm.adm .seg-l{font-weight:800;font-size:14px;color:var(--ink)}
+body.warm.adm .seg{display:inline-flex;border:1.5px solid #EADCCB;border-radius:12px;overflow:hidden;background:#fff;justify-self:start}
+body.warm.adm .seg button{border:0;background:none;padding:7px 14px;font:inherit;font-weight:700;font-size:13.5px;color:var(--ink-2);cursor:pointer}
+body.warm.adm .seg button+button{border-left:1.5px solid #EADCCB}
+body.warm.adm .seg button[aria-checked="true"]{background:var(--coat);color:#fff}
+body.warm.adm .seg-f small{grid-column:2;font-size:12.5px;color:var(--ink-3)}
+/* Reviews */
+body.warm.adm .rv{margin-bottom:16px;padding:18px 20px}
+body.warm.adm .rv-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+body.warm.adm .rv-h>div{flex:1;min-width:200px}
+body.warm.adm .rv-h b{display:block;font-size:17px}
+body.warm.adm .rv-h small{color:var(--ink-3);font-size:13px}
+body.warm.adm .rv-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px}
+body.warm.adm .rv-left,body.warm.adm .rv-right{display:grid;gap:12px;align-content:start}
+body.warm.adm .rv-q{margin:0;padding:12px 14px;border-radius:14px;background:#FDF0E2;font-weight:700;color:var(--ink)}
+body.warm.adm .rv-q span{display:block;font-size:12.5px;font-weight:800;color:var(--coat-ink);margin-bottom:2px}
+body.warm.adm .rv audio{width:100%}
+body.warm.adm .rv-tr summary{cursor:pointer;font-weight:800;color:var(--coat-ink)}
+body.warm.adm .rv-kp b{display:block;margin-bottom:6px}
+body.warm.adm .rv-kp ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+body.warm.adm .rv-kp li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:start;font-size:14px}
+body.warm.adm .rv-kp em{font-style:normal;font-size:12px;font-weight:800}
+body.warm.adm .rv-kpi{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-top:1px;color:#fff}
+body.warm.adm .kp-ok .rv-kpi{background:#5C8F45}body.warm.adm .kp-ok em{color:#3E7A2E}
+body.warm.adm .kp-unsure .rv-kpi{background:#E5A23B}body.warm.adm .kp-unsure em{color:#A0640E}
+body.warm.adm .kp-miss .rv-kpi{background:#E07358}body.warm.adm .kp-miss em{color:#B4432F}
+body.warm.adm .rv-kpi.none{background:#EADCCB}
+body.warm.adm .rv-auto{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:12px 14px;border-radius:14px;background:#FBF6EF}
+body.warm.adm .rv-auto p{margin:2px 0;font-size:13.5px;color:var(--ink-2)}
+body.warm.adm .rv-auto small{font-size:12.5px;color:var(--ink-3)}
+body.warm.adm .rv-score{display:grid;gap:10px}
+body.warm.adm .rv .btn.primary{justify-self:start}
+body.warm.adm .rv-done>summary{margin:18px 0 10px;font-size:18px}
+@media (max-width:900px){body.warm.adm .rv-body{grid-template-columns:1fr}body.warm.adm .seg-f{grid-template-columns:1fr}body.warm.adm .seg-f small{grid-column:1}}
+/* Courses as cards */
+body.warm.adm .cr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:16px}
+body.warm.adm .cr{display:grid;gap:8px;align-content:start;padding:18px;border-radius:20px;background:#fff;text-decoration:none;color:inherit;box-shadow:0 1px 0 #F1E6D8,0 10px 26px -22px rgba(90,50,20,.35);border:1px solid transparent}
+body.warm.adm .cr:hover{border-color:#F2C899}
+body.warm.adm .cr-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#FDF0E2;color:var(--coat-ink)}
+body.warm.adm .cr b{font-size:16px}
+body.warm.adm .cr p{margin:0;font-size:13.5px;color:var(--ink-3);line-height:1.4}
+body.warm.adm .cr-facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--ink-2)}
+body.warm.adm .cr-facts span{display:inline-flex;align-items:center;gap:5px}
+/* Feedback bars */
+body.warm.adm .fb-bar{display:inline-grid;grid-template-columns:90px auto;gap:8px;align-items:center}
+body.warm.adm .fb-bar>span{display:block;height:8px;border-radius:99px;background:#F3EADF;overflow:hidden}
+body.warm.adm .fb-bar i{display:block;height:100%;border-radius:99px;background:#7DB063}
+body.warm.adm .fb-bar i.low{background:#E07358}
+body.warm.adm .fb-bar b{font-size:13.5px;font-variant-numeric:tabular-nums}
+/* Users */
+body.warm.adm .ul-list{padding:6px 18px}
+body.warm.adm .ul-row{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #F3EADF}
+body.warm.adm .ul-row:first-child{border-top:0}
+body.warm.adm .ul-who b{display:block}body.warm.adm .ul-who small{color:var(--ink-3);font-size:13px}
+body.warm.adm .ul-acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+body.warm.adm .avatar.is-admin{background:var(--ink)}
+@media (max-width:800px){body.warm.adm .ul-row{grid-template-columns:auto 1fr}body.warm.adm .ul-st,body.warm.adm .ul-acts{grid-column:2;justify-content:flex-start}}
+/* Activity log */
+body.warm.adm .al-day{margin-bottom:14px;padding:16px 20px}
+body.warm.adm .al-day h2{margin:0 0 8px;font-size:16px}
+body.warm.adm .al-day ul{list-style:none;margin:0;padding:0}
+body.warm.adm .al-row{display:grid;grid-template-columns:48px 24px 1fr;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #F7F0E6;font-size:14px}
+body.warm.adm .al-row time{font-variant-numeric:tabular-nums;color:var(--ink-3);font-weight:700}
+body.warm.adm .al-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#FBF6EF}
+body.warm.adm .al-row small{color:var(--ink-3)}
+/* Try as a trainee */
+body.warm.adm .tt-mine{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;margin-bottom:8px}
+body.warm.adm .tt-mine img{width:52px;height:52px;border-radius:50%}
+body.warm.adm .tt-mine p{margin:2px 0 0}
+body.warm.adm .tt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+body.warm.adm .tt-card{display:grid;gap:12px;align-content:start}
+body.warm.adm .tt-card .pl-top small{display:block;font-size:12.5px}
+body.warm.adm .tt-acts{display:flex;gap:6px;flex-wrap:wrap}
+body.warm.adm .tt-acts .btn svg{margin-right:4px;vertical-align:-2px}
+body.warm.adm .tt-new{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-top:16px}
+body.warm.adm .tt-new p{margin:2px 0 0}
+/* A trainee's page: tabs with icons and one line saying what the tab is for */
+body.warm.adm .tabs button{display:inline-flex;align-items:center;gap:7px}
+body.warm.adm .tab-desc{margin:-8px 0 16px;color:var(--ink-3);font-size:14px}
+body.warm.adm .tabs{scrollbar-width:none;overflow:visible}body.warm.adm .tabs::-webkit-scrollbar{display:none}

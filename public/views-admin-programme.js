@@ -1,6 +1,8 @@
 import { h, api, toast, fmtDate, dateOnly, modal, metaRow, initials } from './ui.js';
 import { programmeView, moduleView, KIND_LABEL, DEPTH_LABEL } from './views-programme.js';
 import { trajectoryChart } from './charts.js';
+import { pageHead, tile, tiles, status, emptyKd, segmented, aicon } from './adm-ui.js';
+import { scoreRing } from './assess-ui.js';
 import { weeksCard } from './home.js';
 
 const RATING = [['', 'Not set'], ['gap', 'Gap'], ['developing', 'Developing'], ['solid', 'Solid']];
@@ -21,19 +23,18 @@ export async function programmeOverview() {
   const jackItems = d.rows.flatMap((r) => r.jackNext.map((t) => ({ who: r.name, id: r.id, t })));
   const awaiting = d.rows.reduce((a, r) => a + r.awaiting, 0);
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Plans'), h('p', null, 'Each trainee\'s 12-week plan is built from their results and your inputs. Nothing reaches a trainee before you approve it.')),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Plans'), h('p', null, 'Each trainee\'s 12-week plan is built from their results and your notes. A trainee only sees a plan, or a change to it, once you approve it.')),
       h('button', { class: 'btn primary', disabled: !drafts, on: { click: async () => { if (!confirmBox(`Approve ${drafts} plan${drafts > 1 ? 's' : ''}?`)) return; const r = await api('POST', '/api/admin/programme/approve-all'); toast(`${r.approved} plans approved`); location.reload(); } } }, drafts ? `Approve all ${drafts} waiting` : 'All plans approved')),
-    h('div', { class: 'grid g3' },
-      h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Waiting for your approval'), h('div', { class: 'value' }, drafts), h('div', { class: 'note' }, 'New plans or changes')),
-      h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Practice to sign off'), h('div', { class: 'value' }, awaiting), h('div', { class: 'note' }, 'Focus practice tasks marked done')),
-      h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Your next sessions'), h('div', { class: 'value' }, jackItems.length), h('div', { class: 'note' }, 'Kick-offs, coaching, check-ins, mock calls'))),
+    tiles(tile('check', drafts, 'plans waiting for your approval', 'new plans or changes', { tone: 'amber' }),
+      tile('pen', awaiting, 'practice to sign off', 'marked done by trainees', { tone: 'green' }),
+      tile('calendar', jackItems.length, 'sessions to book', 'kick-offs, coaching, check-ins, mock calls', { tone: 'coral', go: () => document.getElementById('pl-book')?.scrollIntoView({ behavior: 'smooth' }) })),
     h('h2', { class: 'pl-h' }, 'Trainees\' plans'),
     h('div', { class: 'pl-grid' }, ...d.rows.slice().sort((x, y) => (x.status === 'approved') - (y.status === 'approved') || x.name.localeCompare(y.name)).map((r) => planCard(r, d.settings.target))),
     h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Program goal'), h('p', { class: 'sub' }, 'Shown at the top of every trainee\'s page. The target is the readiness score on Set up scenarios; Hand over scenarios use 10 points less.'),
       h('div', { class: 'row', style: 'align-items:flex-end;gap:12px;flex-wrap:wrap' }, h('label', { class: 'f', style: 'flex:1;min-width:280px;margin:0' }, h('span', { class: 'l' }, 'Goal'), goal), h('label', { class: 'f', style: 'margin:0' }, h('span', { class: 'l' }, 'Target %'), target),
         h('button', { class: 'btn', on: { click: async () => { try { await api('PUT', '/api/admin/programme/settings', { goal: goal.value, target: Number(target.value) }); toast('Saved. Plans recalculated.'); } catch (e) { toast(e.message, true); } } } }, 'Save'))),
     groupSessionsCard(),
-    jackItems.length ? h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Sessions to book'), h('p', { class: 'sub' }, 'The next open KUDO Trainer sessions in approved plans. Log each one as an input on the person\'s page: that ticks it off.'),
+    jackItems.length ? h('div', { class: 'card', id: 'pl-book', style: 'margin-top:16px' }, h('h2', null, 'Sessions to book'), h('p', { class: 'sub' }, 'The next open KUDO Trainer sessions in approved plans. Log each one as an input on the person\'s page: that ticks it off.'),
       jackItems.map((x) => h('div', { class: 'row spread', style: 'padding:7px 0;border-top:1px solid var(--border-soft)' }, h('span', null, h('b', null, x.who), `, ${x.t}`), h('a', { href: `#person-${x.id}`, on: { click: () => sessionStorage.setItem('personTab', 'inputs') } }, 'Log it')))) : null);
 }
 /** One trainee's plan at a glance: status, the 12 weeks as a strip (done weeks filled, this week outlined), how far
@@ -104,11 +105,9 @@ export function tabProgramme(personId, reload) {
           diff.focusBefore.join() !== diff.focusAfter.join() ? h('div', null, h('b', null, 'Focus: '), `${diff.focusBefore.map(sc).join(', ') || 'none'} → ${diff.focusAfter.map(sc).join(', ') || 'none'}`) : null,
           diff.added.length ? h('div', null, h('b', null, 'Added: '), diff.added.join(', ')) : null, diff.removed.length ? h('div', null, h('b', null, 'Removed: '), diff.removed.join(', ')) : null, diff.moved.length ? h('div', null, h('b', null, 'Moved: '), diff.moved.join(', ')) : null) : null,
         h('ul', { class: 'muted small', style: 'margin:10px 0 0' }, d.draft.plan.rationale.map((r) => h('li', null, r)))) : null,
-      d.approved ? h('div', { class: 'grid g4' },
-        h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Approved'), h('div', { class: 'value' }, `v${d.approved.version}`), h('div', { class: 'note' }, `Started ${fmtDate(d.approved.started_on)}`)),
-        h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Week'), h('div', { class: 'value' }, `${d.approved.state.week}/12`), h('div', { class: 'note' }, { on: 'On pace', close: 'Slightly behind', behind: 'Behind pace' }[d.approved.state.progress.pace])),
-        h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Done'), h('div', { class: 'value' }, `${d.approved.state.progress.pct}%`), h('div', { class: 'note' }, `${d.approved.state.progress.done} of ${d.approved.state.progress.total}`)),
-        h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Readiness'), h('div', { class: 'value' }, `${d.approved.state.readiness.now}%`), h('div', { class: 'note' }, `Started ${d.approved.state.readiness.start}%, target ${d.approved.state.readiness.end}%`))) : null,
+      d.approved ? (() => { const st = d.approved.state; const pace = { on: ['On pace', 'green'], close: ['Slightly behind', 'amber'], behind: ['Behind pace', 'coral'] }[st.progress.pace];
+        return tiles(tile('calendar', `${st.week}/12`, 'weeks into the plan', pace[0], { tone: pace[1] }), tile('check', `${st.progress.pct}%`, 'of the plan done', `${st.progress.done} of ${st.progress.total} steps`, { tone: 'blue' }),
+          tile('star', `${st.readiness.now}%`, 'readiness today', `started at ${st.readiness.start}%, heading for ${st.readiness.end}%`, { tone: 'amber' }), tile('doc', `v${d.approved.version}`, 'approved plan', `started ${fmtDate(d.approved.started_on)}`, { tone: 'brown' })); })() : null,
       d.approved ? (() => { const st = d.approved.state; return h('div', { class: 'stack' },
         weeksCard({ title: '12 weeks at a glance', items: st.items, week: st.week, weeks: st.weeks, phases: d.phases || META.phases || [], levels: st.levels, modules: d.modules || META.modules || [] }),
         h('div', { class: 'card jr wide' }, h('h2', null, 'Readiness'), trajectoryChart({ trajectory: st.trajectory || [], start: st.readiness.start, now: st.readiness.now, end: st.readiness.end, target: Math.round(st.levels.reduce((t, l) => t + l.target, 0) / st.levels.length), week: st.week, weeks: st.weeks }))); })() : null,
@@ -196,7 +195,7 @@ export async function previewProgramme(id, draft) {
 let CUR = null;
 /** Courses and What trainees say share one place in the menu: two tabs. */
 function contentHead(active, desc) {
-  return [h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Courses'), h('p', null, desc))),
+  return [pageHead('Courses', desc),
     h('nav', { class: 'tabs', 'aria-label': 'Courses' }, [['curriculum', 'The courses'], ['feedback', 'What trainees say']].map(([k, l]) => h('a', { href: `#${k}`, class: k === active ? 'on' : null, 'aria-current': k === active ? 'page' : null }, l)))];
 }
 export async function curriculumView(key) {
@@ -207,42 +206,66 @@ export async function curriculumView(key) {
     return moduleView({ ...m, pass: 0.8 }, { mode: 'admin' });
   }
   return h('div', { class: 'page' },
-    ...contentHead('curriculum', `${CUR.modules.length} courses, each with its story, practice, a graded check and when to hand over. Open one to read it as trainees do.`),
-    h('div', { class: 'card' }, h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Course', 'Depth', 'Minutes', 'Questions'].map((x, i) => h('th', { class: i > 1 ? 'num' : '' }, x)))),
-      h('tbody', null, CUR.modules.map((m) => h('tr', { class: 'click', tabindex: 0, on: { click: () => { location.hash = `curriculum-${m.key}`; }, keydown: (e) => { if (e.key === 'Enter') location.hash = `curriculum-${m.key}`; } } },
-        h('td', null, h('b', null, m.title), h('div', { class: 'muted small' }, m.summary)), h('td', { title: CUR.depth[m.depth]?.can || '' }, DEPTH_LABEL[m.depth]), h('td', { class: 'num' }, m.minutes), h('td', { class: 'num' }, m.quiz?.length ?? ''))))))),
+    ...contentHead('curriculum', `The ${CUR.modules.length} courses trainees take. Open one to read it exactly as they do.`),
+    h('div', { class: 'cr-grid' }, CUR.modules.map((m) => h('a', { class: 'cr', href: `#curriculum-${m.key}` },
+      h('span', { class: 'cr-ic' }, aicon('book', 22)), h('b', null, m.title), h('p', null, m.summary),
+      h('div', { class: 'cr-facts' }, h('span', { title: 'Reading and practice time' }, aicon('clock', 14), `${m.minutes} min`), h('span', { title: 'Questions in Prove it' }, aicon('check', 14), `${m.quiz?.length ?? 0} questions`),
+        h('span', { title: CUR.depth[m.depth]?.can || '' }, aicon('person', 14), DEPTH_LABEL[m.depth]))))),
     h('details', { class: 'card adm-more' }, h('summary', null, 'Where the sources disagree, and what the courses teach'), CUR.decisions.map((x) => h('div', { class: 'q-item' }, h('b', null, x.topic), h('div', null, x.decision)))),
     h('p', { class: 'muted small' }, 'Video and Guide links in the courses open the ', h('a', { href: CUR.folder, target: '_blank', rel: 'noopener noreferrer' }, 'Academy SharePoint folder'), '.'));
 }
 void dateOnly; void modal;
 
 // ------------------------------------------------------------------ explain-it reviews
+// Why a recording or practice is on this page, in one line the trainer can act on.
+function whyHere(x) {
+  if (x.human_requested) return ['The trainee asked for your view', 'bad', 'chat'];
+  if (x.status === 'submitted') return ['The automatic review could not run: score it yourself', 'bad', 'alert'];
+  if (x.auto?.flags?.length) return [`Flagged: ${x.auto.flags.join('; ')}`, 'wait', 'flag'];
+  if (x.auto?.rating === 'gap') return ['Scored as a gap: confirm before it counts', 'wait', 'alert'];
+  return ['Random spot-check of an automatic review', 'info', 'sparkle'];
+}
+const KP = { ok: ['Covered', 'check'], unsure: ['Not sure', 'clock'], miss: ['Not heard', 'alert'] };
 export async function reviewsView() {
   const d = await api('GET', '/api/admin/reviews');
   const pending = d.items.filter((x) => x.status !== 'reviewed' && x.needs_human), done = d.items.filter((x) => !(x.status !== 'reviewed' && x.needs_human));
-  const card = (x) => {
-    const sel = Object.fromEntries(d.rubric.map((c) => [c.key, h('select', { 'aria-label': c.label }, h('option', { value: '' }, 'Not set'), [1, 2, 3].map((n) => h('option', { value: n, selected: (x.rubric || x.auto?.rubric)?.[c.key] === n }, `${n}, ${['Not yet', 'Partly', 'Fully'][n - 1]}`)))]));
-    const comment = h('textarea', { rows: 2, placeholder: 'Feedback the trainee will see' }, x.review_comment || '');
-    return h('div', { class: 'card', style: 'margin-bottom:14px' },
-      h('div', { class: 'row spread' }, h('div', null, h('h2', null, x.name), h('div', { class: 'muted small' }, `${x.kind === 'practice' ? 'Practice' : 'Explain it'}${x.counts === false ? ' (practice retry, does not count)' : ' (recorded result)'}, ${x.module}, sent ${fmtDate(x.created_at)}`)), h('span', { class: `chip ${x.status === 'reviewed' ? 'green' : x.needs_human ? 'amber' : 'blue'}` }, x.status === 'reviewed' ? 'Reviewed by you' : x.status === 'auto' ? (x.needs_human ? 'Spot-check' : 'Auto-reviewed') : 'To review')),
-      h('div', { class: 'explain-prompt' }, x.prompt),
-      x.has_audio ? h('audio', { controls: true, preload: 'none', src: `/api/admin/submissions/${x.id}/audio`, style: 'width:100%;margin:8px 0' }) : null,
-      x.transcript ? h('details', { open: true }, h('summary', null, 'Transcript'), h('div', { class: 'pre' }, x.transcript)) : x.text_answer ? h('div', { class: 'pre' }, x.text_answer) : null,
-      x.auto?.rubric ? h('div', { class: 'auto-box' }, h('b', null, `Automatic review: ${x.auto.rating}${x.auto.avg != null ? ` (${x.auto.avg}/3)` : ''}`), h('div', { class: 'small' }, x.auto.note), x.auto.flags?.length ? h('div', { class: 'small', style: 'color:var(--danger)' }, `Flags: ${x.auto.flags.join('; ')}`) : null, h('div', { class: 'muted small' }, `Pace ${x.auto.metrics?.wpm ?? 'unknown'} words/min, ${x.auto.metrics?.fillers ?? 0} filler words`)) : null,
-      x.human_requested ? h('div', { class: 'chip coral' }, 'The trainee asked for your view') : null,
-      h('div', { class: 'kp' }, h('div', { class: 'kp-h' }, h('b', null, 'Key points'), x.auto?.points ? h('span', { class: 'kp-legend' }, h('span', { class: 'kp-ic kp-ok' }), 'covered', h('span', { class: 'kp-ic kp-unsure' }, '?'), 'unsure', h('span', { class: 'kp-ic kp-miss' }, ''), 'not heard', h('span', { class: 'muted' }, '(automatic check)')) : null),
-        h('ul', { class: 'kp-list' }, x.points.map((p, i) => { const a = x.auto?.points?.[i]; const k = a ? (a.covered ? 'ok' : a.unsure ? 'unsure' : 'miss') : 'none'; return h('li', null, h('span', { class: `kp-ic kp-${k}`, role: k === 'none' ? null : 'img', 'aria-hidden': k === 'none' ? 'true' : null, 'aria-label': { ok: 'Covered', unsure: 'Unsure', miss: 'Not heard', none: '' }[k] || null }, k === 'unsure' ? '?' : ''), h('span', null, p)); }))),
-      h('div', { class: 'grid g4' }, d.rubric.map((c) => h('label', { class: 'f' }, h('span', { class: 'l' }, c.label), sel[c.key], h('div', { class: 'hint' }, c.hint)))),
-      comment,
-      h('button', { class: 'btn primary', style: 'margin-top:8px', on: { click: async () => {
-        const rubric = Object.fromEntries(Object.entries(sel).map(([k, s]) => [k, Number(s.value)]));
-        try { const r = await api('POST', `/api/admin/submissions/${x.id}/review`, { rubric, comment: comment.value.trim() || null }); toast(`Saved: counts as ${r.rating}${r.planChanged ? '. The plan changed: approve it on the Program tab.' : '.'}`); location.reload(); } catch (e) { toast(e.message, true); }
-      } } }, x.status === 'reviewed' ? 'Update review' : x.status === 'auto' ? 'Confirm or change the scores' : 'Save review'));
+  const card = (x, isDone) => {
+    const start = x.rubric || x.auto?.rubric || {};
+    const segs = d.rubric.map((c) => ({ c, s: segmented(c.label, [[1, 'Not yet'], [2, 'Partly'], [3, 'Fully']], start[c.key] ?? null, c.hint) }));
+    const comment = h('textarea', { rows: 2, placeholder: 'A few words for the trainee (they see it with your score)' }, x.review_comment || '');
+    const [why, tone, ic] = whyHere(x);
+    const avg = x.auto?.avg;
+    return h('article', { class: `card rv ${isDone ? 'is-done' : ''}` },
+      h('header', { class: 'rv-h' }, h('span', { class: 'avatar' }, initials(x.name)),
+        h('div', null, h('b', null, x.name), h('small', null, `${x.module}, ${x.kind === 'practice' ? 'practice task' : 'Explain it'}, sent ${fmtDate(x.created_at)}${x.counts === false ? ' (a retry: it does not count)' : ''}`)),
+        isDone ? status(x.status === 'reviewed' ? 'Reviewed by you' : 'Automatic score kept', 'ok') : status(why, tone, ic)),
+      h('div', { class: 'rv-body' },
+        h('div', { class: 'rv-left' },
+          h('p', { class: 'rv-q' }, h('span', null, 'The question'), x.prompt),
+          x.has_audio ? h('audio', { controls: true, preload: 'none', src: `/api/admin/submissions/${x.id}/audio` }) : null,
+          x.transcript ? h('details', { class: 'rv-tr' }, h('summary', null, 'Read the transcript'), h('div', { class: 'pre' }, x.transcript)) : x.text_answer ? h('div', { class: 'pre rv-text' }, x.text_answer) : null,
+          x.points?.length ? h('div', { class: 'rv-kp' }, h('b', null, 'What a good answer covers'),
+            h('ul', null, x.points.map((p, i) => { const a = x.auto?.points?.[i]; const k = a ? (a.covered ? 'ok' : a.unsure ? 'unsure' : 'miss') : null;
+              return h('li', { class: k ? `kp-${k}` : '' }, k ? h('span', { class: 'rv-kpi', title: KP[k][0] }, aicon(KP[k][1], 14)) : h('span', { class: 'rv-kpi none' }), h('span', null, p), k ? h('em', null, KP[k][0]) : null); }))) : null),
+        h('div', { class: 'rv-right' },
+          x.auto?.rubric ? h('div', { class: 'rv-auto' }, scoreRing(avg != null ? Math.round((avg / 3) * 100) : 0, { label: avg != null ? `${avg}/3` : '–', size: 'sm' }),
+            h('div', null, h('b', null, `Automatic review: ${x.auto.rating}`), h('p', null, x.auto.note), x.auto.metrics ? h('small', null, `${x.auto.metrics.wpm ?? '?'} words a minute, ${x.auto.metrics.fillers ?? 0} filler words`) : null)) : null,
+          h('div', { class: 'rv-score' }, h('b', null, isDone ? 'The score' : 'Your score'), ...segs.map((g) => g.s.el)),
+          comment,
+          h('button', { class: 'btn primary', on: { click: async () => {
+            const rubric = Object.fromEntries(segs.map((g) => [g.c.key, Number(g.s.value())]));
+            if (Object.values(rubric).some((v) => !v)) { toast('Pick a level on each line first.', true); return; }
+            try { const r = await api('POST', `/api/admin/submissions/${x.id}/review`, { rubric, comment: comment.value.trim() || null }); toast(`Saved: it counts as ${r.rating}${r.planChanged ? '. Their plan changed: approve it in Plans.' : '.'}`); window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); }
+          } } }, isDone ? 'Update the score' : x.status === 'auto' ? 'Save my score' : 'Save my score'))));
   };
+  const asked = pending.filter((x) => x.human_requested).length;
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Reviews'), h('p', null, 'Practice tasks and explain-it recordings are reviewed automatically. You only see spot-checks here: flagged answers, gaps, requests from trainees and a random 20%. Your scores replace the automatic ones.'))),
-    pending.length ? pending.map(card) : h('div', { class: 'card empty' }, h('b', null, 'No spot-checks waiting'), 'Flagged or sampled recordings appear here.'),
-    done.length ? h('h2', { class: 'sec-h' }, 'Recent reviews') : null, done.slice(0, 20).map(card));
+    pageHead('Reviews', 'Recordings and practice are scored automatically. Here you check the few that need a person: your score replaces the automatic one.'),
+    tiles(tile('mic', pending.length, 'waiting for you', 'flagged, gaps, requests and random checks', { tone: 'blue' }),
+      tile('chat', asked, 'asked for by a trainee', null, { tone: 'coral' }),
+      tile('check', done.length, 'reviewed recently', null, { tone: 'green' })),
+    pending.length ? pending.map((x) => card(x, false)) : emptyKd('Nothing to check', 'When a recording is flagged, scored as a gap, or a trainee asks for your view, it appears here.'),
+    done.length ? h('details', { class: 'adm-more rv-done' }, h('summary', null, `Recent reviews (${Math.min(done.length, 20)})`), done.slice(0, 20).map((x) => card(x, true))) : null);
 }
 
 // ------------------------------------------------------------------ feedback and item analysis
@@ -252,16 +275,15 @@ export async function feedbackView() {
   const low = (v) => v != null && v < 3.5;
   return h('div', { class: 'page' },
     ...contentHead('feedback', 'How trainees rate each course, the questions they miss most, and their comments. Comments are shown without names.'),
-    h('div', { class: 'grid g3' },
-      h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Recommendation score (NPS)'), h('div', { class: 'value' }, d.survey.nps ?? 'None'), h('div', { class: 'note' }, `${d.survey.n} end-of-programme answers`)),
-      h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Module ratings'), h('div', { class: 'value' }, d.modules.reduce((a, m) => a + m.n, 0)), h('div', { class: 'note' }, 'After each module')),
-      h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Questions analyzed'), h('div', { class: 'value' }, d.hardest.length), h('div', { class: 'note' }, 'Answered at least twice'))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'By module'), h('p', { class: 'sub' }, 'Average from 1 to 5. Below 3.5 is highlighted.'),
-      h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Module', 'Answers', 'Clear', 'Relevant', 'Confident'].map((x, i) => h('th', { class: i ? 'num' : '' }, x)))),
-        h('tbody', null, d.modules.map((m) => h('tr', null, h('td', null, m.title), h('td', { class: 'num' }, m.n), ...['clear', 'relevant', 'confidence'].map((k) => h('td', { class: 'num' }, h('span', { class: low(m[k]) ? 'chip coral' : '' }, f1(m[k])))))))))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Questions missed most'), h('p', { class: 'sub' }, 'Low success points to unclear content or a misconception. "Certain but wrong" is the strongest misconception signal.'),
-      d.hardest.length ? h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Question', 'Module', 'Answered', 'Success', 'Certain but wrong'].map((x, i) => h('th', { class: i > 1 ? 'num' : '' }, x)))),
-        h('tbody', null, d.hardest.map((x) => h('tr', null, h('td', null, x.q), h('td', null, x.module), h('td', { class: 'num' }, x.n), h('td', { class: 'num' }, `${x.rate}%`), h('td', { class: 'num' }, x.confWrong || '')))))) : h('div', { class: 'muted' }, 'Appears once questions have been answered at least twice.')),
+    tiles(tile('star', d.survey.nps ?? '–', 'would recommend it (NPS)', `${d.survey.n} end-of-program answer${d.survey.n === 1 ? '' : 's'}`, { tone: 'amber' }),
+      tile('chat', d.modules.reduce((a, m) => a + m.n, 0), 'course ratings', 'given at the end of each course', { tone: 'blue' }),
+      tile('alert', d.hardest.length, 'questions to watch', 'answered at least twice', { tone: 'coral' })),
+    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'How each course is rated'), h('p', { class: 'sub' }, 'Average from 1 to 5. A red bar is under 3.5: worth a look.'),
+      h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Course', 'Answers', 'Clear', 'Relevant', 'Confident after'].map((x, i) => h('th', { class: i === 1 ? 'num' : '' }, x)))),
+        h('tbody', null, d.modules.map((m) => h('tr', null, h('td', null, m.title), h('td', { class: 'num' }, m.n), ...['clear', 'relevant', 'confidence'].map((k) => h('td', null, m[k] == null ? h('span', { class: 'muted small' }, 'No ratings') : h('span', { class: 'fb-bar' }, h('span', null, h('i', { class: low(m[k]) ? 'low' : '', style: `width:${(m[k] / 5) * 100}%` })), h('b', null, f1(m[k]))))))))))),
+    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Questions missed most'), h('p', { class: 'sub' }, 'A low bar points to unclear content or a misconception. People who were sure and still wrong are the strongest sign.'),
+      d.hardest.length ? h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Question', 'Course', 'Answered', 'Right', 'Sure but wrong'].map((x, i) => h('th', { class: [2, 4].includes(i) ? 'num' : '' }, x)))),
+        h('tbody', null, d.hardest.map((x) => h('tr', null, h('td', null, x.q), h('td', null, x.module), h('td', { class: 'num' }, x.n), h('td', null, h('span', { class: 'fb-bar' }, h('span', null, h('i', { class: x.rate < 50 ? 'low' : '', style: `width:${x.rate}%` })), h('b', null, `${x.rate}%`))), h('td', { class: 'num' }, x.confWrong || '')))))) : h('div', { class: 'muted' }, 'Appears once questions have been answered at least twice.')),
     qualityCard(d.stats || []),
     agreementCard(d.agreement),
     h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Comments on modules'), d.comments.length ? d.comments.map((c) => h('div', { class: 'note-box' }, h('b', null, c.module), h('div', null, c.comment), h('div', { class: 'when' }, fmtDate(c.created_at)))) : h('div', { class: 'muted' }, 'No comments yet.')),
@@ -296,22 +318,25 @@ function agreementCard(a) {
 
 // ------------------------------------------------------------------ test trainees (Users & access)
 export function testTraineesCard() {
-  const box = h('div', { class: 'card', style: 'margin-top:16px' }, h('div', { class: 'muted' }, 'Loading…'));
+  const box = h('div', { class: 'tt-wrap' }, h('div', { class: 'muted' }, 'Loading…'));
   const draw = async () => {
     const list = await api('GET', '/api/admin/demo');
-    const first = h('input', { type: 'text', placeholder: 'Tester first name, e.g. Erick', maxlength: 30, style: 'max-width:260px' });
+    const first = h('input', { type: 'text', placeholder: 'Your first name, e.g. Erick', maxlength: 30, 'aria-label': 'First name of the tester' });
     box.replaceChildren(
-      h('h2', null, 'Test trainees'), h('p', { class: 'sub' }, 'Fictional trainees for trying the trainee side: same plan, lessons, checks and recordings as a real person, but never counted in team results, priorities, feedback or the board\'s schedule. One per tester, because the first sign-in changes the password. Sign in with the generic password.'),
-      list.length ? h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Test trainee', 'Sign-in email', 'Status', ''].map((x) => h('th', null, x)))),
-        h('tbody', null, list.map((u) => h('tr', null, h('td', null, h('b', null, u.name)), h('td', null, h('code', { class: 'k' }, u.email)),
-          h('td', null, u.must_change_password ? h('span', { class: 'chip grey' }, 'Not used yet') : h('span', { class: 'chip green' }, `In use${u.last_login_at ? `, ${fmtDate(u.last_login_at)}` : ''}`)),
-          h('td', null, h('div', { class: 'row' }, h('button', { class: 'btn sm primary', on: { click: () => actAs(u.id) } }, 'Take the courses'), h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Admin view'), h('button', { class: 'btn sm', on: { click: async () => {
+      h('h2', { class: 'pl-h' }, 'All test trainees'),
+      list.length ? h('div', { class: 'tt-grid' }, list.map((u) => h('div', { class: 'card tt-card' },
+        h('div', { class: 'pl-top' }, h('span', { class: 'avatar' }, initials(u.name)), h('div', null, h('b', null, u.name), h('small', { class: 'muted' }, u.email))),
+        u.must_change_password ? status('Not used yet', 'off') : status(`In use${u.last_login_at ? `, last on ${fmtDate(u.last_login_at)}` : ''}`, 'ok'),
+        h('div', { class: 'tt-acts' }, h('button', { class: 'btn sm primary', on: { click: () => actAs(u.id) } }, aicon('play', 14), 'Take the courses'),
+          h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'See it as admin'),
+          h('button', { class: 'btn sm', title: 'Progress, recordings and password go back to the start', on: { click: async () => {
             if (!confirmBox(`Reset ${u.name}? Its progress, recordings and password go back to the start.`)) return;
             try { await api('POST', `/api/admin/demo/${u.id}/reset`); toast('Reset. Sign in again with the generic password.'); draw(); } catch (e) { toast(e.message, true); }
-          } } }, 'Reset to start')))))))) : h('div', { class: 'muted' }, 'None yet.'),
-      h('div', { class: 'row', style: 'margin-top:12px;gap:8px' }, first, h('button', { class: 'btn primary', on: { click: async () => {
-        try { const r = await api('POST', '/api/admin/demo', { name: first.value }); toast(`Created: sign in as ${r.email}`); draw(); } catch (e) { toast(e.message, true); }
-      } } }, 'Create a test trainee')));
+          } } }, 'Start over'))))) : emptyKd('No test trainees yet', 'Create one below to try the trainee side.'),
+      h('div', { class: 'card tt-new' }, h('div', null, h('b', null, 'Create a test trainee'), h('p', { class: 'muted small' }, 'One per tester: the first sign-in changes its password. It never counts in team results.')),
+        h('div', { class: 'row', style: 'gap:8px' }, first, h('button', { class: 'btn primary', on: { click: async () => {
+          try { const r = await api('POST', '/api/admin/demo', { name: first.value }); toast(`Created: sign in as ${r.email}`); draw(); } catch (e) { toast(e.message, true); }
+        } } }, 'Create'))));
   };
   draw().catch((e) => box.replaceChildren(h('div', { class: 'muted' }, e.message)));
   return box;
@@ -326,8 +351,8 @@ export async function tryView(me) {
   const list = await api('GET', '/api/admin/demo');
   const first = String(me.email || '').split('@')[0].split(/[._-]/)[0].toLowerCase();
   const mine = list.find((u) => u.email.toLowerCase() === `demo.${first}@kudo.ai`);
-  const page = h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Try as a trainee'), h('p', null, 'Step into a test trainee and take the courses for real: lessons, checks, walkthroughs, recordings. Nothing counts in the team results. A banner brings you back to admin in one click.'))),
-    mine ? h('div', { class: 'card' }, h('h2', null, mine.name), h('p', { class: 'sub' }, 'Your own test trainee.'), h('button', { class: 'btn primary', on: { click: () => actAs(mine.id) } }, 'Start as my test trainee')) : null,
+  const page = h('div', { class: 'page' }, pageHead('Try as a trainee', 'See the Academy exactly as a trainee does, with a test account that never counts. A banner at the top brings you back here in one click.'),
+    mine ? h('div', { class: 'card tt-mine' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('div', null, h('b', null, 'Your own test trainee'), h('p', { class: 'muted small' }, `${mine.name}, ${mine.email}`)), h('button', { class: 'btn primary', on: { click: () => actAs(mine.id) } }, aicon('play', 16), 'Start as my test trainee')) : null,
     testTraineesCard());
   return page;
 }

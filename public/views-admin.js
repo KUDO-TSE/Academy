@@ -3,6 +3,7 @@ import { activityPanel } from './views-activity.js';
 import { h, api, toast, modal, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, initials, importsHead, tipI, metaRow } from './ui.js';
 import { pairedBars, COLORS } from './charts.js';
 import { scoreRing } from './assess-ui.js';
+import { pageHead, tile, tiles, status, emptyKd, aicon } from './adm-ui.js';
 import { homeView, resultsView, progressView, planView, latest, scoresFor } from './views-trainee.js';
 
 let META = null;
@@ -147,9 +148,17 @@ export async function personView(id) {
   const body = h('div');
   const reload = () => { location.hash = `person-${id}`; window.dispatchEvent(new HashChangeEvent('hashchange')); };
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
-  const TAB = [['programme', 'Program'], ['inputs', 'Inputs & 1:1s'], ['results', 'Results'], ['activity', 'Activity'], ['coaching', 'Notes'], ['profile', 'Profile & access']];
+  // Each tab says in one line what it is for, so nobody has to guess.
+  const TAB = [['programme', 'Plan', 'calendar', 'Their 12 weeks: what is done, what is next, and the plan to approve.'],
+    ['inputs', '1:1s and inputs', 'chat', 'Log a 1:1, a session or an observation: the plan adapts to it.'],
+    ['results', 'Results', 'star', 'Every test they took, course by course.'],
+    ['activity', 'Activity', 'clock', 'What they did in the Academy, day by day.'],
+    ['coaching', 'Notes', 'pen', 'Your notes about them. Shared notes are visible to the trainee; private ones are not.'],
+    ['profile', 'Account', 'key', 'Name, team, region, sign-in and password.']];
+  const tabDesc = h('p', { class: 'tab-desc' });
   const draw = () => {
-    tabs.replaceChildren(...TAB.map(([k, l]) => h('button', { role: 'tab', class: tab === k ? 'on' : '', 'aria-selected': String(tab === k), on: { click: () => { tab = k; draw(); } } }, l)));
+    tabs.replaceChildren(...TAB.map(([k, l, ic]) => h('button', { role: 'tab', class: tab === k ? 'on' : '', 'aria-selected': String(tab === k), on: { click: () => { tab = k; draw(); } } }, aicon(ic, 16), l)));
+    tabDesc.textContent = TAB.find((t) => t[0] === tab)?.[3] || '';
     const reloadTab = () => { sessionStorage.setItem('personTab', tab); reload(); };
     body.replaceChildren(tab === 'programme' ? P.tabProgramme(id, reloadTab) : tab === 'inputs' ? P.tabInputs(id, reloadTab) : tab === 'activity' ? activityPanel(() => api('GET', `/api/admin/trainees/${id}/activity`), { admin: true }) : ({ results: tabResults, plan: tabPlan, targets: tabTargets, coaching: tabCoaching, profile: tabProfile })[tab](d, reload));
   };
@@ -159,7 +168,7 @@ export async function personView(id) {
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', { class: 'row' }, h('span', { class: 'avatar', style: 'width:52px;height:52px;font-size:16px' }, initials(u.name)),
       h('div', null, h('h1', null, u.name), h('p', null, metaRow([u.email, u.region, u.team, u.last_login_at ? `last sign-in ${fmtDate(u.last_login_at)}` : 'has not signed in yet'])))),
       h('div', { class: 'row' }, !u.active ? h('span', { class: 'chip red' }, 'Deactivated') : null, h('a', { class: 'btn', href: `#pview-${id}` }, 'View as trainee'))),
-    tabs, body);
+    tabs, tabDesc, body);
 }
 
 function tabResults(d) {
@@ -341,18 +350,56 @@ export async function usersView() {
   };
   // Test trainees live under Try as a trainee: not listed here, so this list is the real team and its admins.
   const tests = list.filter((u) => u.is_demo).length;
-  const rows = list.filter((u) => !u.is_demo).map((u) => h('tr', null, h('td', null, h('b', null, u.name), h('div', { class: 'muted small' }, u.email)), h('td', null, h('span', { class: `chip ${u.role === 'admin' ? 'coral' : 'blue'}` }, u.role === 'admin' ? 'Admin' : 'Trainee')), h('td', null, u.region || 'None'), h('td', null, u.active ? (u.must_change_password ? h('span', { class: 'chip amber' }, 'Generic password') : h('span', { class: 'chip green' }, 'Active')) : h('span', { class: 'chip red' }, 'Deactivated')), h('td', null, u.last_login_at ? fmtDate(u.last_login_at) : 'Never'),
-    h('td', null, h('div', { class: 'row', style: 'justify-content:flex-end;flex-wrap:nowrap' }, u.role === 'trainee' ? h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Open') : h('button', { class: 'btn sm', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password?`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
-      u.id === myId ? null : h('button', { class: 'btn sm danger', 'aria-label': `Delete ${u.name}`, on: { click: () => deletePerson(u, () => location.reload()) } }, 'Delete')))));
-  return h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Users & access'), h('p', null, 'Everyone who can sign in. Admins see the whole team; trainees see only their own data.')), h('div', { class: 'row', style: 'gap:8px' }, h('a', { class: 'btn', href: '#imports' }, 'Import from CSV'), h('button', { class: 'btn primary', on: { click: add } }, 'Add person'))),
-    h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Person', 'Access', 'Region', 'Status', 'Last sign-in', ''].map((x) => h('th', null, x)))), h('tbody', null, rows))), tests ? h('p', { class: 'muted small', style: 'margin-top:10px' }, `${tests} test trainee${tests > 1 ? 's are' : ' is'} under `, h('a', { href: '#try' }, 'Try as a trainee'), '.') : null);
+  const real = list.filter((u) => !u.is_demo);
+  const ago = (d) => { if (!d) return 'Never signed in'; const n = Math.floor((Date.now() - new Date(d).getTime()) / 86400000); return n < 1 ? 'Signed in today' : n === 1 ? 'Signed in yesterday' : n < 30 ? `Signed in ${n} days ago` : `Last sign-in ${fmtDate(d)}`; };
+  const row = (u) => h('div', { class: 'ul-row' },
+    h('span', { class: `avatar ${u.role === 'admin' ? 'is-admin' : ''}` }, initials(u.name)),
+    h('div', { class: 'ul-who' }, h('b', null, u.name), h('small', null, u.email)),
+    h('div', { class: 'ul-st' }, !u.active ? status('Deactivated', 'bad', 'lock') : u.must_change_password ? status('Has not chosen a password yet', 'wait', 'key') : status(ago(u.last_login_at), 'ok', 'check')),
+    h('div', { class: 'ul-acts' }, u.role === 'trainee' ? h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Open') : null,
+      h('button', { class: 'btn sm', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password? They choose a new one at their next sign-in.`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
+      u.id === myId ? null : h('button', { class: 'btn sm danger', 'aria-label': `Delete ${u.name}`, on: { click: () => deletePerson(u, () => location.reload()) } }, 'Delete')));
+  const admins = real.filter((u) => u.role === 'admin'), people = real.filter((u) => u.role !== 'admin');
+  return h('div', { class: 'page' },
+    pageHead('Users & access', 'Who can sign in. Admins see the whole team; trainees only see their own work.', h('a', { class: 'btn', href: '#imports' }, 'Import from CSV'), h('button', { class: 'btn primary', on: { click: add } }, 'Add a person')),
+    tiles(tile('people', people.length, 'trainees', null, { tone: 'blue' }), tile('key', admins.length, 'admins', null, { tone: 'coral' }),
+      tile('clock', real.filter((u) => u.active && u.must_change_password).length, 'have not signed in yet', 'still on the generic password', { tone: 'amber' })),
+    h('h2', { class: 'pl-h' }, 'Admins'), h('div', { class: 'card ul-list' }, admins.map(row)),
+    h('h2', { class: 'pl-h' }, 'Trainees'), h('div', { class: 'card ul-list' }, people.length ? people.map(row) : h('p', { class: 'muted' }, 'No trainees yet: add a person or import the roster.')),
+    tests ? h('p', { class: 'muted small', style: 'margin-top:10px' }, `${tests} test trainee${tests > 1 ? 's are' : ' is'} under `, h('a', { href: '#try' }, 'Try as a trainee'), '.') : null);
 }
 
 // ---------------------------------------------------------------- Activity
+// Each logged action as a plain sentence, with an icon and a tone. Unknown actions fall back to their raw name.
+const AUD = { login: ['signed in', 'key', 'ok'], 'login.fail': ['failed to sign in', 'alert', 'bad'], logout: ['signed out', 'key', 'off'],
+  'password.change': ['changed their password', 'key', 'ok'], 'user.create': ['added a person', 'person', 'info'], 'user.delete': ['deleted a person', 'person', 'bad'], 'user.update': ['edited a person', 'person', 'info'], 'user.reset_password': ['reset a password', 'key', 'wait'],
+  'act_as.start': ['stepped into a test trainee', 'play', 'info'], 'demo.create': ['created a test trainee', 'person', 'info'], 'demo.reset': ['reset a test trainee', 'person', 'wait'],
+  'programme.approve': ['approved a plan', 'check', 'ok'], 'programme.approve_all': ['approved all waiting plans', 'check', 'ok'], 'programme.settings': ['changed the Program goal', 'pen', 'info'], 'programme.overrides': ['adjusted a plan', 'pen', 'info'],
+  'plan.add': ['added a plan step', 'calendar', 'info'], 'plan.update': ['changed a plan step', 'calendar', 'info'], 'plan.delete': ['removed a plan step', 'calendar', 'wait'], 'plan.focus.choice': ['chose their focus courses', 'star', 'info'],
+  'item.done': ['ticked a step', 'check', 'ok'], 'item.signoff': ['signed off a practice', 'check', 'ok'], 'input.add': ['logged a 1:1 or input', 'chat', 'info'], 'input.delete': ['deleted an input', 'chat', 'wait'],
+  'note.add': ['wrote a note', 'pen', 'info'], 'note.delete': ['deleted a note', 'pen', 'wait'], 'targets.set': ['set targets', 'star', 'info'],
+  'explain.review': ['reviewed a recording', 'mic', 'ok'], 'explain.ask_jack': ['asked the KUDO Trainer to review a recording', 'mic', 'info'], 'review.practice_attempt': ['sent a practice', 'pen', 'info'],
+  'check.practice': ['practiced a check', 'check', 'info'], 'check.recorded': ['took a scored check', 'check', 'ok'], walkthrough: ['did a Decide walkthrough', 'play', 'info'], 'challenge.done': ['played the weekly challenge', 'star', 'ok'], 'survey.submit': ['answered the end-of-program survey', 'chat', 'ok'],
+  'message.reply': ['replied to a trainee message', 'chat', 'ok'], 'message.noted': ['marked a trainee message as noted', 'chat', 'ok'],
+  'release.import': ['imported a release note', 'news', 'info'], 'release.apply': ['applied release updates to the courses', 'news', 'ok'], 'release.revert': ['undid release updates', 'news', 'wait'], 'release.delete': ['deleted a release', 'news', 'wait'], 'release.news': ['published KUDO News', 'news', 'ok'], 'release.bundle': ['imported several releases', 'news', 'info'],
+  'session.upload': ['uploaded a session recording', 'upload', 'info'], 'session.create': ['added a session', 'upload', 'info'], 'session.delete': ['deleted a session', 'upload', 'wait'], 'field_note.withdraw': ['withdrew an addition to a course', 'book', 'wait'],
+  import: ['imported a CSV file', 'upload', 'info'], export: ['exported results', 'doc', 'info'], 'board.settings': ['changed their weekly hours', 'calendar', 'info'], 'board.group_done': ['logged a group session', 'people', 'ok'], 'board.ics': ['downloaded the week to a calendar', 'calendar', 'info'],
+  'curriculum.video': ['changed a course video', 'play', 'info'], 'settings.critical': ['changed the risk settings', 'alert', 'wait'] };
 export async function auditView() {
   const rows = await api('GET', '/api/admin/audit');
-  return h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Activity log'), h('p', null, 'The last 200 sign-ins and changes'))),
-    h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['When', 'Who', 'Action', 'Target', 'Detail'].map((x) => h('th', null, x)))), h('tbody', null, rows.map((r) => h('tr', null, h('td', { class: 'nowrap' }, new Date(r.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), h('td', null, r.actor_email || 'None'), h('td', null, h('span', { class: 'chip grey' }, r.action)), h('td', null, r.target || ''), h('td', { class: 'muted small' }, (r.detail || '').slice(0, 120))))))));
+  const day = (d) => new Date(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const groups = [];
+  for (const r of rows) { const k = day(r.at); if (!groups.length || groups.at(-1).k !== k) groups.push({ k, rows: [] }); groups.at(-1).rows.push(r); }
+  const line = (r) => {
+    const a = AUD[r.action];
+    const who = r.actor_email || r.target || 'Someone';
+    const what = a ? a[0] : r.action.replace(/[._]/g, ' ');
+    return h('li', { class: 'al-row' }, h('time', null, new Date(r.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })),
+      h('span', { class: `al-ic st-${a ? a[2] : 'info'}` }, aicon(a ? a[1] : 'pen', 14)),
+      h('span', null, h('b', null, who), ` ${what}`, r.target && r.target !== who && !/^\d+$/.test(String(r.target)) ? h('span', null, `: ${r.target}`) : null, r.detail && !a ? h('small', null, ` (${r.detail})`) : null));
+  };
+  return h('div', { class: 'page' }, pageHead('Activity log', 'The last 200 sign-ins and changes, newest first. Useful to check who changed what, and failed sign-ins.'),
+    rows.length ? groups.map((g) => h('section', { class: 'card al-day' }, h('h2', null, g.k), h('ul', null, g.rows.map(line)))) : emptyKd('Nothing yet', 'Sign-ins and changes appear here.'));
 }
 
 // ---------------------------------------------------------------- Logic notes

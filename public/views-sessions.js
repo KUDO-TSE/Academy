@@ -1,6 +1,7 @@
 // Sessions: upload 1:1 and group session recordings or transcripts; the Academy finds the questions asked and
 // the KUDO Trainer turns them into lesson FAQ entries or new check questions.
 import { h, api, toast, modal, fmtDate, svg, importsHead, metaRow } from './ui.js';
+import { tile } from './adm-ui.js';
 
 const KIND = { one_to_one: '1:1', group: 'Group session' };
 const COV = { covered: ['green', 'Covered'], partly: ['amber', 'Partly covered'], gap: ['coral', 'Not covered'] };
@@ -58,10 +59,11 @@ export async function sessionsView() {
     } catch (e) { toast(e.message, true); go.disabled = false; }
   });
 
-  const kpi = (label, value, note) => h('div', { class: 'card kpi' }, h('div', { class: 'label' }, label), h('div', { class: 'value' }, value), h('div', { class: 'note' }, note));
+  const KIC = [['upload', 'brown'], ['alert', 'coral'], ['check', 'green'], ['chat', 'blue']]; let ki = 0;
+  const kpi = (label, value, note) => { const [ic, tone] = KIC[ki++ % KIC.length]; return tile(ic, value, label.toLowerCase(), note, { tone }); };
   return h('div', { class: 'page' },
     ...importsHead('sessions', 'Upload your 1:1 and group sessions. The Academy finds the questions people asked, checks whether the lessons and checks already cover them, and helps you turn the answers into new content. Nothing reaches trainees until you publish it.'),
-    h('div', { class: 'grid g4' },
+    h('div', { class: 'at-row' },
       kpi('Sessions analyzed', ins.sessions, `${ins.questions} questions found`),
       kpi('To review', ins.open, 'Not or partly covered yet'),
       kpi('Added to the Academy', ins.published, 'FAQ entries and check questions'),
