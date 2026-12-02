@@ -30,7 +30,7 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 ## Settled on 2 Dec 2026 (applied in the courses, KUDOG's knowledge and memory)
 - End Meeting closes the meeting for good: every participant is dropped and redirected to a page saying the meeting is now closed.
 - RingCentral Events: only the Meeting ID digits from the link; the whole link reads as a wrong Meeting ID.
-- ON24 is still live under the name ON24. It is not an External meeting platform: ON24 builds the KUDO widget from the Mobile Link (taught in the Widget course). External meeting = Google Meet, Zoom, Webex.
+- ON24 is still live under the name ON24. It is not an External meeting platform: ON24 builds the KUDO widget from the Mobile Link (taught in the Widget course), with manual capture and ingest by a technician (OBS Studio, VB-Audio Cable, the Participant link). External meeting = Google Meet, Zoom, Webex, and Microsoft Teams with limited integration (bot capture only; KUDO for Teams is the full integration). The ON24 bot beta is not taught.
 - AI types: Audio + Captions (about 2 to 8 s for the audio, by language combination) and Captions-Only. Mobile Link is the client-facing name, WebLink the product term. KUDO works on Teams mobile. One account, several roles, one connection at a time in one role. Onsite: 48 kbps per Mobile Link listener.
 - RTMP: no confirmation step when starting the broadcast.
 - Interpreter lead time: the sooner the better; rarer languages (Tigrinya, Lao, Somali) need more notice than English, French, German or Spanish; cancellation terms shape it.

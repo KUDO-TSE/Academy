@@ -1203,7 +1203,7 @@ export const STORIES = {
         say: 'Six words, three platforms.' },
       { ch: 0, kind: 'explain', title: 'How it works, in one breath',
         say: 'You run each event on the platform you use today. On Google Meet and Webex, a KUDO bot joins to listen, and people scan a QR code or open a link to follow on their phone or in another tab. On ON24 there is no bot: your producer adds the KUDO widget to the console, and investors pick their language in it.',
-        behind: ['Google Meet and Webex: the KUDO meeting is linked with External Meeting: same date and start time, the platform, the link. The bot tries to join 1 minute before the start; the host approves it.', 'ON24: the KUDO Mobile Link is pasted in the URL integration of Console Builder; ON24 shows it as the KUDO widget, with the languages of the KUDO meeting.', 'As for any widget, the webcast audio has to reach the KUDO meeting.', 'Google Meet and Webex: the bot shares a QR code and the Mobile Link in the meeting.', 'The glossary chosen in KUDO applies automatically on every platform.'],
+        behind: ['Google Meet and Webex: the KUDO meeting is linked with External Meeting: same date and start time, the platform, the link. The bot tries to join 1 minute before the start; the host approves it.', 'ON24: the KUDO Mobile Link is pasted in the URL integration of Console Builder; ON24 shows it as the KUDO widget, with the languages of the KUDO meeting.', 'ON24: a technician joins the webcast as an attendee and sends its audio and video into the KUDO meeting (OBS Studio, VB-Audio Cable, the Participant link).', 'Google Meet and Webex: the bot shares a QR code and the Mobile Link in the meeting.', 'The glossary chosen in KUDO applies automatically on every platform.'],
         mock: { crumb: 'How it connects', items: [{ t: 'row', label: 'Platform event', value: 'runs as usual' }, { t: 'row', label: 'Meet and Webex', value: 'a KUDO bot joins and listens', hi: true }, { t: 'row', label: 'ON24 attendees', value: 'the KUDO widget in the console' }, { t: 'row', label: 'Meet and Webex attendees', value: 'QR code or Mobile Link' }] } },
       { ch: 0, kind: 'lenses', title: 'Hannah weighs four things',
         items: [
@@ -1261,7 +1261,7 @@ export const STORIES = {
           { q: 'We do not see External Meeting in KUDO.', a: 'The Client Manager turns it on for the account.' },
         ] },
       { ch: 1, kind: 'handover', title: 'When Technical Support takes it from here',
-        when: ['The bot is still refused after the platform settings are checked.', 'How the ON24 webcast audio reaches the KUDO meeting, if the client is unsure.'],
+        when: ['The bot is still refused after the platform settings are checked.', 'The ON24 capture and ingest: planned with Technical Support and the technician who runs it.'],
         line: 'Let me bring in our Technical Support team for this part. I stay with you the whole way.' },
       { ch: 1, kind: 'wrap', title: 'The platforms are ready',
         points: ['Meet: "ask to join" stays on; the host admits the bot.', 'Webex: guests allowed in through the lobby, automatic lock off for the session.', 'ON24: the producer has the KUDO Mobile Link and access to Console Builder.'],
@@ -1273,7 +1273,7 @@ export const STORIES = {
       { ch: 2, kind: 'walk', title: 'Set up the ON24 webcast, step by step',
         say: 'The KUDO meeting first, then the KUDO widget in your console, then a preview.',
         steps: [
-          { t: 'Check before you build', where: 'Before anything', d: ['The ON24 webcast exists, and you can open its Console Builder.', 'The KUDO meeting is booked with the webcast\'s languages.', 'You know how the webcast audio reaches the KUDO meeting.'] },
+          { t: 'Check before you build', where: 'Before anything', d: ['The ON24 webcast exists, and you can open its Console Builder.', 'The KUDO meeting is booked with the webcast\'s languages.', 'A technician and an ingest computer (OBS Studio, VB-Audio Cable) are booked to capture the webcast into KUDO.'] },
           { t: 'Create the KUDO meeting', where: 'KUDO, live.kudoway.com', d: ['New Meeting, AI Translation.', 'The same date and start time as the webcast, in the same time zone.', 'Languages: speaker and translation. Translation type is locked once created.', 'Force close meeting and automatic recording ticked.'],
             mock: { crumb: 'New meeting, AI Translation', items: [{ t: 'field', label: 'Date and time', value: 'the same as the webcast', hi: true }, { t: 'field', label: 'Translation language(s)', value: 'German, French, Japanese' }] } },
           { t: 'Copy the Mobile Link', where: 'KUDO, the meeting\'s Overview', d: ['No External meeting for ON24: there is no bot.', 'Copy the KUDO Mobile Link of the meeting.'],
@@ -1315,9 +1315,9 @@ export const STORIES = {
         goal: 'Translation from the first minute, one voice in every ear, and a calm fix if something slips.', goalLabel: 'What they need today',
         say: 'Two sides: what the host does, and what investors do in the console.' },
       { ch: 3, kind: 'split', title: 'Who does what on the day',
-        say: 'Join early, Ines. No bot on ON24: check one language in the KUDO widget, and that the webcast audio reaches KUDO.',
+        say: 'Join early, Ines. No bot on ON24: the technician captures the webcast into KUDO. Check one language in the KUDO widget.',
         cols: [
-          { who: 'Ines, the host', steps: [['Before', 'Join early. Check the webcast audio reaches the KUDO meeting.'], ['Start', 'Open the KUDO widget, select a language, check you hear it.'], ['During', 'Watch the KUDO meeting with the KUDO Operator; the widget plays what it delivers.'], ['After', 'End the webcast, then End Meeting in KUDO.']] },
+          { who: 'Ines, the host', steps: [['Before', 'Join early. The technician joins the webcast Preview as an attendee and sends it into KUDO through the Participant link.'], ['Start', 'Open the KUDO widget, select a language, check you hear it.'], ['During', 'Watch the KUDO meeting with the KUDO Operator; the widget plays what it delivers.'], ['After', 'End the webcast, then End Meeting in KUDO.']] },
           { who: 'Each investor', steps: [['Open', 'Open the KUDO Widget in the ON24 console.'], ['Choose', 'Select a language.'], ['Mute', 'Mute the ON24 webcast player, to hear only that language.'], ['Back', 'Original Audio in the Widget, and unmute the player.'], ['Read', 'Captions, if the event has them: the CC icon after choosing a language.']] },
         ] },
       { ch: 3, kind: 'decide', tag: '5 minutes in', quote: 'An investor says she hears two voices at once.',
