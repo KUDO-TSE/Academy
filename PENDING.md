@@ -25,7 +25,6 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 - **Security:** reset the YouTube stream key visible in the RTMP recording.
 
 ## Next to build (Claude)
-- A "board vote" client story for voting-only participants in hybrid meetings (the fact is in the Hybrid course since 2 Dec).
 - "Be the Operator" sandbox exercise (chats, mute, recording, poll published, End meeting), once the live meeting recording as Operator is in.
 - Third-party look-alikes for ON24 and RingCentral Events, from the recordings (Zoom, Teams, Google Meet and Webex done 27 Nov).
 - Correct the slide mocks of the client tools from the recordings.
@@ -36,7 +35,7 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 - Recurring Teams meetings supported; End Meeting is the label; the KUDO meeting starts by itself at the Teams start time; Teams attendees in the KUDO app count as Viewers (the app is a built-in WebLink).
 - Operator: the client's own person or assigned by Meeting Services (white glove), for every solution; one account can hold several roles, the email is the login and connects in one place at a time.
 - Large Meeting for every broadcast (rule of thumb, kept as required in the RTMP and HLS lessons; not scored in the exercises). Marketplace: credits estimate and confirmation shown; cancellation free more than 72 hours ahead, 50% from 72 to 24 hours, 100% under 24 hours.
-- At most 25 people on camera or microphone recommended. AI meetings: speakers pick their language, or Automatic with detection on. Zoom: the bot waits in the Waiting Room until the organizer admits it. Voting-only participants for hybrid votes; Events (folders) ignored.
+- At most 25 people on camera or microphone recommended. AI meetings: speakers pick their language, or Automatic with detection on. Zoom: the bot waits in the Waiting Room until the organizer admits it. Voting-only participants for hybrid votes, taught in the Hybrid course story (one KUDO vote for the hall and online: one live result, no merging, no pause); Events (folders) ignored.
 
 ## Known limits
 - The virtual coach shows on trainee pages, and for an admin who is also on the team, in their own Academy (My Academy in the menu).

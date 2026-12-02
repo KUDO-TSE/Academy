@@ -537,6 +537,7 @@ export const MODULES = [
       'Explain what the Audio Manager does and when Hybrid is the answer.',
       'Choose Venue Audio IN or OUT for a client need, and say which meetings each supports.',
       'List what the client\'s AV engineer needs, and hand the routing to Technical Support.',
+      'Explain why a hybrid vote runs as one KUDO vote for both groups, with onsite voters as voting-only participants.',
     ],
     sections: [
       { title: 'One meeting, two worlds', points: [
@@ -562,7 +563,8 @@ export const MODULES = [
         'The Audio Manager is a technical person, usually the AV engineer, running Dante Virtual Soundcard on Windows (WDM, 16 by 16 channels) on a wired connection. The browser tab stays open all meeting.',
       ] },
       { title: 'Votes in a hybrid meeting', points: [
-        'When both groups must vote, KUDO gives them one voting solution: remote attendees vote in the KUDO Live interface, onsite attendees vote in the KUDO app on their phone.',
+        'Why it matters: with two voting systems, one in the hall and one online, the client gets two sets of results to add together by hand. That is heavy work, and it is not live: the meeting pauses while the votes are counted.',
+        'One vote for everyone: KUDO gives both groups one voting solution, with one set of results, live. remote attendees vote in the KUDO Live interface, onsite attendees vote in the KUDO app on their phone.',
         'Onsite voters join as voting-only participants: the same features as a participant, but no microphone and no speaker. They use the room\'s conference system to speak and listen, so there is no echo or feedback if both microphones were opened.',
       ] },
       { title: 'Hand over', points: [
