@@ -906,3 +906,19 @@ test('tracks and Month 0: self-serve plans approve themselves, newcomers start w
   const lg = (await n('GET', '/api/me/challenge')).json; assert.ok(lg, 'challenge answers');
   const fl = (await f('GET', '/api/me/challenge')).json; assert.equal(fl.standing?.league ?? fl.league ?? 'everyone', 'everyone', 'other tracks play the Everyone league');
 });
+
+test('launch checklist: synced from the plan, any admin takes and closes items, Claude items stay read-only', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const l = (await adm('GET', '/api/admin/launch')).json;
+  assert.equal(l.date, '2026-12-17'); assert.ok(l.items.length > 20 && l.groups.length > 5);
+  assert.equal((await adm('POST', '/api/admin/launch/vimeo', { action: 'take' })).status, 200);
+  assert.equal((await adm('POST', '/api/admin/launch/vimeo', { action: 'done', note: 'All six play.' })).status, 200);
+  const v = (await adm('GET', '/api/admin/launch')).json.items.find((i) => i.key === 'vimeo');
+  assert.equal(v.status, 'done'); assert.equal(v.note, 'All six play.'); assert.ok(v.done_name);
+  assert.equal((await adm('POST', '/api/admin/launch/c-zip', { action: 'done' })).status, 400, 'Claude builds those');
+  const a = await adm('POST', '/api/admin/launch', { title: 'Book the room for the kick-off', grp: 'golive', due: '2026-12-15' }); assert.equal(a.status, 200);
+  assert.equal((await adm('POST', `/api/admin/launch/${a.json.key}`, { action: 'remove' })).status, 200);
+  assert.equal((await adm('POST', '/api/admin/launch/vimeo', { action: 'remove' })).status, 400, 'planned items cannot be removed');
+  const t = client(); await t('POST', '/api/auth/login', { email: 'fin@test.local', password: 'Track-meadow-pass-73' });
+  assert.equal((await t('GET', '/api/admin/launch')).status, 403, 'admins only');
+});

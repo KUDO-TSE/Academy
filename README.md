@@ -207,6 +207,7 @@ Pending items and open decisions: `PENDING.md`.
 The app adapts below 860 px wide: the menu becomes a top bar with a menu button (drawer), trainees get a tab bar at the bottom (Home, Courses, Results, Progress, Collection) and the coach button sits above it, grids stack, tables scroll sideways, and charts are redrawn for the screen (the 12-week route turns vertical, one stop per week, and the selected week opens in place; other charts get a narrower drawing so text stays readable). Charts redraw when the screen crosses the phone breakpoint. The guided tour docks its card at the top or bottom on phones and opens the menu drawer for menu steps. Checked at 390 px (iPhone size) and 1400 px.
 
 ## Change checklist (every change)
+- When Nils brings new information (a fact, a recording, a decision, a new task), update `server/launch.js` too: close what it settles, add what it opens.
 
 Before shipping any change, check what depends on it and update it in the same change:
 
@@ -354,3 +355,9 @@ The same warm look as the trainee side, calmer and denser (`body.warm.adm` in `p
 - Team figures and the readiness chart count client-facing people in the 12-week Program only; the Team page filters by track and shows Month 0.
 - Weekly Challenge **leagues**: the Program league, and the Everyone league (8 questions on KUDO essentials and concepts) for Month 0 and other tracks. Standings, podiums and the Hall of Fame are per league.
 - Extra courses (`essentials`, `concepts`, `field`) are outside MODULES, so the Program, cards, releases and the 12-question challenge are unchanged. Their KUDO facts come from the existing courses only.
+
+## Launch checklist (admin, 2 Dec 2026)
+- Admin menu, Launch: everything left before the Academy opens on 17 December, grouped by kind of work (recordings, facts to check, team-track facts, decisions, setup, people and data, launch day, what Claude builds, after launch).
+- Any admin takes an item ("I'll take it"), does it, and marks it done with a note: the link to a file, a fact, a decision. Items that wait on others say so; Claude's items are read-only.
+- The list lives in `server/launch.js` and is synced on every start: new items appear, wording follows the file, the admins' work (taken, notes, done) is kept. Items removed from the file leave the list; items admins add stay.
+- "Copy the updates for Claude" copies everything done or noted, to paste to Claude: Claude then applies it to the Academy and updates `server/launch.js` (close an item with `closed: '...'`).

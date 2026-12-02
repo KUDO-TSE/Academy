@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { TRACKS } from './tracks.js';
+import { LAUNCH_DATE, GROUPS } from './launch.js';
 import { parse } from 'csv-parse/sync';
 import { q, audit, pool } from './db.js';
 import { hash, initialPassword } from './auth.js';
@@ -354,5 +355,55 @@ adminRouter.get('/export/results.csv', async (req, res, next) => {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="academy-results.csv"');
     res.send(csv);
+  } catch (e) { next(e); }
+});
+
+// ---------------------------------------------------------------- launch checklist
+adminRouter.get('/launch', async (_req, res, next) => {
+  try {
+    const r = await q(`SELECT l.key, l.grp, l.who, to_char(l.due,'YYYY-MM-DD') AS due, l.title, l.what, l.how, l.done_when, l.waits, l.source, l.status,
+                              l.taken_by, t.name AS taken_name, l.note, l.done_at, d.name AS done_name, l.updated_at, u.name AS updated_name
+                         FROM launch_items l LEFT JOIN users t ON t.id=l.taken_by LEFT JOIN users d ON d.id=l.done_by LEFT JOIN users u ON u.id=l.updated_by
+                        WHERE NOT l.retired ORDER BY l.sort, l.due NULLS LAST, l.title`);
+    res.json({ date: LAUNCH_DATE, groups: GROUPS.map(([key, label, about]) => ({ key, label, about })), items: r.rows });
+  } catch (e) { next(e); }
+});
+adminRouter.post('/launch', async (req, res, next) => {
+  try {
+    const title = String(req.body?.title || '').trim().slice(0, 200), what = String(req.body?.what || '').trim().slice(0, 2000);
+    const grp = GROUPS.some(([k]) => k === req.body?.grp) ? req.body.grp : 'setup';
+    const due = /^\d{4}-\d{2}-\d{2}$/.test(req.body?.due || '') ? req.body.due : null;
+    if (!title) return bad(res, 'Give the item a title.');
+    const key = `a-${Date.now().toString(36)}`;
+    await q(`INSERT INTO launch_items (key, grp, who, due, title, what, source, sort, updated_by) VALUES ($1,$2,'any',$3,$4,$5,'admin',1000,$6)`, [key, grp, due, title, what, req.user.id]);
+    await audit(req, 'launch.add', key, title);
+    res.json({ ok: true, key });
+  } catch (e) { next(e); }
+});
+adminRouter.post('/launch/:key', async (req, res, next) => {
+  try {
+    const { key } = req.params, act = req.body?.action, uid = req.user.id;
+    const it = (await q('SELECT * FROM launch_items WHERE key=$1 AND NOT retired', [key])).rows[0];
+    if (!it) return res.status(404).json({ error: 'Not found.' });
+    if (it.who === 'claude' && act !== 'note') return bad(res, 'Claude builds this one.');
+    const note = req.body?.note == null ? null : String(req.body.note).trim().slice(0, 4000);
+    const sets = {
+      take: ["status='doing', taken_by=$2", [uid]],
+      release: ["status='todo', taken_by=NULL", []],
+      done: ["status='done', done_at=now(), done_by=$2, taken_by=COALESCE(taken_by,$2), note=COALESCE($3, note)", [uid, note || null]],
+      reopen: ["status=CASE WHEN taken_by IS NULL THEN 'todo' ELSE 'doing' END, done_at=NULL, done_by=NULL", []],
+      note: ['note=$2', [note || null]],
+      remove: [null, []],
+    }[act];
+    if (!sets) return bad(res, 'Unknown action.');
+    if (act === 'remove') {
+      if (it.source !== 'admin') return bad(res, 'Only items added by an admin can be removed.');
+      await q('DELETE FROM launch_items WHERE key=$1', [key]);
+    } else {
+      const n = sets[1].length;
+      await q(`UPDATE launch_items SET ${sets[0]}, updated_at=now(), updated_by=$${n + 2} WHERE key=$1`, [key, ...sets[1], uid]);
+    }
+    await audit(req, `launch.${act}`, key, note ? note.slice(0, 200) : null);
+    res.json({ ok: true });
   } catch (e) { next(e); }
 });

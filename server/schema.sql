@@ -445,3 +445,26 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS stage TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS background JSONB;
 -- The weekly challenge runs two leagues: the client-facing set, and an easier set for everyone else and newcomers.
 ALTER TABLE challenge_runs ADD COLUMN IF NOT EXISTS league TEXT NOT NULL DEFAULT 'client';
+
+-- Launch checklist: what is left before the Academy opens (source: server/launch.js, plus items admins add).
+CREATE TABLE IF NOT EXISTS launch_items (
+  key TEXT PRIMARY KEY,
+  grp TEXT NOT NULL,
+  who TEXT NOT NULL DEFAULT 'any',
+  due DATE,
+  title TEXT NOT NULL,
+  what TEXT NOT NULL DEFAULT '',
+  how TEXT NOT NULL DEFAULT '',
+  done_when TEXT NOT NULL DEFAULT '',
+  waits TEXT[] NOT NULL DEFAULT '{}',
+  sort INT NOT NULL DEFAULT 0,
+  source TEXT NOT NULL DEFAULT 'plan',
+  status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo','doing','done')),
+  taken_by INT REFERENCES users(id) ON DELETE SET NULL,
+  note TEXT,
+  done_at TIMESTAMPTZ,
+  done_by INT REFERENCES users(id) ON DELETE SET NULL,
+  retired BOOLEAN NOT NULL DEFAULT false,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_by INT REFERENCES users(id) ON DELETE SET NULL
+);

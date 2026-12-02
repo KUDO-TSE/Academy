@@ -12,6 +12,7 @@ import { meRouter } from './routes-me.js';
 import { adminRouter } from './routes-admin.js';
 import { meProgramme, adminProgramme, applyDefaultVideos } from './programme.js';
 import { ensureDemo } from './demo.js';
+import { syncLaunch } from './launch.js';
 import { ensureHalfway, ensureHalfwayTrio, ensureShowcase } from './demo-halfway.js';
 import { trackVisit, meActivity, adminActivity } from './activity.js';
 import compression from 'compression';
@@ -30,6 +31,7 @@ export async function createApp() {
   await migrate();
   await ensureAdmins();
   await ensureDemo();
+  await syncLaunch().catch((e) => console.error('Launch checklist not synced:', e.message));
   ensureHalfway().then(() => ensureHalfwayTrio()).then(() => ensureShowcase()).catch((e) => console.error('Halfway test trainees not created:', e.message));
   await applyDefaultVideos();
   loadReleaseHistory().catch((e) => console.error('Release history:', e.message));

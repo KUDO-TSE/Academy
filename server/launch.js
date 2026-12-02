@@ -1,0 +1,150 @@
+// The launch checklist: everything left before the Academy opens, so any admin can pick an item and do it alone.
+// This file is the source: Claude updates it as Nils brings new information (a fact confirmed, a recording in, a new
+// task). On every start the items are synced to the database; what admins did (taken, notes, done) is kept.
+// An item Claude closes here (closed: 'what was settled') shows as done with that note.
+import { q } from './db.js';
+
+export const LAUNCH_DATE = '2026-12-17';
+
+// who: 'any' (any admin can do it), 'nils' (Nils decides or supplies it), 'claude' (Claude builds it; admins only follow)
+// waits: keys of the items that must be done first.
+export const GROUPS = [
+  ['record', 'Recordings to make', 'Screen recordings Claude needs to rebuild KUDO and client screens. No client names or real participant data on screen.'],
+  ['facts', 'Facts to check', 'Lines in the lessons that go a step beyond the sources. Check them in KUDO or with the product team, and write the answer in the note.'],
+  ['content', 'Facts for the team tracks', 'What the Finance, Infosec and Marketing courses need. Ask the lead of that team and write the facts in the note.'],
+  ['decide', 'Decisions', 'Choices that change how the Academy behaves. Write the decision in the note.'],
+  ['setup', 'Setup and assets', 'Settings and files outside the Academy.'],
+  ['people', 'People and data', 'Getting the real team into the Academy. Real data stays in the Academy only: never in shared folders, chats or the code.'],
+  ['golive', 'Launch day', 'On 17 December.'],
+  ['claude', 'Claude builds', 'Built by Claude once what it waits on is done. Nothing to do here but follow.'],
+  ['after', 'After launch', 'Planned for after 17 December.'],
+];
+
+const REC_HOW = 'Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.';
+
+export const ITEMS = [
+  // ---------------------------------------------------------------- recordings
+  { key: 'rec-operator', grp: 'record', who: 'any', due: '2026-12-09', title: 'A live meeting seen by the Operator',
+    what: 'Record a live KUDO meeting from the Operator\'s seat: the chats, the user list, mute and remove, recording, a poll from start to published results, a live document upload, then End Meeting.',
+    how: REC_HOW, doneWhen: 'The link to the recording is in the note.' },
+  { key: 'rec-client-tools', grp: 'record', who: 'any', due: '2026-12-09', title: 'The client\'s side of three integrations',
+    what: 'Record the Microsoft Teams admin center (app approval and policies), ON24 (Console Builder) and RingCentral Events (app settings).',
+    how: REC_HOW, doneWhen: 'One link per tool is in the note.' },
+  { key: 'rec-kudo-screens', grp: 'record', who: 'any', due: '2026-12-09', title: 'KUDO screens not recorded yet',
+    what: 'The live meeting page, Create glossary and its term screens, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page, partial booking, and the full Usage & analytics.',
+    how: REC_HOW, doneWhen: 'Each screen listed appears in a recording linked in the note.' },
+  { key: 'rec-sharing', grp: 'record', who: 'any', due: '2026-12-10', title: 'Screen sharing in KUDO',
+    what: 'Share a Chrome tab with sound, then a window.', how: REC_HOW, doneWhen: 'The link is in the note.' },
+  { key: 'rec-booking', grp: 'record', who: 'any', due: '2026-12-10', title: 'Users, the client\'s own interpreters, and booking',
+    what: 'Users, Interpreters (adding a client\'s own interpreters), and the Book Interpreters screens: subject and tags, credits, confirmation.',
+    how: REC_HOW, doneWhen: 'The link is in the note.' },
+  { key: 'rec-ai-setup', grp: 'record', who: 'any', due: '2026-12-10', title: 'AI meeting setup and the Mobile Link captions',
+    what: 'Setting up an AI meeting today (the translation types, what a speaker sees on joining), and the Mobile Link caption display.',
+    how: REC_HOW, doneWhen: 'The link is in the note.' },
+
+  // ---------------------------------------------------------------- facts
+  { key: 'fact-end-meeting', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Does End Meeting drop every partner?',
+    what: 'The platform story says ending the meeting makes "every partner drop out". It also says "ten minutes on Monday decides whether Thursday runs itself". Are both right to keep?',
+    how: 'Try it in a test meeting with a second account, or ask the product team.', doneWhen: 'The note says yes, or gives the right wording.' },
+  { key: 'fact-mobile-link', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Pasting the whole Mobile Link in RingCentral Events',
+    what: 'The RingCentral story says pasting the whole Mobile Link "gives no access" (it is read as a wrong Meeting ID). Is that what happens?',
+    how: 'Try it in a RingCentral Events test event, or ask the product team.', doneWhen: 'The note says what happens.' },
+  { key: 'fact-discovery', grp: 'facts', who: 'any', due: '2026-12-11', title: 'The questions asked in the client calls',
+    what: 'The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions. Are they KUDO\'s real discovery list for that request? Anything missing?',
+    how: 'Open each exercise in Try as a trainee, compare with how the team qualifies a request.', doneWhen: 'The note lists any question to add, change or remove (or says they are right).' },
+  { key: 'fact-on24', grp: 'facts', who: 'nils', due: '2026-12-11', title: 'ON24: still offered, and under which name?',
+    what: 'ON24 is still offered and may have been renamed. The courses use "ON24" today.', how: 'Confirm the current name.', doneWhen: 'The note gives the name to use.' },
+
+  // ---------------------------------------------------------------- team-track facts
+  { key: 'track-finance', grp: 'content', who: 'any', due: '2026-12-10', title: 'Finance and accounting: the facts for their course',
+    what: 'How KUDO is priced and invoiced (credits, minutes, interpreter hours), what a quote includes, and the cancellation terms as Finance applies them.',
+    how: 'Ask the Finance lead. Paste the facts or a link to an approved document in the note.', doneWhen: 'The facts are in the note.' },
+  { key: 'track-infosec', grp: 'content', who: 'any', due: '2026-12-10', title: 'Infosec and IT: the facts for their course',
+    what: 'How recordings, transcripts and captions are handled and how long they are kept, where data is hosted, certifications, and the standard answers to security questionnaires.',
+    how: 'Ask the Infosec lead. Paste the facts or a link to an approved document in the note.', doneWhen: 'The facts are in the note.' },
+  { key: 'track-marketing', grp: 'content', who: 'any', due: '2026-12-10', title: 'Marketing: the facts for their course',
+    what: 'Approved positioning lines, the claims Marketing may and may not make (AI quality, languages, numbers), and the client names cleared for use.',
+    how: 'Ask the Marketing lead. Paste the facts or a link to an approved document in the note.', doneWhen: 'The facts are in the note.' },
+
+  // ---------------------------------------------------------------- decisions
+  { key: 'dec-rtmp', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Does starting an RTMP broadcast need a confirmation step?',
+    what: 'The RTMP sandbox and lesson follow the answer.', how: 'Check in KUDO.', doneWhen: 'Yes or no in the note.' },
+  { key: 'dec-lead-time', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Interpreter booking lead time used in the exercises',
+    what: 'The exercises need one figure for how far ahead interpreters must be booked.', how: '', doneWhen: 'The figure is in the note.' },
+  { key: 'dec-signoff', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Should a passed sandbox sign off the practice?',
+    what: 'Today only scenario 1 does. The question is for scenarios 4 to 8, 10, 11, 12 and 15.', how: '', doneWhen: 'The decision is in the note.' },
+  { key: 'dec-sandbox-level', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Should sandbox runs count towards the level?', what: 'Today they do not move readiness.', how: '', doneWhen: 'The decision is in the note.' },
+  { key: 'dec-expert-runs', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'Who records the expert runs of the sandboxes?', what: 'The KUDO Trainer, or a product specialist per area.', how: '', doneWhen: 'The name or role is in the note.' },
+  { key: 'dec-sandbox-split', grp: 'decide', who: 'nils', due: '2026-12-11', title: 'The sandbox scoring split', what: 'Today: outcome 70%, path 20%, time 10%. Keep it or change it?', how: '', doneWhen: 'The split is in the note.' },
+
+  // ---------------------------------------------------------------- setup
+  { key: 'vimeo', grp: 'setup', who: 'any', due: '2026-12-09', title: 'Let the lesson videos play in the Academy',
+    what: 'The six explainer videos on Vimeo (Teams, Zoom, Hybrid, Widget, RTMP, HLS) play inside their lessons. If Vimeo blocks them, trainees see "Because of its privacy settings, this video cannot be played here".',
+    how: 'In Vimeo, set each video\'s Embed privacy to allow academy.kudo.ai (or Anywhere). Then open each lesson in Try as a trainee and press play.', doneWhen: 'All six play in their lessons.' },
+  { key: 'kudog-marker', grp: 'setup', who: 'nils', due: '2026-12-12', title: 'KUDOG holding a marker, for the Team wall',
+    what: 'A render in the style of the Home scenes: KUDOG standing, slightly turned to the board, holding an uncapped black marker. Transparent background, about 1000 × 1000 px.',
+    how: 'Share the file with Claude.', doneWhen: 'The file is with Claude. Until then he stands beside the board.' },
+
+  // ---------------------------------------------------------------- people and data
+  { key: 'roster', grp: 'people', who: 'any', due: '2026-12-12', title: 'Add the real team',
+    what: 'Everyone who takes the Academy, with email, name, region and team.',
+    how: 'Users & access, Import from CSV (or Add a person, one by one). Delete the file from your computer afterwards.', doneWhen: 'Everyone is listed in Users & access.' },
+  { key: 'tracks', grp: 'people', who: 'any', due: '2026-12-12', title: 'Give everyone their track', waits: ['roster'],
+    what: 'Client-facing people take the 12-week Program. Marketing, Finance, Infosec, Engineering and Product, and everyone else get their own short track. Tick New to KUDO for newcomers: they start with Month 0.',
+    how: 'Users & access, open a person, Account tab, Track. The Team page then filters by track.', doneWhen: 'Every person has the right track.' },
+  { key: 'assessment', grp: 'people', who: 'any', due: '2026-12-13', title: 'Import the initial assessment', waits: ['roster'],
+    what: 'The Self Assessment and the live knowledge test results of the client-facing team. Their 12-week plans are built from them.',
+    how: 'Users & access, Import from CSV, the Self Assessment then the knowledge test. Check a few people on Team afterwards.', doneWhen: 'Every client-facing person shows a knowledge test score on Team.' },
+  { key: 'dry-run', grp: 'people', who: 'any', due: '2026-12-14', title: 'Take one course as a trainee, end to end',
+    what: 'Every admin takes at least one course start to finish, as trainees will.',
+    how: 'Try as a trainee, pick a test trainee, take a course: Learn, Practice, Decide, Explain it, Prove it. Write anything wrong or unclear in the note (page and what you saw).', doneWhen: 'Each admin has written their course and findings in the note.' },
+  { key: 'approve', grp: 'people', who: 'any', due: '2026-12-16', title: 'Approve every 12-week plan', waits: ['assessment', 'tracks'],
+    what: 'Nothing reaches a trainee before an admin approves it. Month 0 and the other tracks approve themselves.',
+    how: 'Plans: open each plan waiting for approval, check the focus areas, Approve.', doneWhen: 'Plans shows no plan waiting.' },
+  { key: 'sessions', grp: 'people', who: 'any', due: '2026-12-16', title: 'Book the kick-off 1:1s and the first group session', waits: ['approve'],
+    what: 'Each client-facing trainee has a kick-off 1:1 in week 1; newcomers have a welcome 1:1.',
+    how: 'Today lists the 1:1s due. Add the group session in Plans, Group sessions. Send the calendar invites from your own calendar.', doneWhen: 'Every week-1 session has a date.' },
+
+  // ---------------------------------------------------------------- launch day
+  { key: 'access', grp: 'golive', who: 'any', due: '2026-12-17', title: 'Send everyone their access', waits: ['roster'],
+    what: 'The Academy address (academy.kudo.ai) and the generic password. They choose their own password at first sign-in.',
+    how: 'Send the address to everyone. Give the generic password privately, never in a shared channel or a group email.', doneWhen: 'Everyone has been sent their access.' },
+  { key: 'day-one', grp: 'golive', who: 'any', due: '2026-12-17', title: 'Watch the first day',
+    what: 'Messages from trainees, and people who have not signed in yet.',
+    how: 'Today shows messages and who to nudge. Users & access shows who has not chosen a password yet; Reset password if someone is locked out.', doneWhen: 'Every message has an answer by the end of the day.' },
+
+  // ---------------------------------------------------------------- Claude
+  { key: 'c-operator', grp: 'claude', who: 'claude', due: '2026-12-14', title: 'The "Be the Operator" sandbox exercise', waits: ['rec-operator'],
+    what: 'Chats, mute, recording, a poll published, End Meeting, built from the Operator recording.' },
+  { key: 'c-lookalikes', grp: 'claude', who: 'claude', due: '2026-12-14', title: 'ON24 and RingCentral Events look-alikes', waits: ['rec-client-tools'],
+    what: 'The client\'s screens in the sandboxes (Zoom, Teams, Google Meet and Webex are done).' },
+  { key: 'c-mocks', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'Correct the screen mocks in the lesson slides', waits: ['rec-client-tools', 'rec-kudo-screens'],
+    what: 'The slides follow the real screens.' },
+  { key: 'c-lenses', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'The Finance, Infosec and Marketing courses', waits: ['track-finance', 'track-infosec', 'track-marketing'],
+    what: 'One short course per team, from the facts supplied. Until then those tracks take KUDO essentials and existing courses.' },
+  { key: 'c-lessons-facts', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'Apply the checked facts and decisions', waits: ['fact-end-meeting', 'fact-mobile-link', 'fact-discovery', 'dec-rtmp', 'dec-lead-time'],
+    what: 'Lessons, exercises and KUDOG\'s knowledge follow the answers.' },
+  { key: 'c-zip', grp: 'claude', who: 'claude', due: '2026-12-16', title: 'Jack\'s handover pack, up to date', waits: ['c-operator', 'c-mocks'],
+    what: 'One current version once the recordings are in.' },
+
+  // ---------------------------------------------------------------- after launch
+  { key: 'seasons', grp: 'after', who: 'claude', due: '2027-01-15', title: 'Seasons: the Academy after the 12 weeks',
+    what: 'What changed and Up to date (from KUDO releases), refreshers, an Expert level, mentoring newcomers, a yearly re-baseline, seasonal card sets.' },
+  { key: 'self-hosted-video', grp: 'after', who: 'nils', due: '2027-01-15', title: 'Host the lesson videos in the Academy?',
+    what: 'Play the videos in an Academy player (speed, resume, chapters, captions) instead of Vimeo. Trade-off: storage and streaming costs on Railway, and new versions uploaded in the Academy.', how: 'Parked: to weigh.', doneWhen: 'The decision is in the note.' },
+];
+
+/** Copy the list into the database: new items appear, wording follows this file, admins' work is kept. */
+export async function syncLaunch() {
+  const keys = [];
+  for (const [i, it] of ITEMS.entries()) {
+    keys.push(it.key);
+    await q(`INSERT INTO launch_items (key, grp, who, due, title, what, how, done_when, waits, sort, source)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'plan')
+             ON CONFLICT (key) DO UPDATE SET grp=$2, who=$3, due=$4, title=$5, what=$6, how=$7, done_when=$8, waits=$9, sort=$10, retired=false`,
+    [it.key, it.grp, it.who, it.due, it.title, it.what || '', it.how || '', it.doneWhen || '', it.waits || [], i]);
+    if (it.closed) await q(`UPDATE launch_items SET status='done', done_at=COALESCE(done_at, now()), note=COALESCE(NULLIF(note,''), $2), updated_at=now() WHERE key=$1 AND status<>'done'`, [it.key, it.closed]);
+  }
+  // Items no longer in this file leave the list (their history stays in the database).
+  await q("UPDATE launch_items SET retired=true WHERE source='plan' AND NOT (key = ANY($1))", [keys]);
+}

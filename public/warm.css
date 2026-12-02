@@ -3808,3 +3808,44 @@ body.warm .btn.results:hover{background:#43782F;border-color:#43782F}
 body.warm .btn.results:focus-visible{outline:2px solid #4F8A3C;outline-offset:2px}
 /* Month 0 and other tracks have three Home cards: the last one takes the full row. */
 body.warm .hh-cards > .hh-card:last-child:nth-child(3){grid-column:1 / -1}
+
+/* ---------------------------------------------------------------- Launch checklist (admin) */
+body.warm.adm .lc-hero{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;margin:0 0 18px}
+body.warm.adm .lc-count{display:grid;justify-items:center;padding:6px 26px 6px 6px;border-right:1px solid var(--line)}
+body.warm.adm .lc-count b{font-size:56px;line-height:1;font-weight:800;color:#A0640E}
+body.warm.adm .lc-count span{font-weight:700;color:var(--ink-2)}
+body.warm.adm .lc-pl{display:flex;justify-content:space-between;margin-bottom:8px}
+body.warm.adm .lc-pl span{color:var(--ink-3);font-weight:700}
+body.warm.adm .lc-bar{height:14px;border-radius:999px;background:#F1E6D8;overflow:hidden}
+body.warm.adm .lc-bar i{display:block;height:100%;border-radius:999px;background:#5E9B48}
+body.warm.adm .lc-filters{margin:4px 0 14px}
+body.warm.adm .lc-groups{display:grid;gap:18px}
+body.warm.adm .lc-gh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+body.warm.adm .lc-gh h2{margin:0}
+body.warm.adm .lc-gh .sub{margin:4px 0 0;max-width:70ch}
+body.warm.adm .lc-gn{white-space:nowrap;font-weight:700;color:var(--ink-3);font-size:14px}
+body.warm.adm .lc-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+body.warm.adm .lc-item{display:grid;grid-template-columns:36px 1fr auto;gap:14px;align-items:start;padding:14px 16px;border-radius:16px;background:#FBF6EF;border:1px solid var(--line)}
+body.warm.adm .lc-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--ink-3);border:1px solid var(--line)}
+body.warm.adm .lc-item.is-done{background:#F3F7EF}
+body.warm.adm .lc-item.is-done .lc-mark{background:#5E9B48;color:#fff;border-color:#5E9B48}
+body.warm.adm .lc-item.is-done .lc-t{color:var(--ink-2)}
+body.warm.adm .lc-item.is-doing .lc-mark{background:#FCEBD0;color:#A0640E;border-color:#F0CF9C}
+body.warm.adm .lc-item.is-claude .lc-mark{background:#E6EEF7;color:#2F5684;border-color:#C9D8EA}
+body.warm.adm .lc-item.is-wait{opacity:.8}
+body.warm.adm .lc-t{display:block;font-size:16.5px}
+body.warm.adm .lc-meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:14px;color:var(--ink-3)}
+body.warm.adm .lc-meta .st{font-weight:700}
+body.warm.adm .lc-late{color:#B4432F;font-weight:700}
+body.warm.adm .lc-soon{color:#A0640E;font-weight:700}
+body.warm.adm .lc-note{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed var(--line);font-size:14.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+body.warm.adm .lc-det{margin-top:6px}
+body.warm.adm .lc-det summary{cursor:pointer;font-weight:700;color:#7A4A12;font-size:14px}
+body.warm.adm .lc-det p{margin:6px 0 0;font-size:14.5px;max-width:80ch}
+body.warm.adm .lc-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:260px}
+@media (max-width:760px){
+  body.warm.adm .lc-hero{grid-template-columns:1fr}
+  body.warm.adm .lc-count{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px}
+  body.warm.adm .lc-item{grid-template-columns:36px 1fr}
+  body.warm.adm .lc-acts{grid-column:2;justify-content:flex-start;max-width:none}
+}
