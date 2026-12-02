@@ -4013,3 +4013,4 @@ body.warm .ob-tip-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;ma
 body.warm .ob-tip-off{all:unset;cursor:pointer;font-size:12.5px;color:var(--ink-500);text-decoration:underline;text-underline-offset:2px;margin-left:auto}
 body.warm .ob-tip-off:focus-visible{outline:2px solid var(--coat);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){body.warm .ob-spot{animation:none}body.warm .ob-tip,body.warm .ob-intro,body.warm .ob-box{transition:none}}
+body.warm .ob-tip-n{display:block;font-size:12px;font-weight:700;color:var(--coat-ink);margin-bottom:2px}

@@ -14,6 +14,7 @@ const seen = (k) => !!hints()[k];
 const tipsOn = () => isTraineeView() && !hints().off && seen('intro');
 const save = async (body) => { try { const r = await api('POST', '/api/auth/hints', body); if (me) me.hints = r.hints || {}; } catch { /* shown again next time */ } };
 const mark = (k) => { if (me) me.hints = { ...hints(), [k]: new Date().toISOString() }; return save({ key: k }); };
+const touch = () => typeof matchMedia === 'function' && !matchMedia('(any-hover: hover)').matches;
 const plain = () => (me?.track && me.track !== 'client') || me?.stage === 'onboarding';
 const busy = () => !!document.querySelector('.tour-layer, .overlay, .nr-ov, .ob-intro, .ob-tip, .cm-tip');
 const route = () => (location.hash || '#programme').slice(1).replace(/^me-/, '');
@@ -66,17 +67,19 @@ export function showIntro({ replay = false } = {}) {
 
 // ------------------------------------------------------------------ one tip, pointing at one thing
 /** A bubble beside (or above, on the phone's bottom bar) the target, with a pulsing ring on it. Non-blocking. */
-export function showTip(key, target, text, { action = null } = {}) {
+export function showTip(key, target, text, { action = null, seq = null } = {}) {
   if (!target || document.querySelector('.ob-tip')) return false;
   const vis = target.getBoundingClientRect();
   if (!vis.height) return false;
   if (vis.top < 60 || vis.bottom > window.innerHeight - 20) target.scrollIntoView({ block: 'center', behavior: 'smooth' });
   target.classList.add('ob-spot');
-  const ok = h('button', { type: 'button', class: 'btn sm' }, 'Got it');
+  const more = seq && seq.i < seq.n - 1;
+  const ok = h('button', { type: 'button', class: `btn sm${more ? ' primary' : ''}` }, more ? 'Next' : 'Got it');
   const tip = h('div', { class: 'ob-tip', role: 'dialog', 'aria-label': 'A tip from KUDOG' },
     h('img', { class: 'ob-tip-dog', src: '/kudog-face.webp', alt: '' }),
-    h('div', null, h('p', { class: 'ob-tip-say' }, text),
+    h('div', null, seq && seq.n > 1 ? h('span', { class: 'ob-tip-n' }, `${seq.i + 1} of ${seq.n}`) : null, h('p', { class: 'ob-tip-say' }, text),
       h('div', { class: 'ob-tip-acts' }, action ? h('a', { class: 'btn primary sm', href: action.href, on: { click: () => setTimeout(end, 0) } }, action.label) : null, ok,
+        more ? h('button', { type: 'button', class: 'btn sm', on: { click: () => end() } }, 'Later') : null,
         h('button', { type: 'button', class: 'ob-tip-off', on: { click: () => { end(); save({ off: true }).then(() => { if (me) me.hints = { ...hints(), off: true }; }); } } }, 'No more tips'))));
   let done = false;
   function end() { if (done) return; done = true; target.classList.remove('ob-spot'); tip.classList.remove('is-in'); setTimeout(() => tip.remove(), 180);
@@ -95,11 +98,12 @@ export function showTip(key, target, text, { action = null } = {}) {
     Object.assign(tip.style, { left: `${left}px`, top: `${top}px` });
     tip.style.setProperty('--ax', side === 'right' ? '0px' : `${Math.max(18, Math.min(tw - 18, r.left + r.width / 2 - left))}px`);
   }
-  ok.addEventListener('click', end); target.addEventListener('click', end, { once: true });
+  ok.addEventListener('click', () => { end(); if (more) setTimeout(() => seq.next(), 220); }); target.addEventListener('click', end, { once: true });
   window.addEventListener('hashchange', end); document.addEventListener('keydown', onKey, true); window.addEventListener('resize', place); window.addEventListener('scroll', place, true);
   document.body.append(tip); place(); setTimeout(place, 400);
   requestAnimationFrame(() => tip.classList.add('is-in'));
-  mark(key);
+  if (!seq || seq.i === 0) mark(key);
+  (ok).focus({ preventScroll: true });
   return true;
 }
 
@@ -111,9 +115,25 @@ const TIPS = [
   { key: 'home-next', on: 'programme', sel: '.status-bar .sb-go, .status-bar',
     text: () => (plain() ? 'Your next step is right here. Open it whenever you are ready: this button always takes you to what comes next.' : 'Your next step is right here. Open it whenever you are ready: this button always takes you to what comes next, week after week.') },
   { key: 'course-steps', on: /^module-/, sel: '.mtrack-steps', text: () => 'The steps of this course, in order. Take them at your pace: each one gets a tick when it is done, and I keep your place if you stop.' },
-  { key: 'page-training', on: 'training', sel: '.page-head h1', text: () => (plain() ? 'Your plan, course by course. Open any course from here.' : 'Your whole Program, week by week, and the map of how the courses fit together. Open any course from here.') },
-  { key: 'page-results', on: 'results', sel: '.page-head h1', text: () => 'Every test you take lands here, course by course, with how it went.' },
-  { key: 'page-progress', on: 'progress', sel: '.page-head h1', text: () => 'How far you have come since your initial assessment, course by course. Point at any dot for details.' },
+  // The three pages at the heart of the training: KUDOG walks through each part, the first time, one bubble at a time.
+  { key: 'page-training', on: 'training', steps: [
+    { sel: '.training-top', text: () => 'Your focus areas: the courses I picked for you from your initial assessment and what you told us. They come first in your Program, with extra practice.' },
+    { sel: '.month-plan .mp-tabs, .month-plan', text: () => (plain() ? 'Your plan, one course at a time. Each course shows its steps, and its button takes you in.' : 'Your 12 weeks, month by month, one course a week. Each week shows its course and its steps; done early, you can go ahead to next week\'s course.') },
+    { sel: '.month-plan .lg-row, .month-plan .mp-week.is-now, .month-plan', text: () => 'Inside a course, the steps go in order: Learn, Practice, Decide, Explain it, then Prove it with the course test. A tick means done; the button always opens where you left off.' },
+    { sel: '.cmap', text: () => 'How the 12 courses fit together, with the client request behind each one. When you have a choice, read left to right: each group builds on the one before.' },
+  ] },
+  { key: 'page-results', on: 'results', steps: [
+    { sel: '.ledger .sheet', text: () => 'Your average across the course tests you have taken. The pass mark is 80%, and your first attempt is the score that counts: retakes are practice. A test to retake shows up right here, with its button.' },
+    { sel: '.lg-months .mp-tabs, .lg-months', text: () => 'Your results month by month. Pick a month to see each week\'s course, its course test score and a circle per step.' },
+    { sel: '.lg-months .mp-week.is-done .lg-rows, .lg-months .mp-week.is-now .lg-rows, .lg-months', text: () => 'A number in a circle is your score on that step: Practice, Explain it, Prove it. On a finished course, Review my results opens my recap of it, step by step.' },
+    { sel: '.sp-fold', text: () => 'My starting point: your Self Assessment and initial knowledge test, kept as your baseline. Everything you do here is measured from it.' },
+  ] },
+  { key: 'page-progress', on: 'progress', steps: [
+    { sel: '.ps4-p', text: () => 'Your readiness: where you stand across the 12 courses, from your starting point to now. This is the figure your Program is built to raise.' },
+    { sel: '.mm-card .mm-row, .mm-card li, .mm-card', text: () => `One line per course. The empty dot is where you started, the full one is where you are now, and the flag is your target. ${touch() ? 'Tap' : 'Point at'} any dot and I tell you more.` },
+    { sel: '.mm-card h2, .mm-card', text: () => 'What moves it: your first attempts only. The first sandbox run, the first Decide, the first Explain it and the first course test. Lessons and retakes do not, so give the first try your best.' },
+    { sel: '.ps4-dots, .ps4-p', text: () => 'Your targets depend on what your role needs on each course: 80% where you set it up yourself, 70% where you set it up with Support, 60% where you need to know it. A green dot is a course at target.' },
+  ] },
   { key: 'page-challenge', on: 'challenge', sel: '.page-head h1', text: () => 'A weekly competition open to all trainees: test your knowledge against the others. The top three of the week earn a card.' },
   { key: 'page-wall', on: 'wall', sel: '.page-head h1', text: () => 'When you brag about a card, I write it on this board for every trainee. Send a Paw five when a colleague shares theirs.' },
   { key: 'page-collection', on: 'collection', sel: '.page-head h1', text: () => 'Your binder: the cards you have earned, and the ones still to win. Open a card you own to brag about it on the Team wall.' },
@@ -132,9 +152,22 @@ export async function onboardRoute() {
     if (busy()) continue;
     const t = TIPS.find((x) => !seen(x.key) && (x.on instanceof RegExp ? x.on.test(r) : x.on === r) && (x.needs || []).every(seen));
     if (!t) return;
+    if (t.steps) { if (walk(t)) return; continue; }
     const el = visible(t.sel);
     if (el && showTip(t.key, el, t.text())) return;
   }
+}
+
+/** A walk through one page: only the parts that are on the screen, one bubble after the other (Next, or Later). */
+function walk(t) {
+  const parts = t.steps.map((p) => ({ ...p, el: visible(p.sel) })).filter((p) => p.el)
+    .filter((p, i, a) => a.findIndex((q) => q.el === p.el) === i); // never the same thing twice
+  if (!parts.length) return false;
+  const r = route();
+  const show = (i) => { if (route() !== r || busy()) return; const p = parts[i]; if (!p.el.isConnected) p.el = visible(p.sel); if (!p.el) return;
+    showTip(t.key, p.el, p.text(), { seq: { i, n: parts.length, next: () => show(i + 1) } }); };
+  show(0);
+  return true;
 }
 
 /** After the first card: KUDOG points at My Collection in the menu (sidebar, or the bottom bar on a phone). */

@@ -161,6 +161,7 @@ A cycle starts with each knowledge test round (`rounds.kind = 'live'`): importin
 **Trainees (2 Dec 2026, replaces their tour):** `public/onboard.js`. The trainee leads; KUDOG never walks them around.
 1. First visit to Home: KUDOG introduces himself in three short beats (who he is, one step at a time, "You lead, I follow"); pet him and he answers. It ends with **Let's go** or **I'll explore on my own** (turns every tip off).
 2. Then one tip at a time, only where the trainee gets for the first time: the "Take the course" button on Home, the step tracker in their first course, a line on each page (My Courses, My Results, My Progress, the Weekly Challenge, the Team wall, My Collection), My Collection in the menu after the first card, and later the Ask KUDOG button. A tip is a pulsing ring on the thing plus a small bubble: Got it, or No more tips. It never blocks the page and never shows over a dialog or a card reveal.
+   **The three core pages walk through:** the first time on My Courses, My Results and My Progress, KUDOG goes through the page in up to four bubbles ("1 of 4", Next or Later), each pointing at one part: what it shows, how to read it and what to do with it. Parts not on the page are skipped.
 3. **No card at the first connection:** the First step card now comes with the first real step (About you, a check, a course step or a sandbox run).
 4. Seen tips are stored in `users.hints` (`POST /api/auth/hints` with `{key}`, `{off}` or `{reset}`). **Show me around again** in the menu starts over with the introduction.
 
