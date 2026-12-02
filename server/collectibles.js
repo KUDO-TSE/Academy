@@ -27,8 +27,9 @@ export const CATALOG = [
   { key: 'first-step', set: 'Journey', tier: 'bronze', title: 'First step', earn: 'Log in to the KUDO Academy for the first time.', glyph: 'step' },
   { key: 'first-lesson', set: 'Journey', tier: 'bronze', title: 'Off the blocks', earn: 'Work through the Learn step of your first course.', glyph: 'flag' },
   ...PHASES.map((p, i) => ({ key: `phase-${p.n}`, set: 'Journey', tier: i === PHASES.length - 1 ? 'gold' : 'silver', title: `${p.name} cleared`, earn: `Finish every course and step of ${p.name} (weeks ${p.weeks[0]} to ${p.weeks[1]}) in your Program.`, glyph: ['spark', 'build', 'trophy'][i] })),
-  { key: 'client-ready', set: 'Journey', tier: 'gold', title: 'Client-ready', earn: 'Complete your mock client call with your KUDO Trainer.', glyph: 'handshake' },
-  { key: 'graduate', set: 'Journey', tier: 'gold', title: 'Graduate', earn: 'Take the retest at the end of your Program.', glyph: 'cap' },
+  { key: 'client-ready', set: 'Journey', tier: 'gold', title: 'Client-ready', earn: 'Pass your capstone: the mock client call with your KUDO Trainer.', glyph: 'handshake' },
+  { key: 'graduate', set: 'Journey', tier: 'gold', title: 'Graduate', earn: 'Take the Final knowledge test at the end of your Program.', glyph: 'cap' },
+  { key: 'certificate', set: 'Journey', tier: 'gold', title: 'Certificate', earn: 'Pass your capstone, the mock client call scored by your KUDO Trainer, and take the Final knowledge test. Your KUDO Academy certificate: it closes your Program.', glyph: 'seal' },
   { key: 'halfway', set: 'Journey', tier: 'silver', title: 'Halfway there', earn: 'Have your mid-point check-in with your KUDO Trainer.', glyph: 'compass' },
   { key: 'on-target', set: 'Journey', tier: 'gold', title: 'On target', earn: 'Reach your target on all three of your focus areas.', glyph: 'target' },
   { key: 'champion', set: 'Journey', tier: 'gold', title: 'KUDO Champion', earn: 'Reach your target on every one of the 12 courses.', glyph: 'crown' },
@@ -101,6 +102,7 @@ export async function earnedNow(uid) {
     for (const p of PHASES) { const mine = st.items.filter((i) => i.phase === p.n && (i.owner || 'you') === 'you'); if (mine.length && mine.every((i) => i.done)) got.add(`phase-${p.n}`); }
     if (st.items.some((i) => i.key === 'mock' && i.done)) got.add('client-ready');
     if (st.items.some((i) => i.key === 'retest' && i.done)) got.add('graduate');
+    if (got.has('client-ready') && got.has('graduate')) got.add('certificate');
     for (const l of st.levels) {
       if (l.now >= l.target && touched(l.scenario)) got.add(`sc-${l.scenario}`);
       if (l.baseline != null && l.now - l.baseline >= 15 && attempts.some((a) => a.module_key === l.scenario)) got.add('climber');
@@ -193,7 +195,7 @@ export async function syncCollection(uid) {
 const DIFF = {
   'first-step': { e: 1, t: 1 }, 'first-lesson': { e: 1, t: 1 },
   'phase-1': { e: 2, t: 2 }, 'phase-2': { e: 2, t: 2, need: ['phase-1'] }, 'phase-3': { e: 3, t: 3, need: ['phase-1', 'phase-2'] },
-  'client-ready': { e: 3, t: 3, need: ['phase-2'] }, graduate: { e: 2, t: 3, need: ['phase-1', 'phase-2'] },
+  'client-ready': { e: 3, t: 3, need: ['phase-2'] }, graduate: { e: 2, t: 3, need: ['phase-1', 'phase-2'] }, certificate: { e: 3, t: 3, need: ['client-ready', 'graduate'] },
   'sbx-first': { e: 1, t: 1 }, 'sbx-pass': { e: 2, t: 1 }, 'sbx-pace': { e: 3, t: 1, need: ['sbx-pass'] },
   'sbx-flawless': { e: 3, t: 1, need: ['sbx-pass'], x: 1, xWhy: 'not a single hint or mistake allowed' },
   'sbx-all': { e: 3, t: 3, need: ['sbx-pass', 'sbx-pace'], x: 1, xWhy: 'kept only while every new exercise is passed' },

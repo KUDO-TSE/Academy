@@ -476,3 +476,6 @@ CREATE TABLE IF NOT EXISTS recall_starts (
   started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (user_id, module_key)
 );
+
+-- Capstone (2 Dec 2026): the week 11 mock client call is scored on the four review criteria.
+ALTER TABLE inputs ADD COLUMN IF NOT EXISTS capstone JSONB;

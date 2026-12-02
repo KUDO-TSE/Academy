@@ -27,7 +27,7 @@ export const DEFAULT_SETTINGS = {
 export const PHASES = [
   { n: 1, name: 'Month 1', short: 'Month 1', weeks: [1, 4], aim: 'The KUDO Meeting Platform and your focus courses.' },
   { n: 2, name: 'Month 2', short: 'Month 2', weeks: [5, 8], aim: 'Four more courses, by priority, with spaced reviews of your focus courses.' },
-  { n: 3, name: 'Month 3', short: 'Month 3', weeks: [9, 12], aim: 'The last four courses, a mock client call, final reviews and the retest.' },
+  { n: 3, name: 'Month 3', short: 'Month 3', weeks: [9, 12], aim: 'The last four courses, the capstone mock client call, final refreshers and the Final knowledge test.' },
 ];
 const clamp = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 const round = (n) => Math.round(n);
@@ -76,7 +76,7 @@ export async function loadContext(userId = null) {
     q(`SELECT qr.user_id, qr.round_id, qr.qnum, qr.correct, qu.scenario, qu.question, qu.answer
          FROM question_results qr JOIN questions qu ON qu.round_id=qr.round_id AND qu.qnum=qr.qnum`),
     q(`SELECT id,user_id,module_key,item_key,correct::float AS correct,total,knowledge::float AS knowledge,kind,counts,answers,created_at FROM quiz_attempts ${userId ? 'WHERE user_id=$1' : ''} ORDER BY created_at`, userId ? [userId] : undefined),
-    q(`SELECT id,user_id,kind,happened_on,title,link,signals,item_key,shared_summary,created_at FROM inputs ${userId ? 'WHERE user_id=$1' : ''} ORDER BY happened_on, id`, userId ? [userId] : undefined),
+    q(`SELECT id,user_id,kind,happened_on,title,link,signals,item_key,shared_summary,capstone,created_at FROM inputs ${userId ? 'WHERE user_id=$1' : ''} ORDER BY happened_on, id`, userId ? [userId] : undefined),
     q(`SELECT user_id,item_key,status,note,signed_off_at,completed_at FROM plan_progress ${userId ? 'WHERE user_id=$1' : ''}`, userId ? [userId] : undefined),
     q('SELECT key, critical_steps FROM scenario_settings'),
     getSettings(),
@@ -339,7 +339,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   focus.forEach((s) => {
     const mk = MODULE_FOR_SCENARIO[s], wk = Math.min(CONTENT_WEEKS, (weekOf(`${mk}.check`) || weekOf(`${mk}.lesson`) || 5) + 3);
     add({ key: `review.${mk}`, kind: 'review', module: mk, scenario: s, phase: phaseOfWeek(wk), week: wk, title: `Refresher: ${short(s)}`, why: 'Weeks after the course, ten minutes to keep it fresh: recall its key points, answer a client, spot the slips and three questions. This is what makes it last.', minutes: 10, mandatory: true });
-    add({ key: `review.final.${mk}`, kind: 'review', module: mk, scenario: s, phase: 3, week: 12, title: `Final refresher: ${short(s)}`, why: 'One last refresher before the mock call and the retest.', minutes: 10, mandatory: true });
+    add({ key: `review.final.${mk}`, kind: 'review', module: mk, scenario: s, phase: 3, week: 12, title: `Final refresher: ${short(s)}`, why: 'One last refresher before the capstone call and the Final knowledge test.', minutes: 10, mandatory: true });
   });
   // Two short courses outside the scenarios, Learn then Prove it: how to run a client session (week 2) and the security,
   // privacy and compliance answers IT and procurement teams ask for (week 7). They do not move readiness.
@@ -349,9 +349,9 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
     add({ key: `${mk}.check`, kind: 'check', module: mk, scenario: null, phase: phaseOfWeek(wk), week: wk, title: `Prove it: ${m.title}`, why: 'A short check: your first attempt is the one that counts.', minutes: 10, mandatory: true });
   });
   const lead = focus[0];
-  add({ key: 'mock', kind: 'one_to_one', phase: 3, week: 11, title: `Mock client call with your KUDO Trainer${lead ? `: ${short(lead)}` : ''}`, why: 'Your KUDO Trainer plays the client. You set up the scenario, answer the hard questions and say when you would hand over.', owner: 'jack', minutes: 30, mandatory: true });
+  add({ key: 'mock', kind: 'one_to_one', phase: 3, week: 11, title: `Capstone: a mock client call with your KUDO Trainer${lead ? `, ${short(lead)}` : ''}`, why: 'Your KUDO Trainer plays the client. You set up the scenario, answer the hard questions and say when you would hand over. Scored on the four review criteria: passed when none is a gap.', owner: 'jack', minutes: 30, mandatory: true });
   add({ key: 'survey', kind: 'survey', phase: 3, week: 12, title: 'Tell us how the Program worked for you', why: 'Ten questions. Your answers shape the next round of the Academy.', minutes: 5 });
-  add({ key: 'retest', kind: 'milestone', phase: 3, week: 12, title: 'Retest: the January knowledge test', why: 'Same format as your initial assessment, so your progress is measured like for like.', owner: 'jack', minutes: 45, mandatory: true });
+  add({ key: 'retest', kind: 'milestone', phase: 3, week: 12, title: 'Final knowledge test', why: 'Same format as your initial assessment, so your progress is measured like for like.', owner: 'jack', minutes: 45, mandatory: true });
   const phases = PHASES;
 
   const skip = new Set(Array.isArray(ov.skip) ? ov.skip : []);
@@ -462,7 +462,7 @@ export function liveState(u, planRow, ctx) {
     else if (it.kind === 'explain') { const sb = subs.filter((x) => x.module_key === it.module && (x.kind || 'explain') === 'explain' && x.counts !== false)[0]; done = !!sb; const rt = sb?.status === 'reviewed' ? 'reviewed by your KUDO Trainer' : sb?.auto?.rating; how = sb ? (sb.status === 'processing' ? 'Being scored, about a minute' : rt ? `Recorded result: ${rt}` : null) : null; }
     else if (it.kind === 'survey') done = !!ctx.surveys?.has(u.id);
     else if (it.kind === 'about') done = !!u.background;
-    else if (it.kind === 'one_to_one') { const inp = inputs.find((i) => i.item_key === it.key); done = !!inp || prog.has(it.key); how = inp ? `Logged by your KUDO Trainer on ${new Date(inp.happened_on).toISOString().slice(0, 10)}` : null; }
+    else if (it.kind === 'one_to_one') { const inp = [...inputs].reverse().find((i) => i.item_key === it.key); done = !!inp || prog.has(it.key); if (inp?.capstone && !inp.capstone.passed) done = prog.has(it.key); how = inp ? `Logged by your KUDO Trainer on ${new Date(inp.happened_on).toISOString().slice(0, 10)}${inp.capstone ? (inp.capstone.passed ? ': capstone passed' : ': not passed yet, book another mock call') : ''}` : null; if (inp?.capstone) it = { ...it, capstone: inp.capstone }; }
     else if (it.kind === 'milestone') done = !!(latestLive && data.baseline_round && latestLive.id !== data.baseline_round) || prog.has(it.key);
     else done = prog.has(it.key);
     // Practise is complete only once every sandbox exercise of the course has its first run too: all exercises are mandatory.
@@ -472,7 +472,7 @@ export function liveState(u, planRow, ctx) {
     // Every scored step shows its score as soon as the system has it: no need to wait for the KUDO Trainer.
     const score = rec ? round((rec.correct / rec.total) * 100) : stepScore(it, attempts, subs);
     // Plans approved before the naming review keep their old words: show today's names.
-    const title = String(it.title || '').replace(/^Practise: /, 'Practice: ').replace(/^Quick check: /, 'Prove it: ').replace(/^Spaced review: /, 'Refresher: ').replace(/^Final review: /, 'Final refresher: ');
+    const title = String(it.title || '').replace(/^Practise: /, 'Practice: ').replace(/^Quick check: /, 'Prove it: ').replace(/^Spaced review: /, 'Refresher: ').replace(/^Final review: /, 'Final refresher: ').replace(/^Retest: the January knowledge test$/, 'Final knowledge test').replace(/^Mock client call with your KUDO Trainer(: )?/, (m0, c) => `Capstone: a mock client call with your KUDO Trainer${c ? ', ' : ''}`);
     const why = it.why ? String(it.why).replace('Your first attempt is the score we keep', 'Your first-attempt score is the one that counts').replace(/^In your plan because/, 'In your Program because').replace(/\bpractise\b/g, 'practice') : it.why;
     return { ...it, title, why, done, how, note: p?.note || null, signed_off: !!p?.signed_off_at, best: score, recorded: score, below: score != null && score < PASS * 100 };
   });

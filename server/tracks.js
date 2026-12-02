@@ -49,6 +49,7 @@ export const EXTRA_MODULES = [
         'KUDO makes meetings and events multilingual: everyone speaks their language and follows in theirs.',
         'It does it in two ways: people or AI. With Human Interpretation, professional interpreters carry each language. With AI Translation, KUDO itself turns each speaker into translated speech, captions and transcripts, live.',
         'The client picks the way when the meeting is created, by the event: people and nuance, or speed and scale.',
+        'KUDO\'s promise is any language, on any platform: one solution across the tools a client already uses (Microsoft Teams, Zoom, Google Meet, Webex, ON24), set up once in KUDO. Clients keep their tools; KUDO comes to them. Behind Human Interpretation is a network of 12,000 professional interpreters.',
       ] },
       { title: 'The two AI types', points: [
         'Most clients (about 90%) choose Audio + Captions: attendees hear a translated voice and read captions. It fits a speaker talking to many listeners, such as a keynote, a webinar or a town hall.',

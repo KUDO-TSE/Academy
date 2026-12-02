@@ -271,6 +271,7 @@ export const SCENARIOS = {
         { id: 'lang', key: true, q: 'Which language do the speakers use, and which do attendees need?', a: 'English. Japanese and Portuguese for the teams.', note: 'Speakers: English. Translation: Japanese and Portuguese', why: 'Speaker language English, translation languages Japanese and Portuguese.' },
         { id: 'sec', key: true, q: 'What are your Webex security settings?', a: 'Unlocked meetings: "They can\'t join the meeting" for guests, and meetings lock automatically after 10 minutes.', note: 'Guests: "They can\'t join the meeting"; automatic lock after 10 minutes', why: 'The bot joins as a guest: guests must be let in (directly or through the lobby), and an automatic lock keeps the bot out if it has to rejoin.' },
         { id: 'admin', key: true, q: 'Has your Webex admin blocked any external email domains?', a: 'Not that I know. Our admin can check if needed.', note: 'Blocked email domains: the admin checks if the bot never appears', why: 'A blocked domain in the admin settings stops the bot before the lobby: the admin checks it if the bot never appears.' },
+        { id: 'recperm', key: true, q: 'Is recording allowed for you as a host on your Webex site?', a: 'Yes, our hosts can record.', note: 'Recording allowed for the host: the bot can capture', why: 'The bot records the meeting to translate it: if the Webex admin turned recording off for the host, the bot joins but captures nothing.' },
         { id: 'rec', key: true, q: 'Do you need a recording, and should KUDO stop with Webex?', a: 'Yes, a recording, and nothing running after we end.', note: 'Recording on; KUDO ends with Webex', why: 'Automatic recording, and Force close meeting so KUDO ends with Webex; recordings come from KUDO afterwards.' },
         { id: 'budget', q: 'What is the budget?', a: 'That is with our account manager.', why: 'Pricing is the account manager\'s: it does not change the set-up.' },
       ],
@@ -281,7 +282,7 @@ export const SCENARIOS = {
         { id: 'hls', label: 'HLS broadcast on their intranet', why: 'Attendees are in Webex, not on a web page.' },
       ],
     },
-    expert: ['Ask the client the seven questions that decide the set-up', 'Choose an AI speech translation meeting linked to their Webex', 'Webex, Meetings: Schedule, topic "Sales Kickoff", today 15:00, 1 hour', 'Show advanced options, Scheduling options: Unlocked meetings, guests wait in the lobby (or join directly); untick Automatic lock; Schedule', 'On the meeting page: Copy link next to Meeting link', 'KUDO: New meeting, AI speech translation meeting, the same name, Force close meeting, English to Japanese and Portuguese', 'External meeting on: platform Webex, paste the link; automatic recording; Save', 'Webex: Start (KUDO starts by itself)', '"1 person is waiting in the lobby": View lobby, Let in the KUDO AI Translator bot (Unverified)', 'Chat: the bot posted the Mobile Link', 'Red X, End meeting for all: KUDO closes with it', 'KUDO: Content, Recordings & transcripts, Download'],
+    expert: ['Ask the client the eight questions that decide the set-up', 'Choose an AI speech translation meeting linked to their Webex', 'Webex, Meetings: Schedule, topic "Sales Kickoff", today 15:00, 1 hour', 'Show advanced options, Scheduling options: Unlocked meetings, guests wait in the lobby (or join directly); untick Automatic lock; Schedule', 'On the meeting page: Copy link next to Meeting link', 'KUDO: New meeting, AI speech translation meeting, the same name, Force close meeting, English to Japanese and Portuguese', 'External meeting on: platform Webex, paste the link; automatic recording; Save', 'Webex: Start (KUDO starts by itself)', '"1 person is waiting in the lobby": View lobby, Let in the KUDO AI Translator bot (Unverified)', 'KUDO meeting page: copy the Mobile Link; Webex Chat: paste it (the bot cannot post there)', 'Red X, End meeting for all: KUDO closes with it', 'KUDO: Content, Recordings & transcripts, Download'],
     expertSeconds: 300,
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'preview', 'recordings'],
   },
@@ -518,7 +519,7 @@ export function sandboxView(key, { onExit } = {}) {
   // Create a glossary and add terms in KUDO). The counters show each action's limit as the platform does.
   const ACT = { rec: ['Recognize', 'eye', 'The term will be detected and preserved in its recognized form.'], tr: ['Translate as', 'lang', 'The term will be translated with the translation you enter for each language.'], block: ['Block', 'ban', 'The term will be kept out of the output.'], dnt: ['Do-not-translate', 'lock', 'The term will stay in its original language.'], rep: ['Replace', 'swap', 'The recognized term will be replaced with the text you enter.'] };
   const ACT_ORDER = ['rec', 'tr', 'block', 'dnt', 'rep'];
-  const LIMIT = { rec: 500, tr: 2000, block: 500, dnt: 1000, rep: 500 };
+  const LIMIT = { rec: 1000, tr: 2000, block: 500, dnt: 1000, rep: 500 };
   const GLANGS = ['All languages', 'English', 'French', 'Spanish', 'Japanese', 'German', 'Italian', 'Portuguese', 'Arabic', 'Chinese', 'Korean', 'Dutch'];
   const TRLANGS = GLANGS.slice(1);
   const gCount = (g, a) => (g.hidden?.[a] || 0) + g.items.filter((t) => t.act === a).length;
@@ -1197,7 +1198,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (!S.vm.ended && S.vm.bot === 'waiting') return `The KUDO AI Translator bot is asking to come in: ${PL.admit}.`;
         if (!S.vm.ended && S.vm.bot === 'request') return 'Approve the bot\'s recording request: without it the bot hears nothing.';
         if (!S.vm.ended && S.vm.bot === 'denied') return 'The bot was turned away: KUDO Overview, "Add bot", then let it in this time.';
-        if (!S.vm.ended && !S.flags.sawBotChat) return 'Open the Chat: the bot posted the Mobile Link for attendees.';
+        if (!S.vm.ended && !S.flags.sawBotChat) return sc.vm === 'webex' ? 'The bot cannot post in the Webex chat: copy the Mobile Link on the KUDO meeting page, then paste it in the Webex Chat for attendees.' : 'Open the Chat: the bot posted the Mobile Link for attendees.';
         if (!S.vm.ended) return sc.vm === 'meet' ? 'The meeting is over: Leave call, then End the call (for everyone).' : sc.vm === 'webex' ? 'The meeting is over: the red X, then End meeting for all.' : 'The meeting is over: End it for all.';
         if (m.status === 'live') return 'KUDO stays open for the 1-hour grace period (no Force close): End Meeting on the KUDO Overview.';
         if (!S.flags.foundRecording) return 'KUDO portal: open the meeting, Content, Recordings & transcripts, then Download.';
@@ -1216,7 +1217,7 @@ export function sandboxView(key, { onExit } = {}) {
           ['The join link pasted in KUDO', own && linked(m, x), 8],
           ['Automatic recording on', own && !!m.autoRecord && !!m.recording, 6],
           [PL.record ? 'Bot let in and its recording request approved' : 'Bot let in', !!S.flags.botIn, 10],
-          ['Checked the Mobile Link the bot posted in the chat', !!S.flags.sawBotChat, 4],
+          [sc.vm === 'webex' ? 'Pasted the Mobile Link in the Webex chat (the bot cannot)' : 'Checked the Mobile Link the bot posted in the chat', !!S.flags.sawBotChat, 4],
           ['Meeting ended and KUDO closed', !!S.flags.vmEnded && own && m.status === 'finished', 4],
           ['Recordings downloaded from KUDO (Content, Recordings & transcripts)', !!S.flags.foundRecording, 6],
         ];
@@ -1898,6 +1899,14 @@ export function sandboxView(key, { onExit } = {}) {
 
   // ---- Webex-like: the Webex site (Meetings, Schedule a Meeting with Show advanced options, Scheduling options),
   // the meeting's page (link, number, password, Start), then the meeting with the lobby, Participants, Chat and the red X.
+  // Webex: the bot cannot post in the chat. The host pastes the Mobile Link copied from the KUDO meeting page.
+  function wxChat(bot, url) {
+    const have = S.clip.some((c) => c.kind === 'mobile' && c.meeting === S.mine);
+    const posted = S.flags.sawBotChat ? h('div', { class: 'vm-msg' }, h('b', null, 'You (Host)'), h('p', null, 'Follow this meeting in your language: ', url)) : null;
+    return h('div', null, posted || h('small', { class: 'k-mini' }, bot === 'in' ? 'No messages yet. The KUDO bot cannot post in the Webex chat.' : 'No messages yet'),
+      S.flags.sawBotChat ? null : h('button', { class: 'wx-btn sm', type: 'button', disabled: !have, title: have ? 'Paste the Mobile Link' : 'Copy the Mobile Link on the KUDO meeting page first',
+        on: { click: () => { S.flags.sawBotChat = true; log('click', 'App: pasted the Mobile Link in the Webex chat'); draw(); } } }, have ? 'Paste the Mobile Link' : 'Paste (copy the Mobile Link in KUDO first)'));
+  }
   function webexScreen() {
     const v = S.vm, x = v.meet, m = S.mine;
     const nav = h('nav', { class: 'wx-nav' }, ...['Home', 'Meetings', 'Recordings', 'Preferences'].map((l) => h('span', { class: l === 'Meetings' ? 'on' : '' }, l)));
@@ -1930,10 +1939,9 @@ export function sandboxView(key, { onExit } = {}) {
     if (v.mode === 'live' && x) {
       botTick();
       const bot = v.bot, url = m ? LINK.mobile(m) : '';
-      if (v.panel === 'chat') sawChat();
       const blockedWhy = m?.status === 'live' && linked(m, x) ? PL.blocked(x) : null;
       const lobby = bot === 'waiting' ? h('div', { class: 'wx-lobby' }, h('small', null, 'Waiting in lobby (1)'), h('div', null, h('span', null, 'KUDO AI Translator bot '), h('small', { class: 'tm-unv' }, 'Unverified')), h('small', { class: 'k-mini' }, 'Guest, not signed in'), h('div', { class: 'k-row end' }, h('button', { class: 'wx-btn ghost sm', type: 'button', on: { click: vmDeny } }, 'Remove'), h('button', { class: 'wx-btn sm', type: 'button', on: { click: vmAdmit } }, 'Let in'))) : null;
-      const panel = v.panel === 'chat' ? h('aside', { class: 'wx-panel' }, h('b', null, 'Chat'), h('small', { class: 'k-mini' }, 'To: Everyone'), bot === 'in' ? botMsg(url) : h('small', { class: 'k-mini' }, 'No messages yet'))
+      const panel = v.panel === 'chat' ? h('aside', { class: 'wx-panel' }, h('b', null, 'Chat'), h('small', { class: 'k-mini' }, 'To: Everyone'), wxChat(bot, url))
         : v.panel === 'people' ? h('aside', { class: 'wx-panel' }, h('b', null, 'Participants'), lobby, h('small', { class: 'k-mini' }, 'In the meeting'), h('div', null, 'You (Host, me)'), bot === 'in' ? h('div', null, 'KUDO AI Translator bot ', h('small', { class: 'tm-unv' }, 'Unverified')) : null) : null;
       const note = bot === 'waiting' && v.panel !== 'people' ? h('div', { class: 'wx-note', role: 'alert' }, h('span', null, '1 person is waiting in the lobby'), h('button', { class: 'wx-btn sm', type: 'button', on: { click: () => { v.panel = 'people'; log('click', 'App: View the lobby'); draw(); } } }, 'View lobby'))
         : blockedWhy ? h('div', { class: 'wx-note bad' }, 'A guest could not join: guests can\'t join this meeting.') : bot === 'denied' ? h('div', { class: 'wx-note bad' }, 'You removed the KUDO AI Translator bot. Use "Add bot" on the KUDO Overview to bring it back.') : null;

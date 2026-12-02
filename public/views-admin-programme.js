@@ -28,7 +28,7 @@ export async function programmeOverview() {
       h('button', { class: 'btn primary', disabled: !drafts, on: { click: async () => { if (!confirmBox(`Approve ${drafts} plan${drafts > 1 ? 's' : ''}?`)) return; const r = await api('POST', '/api/admin/programme/approve-all'); toast(`${r.approved} plans approved`); location.reload(); } } }, drafts ? `Approve all ${drafts} waiting` : 'All plans approved'))),
     tiles(tile('check', drafts, 'plans waiting for your approval', 'new plans or changes', { tone: 'amber' }),
       tile('pen', awaiting, 'practice to sign off', 'marked done by trainees', { tone: 'green' }),
-      tile('calendar', jackItems.length, 'sessions to book', 'kick-offs, coaching, check-ins, mock calls', { tone: 'coral', go: () => document.getElementById('pl-book')?.scrollIntoView({ behavior: 'smooth' }) })),
+      tile('calendar', jackItems.length, 'sessions to book', 'kick-offs, coaching, check-ins, capstone calls', { tone: 'coral', go: () => document.getElementById('pl-book')?.scrollIntoView({ behavior: 'smooth' }) })),
     h('h2', { class: 'pl-h' }, 'Trainees\' plans'),
     h('div', { class: 'pl-grid' }, ...d.rows.slice().sort((x, y) => (x.status === 'approved') - (y.status === 'approved') || x.name.localeCompare(y.name)).map((r) => planCard(r, d.settings.target))),
     h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Program goal'), h('p', { class: 'sub' }, 'Shown at the top of every trainee\'s page. The target is the readiness score on Set up scenarios; Hand over scenarios use 10 points less.'),
@@ -159,7 +159,17 @@ export function tabInputs(personId, reload) {
     const title = h('input', { type: 'text', maxlength: 200, placeholder: 'e.g. Coaching on Teams' });
     const link = h('input', { type: 'text', placeholder: 'https://… (recording on SharePoint, optional)' });
     const item = h('select', null, h('option', { value: '' }, 'Not linked to a plan item'), openJack.map((i) => h('option', { value: i.key }, `Ticks off: ${i.title}`)));
-    item.addEventListener('change', () => { const it = openJack.find((i) => i.key === item.value); if (it && !title.value) title.value = it.title; });
+    // The capstone (the mock client call) is scored on the four review criteria. Passed when none is a gap.
+    const CAP = [['', 'Choose'], ['1', 'Gap'], ['2', 'Developing'], ['3', 'Solid']];
+    const capSel = Object.fromEntries((d.rubric || []).map((r) => [r.key, h('select', { 'aria-label': r.label }, CAP.map(([v, l]) => h('option', { value: v }, l)))]));
+    const capScen = h('select', { 'aria-label': 'Capstone scenario' }, h('option', { value: '' }, 'Scenario played'), META.scenarios.map((x) => h('option', { value: x.key }, x.label)));
+    const capVerdict = h('p', { class: 'muted small' });
+    const capVerdictText = () => { const v = Object.values(capSel).map((x) => x.value); capVerdict.textContent = v.some((x) => !x) ? 'Score all four to see the result.' : v.includes('1') ? 'Not passed: a criterion is a gap. The trainee books another capstone call.' : 'Passed: no criterion is a gap.'; };
+    Object.values(capSel).forEach((x) => x.addEventListener('change', capVerdictText)); capVerdictText();
+    const capBox = h('div', { class: 'cap-box', hidden: true }, h('h3', { style: 'margin:14px 0 6px' }, 'Capstone score'),
+      h('p', { class: 'sub' }, 'You played the client. Score the call on the four review criteria. Passed when none is a gap; it counts toward the KUDO Academy certificate.'),
+      h('div', { class: 'sig-grid' }, h('label', null, h('span', null, 'Scenario'), capScen), ...(d.rubric || []).map((r) => h('label', { title: r.hint }, h('span', null, r.label), capSel[r.key]))), capVerdict);
+    item.addEventListener('change', () => { const it = openJack.find((i) => i.key === item.value); if (it && !title.value) title.value = it.title; capBox.hidden = item.value !== 'mock'; });
     const body = h('textarea', { rows: 8, placeholder: 'Paste the 1:1 transcript or your notes. You can also load a .txt or .vtt file below.' });
     const file = h('input', { type: 'file', accept: '.txt,.vtt,.md,.srt,text/plain', on: { change: async (e) => { const f = e.target.files[0]; if (!f) return; if (f.size > 2_000_000) return toast('That file is too large (2 MB max).', true); body.value = await f.text(); toast(`Loaded ${f.name}`); } } });
     const sel = Object.fromEntries(META.scenarios.map((s) => [s.key, h('select', { 'aria-label': s.label }, RATING.map(([v, l]) => h('option', { value: v }, l)))]));
@@ -175,7 +185,9 @@ export function tabInputs(personId, reload) {
     const save = async () => {
       try {
         const signals = Object.entries(sel).filter(([, s]) => s.value).map(([scenario, s]) => ({ scenario, rating: s.value }));
-        const r = await api('POST', `/api/admin/trainees/${personId}/inputs`, { kind: kind.value, happened_on: date.value, title: title.value, link: link.value.trim() || null, body: body.value, signals, item_key: item.value || null, shared_summary: shared.value.trim() || null });
+        const capstone = item.value === 'mock' ? { ...Object.fromEntries(Object.entries(capSel).map(([k, x]) => [k, Number(x.value)])), scenario: capScen.value || null } : null;
+        if (capstone && Object.keys(capSel).some((k) => !capstone[k])) return toast('Score all four capstone criteria first.', true);
+        const r = await api('POST', `/api/admin/trainees/${personId}/inputs`, { kind: kind.value, happened_on: date.value, title: title.value, link: link.value.trim() || null, body: body.value, signals, item_key: item.value || null, shared_summary: shared.value.trim() || null, capstone });
         toast(r.planChanged ? 'Saved. The plan changed: approve it on the Program tab.' : 'Saved. Levels updated.'); reload();
       } catch (e) { toast(e.message, true); }
     };
@@ -183,6 +195,7 @@ export function tabInputs(personId, reload) {
       h('div', { class: 'card' }, h('h2', null, 'Add an input'), h('p', { class: 'sub' }, 'A 1:1, a reviewed call or video, or something you observed. Ratings shape this person\'s plan (it is rebuilt as a draft if it needs to change). Their levels move only with their test results.'),
         h('div', { class: 'grid g3' }, h('label', { class: 'f' }, h('span', { class: 'l' }, 'Type'), kind), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Date'), date), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Plan item'), item)),
         h('div', { class: 'grid g2' }, h('label', { class: 'f' }, h('span', { class: 'l' }, 'Title'), title), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Recording link'), link)),
+        capBox,
         h('label', { class: 'f' }, h('span', { class: 'l' }, 'Transcript or notes (private)'), body), h('div', { class: 'row' }, file, h('button', { class: 'btn', on: { click: suggest } }, 'Suggest ratings from the text')), hints,
         h('h3', { style: 'margin:14px 0 6px' }, 'What this showed, by scenario'), h('div', { class: 'sig-grid' }, META.scenarios.map((s) => h('label', null, h('span', null, s.short), sel[s.key]))),
         h('p', { class: 'muted small' }, 'Gap caps the level at 45%. Developing sets it between 50 and 69%. Solid raises it to at least 80%.'),
@@ -191,6 +204,7 @@ export function tabInputs(personId, reload) {
         h('div', { class: 'row spread' }, h('b', null, `${i.title}`), h('span', { class: 'row' }, h('span', { class: 'chip grey' }, INPUT_KIND[i.kind]), h('button', { class: 'btn sm danger', on: { click: async () => { if (!confirmBox('Delete this input? Levels and the plan are recalculated.')) return; await api('DELETE', `/api/admin/inputs/${i.id}`); toast('Deleted'); reload(); } } }, 'Delete'))),
         h('div', { class: 'muted small' }, metaRow([fmtDate(i.happened_on), i.author, i.item_key ? `ticks off ${i.item_key}` : null])),
         i.signals.length ? h('div', { class: 'row', style: 'margin-top:6px;flex-wrap:wrap' }, i.signals.map((s) => h('span', { class: `chip ${{ gap: 'coral', developing: 'amber', solid: 'green' }[s.rating]}` }, `${sc(s.scenario)}: ${s.rating}`))) : null,
+        i.capstone ? h('div', { style: 'margin-top:6px' }, h('span', { class: `chip ${i.capstone.passed ? 'green' : 'coral'}` }, i.capstone.passed ? 'Capstone passed' : 'Capstone not passed'), ' ', (d.rubric || []).map((r) => `${r.label}: ${['', 'gap', 'developing', 'solid'][i.capstone.scores?.[r.key]] || ''}`).join(' · ')) : null,
         i.shared_summary ? h('div', { style: 'margin-top:6px' }, h('b', null, 'Shared: '), i.shared_summary) : null,
         i.link ? h('div', null, h('a', { href: i.link, target: '_blank', rel: 'noopener noreferrer' }, 'Recording')) : null,
         i.body ? h('details', { style: 'margin-top:6px' }, h('summary', null, 'Transcript or notes'), h('div', { class: 'pre' }, i.body)) : null)) : h('div', { class: 'muted' }, 'No inputs yet.'))].filter(Boolean));

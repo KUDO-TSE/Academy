@@ -27,7 +27,7 @@ function trainingPlan(r) {
   if (w.has('practice')) tips.push('Do the practice task again, step by step, with the lesson open beside it.');
   if (w.has('sandbox')) tips.push('Run the sandbox exercise again. Take your time on the client call, and use a hint only when you are stuck.');
   tips.push('Go back over the lesson in One page mode, at your own pace: the expert steps and the traps are where most points are lost.');
-  tips.push(r.review ? `Your refresher in week ${r.review.week} is your next chance on this course. You will be ready.` : 'Your next scored chance is the retest at the end of the Program. Practice now pays off then.');
+  tips.push(r.review ? `Your refresher in week ${r.review.week} is your next chance on this course. You will be ready.` : 'Your next scored chance is the Final knowledge test at the end of the Program. Practice now pays off then.');
   tips.push('Stuck on something? Ask me any time, or write to your KUDO Trainer from my panel.');
   return h('div', { class: 'recap-plan' }, h('h3', null, 'How to get better next time'), h('ol', null, tips.map((t) => h('li', null, t))));
 }

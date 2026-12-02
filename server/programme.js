@@ -692,7 +692,7 @@ adminProgramme.get('/trainees/:id/programme', async (req, res, next) => {
     const ctx = await loadContext(id);
     const u = ctx.users.find((x) => x.id === id); if (!u) return res.status(404).json({ error: 'Not found.' });
     const { draft, approved } = await plansOf(id);
-    const inputs = (await q(`SELECT i.id,i.kind,i.happened_on,i.title,i.link,i.body,i.signals,i.item_key,i.shared_summary,a.name AS author FROM inputs i LEFT JOIN users a ON a.id=i.author_id WHERE i.user_id=$1 ORDER BY i.happened_on DESC, i.id DESC`, [id])).rows;
+    const inputs = (await q(`SELECT i.id,i.kind,i.happened_on,i.title,i.link,i.body,i.signals,i.item_key,i.shared_summary,i.capstone,a.name AS author FROM inputs i LEFT JOIN users a ON a.id=i.author_id WHERE i.user_id=$1 ORDER BY i.happened_on DESC, i.id DESC`, [id])).rows;
     const attempts = (ctx.attempts.get(id) || []).map(({ module_key, item_key, correct, total, counts, kind, created_at }) => ({ module_key, item_key, correct, total, counts, kind, created_at })).reverse();
     const { levels } = buildPlan(u, ctx);
     res.json({
@@ -701,7 +701,7 @@ adminProgramme.get('/trainees/:id/programme', async (req, res, next) => {
       approved: approved ? { version: approved.version, approved_at: approved.approved_at, started_on: approved.started_on, plan: approved.data, state: liveState(u, approved, ctx) } : null,
       draft: draft ? { version: draft.version, created_at: draft.created_at, plan: draft.data, state: liveState(u, { ...draft, started_on: approved?.started_on || null }, ctx), diff: diffPlans(approved?.data, draft.data) } : null,
       levels: SCENARIOS.map((s) => ({ scenario: s.key, short: s.short, ...levels.per[s.key] })),
-      inputs, attempts,
+      inputs, attempts, rubric: RUBRIC,
     });
   } catch (e) { next(e); }
 });
@@ -768,10 +768,19 @@ adminProgramme.post('/trainees/:id/inputs', async (req, res, next) => {
     const body = b.body ? String(b.body).slice(0, 200000) : null;
     const signals = Array.isArray(b.signals) ? b.signals.filter((s) => SCENARIO_KEYS.includes(s?.scenario) && ['gap', 'developing', 'solid'].includes(s?.rating)).map((s) => ({ scenario: s.scenario, rating: s.rating, note: s.note ? String(s.note).slice(0, 300) : null })) : [];
     const itemKey = b.item_key && /^[a-z0-9.]{1,40}$/.test(b.item_key) ? b.item_key : null;
-    const r = await q(`INSERT INTO inputs (user_id,author_id,kind,happened_on,title,link,body,signals,item_key,shared_summary)
-                       VALUES ($1,$2,$3,COALESCE($4::date,CURRENT_DATE),$5,$6,$7,$8,$9,$10) RETURNING id`,
-      [id, req.user.id, b.kind, b.happened_on || null, title.slice(0, 200), b.link || null, body, JSON.stringify(signals), itemKey, b.shared_summary ? String(b.shared_summary).slice(0, 2000) : null]);
-    await audit(req, 'input.add', String(id), `${b.kind}, ${signals.length} signals`);
+    // The capstone (the week 11 mock client call) is scored on the four review criteria: 1 gap, 2 developing, 3 solid.
+    // Passed when no criterion is a gap.
+    let capstone = null;
+    if (itemKey === 'mock' && b.capstone) {
+      const sc = {};
+      for (const r of RUBRIC) { const v = Number(b.capstone[r.key]); if (![1, 2, 3].includes(v)) return bad(res, `Score every capstone criterion: ${r.label}.`); sc[r.key] = v; }
+      const scenario = SCENARIO_KEYS.includes(b.capstone.scenario) ? b.capstone.scenario : null;
+      capstone = { scores: sc, scenario, passed: Object.values(sc).every((v) => v >= 2) };
+    }
+    const r = await q(`INSERT INTO inputs (user_id,author_id,kind,happened_on,title,link,body,signals,item_key,shared_summary,capstone)
+                       VALUES ($1,$2,$3,COALESCE($4::date,CURRENT_DATE),$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
+      [id, req.user.id, b.kind, b.happened_on || null, title.slice(0, 200), b.link || null, body, JSON.stringify(signals), itemKey, b.shared_summary ? String(b.shared_summary).slice(0, 2000) : null, capstone ? JSON.stringify(capstone) : null]);
+    await audit(req, 'input.add', String(id), `${b.kind}, ${signals.length} signals${capstone ? `, capstone ${capstone.passed ? 'passed' : 'not passed'}` : ''}`);
     const status = await refreshPlan(id);
     res.json({ id: r.rows[0].id, planChanged: status === 'draft' });
   } catch (e) { next(e); }

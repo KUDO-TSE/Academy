@@ -37,7 +37,7 @@ export const EXTRA_ITEMS = {
   ],
   external: [
     { t: 'multi', q: 'Which Webex settings can keep the KUDO bot out?', o: ['Blocked email domains, or external users blocked', '"They can\'t join the meeting" for unlocked meetings', 'A locked meeting where no one can join', '"Require login before site access"', 'Virtual backgrounds', 'Screen sharing limited to the host', 'Meeting chat turned off'], a: [0, 1, 2, 3], why: 'All four keep guests out, and the bot joins as a guest. They belong to the client\'s Webex admin.' },
-    { t: 'order', q: 'Setting up the KUDO widget in ON24: put it in order.', steps: ['Copy the Mobile Link of the KUDO meeting', 'In Console Builder, Tools manager: add the URL integration', 'Its gear, Configuration: paste the Mobile Link, Save', 'Preview from the URL icon, resize, then publish'], why: 'No External meeting and no bot for ON24: ON24 builds the widget from the KUDO Mobile Link.' },
+    { t: 'order', q: 'Linking a partner\'s Webex meeting to KUDO: put it in order.', steps: ['The partner schedules a standard Webex meeting, automatic lock off', 'Their admin allows guests and recording for that host', 'A KUDO meeting at the same time, External meeting on, Webex, the link only', 'On the day: let the bot in from the lobby, then paste the Mobile Link in the chat'], why: 'Same KUDO setup as Zoom. On Webex the admin opens the door, and the host shares the Mobile Link because the bot cannot post in the chat.' },
     { q: 'The bot dropped out of the Google Meet call halfway through. What brings it back?', o: ['Restart bot service, on the KUDO Overview', 'Restart the Google Meet call', 'A new KUDO meeting', 'Nothing: it rejoins by itself'], a: 0, why: 'The KUDO Overview has Add bot (missing) and Restart bot service (disconnected). On Webex, turn off the automatic lock so it can rejoin.' },
   ],
   onsite: [
@@ -165,29 +165,29 @@ export const WALKTHROUGHS = {
     ],
   },
   external: {
-    title: 'The quarterly webcast on ON24, and the briefings around it',
-    intro: 'Hannah, head of investor communications at a client (fictional): "Our quarterly results webcast runs on ON24, and investors should not have to leave the player. The week before, we brief analysts on Google Meet, and one session is hosted by our partner on their Webex."',
+    title: 'The analyst briefing on Google Meet, and the partner\'s Q&A on Webex',
+    intro: 'Hannah, head of investor communications at a client (fictional): "We brief analysts on Google Meet every quarter. This time our bank partner hosts the CEO\'s Q&A on their Webex, and for that one we want real interpreters."',
     steps: [
-      { text: 'The first call. Hannah asks: "So a KUDO bot joins our ON24 webcast, like on Meet?"', choices: [
-        { t: 'No bot on ON24: ON24 builds a widget from our Mobile Link, in your console. The bot is for Meet and Webex.', q: 2, fb: 'Right model for each platform: External meeting covers Google Meet, Zoom and Webex.' },
-        { t: 'Yes: External meeting, then choose ON24.', q: 0, fb: 'ON24 is not an External meeting platform.' },
-        { t: 'No, ON24 cannot work with KUDO.', q: 0, fb: 'It can, through the KUDO widget.' }] },
-      { text: 'Two days later, the partner\'s Webex admin: "Our meetings lock automatically after they start."', choices: [
-        { t: 'Turn the automatic lock off for this session, so the bot can rejoin if it drops.', q: 2, fb: 'Once locked, a dropped bot waits in the lobby for the host, or cannot come back at all if the admin chose "No one can join".' },
-        { t: 'It does not matter, the bot joins before the start.', q: 1, fb: 'True, but if it drops, the lock holds it in the lobby or keeps it out.' },
-        { t: 'Send us your Webex admin password and we will check.', q: 0, fb: 'Never ask for a client\'s admin password.' }] },
-      { text: 'Setting it up, the producer: "The KUDO tool is in the ON24 console. Shall I publish?"', choices: [
-        { t: 'Test it in Preview first: is the full language list visible, and do you hear the translation?', q: 2, fb: 'Resize until every language shows, then publish.' },
-        { t: 'Publish now, it looks fine in the builder.', q: 0, fb: 'The list may be cut off for every attendee.' },
-        { t: 'Remove some languages so it fits.', q: 0, fb: 'The languages are fine; the widget is too small.' }] },
-      { text: 'The day. An investor says she hears two voices at once.', choices: [
-        { t: 'Mute the ON24 webcast player: KUDO is now her audio.', q: 2, fb: 'Two voices means the player is still on.' },
-        { t: 'Restart Bot Service.', q: 0, fb: 'There is no bot on ON24: her player is unmuted.' },
-        { t: 'Close the KUDO Widget.', q: 0, fb: 'Then she loses her language.' }] },
-      { text: 'After the webcast, Hannah: "Where is the German recording, in ON24?"', choices: [
-        { t: 'In KUDO: the client account, Previous Meetings, Content, one per language, for 30 days.', q: 2, fb: 'The translated recordings are in KUDO.' },
-        { t: 'In the ON24 archive.', q: 0, fb: 'Not the translated recordings.' },
-        { t: 'Ask Support next month.', q: 0, fb: 'Deleted after 30 days.' }] },
+      { text: 'The first call. Hannah: "Last time we used Zoom. Is it the same thing on Meet and Webex?"', choices: [
+        { t: 'The same bot and the same KUDO setup. What changes is each platform\'s settings, and interpreters work on Webex but not on Meet.', q: 2, fb: 'Start from what she knows, then name what differs.' },
+        { t: 'Completely different: each platform has its own KUDO product.', q: 0, fb: 'It is the same bot and the same External meeting setup.' },
+        { t: 'Exactly the same, interpreters included.', q: 1, fb: 'Not on Google Meet: it takes AI Translation only.' }] },
+      { text: 'The partner\'s Webex admin: "Recording is off for our hosts. The bot can join as a guest, isn\'t that enough?"', choices: [
+        { t: 'The bot records the meeting to translate it: please allow recording for the host who runs the Q&A.', q: 2, fb: 'She can allow it for one host instead of the whole site.' },
+        { t: 'Yes, the guest setting is enough.', q: 0, fb: 'Then the bot is in but captures nothing.' },
+        { t: 'Send us an admin login and we will do it.', q: 0, fb: 'Never ask for a client\'s admin login.' }] },
+      { text: 'Setting it up. The partner wants to use their host\'s Personal Room, "so the link never changes".', choices: [
+        { t: 'Schedule a new meeting instead: Personal Rooms have fewer security options and can show guests a CAPTCHA.', q: 2, fb: 'A scheduled, standard, non-recurring meeting, as on Zoom.' },
+        { t: 'Fine, a Personal Room works the same.', q: 0, fb: 'The bot can be stopped by a CAPTCHA or a room rule.' },
+        { t: 'Fine, as long as it is recurring.', q: 0, fb: 'Recurring meetings are not supported either.' }] },
+      { text: 'The day, Webex. An analyst asks in the chat where the translation link is. The bot posted nothing.', choices: [
+        { t: 'The host pastes the Mobile Link from the KUDO Overview in the chat, and points to the QR code on the bot\'s video.', q: 2, fb: 'On Webex the bot cannot post in the chat.' },
+        { t: 'Restart bot service until it posts the link.', q: 0, fb: 'It never posts in the Webex chat: nothing is broken.' },
+        { t: 'Tell the analyst to switch on Webex captions.', q: 1, fb: 'Webex captions are not the KUDO translation.' }] },
+      { text: 'Afterwards. Hannah: "The Webex recording only has English. Where are the other languages?"', choices: [
+        { t: 'In KUDO: the client account that scheduled it, Content, one recording per language.', q: 2, fb: 'For Meet and Webex alike.' },
+        { t: 'Ask the partner to export the Webex recording again.', q: 0, fb: 'The platform only has the original audio.' },
+        { t: 'They were not recorded.', q: 0, fb: 'They are in KUDO when automatic recording was on.' }] },
     ],
   },
   hybrid: {
@@ -268,7 +268,7 @@ export const EXPLAIN = {
     points: ['KUDO joins Zoom as a bot that listens and translates', 'It needs a standard, new, non-recurring meeting, not a Personal Meeting Room', 'Encryption must be Enhanced, not end-to-end', 'The host lets the bot in and approves its recording request', 'Partners listen through the Mobile Link: no app, no Zoom account'],
     kw: [['bot', 'listens', 'joins'], ['standard', 'new meeting', 'recurring', 'personal meeting room', 'personal room'], ['encryption', 'end-to-end', 'end to end', 'enhanced'], ['approve', 'admit', 'recording', 'let it in'], ['mobile link', 'no app', 'no zoom account', 'phone', 'browser']] },
   external: { prompt: 'Hannah asks: "Our briefings run on Google Meet, and one on a partner\'s Webex. How does KUDO get into a meeting on someone else\'s platform?" Explain the idea.',
-    points: ['A KUDO bot joins the meeting as a guest and brings the audio to KUDO', 'The KUDO meeting is linked to it: same date and start time, the platform and the meeting link', 'Attendees follow with the QR code or the Mobile Link the bot shares', 'The host has to let the bot in; the platform\'s guest settings decide it', 'On the same computer, mute the meeting tab, or use a second device'],
+    points: ['A KUDO bot joins the meeting as a guest and brings the audio to KUDO', 'The KUDO meeting is linked to it: same date and start time, the platform and the meeting link', 'Attendees follow with the QR code on the bot\'s video or the Mobile Link (the bot posts it on Meet; the host pastes it on Webex)', 'The host has to let the bot in; the platform\'s guest settings decide it', 'On the same computer, mute the meeting tab, or use a second device'],
     kw: [['bot', 'guest', 'joins', 'external meeting'], ['same time', 'same date', 'linked', 'link', 'start time'], ['qr', 'mobile link', 'phone'], ['admit', 'approve', 'let the bot in', 'lobby', 'guest settings'], ['mute', 'second device', 'tab', 'two voices']] },
   onsite: { prompt: 'Raj, the venue IT manager, asks: "Why would 800 phones listening to audio stress my Wi-Fi?" Explain the idea.',
     points: ['Every listener streams audio at the same time', 'About 48 kbps per listener', 'The limit is listeners per access point, not internet speed', 'UDP allowed, no captive portal, no per-device limits', 'A channel plan and a test with the hall full'],

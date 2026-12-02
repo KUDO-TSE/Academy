@@ -3959,3 +3959,7 @@ body.warm.adm .rr{display:grid;gap:8px;min-width:min(460px,80vw)}
 body.warm.adm .rr-row{display:grid;grid-template-columns:150px 1fr;gap:2px 12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
 body.warm.adm .rr-row b{font-variant-numeric:tabular-nums}
 body.warm.adm .rr-row small{grid-column:2;color:var(--ink-3)}
+
+/* Capstone score in the 1:1 input form */
+body.warm .cap-box[hidden]{display:none}
+body.warm .cap-box{border-top:1px solid var(--border-soft);margin-top:12px;padding-top:4px}

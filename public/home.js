@@ -43,7 +43,7 @@ function event(it, shortOf) {
   if (it.kind === 'milestone') return { label: 'Retest', ic: 'star' };
   if (it.key === 'kickoff') return { label: 'Kick-off', ic: 'flag' };
   if (it.key === 'midpoint') return { label: 'Mid-point review', ic: 'trend' };
-  if (it.key === 'mock') return { label: 'Mock client call', ic: 'team' };
+  if (it.key === 'mock') return { label: 'Capstone call', ic: 'team' };
   return { label: `Coaching${shortOf(it.scenario) ? `: ${shortOf(it.scenario)}` : ''}`, ic: 'user' };
 }
 
@@ -171,7 +171,7 @@ export function readinessCard({ progression = [], start, now, target = null, sta
 }
 
 // ------------------------------------------------------------------ Your level, scenario by scenario
-const LVL_NAME = { external: 'External Meeting Platform' };
+const LVL_NAME = { external: 'Google Meet and Webex' };
 export function levelsCard(levels) {
   const rows = [...levels].sort((a, b) => Number(b.focus) - Number(a.focus) || (a.now - a.target) - (b.now - b.target));
   return h('section', { class: 'card levels-card' },
@@ -209,7 +209,7 @@ const MOD_ABOUT = {
   clientsession: 'run a client session that ends with a real next step', security: 'answer the security, privacy and compliance questions of IT teams',
   essentials: 'say what KUDO does and who is who in a meeting', field: 'recognize what clients run into most',
   platform: 'run a meeting on the KUDO platform', ai: 'get the best from AI Translation', hi: 'book interpreters through Marketplace',
-  teams: 'add KUDO to Microsoft Teams', zoom: 'bring the KUDO bot into Zoom', external: 'take the KUDO bot to other meeting platforms',
+  teams: 'add KUDO to Microsoft Teams', zoom: 'bring the KUDO bot into Zoom', external: 'take the KUDO bot to Google Meet and Webex',
   onsite: 'serve a room through the Mobile Link', meetnow: 'translate on the go with Meet Now', widget: 'embed the Widget on event platforms',
   hybrid: 'connect a venue\'s sound system', rtmp: 'stream each language live', hls: 'broadcast to a client\'s web page',
 };
@@ -217,11 +217,11 @@ const MOD_ABOUT = {
 export function monthRecap(its, { levels = [], modules = [], n = 1, last = 3 } = {}) {
   const lessons = its.filter((i) => mine(i) && i.kind === 'lesson').sort((a, b) => a.week - b.week);
   const about = [...new Set(lessons.map((i) => MOD_ABOUT[i.module] || nameFor(i, levels, modules)).filter(Boolean))];
-  if (!about.length) return its.some((i) => i.kind === 'milestone') ? 'To finish, your final reviews and the retest.' : 'A lighter month: catch up or get ahead.';
+  if (!about.length) return its.some((i) => i.kind === 'milestone') ? 'To finish, your final refreshers and the Final knowledge test.' : 'A lighter month: catch up or get ahead.';
   const [first, ...rest] = about;
   const then = rest.length ? `, then how to ${joinAnd(rest)}` : '';
   if (n <= 1 || last === 1) return `You start with the essentials: you will learn how to ${first}${then}.`;
-  if (n >= last) return `To finish, you will learn how to ${first}${then}, before your mock client call and the retest.`;
+  if (n >= last) return `To finish, you will learn how to ${first}${then}, before your capstone call and the Final knowledge test.`;
   return `Building on that, you will learn how to ${first}${then}.`;
 }
 

@@ -6,7 +6,7 @@ export const SCENARIOS = [
   { key: 'hybrid', label: 'Hybrid Event', short: 'Hybrid', risk: 0 },
   { key: 'platform', label: 'KUDO Meeting Platform', short: 'Platform', risk: 0 },
   { key: 'widget', label: '3rd Party Platform (KUDO Widget)', short: 'Widget', risk: 0 },
-  { key: 'external', label: 'External Meeting Platform', short: 'External', risk: 0 },
+  { key: 'external', label: 'Google Meet and Webex', short: 'Meet & Webex', risk: 0 },
   { key: 'meetnow', label: 'Meet Now', short: 'Meet Now', risk: 0 },
   { key: 'rtmp', label: 'RTMP (YouTube / Facebook / IBM)', short: 'RTMP', risk: 0 },
   { key: 'hls', label: 'Broadcast to Web Page (HLS)', short: 'HLS', risk: 0 },

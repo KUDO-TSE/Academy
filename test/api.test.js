@@ -320,6 +320,21 @@ test('programme: built automatically, approved by an admin, graded on the server
   // Admin-only routes stay closed to trainees.
   assert.equal((await ann('POST', `/api/admin/trainees/${annId}/programme/approve`)).status, 403);
   assert.equal((await ann('GET', `/api/admin/trainees/${annId}/programme`)).status, 403);
+  // The capstone: the mock client call, scored on the four review criteria; passed when none is a gap.
+  await adm('POST', `/api/admin/trainees/${annId}/programme/approve`);
+  const mockOf = async () => (await ann('GET', '/api/me/programme')).json.state.items.find((i) => i.key === 'mock');
+  assert.match((await mockOf()).title, /^Capstone: a mock client call/);
+  assert.equal((await ann('GET', '/api/me/programme')).json.state.items.find((i) => i.key === 'retest').title, 'Final knowledge test');
+  assert.equal((await adm('POST', `/api/admin/trainees/${annId}/inputs`, { kind: 'one_to_one', title: 'Capstone', item_key: 'mock', capstone: { accurate: 3, complete: 2 } })).status, 400, 'every criterion is scored');
+  assert.equal((await adm('POST', `/api/admin/trainees/${annId}/inputs`, { kind: 'one_to_one', title: 'Capstone', item_key: 'mock', capstone: { accurate: 3, complete: 1, clear: 3, handover: 2, scenario: 'zoom' } })).status, 200);
+  assert.equal((await mockOf()).done, false, 'a gap: not passed yet');
+  assert.equal((await adm('POST', `/api/admin/trainees/${annId}/inputs`, { kind: 'one_to_one', title: 'Capstone, second try', item_key: 'mock', capstone: { accurate: 3, complete: 2, clear: 3, handover: 2, scenario: 'zoom' } })).status, 200);
+  const passedMock = await mockOf(); assert.equal(passedMock.done, true); assert.equal(passedMock.capstone.passed, true);
+  const cards = async () => (await ann('GET', '/api/me/collectibles')).json.cards;
+  assert.ok((await cards()).find((c) => c.key === 'client-ready').earned);
+  assert.ok(!(await cards()).find((c) => c.key === 'certificate').earned, 'the certificate also needs the Final knowledge test');
+  await q("INSERT INTO plan_progress (user_id,item_key,status,completed_at) VALUES ($1,'retest','done',now()) ON CONFLICT DO NOTHING", [annId]);
+  assert.ok((await cards()).find((c) => c.key === 'certificate').earned, 'capstone passed and Final knowledge test taken');
 });
 
 test('explain-it recordings are reviewed automatically and spot-checks reach the board', { timeout: 240000 }, async () => {
