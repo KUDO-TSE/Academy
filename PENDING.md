@@ -4,9 +4,6 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 
 ## Waiting on Nils
 - **KUDOG with a marker (Team wall):** a render in the style of the Home scenes, KUDOG standing, slightly turned to the board, holding an uncapped black marker; transparent background, about 1000 × 1000 px. Until then he stands beside the board and the marker rests on its ledge.
-- **Two answers to square with the Help Center (2 Dec):**
-  - Large Meeting: confirmed as recommended for broadcasting (the RTMP and HLS exercises do not require or score it). The RTMP and HLS lessons still say it is required, following the Help Center (the Broadcast tab and HLS only on Large Meetings). Keep "required" in the lessons, or change them to "recommended"?
-  - Marketplace: the credits estimate and the non-refundable confirmation are still shown. The lesson says cancellation is free more than 72 hours ahead. Which holds?
 - **Railway clean-up:** SLACK_WEBHOOK_URL and SLACK_CHANNEL_NAME can be deleted if they were set (the Team wall replaced Slack).
 - **Explainer videos on Vimeo (Teams, Zoom, Hybrid, Widget, RTMP, HLS):** they now play inside their lessons. If trainees see "Because of its privacy settings, this video cannot be played here", set the video's Embed privacy in Vimeo to allow the Academy's address (or Anywhere).
 - **Recordings (announced for 27 Nov):**
@@ -38,6 +35,7 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 - Bot join: 1 minute before AI meetings, 15 minutes before Human Interpretation meetings (source of truth).
 - Recurring Teams meetings supported; End Meeting is the label; the KUDO meeting starts by itself at the Teams start time; Teams attendees in the KUDO app count as Viewers (the app is a built-in WebLink).
 - Operator: the client's own person or assigned by Meeting Services (white glove), for every solution; one account can hold several roles, the email is the login and connects in one place at a time.
+- Large Meeting for every broadcast (rule of thumb, kept as required in the RTMP and HLS lessons; not scored in the exercises). Marketplace: credits estimate and confirmation shown; cancellation free more than 72 hours ahead, 50% from 72 to 24 hours, 100% under 24 hours.
 - At most 25 people on camera or microphone recommended. AI meetings: speakers pick their language, or Automatic with detection on. Zoom: the bot waits in the Waiting Room until the organizer admits it. Voting-only participants for hybrid votes; Events (folders) ignored.
 
 ## Known limits

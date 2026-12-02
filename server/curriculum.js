@@ -593,6 +593,7 @@ export const MODULES = [
     sections: [
       { title: 'Prerequisites and limits', points: [
         'The meeting must be a Large Meeting and RTMP must be enabled on the account. No Broadcast tab means it is not enabled: customer service.',
+        'Rule of thumb: every broadcast runs as a Large Meeting, the meeting type optimized for one-to-many.',
         'YouTube and Facebook: one language per stream, three streams maximum each. IBM Video Streaming: several languages per stream and its own IBM account.',
         'Up to 15 stream and language combinations per meeting, at most three of them sign language.',
       ] },
@@ -630,6 +631,7 @@ export const MODULES = [
         'Three viewer options for Large Meetings: Real Time Widget (normal capacity, registration), Broadcasting HLS widget (unlimited viewers, about 15 to 20 seconds delay, no registration) and SmartLink.',
       ] },
       { title: 'Setup', points: [
+        'Rule of thumb: every broadcast runs as a Large Meeting, the meeting type optimized for one-to-many.',
         'Large Meeting only. Resolution 720 at 30 fps on Configuration, then Broadcast tab, HLS on. Missing tab: customer service to enable it.',
         'Stream duration up to 4 hours (default 30 minutes).',
         'Copy Widget Code, choose Broadcasting (not Real Time) and place it inside the page body.',
@@ -730,6 +732,7 @@ export const MODULES = [
         'Schedule the meeting with its languages, then Book Interpreters from the meeting. Book only part of a meeting if needed; add subject matter and tags.',
         'Upload preparation materials under Users, Interpreters. Interpreters join at least 15 minutes early.',
         'Lead time: the sooner the better for the best match. Language Services can usually do 48 hours, down to 24 hours for common pairs.',
+        'Booking: the Marketplace shows an interpreter credits estimate for the languages and the duration, and asks the client to confirm before the booking is placed.',
         'Cancellation: free more than 72 hours ahead, 50% between 72 and 24 hours, 100% under 24 hours. Changes to date, time or languages go to Language Services.',
       ] },
     ],
