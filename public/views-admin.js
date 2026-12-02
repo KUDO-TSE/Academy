@@ -11,7 +11,6 @@ const scLabel = (k) => META.scenarios.find((s) => s.key === k)?.label || k;
 const scShort = (k) => META.scenarios.find((s) => s.key === k)?.short || k;
 const kpi = (l, v, n) => h('div', { class: 'card kpi' }, h('div', { class: 'label' }, l), h('div', { class: 'value' }, v), h('div', { class: 'note' }, n));
 const legend = () => h('div', { class: 'legend' }, h('span', null, h('i', { style: `background:${COLORS.self}` }), 'Self rating'), h('span', null, h('i', { style: `background:${COLORS.live}` }), 'Knowledge test'));
-const gapChip = (s, l) => { const r = reading(s, l); return r ? h('span', { class: `chip ${r.cls}` }, `${r.gap > 0 ? '+' : ''}${Math.round(r.gap)} pts`) : h('span', { class: 'muted' }, 'None'); };
 const field = (l, el, hint) => h('label', { class: 'f' }, h('span', { class: 'l' }, l), el, hint ? h('div', { class: 'hint' }, hint) : null);
 const select = (opts, val, attrs = {}) => h('select', attrs, opts.map(([v, l]) => h('option', { value: v, selected: String(v) === String(val ?? '') }, l)));
 const scOpts = (blank) => [...(blank ? [['', blank]] : []), ...META.scenarios.map((s) => [s.key, s.label])];
@@ -40,32 +39,52 @@ export async function overviewView() {
 }
 
 // ---------------------------------------------------------------- Team
+// The team at a glance (what Overview used to show) above the list of people. Test accounts are never in these figures.
 export async function teamView() {
   await meta();
-  const list = await api('GET', '/api/admin/trainees');
-  let q = '', region = '', team = '', sortKey = 'name', dir = 1;
+  const [list, d] = await Promise.all([api('GET', '/api/admin/trainees'), api('GET', '/api/admin/overview')]);
+  let q = '', region = '', team = '', noTest = false, sortKey = 'name', dir = 1;
   const body = h('tbody');
   const draw = () => {
     body.replaceChildren();
-    const rows = list.filter((p) => (!q || (p.name + p.email).toLowerCase().includes(q)) && (!region || p.region === region) && (!team || p.team === team))
+    const rows = list.filter((p) => (!q || (p.name + p.email).toLowerCase().includes(q)) && (!region || p.region === region) && (!team || p.team === team) && (!noTest || p.live == null))
       .sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir; });
-    if (!rows.length) body.append(h('tr', null, h('td', { colspan: 8, class: 'empty' }, 'No one matches.')));
+    if (!rows.length) body.append(h('tr', null, h('td', { colspan: 5, class: 'empty' }, 'No one matches.')));
     rows.forEach((p) => body.append(h('tr', { class: 'click', tabindex: 0, on: { click: () => { location.hash = `person-${p.id}`; }, keydown: (e) => { if (e.key === 'Enter') location.hash = `person-${p.id}`; } } },
-      h('td', null, h('div', { class: 'row' }, h('span', { class: 'avatar' }, initials(p.name)), h('div', null, h('b', null, p.name), h('div', { class: 'muted small' }, p.email)))),
-      h('td', null, p.region || 'None'), h('td', null, p.team || 'None'),
-      h('td', { class: 'num' }, pct(p.self)), h('td', { class: 'num' }, p.live != null ? (p.liveTotal ? `${p.liveCorrect}/${p.liveTotal}, ${pct(p.live)}` : pct(p.live)) : 'None'),
-      h('td', { class: 'num' }, gapChip(p.self, p.live)), h('td', { class: 'num' }, p.planTotal ? `${p.planDone}/${p.planTotal}` : 'None'))));
+      h('td', null, h('div', { class: 'row' }, h('span', { class: 'avatar' }, initials(p.name)), h('div', null, h('b', null, p.name), h('div', { class: 'muted small' }, metaRow([p.team, p.region]))))),
+      h('td', { class: 'num' }, pct(p.self)),
+      h('td', { class: 'num' }, p.live != null ? h('span', null, pct(p.live), ' ', gapNote(p.self, p.live)) : h('span', { class: 'muted' }, 'Not taken')),
+      h('td', null, p.planTotal ? h('span', { class: 'tm-plan' }, h('span', { class: 'bar' }, h('i', { style: `width:${Math.round((p.planDone / p.planTotal) * 100)}%` })), h('span', { class: 'muted small' }, `${p.planDone} of ${p.planTotal}`)) : h('span', { class: 'muted' }, 'No plan yet')),
+      h('td', { class: 'go' }, 'Open'))));
   };
-  const th = (l, k, num) => h('th', { class: num ? 'num' : '', style: 'cursor:pointer', on: { click: () => { dir = sortKey === k ? -dir : 1; sortKey = k; draw(); } } }, l);
+  const th = (l, k, num) => h('th', { class: num ? 'num' : '', style: 'cursor:pointer', 'aria-sort': sortKey === k ? (dir > 0 ? 'ascending' : 'descending') : null, on: { click: () => { dir = sortKey === k ? -dir : 1; sortKey = k; draw(); } } }, l);
   draw();
+  const stat = (v, l, n) => h('div', { class: 'tm-stat' }, h('b', null, v), h('span', null, l), n ? h('small', null, n) : null);
+  const tested = list.filter((p) => p.live != null).length;
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} people. Select a person for their full results, plan and coaching.`)),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} trainees. Open a person for their results, plan, notes and 1:1s.`)),
       h('a', { class: 'btn', href: '/api/admin/export/results.csv' }, 'Export results (CSV)')),
-    h('div', { class: 'row', style: 'margin-bottom:14px' },
-      h('input', { type: 'text', placeholder: 'Search name or email', 'aria-label': 'Search', style: 'max-width:280px', on: { input: (e) => { q = e.target.value.toLowerCase(); draw(); } } }),
-      select([['', 'All regions'], ...META.regions.map((r) => [r, r])], '', { style: 'width:auto', 'aria-label': 'Region', on: { change: (e) => { region = e.target.value; draw(); } } }),
-      select([['', 'All teams'], ...META.teams.map((r) => [r, r])], '', { style: 'width:auto', 'aria-label': 'Team', on: { change: (e) => { team = e.target.value; draw(); } } })),
-    h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, th('Name', 'name'), th('Region', 'region'), th('Team', 'team'), th('Self', 'self', 1), th('Test', 'live', 1), h('th', { class: 'num' }, 'Gap'), th('Plan', 'planDone', 1))), body)));
+    h('div', { class: 'tm-top' },
+      h('div', { class: 'card tm-stats' },
+        stat(pct(d.avgLive), 'average test score', d.avgSelf != null && d.avgLive != null ? `self rating ${pct(d.avgSelf)}` : null),
+        stat(`${tested} of ${list.length}`, 'took the knowledge test', list.length - tested ? `${list.length - tested} still to take it` : 'everyone'),
+        stat(d.planTotals.total ? pct((d.planTotals.done / d.planTotals.total) * 100) : 'None', 'of plan steps done', d.planTotals.total ? `${d.planTotals.done} of ${d.planTotals.total}` : 'no plans yet')),
+      h('div', { class: 'card tm-next' }, h('h2', null, 'Train next'),
+        h('ol', null, d.topPriorities.slice(0, 3).map((p) => h('li', null, scLabel(p.scenario)))),
+        h('a', { href: '#priorities', class: 'small' }, 'How this is worked out'))),
+    h('div', { class: 'row tm-filters' },
+      h('input', { type: 'search', placeholder: 'Search a name or email', 'aria-label': 'Search', on: { input: (e) => { q = e.target.value.toLowerCase(); draw(); } } }),
+      select([['', 'All regions'], ...META.regions.map((r) => [r, r])], '', { 'aria-label': 'Region', on: { change: (e) => { region = e.target.value; draw(); } } }),
+      select([['', 'All teams'], ...META.teams.map((r) => [r, r])], '', { 'aria-label': 'Team', on: { change: (e) => { team = e.target.value; draw(); } } }),
+      h('label', { class: 'tm-check' }, h('input', { type: 'checkbox', on: { change: (e) => { noTest = e.target.checked; draw(); } } }), 'Test not taken yet')),
+    h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl tm-tbl' }, h('thead', null, h('tr', null, th('Name', 'name'), th('Self rating', 'self', 1), th('Knowledge test', 'live', 1), th('Plan', 'planDone'), h('th', null, ''))), body)),
+    h('p', { class: 'muted small tm-foot' }, h('a', { href: '#logic' }, 'How the Academy reads the numbers')));
+}
+/** How the test compares with the self rating, in words: no chip. */
+function gapNote(s, l) {
+  const r = reading(s, l); if (!r) return null;
+  const g = Math.round(r.gap);
+  return h('span', { class: `tm-gap ${r.cls}`, title: 'Knowledge test compared with the self rating' }, g > 0 ? `+${g}` : String(g));
 }
 
 // ---------------------------------------------------------------- Person
@@ -88,7 +107,7 @@ export async function personView(id) {
   };
   draw();
   return h('div', { class: 'page' },
-    h('a', { href: '#team', class: 'muted' }, 'Back to Team'),
+    h('a', { href: '#team', class: 'back-link' }, 'Back to Team'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', { class: 'row' }, h('span', { class: 'avatar', style: 'width:52px;height:52px;font-size:16px' }, initials(u.name)),
       h('div', null, h('h1', null, u.name), h('p', null, metaRow([u.email, u.region, u.team, u.last_login_at ? `last sign-in ${fmtDate(u.last_login_at)}` : 'has not signed in yet'])))),
       h('div', { class: 'row' }, !u.active ? h('span', { class: 'chip red' }, 'Deactivated') : null, h('a', { class: 'btn', href: `#pview-${id}` }, 'View as trainee'))),
@@ -216,7 +235,7 @@ export async function prioritiesView() {
         editRisk ? h('div', { style: 'margin-top:12px' }, crit, h('div', { class: 'row', style: 'margin-top:14px;gap:8px' }, h('button', { class: 'btn primary', on: { click: async () => { const vals = {}; const inputs = [...crit.querySelectorAll('input')]; META.scenarios.forEach((s, i) => { vals[s.key] = Number(inputs[i].value); }); try { await api('PUT', '/api/admin/settings/critical-steps', { critical: vals }); toast('Saved'); editRisk = false; draw(); } catch (e) { toast(e.message, true); } } } }, 'Save risk inputs'), h('button', { class: 'btn', on: { click: () => { editRisk = false; draw(); } } }, 'Cancel'))) : null));
   };
   await draw();
-  return h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Priorities'), h('p', null, 'What to train next, and who needs a 1:1, from the Priority Weighting System v1.'))), box);
+  return h('div', { class: 'page' }, h('a', { href: '#team', class: 'back-link' }, 'Back to Team'), h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Training priorities'), h('p', null, 'What to train next, and who needs a 1:1, from the Priority Weighting System v1.'))), box);
 }
 
 // ---------------------------------------------------------------- Training plans (bulk)
@@ -259,7 +278,7 @@ export async function importView() {
   const upd = () => { const i = IMPORTS[type.value]; noteBox.textContent = i.note + (type.value === 'profile' ? META.scenarios.map((s) => s.key).join(', ') : ''); tplLink.href = `/templates/${i.tpl}`; tplLink.textContent = `Download template (${i.tpl})`; tplLink.setAttribute('download', i.tpl); roundBox.replaceChildren(i.round ? h('div', { class: 'card flat', style: 'margin-bottom:14px;background:var(--bg-app)' }, h('div', { class: 'grid g2' }, field('Round key', key, 'Lowercase, numbers, hyphens'), field('Round label', lab, 'End with “Self Assessment” or “Knowledge Test”')), h('div', { class: 'grid g2' }, field('Date taken', when), field('Order', sort, 'Older rounds first: 1, 2, 3…'))) : ''); };
   type.addEventListener('change', upd); upd();
   const run = h('button', { class: 'btn primary', on: { click: async () => { out.replaceChildren(); run.disabled = true; try { const r = await api('POST', '/api/admin/import', { kind: type.value, csv: txt.value, round_key: key.value, round_label: lab.value, taken_on: when.value || null, sort: Number(sort.value) }); out.append(h('div', { class: r.errors?.length ? 'err' : 'ok' }, `${r.rows} rows read. ` + Object.entries(r).filter(([k]) => ['created', 'updated', 'saved'].includes(k)).map(([k, v]) => `${v} ${k}`).join(', ') + (r.errors?.length ? `. ${r.errors.length} problem${r.errors.length > 1 ? 's' : ''}:` : '.')), r.errors?.length ? h('ul', null, r.errors.slice(0, 30).map((e) => h('li', null, e))) : null); } catch (e) { out.append(h('div', { class: 'err' }, e.message)); } run.disabled = false; } } }, 'Import');
-  return h('div', { class: 'page' }, ...importsHead('imports', 'Load rosters, results and training plans from CSV, the recordings of your sessions, and KUDO release notes. People are matched by email.'),
+  return h('div', { class: 'page' }, ...importsHead('imports', 'Load the roster, assessment results and question banks from a CSV file. People are matched by email.'),
     h('div', { class: 'card', style: 'max-width:860px' }, field('What are you importing?', type), noteBox, h('p', { class: 'small' }, tplLink), roundBox, field('CSV file', file), field('Or paste CSV', txt), h('div', { class: 'row' }, run), h('div', { style: 'margin-top:14px' }, out)));
 }
 
@@ -272,11 +291,13 @@ export async function usersView() {
     const email = h('input', { type: 'email', placeholder: 'name@kudo.ai' }), name = h('input', { type: 'text' }), role = select([['trainee', 'Trainee'], ['admin', 'Admin']], 'trainee'), region = select([['', 'Not set'], ...META.regions.map((r) => [r, r])], ''), team = select([['', 'Not set'], ...META.teams.map((r) => [r, r])], '');
     modal('Add a person', h('div', null, field('Email', email), field('Name', name), field('Access', role), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), h('p', { class: 'muted small' }, 'They sign in with the generic password and are asked to choose their own.')), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/admin/users', { email: email.value, name: name.value, role: role.value, region: region.value, team: team.value }); close(); toast('Account created'); location.hash = 'users'; window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } } } }, 'Create')] });
   };
-  const rows = list.map((u) => h('tr', null, h('td', null, h('b', null, u.name), h('div', { class: 'muted small' }, u.email)), h('td', null, h('span', { class: `chip ${u.role === 'admin' ? 'coral' : 'blue'}` }, u.role === 'admin' ? 'Admin' : 'Trainee')), h('td', null, u.region || 'None'), h('td', null, u.active ? (u.must_change_password ? h('span', { class: 'chip amber' }, 'Generic password') : h('span', { class: 'chip green' }, 'Active')) : h('span', { class: 'chip red' }, 'Deactivated')), h('td', null, u.last_login_at ? fmtDate(u.last_login_at) : 'Never'),
+  // Test trainees live under Try as a trainee: not listed here, so this list is the real team and its admins.
+  const tests = list.filter((u) => u.is_demo).length;
+  const rows = list.filter((u) => !u.is_demo).map((u) => h('tr', null, h('td', null, h('b', null, u.name), h('div', { class: 'muted small' }, u.email)), h('td', null, h('span', { class: `chip ${u.role === 'admin' ? 'coral' : 'blue'}` }, u.role === 'admin' ? 'Admin' : 'Trainee')), h('td', null, u.region || 'None'), h('td', null, u.active ? (u.must_change_password ? h('span', { class: 'chip amber' }, 'Generic password') : h('span', { class: 'chip green' }, 'Active')) : h('span', { class: 'chip red' }, 'Deactivated')), h('td', null, u.last_login_at ? fmtDate(u.last_login_at) : 'Never'),
     h('td', null, h('div', { class: 'row', style: 'justify-content:flex-end;flex-wrap:nowrap' }, u.role === 'trainee' ? h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Open') : h('button', { class: 'btn sm', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password?`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
       u.id === myId ? null : h('button', { class: 'btn sm danger', 'aria-label': `Delete ${u.name}`, on: { click: () => deletePerson(u, () => location.reload()) } }, 'Delete')))));
-  return h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Users & access'), h('p', null, 'Everyone who can sign in. Admins see the whole team; trainees see only their own data.')), h('button', { class: 'btn primary', on: { click: add } }, 'Add person')),
-    h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Person', 'Access', 'Region', 'Status', 'Last sign-in', ''].map((x) => h('th', null, x)))), h('tbody', null, rows))), P.testTraineesCard());
+  return h('div', { class: 'page' }, h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Users & access'), h('p', null, 'Everyone who can sign in. Admins see the whole team; trainees see only their own data.')), h('div', { class: 'row', style: 'gap:8px' }, h('a', { class: 'btn', href: '#imports' }, 'Import from CSV'), h('button', { class: 'btn primary', on: { click: add } }, 'Add person'))),
+    h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Person', 'Access', 'Region', 'Status', 'Last sign-in', ''].map((x) => h('th', null, x)))), h('tbody', null, rows))), tests ? h('p', { class: 'muted small', style: 'margin-top:10px' }, `${tests} test trainee${tests > 1 ? 's are' : ' is'} under `, h('a', { href: '#try' }, 'Try as a trainee'), '.') : null);
 }
 
 // ---------------------------------------------------------------- Activity
@@ -289,7 +310,7 @@ export async function auditView() {
 // ---------------------------------------------------------------- Logic notes
 export function logicView() {
   const sec = (t, ...c) => [h('h3', null, t), ...c];
-  return h('div', { class: 'page logic-page' }, h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Logic notes'), h('p', null, 'The rules the Academy Tracker follows. If a rule changes, update this page too.'))),
+  return h('div', { class: 'page logic-page' }, h('a', { href: '#team', class: 'back-link' }, 'Back to Team'), h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'How the Academy reads the numbers'), h('p', null, 'The rules the Academy Tracker follows. If a rule changes, update this page too.'))),
     h('div', { class: 'card logic' },
       sec('Who sees what', h('ul', null, h('li', null, h('b', null, 'Admin'), ': every person, every result, plans, targets, notes, imports, access and the activity log.'), h('li', null, h('b', null, 'Trainee'), ': only their own results, progress, targets, training plan and notes shared with them. They cannot see colleagues, team averages or rankings. The server enforces this; the screens do not decide it.'))),
       sec('Sign-in', h('ul', null, h('li', null, 'Email and password, stored in the Academy’s own database as a bcrypt hash.'), h('li', null, 'New accounts start with the generic password and must choose their own at first sign-in (at least 10 characters, a letter and a number).'), h('li', null, 'Five wrong passwords lock the account for 15 minutes. An admin can reset a password to the generic one at any time.'))),

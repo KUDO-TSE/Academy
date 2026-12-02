@@ -36,7 +36,7 @@ export async function releasesView() {
       h('td', null, h('a', { class: 'btn sm', href: `#release-${r.id}` }, r.status === 'applied' ? 'Open' : 'Review'))))))) : h('div', { class: 'card empty' }, h('b', null, 'No release notes yet'), 'Import the next one when it comes out: the Academy keeps up with the product.');
 
   return h('div', { class: 'page' },
-    ...importsHead('releases', 'Paste a KUDO release note. The Academy finds what it changes in the lessons and questions, drafts the updates, and you apply them.'),
+    ...importsHead('releases', 'Import each KUDO release note: trainees read it on KUDO News, and the Academy drafts what it changes in the lessons and questions for you to apply.'),
     h('div', { class: 'grid g-8-4' },
       h('div', { class: 'card' }, h('h2', null, 'Import a release note'),
         h('div', { class: 'grid g2' }, field('Title', title), field('Release date', date)),

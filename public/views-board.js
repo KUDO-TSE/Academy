@@ -6,6 +6,10 @@ const hrs = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min
 
 export async function boardView() {
   const b = await api('GET', '/api/admin/board');
+  // Test trainees' tasks are not real work: hidden unless asked for (Show them, at the bottom).
+  const testTasks = b.tasks.filter((t) => t.demo);
+  const showTests = sessionStorage.getItem('boardTests') === '1';
+  if (!showTests) b.tasks = b.tasks.filter((t) => !t.demo);
   const act = async (key, action) => { try { await api('POST', '/api/admin/board/tasks', { key, action }); toast(action === 'snooze' ? 'Snoozed for a week' : 'Marked as handled'); window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } };
   const openBtn = (t) => h('a', { class: 'btn sm primary', href: t.link, on: { click: () => { if (t.tab) sessionStorage.setItem('personTab', t.tab); } } }, { session: 'Log it', milestone: 'Open', approval: 'Review', review: 'Listen', signoff: 'Sign off', nudge: 'Open', pairing: 'Open', learning: 'Review', content: 'Open' }[t.type]);
   const groupHeld = (t) => {
@@ -40,7 +44,7 @@ export async function boardView() {
   const c = b.counts;
 
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My board'), h('p', null, `Everything the Academy is waiting on you for, week of ${fmtDate(b.weekOf)}. Doing the action clears the task.`)),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Today'), h('p', null, `What the Academy needs from you, week of ${fmtDate(b.weekOf)}. Doing the action clears the task.`)),
       h('a', { class: 'btn', href: '/api/admin/board/week.ics' }, 'Add this week\'s sessions to my calendar')),
     h('div', { class: 'grid g4' },
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Sessions to hold'), h('div', { class: 'value' }, c.session), h('div', { class: 'note' }, 'This week, next week and overdue')),
@@ -62,5 +66,7 @@ export async function boardView() {
       if (!list.length) return null;
       return h('div', { class: 'card', style: 'margin-top:16px' }, h('div', { class: 'row spread' }, h('h2', null, `${label} (${list.length})`), sub ? h('span', { class: 'muted small' }, sub) : null), list.map(card));
     }),
-    b.tasks.length ? null : h('div', { class: 'card empty', style: 'margin-top:16px' }, h('b', null, 'Nothing waiting on you'), 'Enjoy it.'));
+    b.tasks.length ? null : h('div', { class: 'card empty-kd', style: 'margin-top:16px' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('b', null, 'Nothing waiting on you'), h('p', null, 'Enjoy it. New messages, plans and reviews land here.')),
+    testTasks.length ? h('p', { class: 'muted small brd-tests' }, showTests ? `Showing ${testTasks.length} task${testTasks.length > 1 ? 's' : ''} for test trainees. ` : `${testTasks.length} task${testTasks.length > 1 ? 's' : ''} for test trainees ${testTasks.length > 1 ? 'are' : 'is'} hidden. `,
+      h('button', { type: 'button', class: 'linkbtn', on: { click: () => { sessionStorage.setItem('boardTests', showTests ? '0' : '1'); window.dispatchEvent(new HashChangeEvent('hashchange')); } } }, showTests ? 'Hide them' : 'Show them')) : null);
 }

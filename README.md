@@ -343,3 +343,6 @@ Every trainee page uses the same sizes (tokens at the top of the last block of `
 
 ### Now -> the detail (30 Nov 2026)
 On Home, a hand-drawn tan arrow leaves the Now readiness figure and curves across the gap onto the detail's handwritten heading, "the average of my 12 modules, in details", which replaces the title My Readiness in details (kept as the heading's accessible name; its "?" explains it). On phones the two blocks stack and the heading starts with an arrow pointing down.
+
+## Admin side (revamped 2 Dec 2026)
+The same warm look as the trainee side, calmer and denser (`body.warm.adm` in `public/warm.css`): no animation, statuses as plain colored words, KUDOG's face only on helper notes and empty states. Menu: **Today** (the board: Jack's to-dos, test trainees' tasks hidden unless asked for), **People** (Team with the team at a glance and what to train next; Plans; Reviews), **Content** (Courses with a What trainees say tab; KUDO News with the release import; Session recordings), **Admin** (Users & access with Import from CSV; Try as a trainee; Activity log). The old addresses (#overview, #priorities, #feedback, #imports, #logic, #news) still open the page they now live in. Test trainees are listed only under Try as a trainee and never appear in team figures, Plans or Users & access.

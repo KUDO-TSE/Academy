@@ -3516,3 +3516,67 @@ body.warm .cd-u{display:grid;justify-items:center;min-width:74px;padding:10px 12
 body.warm .cd-u b{font-size:30px;line-height:1;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
 body.warm .cd-u small{margin-top:4px;font-size:12.5px;font-weight:700;color:var(--ink-3)}
 @media (max-width:600px){body.warm .cd-u{min-width:0;flex:1;padding:8px 6px}body.warm .cd-u b{font-size:24px}}
+
+/* ======================= Admin side: the warm look, calmer and denser (body.warm.adm) =======================
+   Same colors, type and components as the trainee side; no animation, no chips: statuses are plain colored words. */
+body.warm.adm .chip{background:none!important;border:0!important;padding:0!important;border-radius:0;font-size:13px;font-weight:800;color:var(--ink-2);box-shadow:none}
+body.warm.adm .chip.coral,body.warm.adm .chip.red{color:#B4432F}
+body.warm.adm .chip.amber{color:#97600A}
+body.warm.adm .chip.green{color:#2F7A3B}
+body.warm.adm .chip.blue{color:#2F5684}
+body.warm.adm .chip.grey{color:var(--ink-3)}
+body.warm.adm .card{border-radius:20px;box-shadow:0 1px 0 #F1E6D8,0 10px 26px -22px rgba(90,50,20,.35)}
+body.warm.adm .card:hover{transform:none}
+body.warm.adm .page-head h1{font-size:34px}
+body.warm.adm .page-head p{max-width:720px}
+body.warm.adm .kpi{padding:16px 18px}
+body.warm.adm .kpi .label{font-size:13px;font-weight:800;color:var(--ink-2);text-transform:none;letter-spacing:0}
+body.warm.adm .kpi .value{font-size:30px;font-weight:900;color:var(--ink)}
+body.warm.adm .kpi .note{font-size:13px;color:var(--ink-3)}
+body.warm.adm .tbl th{font-size:12.5px;font-weight:800;color:var(--ink-3);text-transform:none;letter-spacing:0;background:transparent;border-bottom:1px solid var(--line)}
+body.warm.adm .tbl td{border-bottom:1px solid #F3EADF;padding-top:11px;padding-bottom:11px}
+body.warm.adm .tbl tr.click:hover td{background:#FCF6EF}
+body.warm.adm .tbl-wrap{background:#fff;border-radius:18px;border:1px solid var(--line)}
+body.warm.adm .card .tbl-wrap{border:0;border-radius:0}
+body.warm.adm .tabs{border-bottom:1px solid var(--line);margin:0 0 18px}
+body.warm.adm .tabs a,body.warm.adm .tabs button{font-weight:800;color:var(--ink-3)}
+body.warm.adm .tabs .on{color:var(--coat-ink);box-shadow:inset 0 -3px 0 var(--coat)}
+body.warm .back-link{display:inline-block;margin:0 0 6px;font-weight:800;font-size:14px;color:var(--coat-ink)}
+body.warm .back-link::before{content:'← '}
+body.warm .linkbtn{border:0;background:none;padding:0;font:inherit;font-weight:800;color:var(--coat-ink);text-decoration:underline;cursor:pointer}
+body.warm.adm details.adm-more{margin-top:16px}
+body.warm.adm details.adm-more>summary{cursor:pointer;font-weight:800;color:var(--ink)}
+body.warm.adm .brd-tests{margin:18px 0 0;text-align:center}
+body.warm.adm .empty-kd img{width:56px;height:56px;border-radius:50%}
+/* Team */
+body.warm.adm .tm-top{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:16px;margin:0 0 18px}
+body.warm.adm .tm-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+body.warm.adm .tm-stat{display:grid;align-content:start;gap:2px;padding:4px 10px;border-left:1px solid var(--line)}
+body.warm.adm .tm-stat:first-child{border-left:0}
+body.warm.adm .tm-stat b{font-size:30px;font-weight:900;color:var(--ink);line-height:1.1}
+body.warm.adm .tm-stat span{font-weight:700;color:var(--ink-2)}
+body.warm.adm .tm-stat small{color:var(--ink-3);font-size:13px}
+body.warm.adm .tm-next h2{margin:0 0 6px;font-size:17px}
+body.warm.adm .tm-next ol{margin:0 0 8px;padding-left:20px;font-weight:700;color:var(--ink-2);line-height:1.7}
+body.warm.adm .tm-filters{gap:10px;flex-wrap:wrap;margin:0 0 12px}
+body.warm.adm .tm-filters input[type=search]{max-width:280px}
+body.warm.adm .tm-filters select{width:auto}
+body.warm.adm .tm-check{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink-2)}
+body.warm.adm .tm-plan{display:inline-flex;align-items:center;gap:10px}
+body.warm.adm .tm-plan .bar{width:110px;height:8px;border-radius:99px;background:#F3EADF;overflow:hidden;display:block}
+body.warm.adm .tm-plan .bar i{display:block;height:100%;background:var(--coat);border-radius:99px}
+body.warm.adm .tm-gap{font-size:12.5px;font-weight:800;margin-left:4px}
+body.warm.adm .tm-gap.green{color:#2F7A3B}body.warm.adm .tm-gap.coral{color:#B4432F}body.warm.adm .tm-gap.blue{color:#2F5684}
+body.warm.adm .tm-tbl td.go{color:var(--coat-ink);font-weight:800;text-align:right}
+body.warm.adm .tm-foot{margin-top:12px}
+@media (max-width:860px){body.warm.adm .tm-top{grid-template-columns:1fr}body.warm.adm .tm-stats{grid-template-columns:1fr}body.warm.adm .tm-stat{border-left:0;border-top:1px solid var(--line);padding:8px 0}body.warm.adm .tm-stat:first-child{border-top:0}}
+/* Today: the task cards and the suggested week, calmer */
+body.warm.adm .task{border-radius:16px;border:1px solid var(--line);background:#fff;padding:12px 14px;margin-top:10px}
+body.warm.adm .task.overdue{border-left:4px solid #E0533F}
+body.warm.adm .task.now{border-left:4px solid var(--coat)}
+body.warm.adm .wday{border-radius:16px;border:1px solid var(--line);background:#fff}
+body.warm.adm .wday.today{border-color:var(--coat);box-shadow:0 0 0 2px #FCE3C8}
+body.warm.adm .wk-over{border-radius:16px;background:#FDF0E2;border:0}
+body.warm.adm .warn-line{border-radius:12px;background:#FDF0E2;color:#8A4A12}
+body.warm.adm .auto-box{background:#FBF6EF;border-radius:14px;padding:12px 14px}
+body.warm.adm .note-box{background:#FBF6EF;border-radius:14px}

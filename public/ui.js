@@ -126,9 +126,10 @@ export const mark = (ok) => h('span', { class: `mk ${ok ? 'ok' : 'no'}`, role: '
 
 // The Imports section: results and rosters, sessions and release notes share one menu entry and these tabs.
 export function importsHead(active, desc, action = null) {
-  const T = [['imports', 'Results & rosters'], ['sessions', 'Sessions'], ['releases', 'Release notes']];
-  return [h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Imports'), h('p', null, desc)), action),
-    h('nav', { class: 'tabs', 'aria-label': 'What to import' }, T.map(([k, l]) => h('a', { href: `#${k}`, class: k === active ? 'on' : null, 'aria-current': k === active ? 'page' : null }, l)))];
+  // Each page has its own place in the menu now: the CSV import sits with Users & access, sessions and releases under Content.
+  const T = { imports: 'Import from CSV', sessions: 'Session recordings', releases: 'KUDO News' };
+  const back = active === 'imports' ? h('a', { href: '#users', class: 'back-link' }, 'Back to Users & access') : null;
+  return [back, h('div', { class: 'page-head' }, h('div', null, h('h1', null, T[active]), h('p', null, desc)), action)].filter(Boolean);
 }
 
 /** An (i) that holds an explanation: shown on hover, focus or tap. Keeps sentences off the screen. */

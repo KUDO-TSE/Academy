@@ -14,13 +14,15 @@ const sc = (k) => META.scenarios.find((s) => s.key === k)?.short || k;
 export async function programmeOverview() {
   await meta();
   const d = await api('GET', '/api/admin/programme');
+  // Test trainees never count: their plans are reached from Try as a trainee, not listed here.
+  d.rows = d.rows.filter((r) => !r.demo);
   const goal = h('textarea', { rows: 2, maxlength: 400 }, d.settings.goal);
   const target = h('input', { type: 'number', min: 50, max: 100, value: d.settings.target, style: 'width:90px' });
   const drafts = d.rows.filter((r) => r.status !== 'approved').length;
   const jackItems = d.rows.flatMap((r) => r.jackNext.map((t) => ({ who: r.name, id: r.id, t })));
   const awaiting = d.rows.reduce((a, r) => a + r.awaiting, 0);
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Program'), h('p', null, 'Every trainee\'s plan is built automatically from their results and your inputs. You approve each plan, and any later change, before the trainee sees it.')),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Plans'), h('p', null, 'Each trainee\'s 12-week plan is built from their results and your inputs. Nothing reaches a trainee before you approve it.')),
       h('button', { class: 'btn primary', disabled: !drafts, on: { click: async () => { if (!confirmBox(`Approve ${drafts} plan${drafts > 1 ? 's' : ''}?`)) return; const r = await api('POST', '/api/admin/programme/approve-all'); toast(`${r.approved} plans approved`); location.reload(); } } }, drafts ? `Approve all ${drafts} waiting` : 'All plans approved')),
     h('div', { class: 'grid g3' },
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Waiting for your approval'), h('div', { class: 'value' }, drafts), h('div', { class: 'note' }, 'New plans or changes')),
@@ -34,7 +36,7 @@ export async function programmeOverview() {
       h('div', { class: 'tbl-wrap', style: 'margin-top:10px' }, h('table', { class: 'tbl' },
         h('thead', null, h('tr', null, ['Name', 'Plan', 'Focus', 'Week', 'Done', 'Readiness', 'Next step', 'Sign-off'].map((x, i) => h('th', { class: [3, 4, 7].includes(i) ? 'num' : '' }, x)))),
         h('tbody', null, d.rows.map((r) => h('tr', { class: 'click', on: { click: () => { sessionStorage.setItem('personTab', 'programme'); location.hash = `person-${r.id}`; } } },
-          h('td', null, h('b', null, r.name), r.demo ? h('span', { class: 'chip grey', style: 'margin-left:6px' }, 'Demo') : null, h('div', { class: 'muted small' }, metaRow([r.team, r.region]))),
+          h('td', null, h('b', null, r.name), h('div', { class: 'muted small' }, metaRow([r.team, r.region]))),
           h('td', null, h('span', { class: `chip ${STATUS[r.status][0]}` }, STATUS[r.status][1])),
           h('td', null, r.focus.map((f) => h('span', { class: 'chip', style: 'margin:1px' }, sc(f)))),
           h('td', { class: 'num' }, r.week ?? 'None'), h('td', { class: 'num' }, r.progress ? `${r.progress.pct}%` : 'None'),
@@ -179,6 +181,11 @@ export async function previewProgramme(id, draft) {
 }
 
 let CUR = null;
+/** Courses and What trainees say share one place in the menu: two tabs. */
+function contentHead(active, desc) {
+  return [h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Courses'), h('p', null, desc))),
+    h('nav', { class: 'tabs', 'aria-label': 'Courses' }, [['curriculum', 'The courses'], ['feedback', 'What trainees say']].map(([k, l]) => h('a', { href: `#${k}`, class: k === active ? 'on' : null, 'aria-current': k === active ? 'page' : null }, l)))];
+}
 export async function curriculumView(key) {
   if (!CUR) CUR = await api('GET', '/api/admin/curriculum');
   if (key) {
@@ -186,14 +193,13 @@ export async function curriculumView(key) {
     if (!m) return h('div', { class: 'page' }, h('div', { class: 'card empty' }, 'Module not found.'));
     return moduleView({ ...m, pass: 0.8 }, { mode: 'admin' });
   }
-  const track = { core: 'Core', scenario: 'Scenario', cross: 'Cross-cutting' };
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Curriculum'), h('p', null, `${CUR.modules.length} modules written for KUDO from the CM Onboarding Guide V3, the explainer videos and the current Help Center. Each has objectives, a lesson, practice, a graded check and hand-over rules.`))),
-    h('div', { class: 'card' }, h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Module', 'Track', 'Depth', 'Minutes', 'Check'].map((x, i) => h('th', { class: i > 2 ? 'num' : '' }, x)))),
-      h('tbody', null, CUR.modules.map((m) => h('tr', { class: 'click', on: { click: () => { location.hash = `curriculum-${m.key}`; } } }, h('td', null, h('b', null, m.title), h('div', { class: 'muted small' }, m.summary)), h('td', null, track[m.track]), h('td', null, DEPTH_LABEL[m.depth]), h('td', { class: 'num' }, m.minutes), h('td', { class: 'num' }, `${m.quiz.length} q`))))))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Depth levels'), Object.values(CUR.depth).map((d) => h('div', { style: 'padding:6px 0' }, h('b', null, `${d.label}: `), d.can))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Source decisions'), h('p', { class: 'sub' }, 'Where the Guide, the videos and the Help Center disagree, this is what the lessons teach.'), CUR.decisions.map((x) => h('div', { class: 'q-item' }, h('b', null, x.topic), h('div', null, x.decision)))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Videos and the Guide'), h('p', null, 'Video and Guide links in the lessons open the ', h('a', { href: CUR.folder, target: '_blank', rel: 'noopener noreferrer' }, 'Academy SharePoint folder'), '.')));
+    ...contentHead('curriculum', `${CUR.modules.length} courses, each with its story, practice, a graded check and when to hand over. Open one to read it as trainees do.`),
+    h('div', { class: 'card' }, h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Course', 'Depth', 'Minutes', 'Questions'].map((x, i) => h('th', { class: i > 1 ? 'num' : '' }, x)))),
+      h('tbody', null, CUR.modules.map((m) => h('tr', { class: 'click', tabindex: 0, on: { click: () => { location.hash = `curriculum-${m.key}`; }, keydown: (e) => { if (e.key === 'Enter') location.hash = `curriculum-${m.key}`; } } },
+        h('td', null, h('b', null, m.title), h('div', { class: 'muted small' }, m.summary)), h('td', { title: CUR.depth[m.depth]?.can || '' }, DEPTH_LABEL[m.depth]), h('td', { class: 'num' }, m.minutes), h('td', { class: 'num' }, m.quiz?.length ?? ''))))))),
+    h('details', { class: 'card adm-more' }, h('summary', null, 'Where the sources disagree, and what the courses teach'), CUR.decisions.map((x) => h('div', { class: 'q-item' }, h('b', null, x.topic), h('div', null, x.decision)))),
+    h('p', { class: 'muted small' }, 'Video and Guide links in the courses open the ', h('a', { href: CUR.folder, target: '_blank', rel: 'noopener noreferrer' }, 'Academy SharePoint folder'), '.'));
 }
 void dateOnly; void modal;
 
@@ -232,7 +238,7 @@ export async function feedbackView() {
   const f1 = (v) => (v == null ? 'None' : v.toFixed(1));
   const low = (v) => v != null && v < 3.5;
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Feedback'), h('p', null, 'What trainees say about each module, what they answer at the end, and which questions they miss most. Comments are shown without names.'))),
+    ...contentHead('feedback', 'How trainees rate each course, the questions they miss most, and their comments. Comments are shown without names.'),
     h('div', { class: 'grid g3' },
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Recommendation score (NPS)'), h('div', { class: 'value' }, d.survey.nps ?? 'None'), h('div', { class: 'note' }, `${d.survey.n} end-of-programme answers`)),
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Module ratings'), h('div', { class: 'value' }, d.modules.reduce((a, m) => a + m.n, 0)), h('div', { class: 'note' }, 'After each module')),

@@ -24,7 +24,11 @@ let me = null;
 // Trainee menu: Home on its own, then three groups with a quiet label each (Learn, Play, Keep up; Guided tour closes Keep up).
 const NAV_TRAINEE = [['programme', 'Home', 'home'], ['SEP', 'Learn'], ['training', 'My Courses', 'plan'], ['results', 'My Results', 'chart'], ['progress', 'My Progress', 'trend'], ['SEP', 'Play'], ['challenge', 'My Weekly Challenge', 'cup'], ['collection', 'My Collection', 'star'], ['wall', 'Team wall', 'team'], ['SEP', 'Keep up'], ['activity', 'My Activities', 'log'], ['news', 'KUDO News', 'news']];
 const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-collection', 'My Collection', 'star'], ['me-wall', 'Team wall', 'team'], ['me-activity', 'My Activities', 'log']];
-const NAV_ADMIN = [['board', 'My board', 'board'], ['overview', 'Overview', 'home'], ['team', 'Team', 'team'], ['priorities', 'Priorities', 'target'], ['programme', 'Program', 'plan'], ['reviews', 'Reviews', 'inbox'], ['feedback', 'Feedback', 'msg'], ['curriculum', 'Curriculum', 'book'], ['news', 'KUDO News', 'news'], ['try', 'Try as a trainee', 'user'], ['SEP', 'Admin'], ['imports', 'Imports', 'upload'], ['users', 'Users & access', 'key'], ['audit', 'Activity log', 'log'], ['logic', 'Logic notes', 'info']];
+// Admin menu: Today first (Jack's to-dos), then People, Content and Admin. Overview, Priorities, Feedback, Imports and
+// Logic notes were folded into Team, Courses and Users & access; their old addresses still open the page they live in.
+const NAV_ADMIN = [['board', 'Today', 'board'], ['SEP', 'People'], ['team', 'Team', 'team'], ['programme', 'Plans', 'plan'], ['reviews', 'Reviews', 'inbox'], ['SEP', 'Content'], ['curriculum', 'Courses', 'book'], ['releases', 'KUDO News', 'news'], ['sessions', 'Session recordings', 'upload'], ['SEP', 'Admin'], ['users', 'Users & access', 'key'], ['try', 'Try as a trainee', 'user'], ['audit', 'Activity log', 'log']];
+// Old addresses and pages without a menu entry light up the menu item they belong to.
+const NAV_PARENT = { overview: 'team', priorities: 'team', logic: 'team', feedback: 'curriculum', news: 'releases', imports: 'users' };
 
 async function boot() {
   try { me = (await api('GET', '/api/auth/me')).user; } catch { me = null; }
@@ -115,7 +119,7 @@ async function logout() { try { await api('POST', '/api/auth/logout'); } catch {
 
 // ------------------------------------------------------------ Shell
 function shell() {
-  const sepAt = NAV_ADMIN.findIndex((x) => x[0] === 'SEP') + 1;
+  const sepAt = NAV_ADMIN.findIndex((x) => x[0] === 'SEP' && x[1] === 'Admin');
   const nav = me.role === 'admin' ? [...NAV_ADMIN.slice(0, sepAt), ...(me.isTrainee ? [['SEP', 'My Academy'], ...NAV_ME] : []), ...NAV_ADMIN.slice(sepAt)] : NAV_TRAINEE;
   const list = h('ul', { class: 'nav' }, nav.map(([k, l, ic]) => k === 'SEP' ? h('li', { class: 'sep' }, l) : h('li', null, h('a', { href: `#${k}`, 'data-r': k }, icon(ic), l))),
     h('li', { class: 'nav-tour' }, h('a', { href: '#', class: 'tour-link', on: { click: (e) => { e.preventDefault(); runTour(); } } }, icon('info'), 'Guided tour')));
@@ -132,13 +136,14 @@ function shell() {
   const traineeTabs = me.role !== 'admin' ? h('nav', { class: 'tabbar', 'aria-label': 'Main' }, NAV_TRAINEE.filter(([k]) => k !== 'SEP' && k !== 'news' && k !== 'activity' && k !== 'challenge' && k !== 'wall').map(([k, l, ic]) => h('a', { href: `#${k}`, 'data-r': k }, icon(ic), h('span', null, l.replace(/^My (.)/, (_m, c) => c.toUpperCase()))))) : null;
   document.body.dataset.admin = me.role === 'admin' ? '1' : '';
   // Trainees get the warm design (warm.css); the admin side keeps ds.css.
-  document.body.classList.toggle('warm', me.role !== 'admin');
+  document.body.classList.toggle('warm', true);
+  document.body.classList.toggle('adm', me.role === 'admin');
   return h('div', { class: `shell ${me.actingAs ? 'testing' : ''} ${traineeTabs ? 'has-tabbar' : ''}` }, h('a', { class: 'skip-link', href: '#main', on: { click: (e) => { e.preventDefault(); const t = document.querySelector('#main h1') || document.getElementById('main'); if (t.tagName === 'H1') t.setAttribute('tabindex', '-1'); t.focus(); } } }, 'Skip to main content'), testBar, h('aside', { class: 'sidebar' }, h('div', { class: 'brand' }, h('img', { src: '/kudo-logo-navy.png', alt: 'KUDO' }), h('span', { class: 'tag' }, 'Academy')), list, acct, toggle), h('main', { class: 'main', id: 'main', tabindex: 0, 'aria-label': 'Page content' }), traineeTabs, (me.role !== 'admin' || me.isTrainee) && !me.mustChange ? coachWidget({ name: me.name }) : null);
 }
 
 // ------------------------------------------------------------ Router
 const TRAINEE_ROUTES = { programme: null, training: null, collection: null, wall: () => wallView(), results: resultsView, progress: progressView, news: () => newsView(), activity: () => activityView() };
-const ADMIN_ROUTES = { try: () => P.tryView(me), board: boardView, overview: A.overviewView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: () => newsView(), activity: () => activityView() };
+const ADMIN_ROUTES = { try: () => P.tryView(me), board: boardView, overview: A.teamView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: releasesView, activity: () => activityView() };
 const isTraineeDyn = (r) => r.startsWith('module-') || r.startsWith('sandbox-') || r.startsWith('refresh-') || r === 'missed' || r === 'survey' || r === 'challenge';
 const isAdminDyn = (r) => r.startsWith('session-') || r.startsWith('release-') || r.startsWith('person-') || r.startsWith('preview') || r.startsWith('pview-') || r.startsWith('curriculum-');
 
@@ -161,14 +166,14 @@ async function route() {
   if (meMode) r = r.slice(3);
   if (isAdmin && !meMode && isTraineeDyn(r)) { if (me.isTrainee || r.startsWith('sandbox-')) meMode = true; else r = r.startsWith('module-') ? `curriculum-${r.slice(7).split('~')[0]}` : 'overview'; }
   const okTrainee = (x) => x in TRAINEE_ROUTES || isTraineeDyn(x);
-  if (isAdmin && !meMode && r in TRAINEE_ROUTES && !(r in ADMIN_ROUTES)) r = 'overview';
+  if (isAdmin && !meMode && r in TRAINEE_ROUTES && !(r in ADMIN_ROUTES)) r = 'board';
   if (!isAdmin && !okTrainee(r)) r = 'programme';
   if (meMode && !okTrainee(r)) r = 'programme';
-  if (isAdmin && !meMode && !(r in ADMIN_ROUTES) && !isAdminDyn(r)) r = 'overview';
+  if (isAdmin && !meMode && !(r in ADMIN_ROUTES) && !isAdminDyn(r)) r = 'board';
   lastMeMode = meMode; document.body.dataset.me = meMode ? '1' : '';
   const navKey = meMode ? `me-${r}` : r;
   document.body.classList.remove('nav-open'); document.querySelector('.nav-toggle')?.setAttribute('aria-expanded', 'false');
-  document.querySelectorAll('.nav a, .tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.r === navKey || (r.startsWith('person-') && a.dataset.r === 'team') || (r.startsWith('curriculum-') && a.dataset.r === 'curriculum') || ((r === 'sessions' || r === 'releases' || r.startsWith('session-') || r.startsWith('release-')) && a.dataset.r === 'imports') || (isTraineeDyn(r) && r !== 'challenge' && a.dataset.r === (meMode ? 'me-training' : 'training'))));
+  document.querySelectorAll('.nav a, .tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.r === navKey || (!meMode && NAV_PARENT[r] && a.dataset.r === NAV_PARENT[r]) || (r.startsWith('person-') && a.dataset.r === 'team') || (r.startsWith('curriculum-') && a.dataset.r === 'curriculum') || (r.startsWith('session-') && a.dataset.r === 'sessions') || (r.startsWith('release-') && a.dataset.r === 'releases') || (isTraineeDyn(r) && r !== 'challenge' && a.dataset.r === (meMode ? 'me-training' : 'training'))));
   document.querySelectorAll('.nav a, .tabbar a').forEach((a) => { if (a.classList.contains('active')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   main.replaceChildren(h('div', { class: 'page muted' }, 'Loading…'));
   try {
