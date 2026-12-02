@@ -20,6 +20,7 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 - **KUDO Trainer:** run each of the 11 sandbox exercises once to set the expert times (on the Launch page).
 
 ## Next to build (Claude)
+- Zoom with Marketplace: a separate product from the Zoom integration, its own course once the sources are in.
 - Seasons after the 17 Dec reveal: What changed and Up to date (from releases), refreshers, an Expert level, mentoring newcomers, a yearly re-baseline, seasonal card sets.
 - "Be the Operator" sandbox exercise (chats, mute, recording, poll published, End meeting), once the live meeting recording as Operator is in.
 - Third-party look-alikes for ON24 and RingCentral Events, from the recordings (Zoom, Teams, Google Meet and Webex done 27 Nov).
@@ -30,6 +31,7 @@ Updated 2 Dec 2026 (five-scenario courses, trainee screens revamped, Team wall).
 - End Meeting closes the meeting for good: every participant is dropped and redirected to a page saying the meeting is now closed.
 - RingCentral Events: only the Meeting ID digits from the link; the whole link reads as a wrong Meeting ID.
 - ON24 is still live under the name ON24.
+- AI types: Audio + Captions (about 2 to 8 s for the audio, by language combination) and Captions-Only. Mobile Link is the client-facing name, WebLink the product term. KUDO works on Teams mobile. One account, several roles, one connection at a time in one role. Onsite: 48 kbps per Mobile Link listener.
 - RTMP: no confirmation step when starting the broadcast.
 - Interpreter lead time: the sooner the better; rarer languages (Tigrinya, Lao, Somali) need more notice than English, French, German or Spanish; cancellation terms shape it.
 - Sandbox first runs count towards readiness like other exercises (already the case); later runs are practice. The scoring split stays 70/20/10. The KUDO Trainer records the expert runs.

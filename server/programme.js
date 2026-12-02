@@ -583,7 +583,7 @@ const SIGNAL_WORDS = {
   widget: ['widget', 'iframe', 'embed', 'obs', 'vb-cable', 'ingest'], external: ['google meet', 'webex', 'on24', 'external meeting'],
   meetnow: ['meet now', 'kudo live', 'two-way', 'one-way'], rtmp: ['rtmp', 'youtube', 'facebook', 'stream key', 'ibm'],
   hls: ['hls', 'broadcast', 'large meeting'], hi: ['interpreter', 'interpretation', 'booth', 'marketplace', 'language services'],
-  ai: ['ai ', 'captions', 'speech and captions', 'speech & captions', 'language detection', 'glossary', 'speedometer'],
+  ai: ['ai ', 'captions', 'audio + captions', 'audio and captions', 'speech and captions', 'speech & captions', 'language detection', 'glossary', 'speedometer'],
 };
 const NEG = ["not sure", "don't know", 'do not know', "didn't know", 'confus', 'unclear', 'struggl', 'wrong', 'forgot', 'mistake', "couldn't", 'hesitat', 'guess', 'unsure', 'no idea', 'lost'];
 const POS = ['confident', 'clear', 'correct', 'explained well', 'nailed', 'solid', 'knew', 'well done', 'spot on', 'great answer', 'comfortable'];

@@ -51,8 +51,8 @@ export const EXTRA_MODULES = [
         'The client picks the way when the meeting is created, by the event: people and nuance, or speed and scale.',
       ] },
       { title: 'The two AI types', points: [
-        'AI Speech & Captions: one speaker, many listeners (keynotes, webinars, town halls). AI voice, captions, multilingual recordings. About 90% of clients use it.',
-        'AI Captions Only: discussions where speed matters more than voice. Lower latency, captions and transcripts, no AI speech.',
+        'Audio + Captions: one speaker, many listeners (keynotes, webinars, town halls). AI voice, captions, multilingual recordings. About 90% of clients use it.',
+        'Captions-Only: discussions where speed matters more than voice. Lower latency, captions and transcripts, no AI speech.',
         'The Glossary briefs the AI on the client\'s terms: company, product and presenter names at the very least.',
       ] },
       { title: 'Where KUDO runs', points: [
@@ -77,9 +77,9 @@ export const EXTRA_MODULES = [
     escalate: ['Any client question beyond these basics: the client-facing team.'],
     quiz: [
       { obj: 0, q: 'In one sentence, what does KUDO do?', o: ['Records meetings and writes minutes', 'Makes meetings and events multilingual, live', 'Books meeting rooms', 'Replaces Teams and Zoom'], a: 1, why: 'Everyone speaks their language and follows in theirs, live.' },
-      { obj: 1, q: 'A client wants professional interpreters on dedicated language channels. Which way is it?', o: ['AI Speech & Captions', 'AI Captions Only', 'Human Interpretation', 'Meet Now'], a: 2, why: 'Human Interpretation: professional interpreters on language channels.' },
-      { obj: 1, q: 'A CEO speaks to 3,000 employees in a town hall and wants a translated voice. Which AI type?', o: ['AI Captions Only', 'AI Speech & Captions', 'Neither: AI cannot do town halls', 'Human Interpretation only'], a: 1, why: 'One speaker, many listeners, with a voice: AI Speech & Captions.' },
-      { obj: 1, q: 'A fast discussion where everyone talks and speed matters more than a voice. Which AI type?', o: ['AI Captions Only', 'AI Speech & Captions', 'RTMP', 'The Glossary'], a: 0, why: 'Captions Only: lower latency, captions and transcripts, no AI speech.' },
+      { obj: 1, q: 'A client wants professional interpreters on dedicated language channels. Which way is it?', o: ['Audio + Captions', 'Captions-Only', 'Human Interpretation', 'Meet Now'], a: 2, why: 'Human Interpretation: professional interpreters on language channels.' },
+      { obj: 1, q: 'A CEO speaks to 3,000 employees in a town hall and wants a translated voice. Which AI type?', o: ['Captions-Only', 'Audio + Captions', 'Neither: AI cannot do town halls', 'Human Interpretation only'], a: 1, why: 'One speaker, many listeners, with a voice: Audio + Captions.' },
+      { obj: 1, q: 'A fast discussion where everyone talks and speed matters more than a voice. Which AI type?', o: ['Captions-Only', 'Audio + Captions', 'RTMP', 'The Glossary'], a: 0, why: 'Captions-Only: lower latency, captions and transcripts, no AI speech.' },
       { obj: 2, q: 'A client wants KUDO inside their Zoom meetings. How does KUDO get there?', o: ['Zoom has KUDO built in', 'A KUDO bot joins the Zoom meeting', 'The client must move to the KUDO platform', 'It cannot'], a: 1, why: 'On Zoom, Google Meet and Webex, a KUDO bot joins the meeting.' },
       { obj: 2, q: 'An audience in a conference room listens to the translation. On what?', o: ['A headset rented from KUDO', 'Their own phones, through the Mobile Link', 'The room speakers only', 'A KUDO tablet on each seat'], a: 1, why: 'Onsite, people listen on their own phones through the Mobile Link.' },
       { obj: 3, q: 'Who can run the technical side of an event for a client?', o: ['Only KUDO engineers', 'The client\'s own trained Operator, or one assigned by KUDO\'s Meeting Services team', 'The interpreters', 'Nobody: it runs itself'], a: 1, why: 'Either the client\'s own Operator, or a white-glove Operator from Meeting Services.' },
@@ -116,7 +116,7 @@ export const EXTRA_MODULES = [
     objectives: ['Say what the client-facing team promises on each kind of event.', 'Recognize the problems clients run into most, and their usual cause.', 'Know how a release reaches the client-facing team and the trainees.'],
     sections: [
       { title: 'What the field promises', points: [
-        'One speaker to many listeners: AI Speech & Captions. Everyone talks and speed matters: AI Captions Only. Nuance and people: Human Interpretation.',
+        'One speaker to many listeners: Audio + Captions. Everyone talks and speed matters: Captions-Only. Nuance and people: Human Interpretation.',
         'Inside Teams through the KUDO app; on Zoom, Google Meet and Webex through the KUDO bot; onsite on the Mobile Link; hybrid with the Audio Manager; broadcast through RTMP or HLS.',
         'The bot joins 1 minute before an AI meeting and 15 minutes before a Human Interpretation meeting.',
       ] },
@@ -182,7 +182,7 @@ export const EXTRA_MODULES = [
       { q: 'A client asks: "Will you train your AI on our board meetings?"', o: ['Yes, to improve quality for them', 'Only when captions are on', 'No: client data is never used to train or improve AI models', 'Only with an opt-out'], a: 2, why: 'Client audio, transcripts and translations are processed to deliver the service only.' },
       { q: 'Who can download a meeting\'s recordings and transcriptions?', o: ['Any participant', 'The Host', 'The Client role only', 'Every interpreter'], a: 2, why: 'Only the Client role (the account holder) downloads them.' },
       { q: 'How long are recordings kept?', o: ['7 days', '30 days, then deleted automatically', '1 year', 'Forever, until the client deletes them'], a: 1, why: 'They are deleted after 30 days: download them early.' },
-      { q: 'A government client needs end-to-end encryption with its own key. What fits?', o: ['Any KUDO account, by default', 'The KUDO Managed Private Cloud', 'A VPN for every attendee', 'AI Captions Only'], a: 1, why: 'E2EE with the client\'s own key comes with the Managed Private Cloud.' },
+      { q: 'A government client needs end-to-end encryption with its own key. What fits?', o: ['Any KUDO account, by default', 'The KUDO Managed Private Cloud', 'A VPN for every attendee', 'Captions-Only'], a: 1, why: 'E2EE with the client\'s own key comes with the Managed Private Cloud.' },
       { q: 'A client wants SSO for the thousands of viewers of a public webinar. What do you say?', o: ['Yes, any role can use SSO', 'SSO covers the roles that sign in; viewers join without signing in, so SSO does not apply to them', 'SSO only works with Okta', 'Viewers must create KUDO accounts first'], a: 1, why: 'Viewer and WebLink viewer roles are built for access without credentials. Requiring SSO for them is a Technical Support conversation.' },
       { q: 'How long does an SSO setup usually take?', o: ['The same day', '1 to 2 weeks after KUDO receives the identity provider details and user list', 'Three months', 'It is self-service in the client account'], a: 1, why: 'KUDO tests and maps each identity provider: 1 to 2 weeks, depending on the client\'s IT.' },
       { q: 'A client on the EU servers asks whether their data leaves the EU.', o: ['Yes, every meeting goes through the US', 'The regions are separate: data stays in its region unless explicitly configured', 'Only recordings leave the EU', 'It depends on the browser'], a: 1, why: 'KUDO regions are not connected to each other.' },

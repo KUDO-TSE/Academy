@@ -224,7 +224,7 @@ export const SCENARIOS = {
         { id: 'rtmp', label: 'Stream the meeting to a video platform (RTMP)', why: 'Everyone is in Teams: a one-way stream does not fit.' },
       ],
     },
-    expert: ['Ask the client the seven questions that decide the set-up (meeting type, IT approval, time, languages, voice and captions, data region, recording and end)', 'Choose the KUDO app in their Teams meeting', 'Team meetings app: open "Quarterly All-hands", move it to 14:00, Save and close', 'Open it again: Apps, search KUDO, Add', 'Log in, Meeting data processed in: European Union, Save', 'KUDO tab: AI Translation, NEXT, AI Speech and Captions', 'Speaker English; translation Spanish and Arabic', 'Force Close KUDO Meeting on; keep Recording and Transcript and Mobile Link on; SAVE', 'Join the meeting and Admit the KUDO AI Translator bot from the waiting room', 'Chat: the bot posted the Mobile Link', 'KUDO in the toolbar: OK, Voice Spanish, Captions English, and keep the panel open'],
+    expert: ['Ask the client the seven questions that decide the set-up (meeting type, IT approval, time, languages, voice and captions, data region, recording and end)', 'Choose the KUDO app in their Teams meeting', 'Team meetings app: open "Quarterly All-hands", move it to 14:00, Save and close', 'Open it again: Apps, search KUDO, Add', 'Log in, Meeting data processed in: European Union, Save', 'KUDO tab: AI Translation, NEXT, Audio + Captions', 'Speaker English; translation Spanish and Arabic', 'Force Close KUDO Meeting on; keep Recording and Transcript and Mobile Link on; SAVE', 'Join the meeting and Admit the KUDO AI Translator bot from the waiting room', 'Chat: the bot posted the Mobile Link', 'KUDO in the toolbar: OK, Voice Spanish, Captions English, and keep the panel open'],
     expertSeconds: 300,
     screens: ['login', 'home', 'meetings', 'meeting', 'preview'],
   },
@@ -455,7 +455,7 @@ export function sandboxView(key, { onExit } = {}) {
     ['Press Briefing', 'Thu, Sep 24, 2026', '12:53 - 13:53', '1 hour', ['English', 'French'], [], 'hi', 'finished'],
     ['Investor Call', 'Tue, Sep 22, 2026', '16:00 - 17:00', '1 hour', ['English'], ['German'], 'ai', 'canceled'],
   ].map(([name, date, time, dur, speakers, translations, k, status]) => baseMeeting({ name, date, time, dur, speakers, translations, kind: k === 'hi' ? 'hi' : 'ai', type: k === 'hi' ? 'hi' : k === 'captions' ? 'captions' : 'speech', status, sample: true })));
-  const powered = (m) => (m.kind === 'hi' ? 'Human interpretation' : m.type === 'captions' ? 'AI captions only' : 'AI speech & captions');
+  const powered = (m) => (m.kind === 'hi' ? 'Human interpretation' : m.type === 'captions' ? 'Captions-Only' : 'AI speech & captions');
   const langsOf = (m) => { const all = [...new Set([...m.speakers, ...m.translations.map((l) => l.replace(/ \(.*\)$/, ''))])]; return all.length > 3 ? `${all.slice(0, 3).join(', ')} +${all.length - 3}` : all.join(', '); };
   const mineRow = () => (S.own ? S.own : S.mine ? [S.mine] : []);
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -577,7 +577,7 @@ export function sandboxView(key, { onExit } = {}) {
       editing ? null : row('Recurring meeting', toggle(f.recurring, null, set(f, 'recurring', 'Recurring meeting')), f.recurring ? h('div', { class: 'k-sub' }, h('span', null, 'Repeat every '), select([1, 2, 3, 4], f.every, set(f, 'every', 'Repeat every'), 'sm'), select(['day(s)', 'week(s)', 'month(s)'], f.unit, set(f, 'unit', 'Repeat unit'), 'sm'), h('span', null, '  Ends '), select(['On this day', 'After'], 'On this day', set(f, 'ends', 'Ends'), 'sm'), h('span', { class: 'k-in fake' }, ic('cal', 14), 'Select date')) : null),
       hi ? row(h('span', null, 'Preparation time', h('small', { class: 'k-mini' }, ' Optional')), select(['0 minutes', '15 minutes', '30 minutes', '45 minutes', '60 minutes', '2 hours'], f.prep, set(f, 'prep', 'Preparation time'), 'sm')) : null,
       hi ? null : warn(created),
-      hi ? null : row('Translation type', ...[['speech', 'AI speech & captions', 'Offer multilingual audio, captions, recording, transcriptions, and AI customization for greater accuracy.'], ['captions', 'AI captions only', 'Supports multilingual closed captioning only, with enhanced display speed. This mode does not support AI customization features.']].map(([k, t, d]) =>
+      hi ? null : row('Translation type', ...[['speech', 'AI speech & captions', 'Offer multilingual audio, captions, recording, transcriptions, and AI customization for greater accuracy.'], ['captions', 'Captions-Only', 'Supports multilingual closed captioning only, with enhanced display speed. This mode does not support AI customization features.']].map(([k, t, d]) =>
         h('label', { class: `k-type ${f.type === k ? 'on' : ''} ${editing ? 'dis' : ''}` }, h('input', { type: 'radio', name: 'ttype', checked: f.type === k, disabled: editing, on: { change: () => { f.type = k; log('choose', `Translation type: ${t}`); draw(); } } }), h('span', { class: 'k-type-ic' }, ic(k === 'speech' ? 'speaker' : 'cc', 22)), h('span', null, h('b', null, t), h('small', null, d))))),
       hi ? row('Languages', h('small', null, 'Spoken language(s)'), picker('Spoken language', SPEAKER, f.speakers, { locked: live }), h('small', null, 'Sign language(s)'), picker('Sign language', SIGN, f.sign, { locked: live }))
         : row('Languages', h('small', null, 'Speaker language(s)'), picker('Speaker language', SPEAKER, f.speakers, { locked: live, onChange: (l) => { const t = l === 'English' ? 'English (US)' : TRANSLATION.find((x) => x === l || x.startsWith(`${l} (`)); if (t && !f.translations.includes(t)) f.translations.unshift(t); } }),
@@ -740,7 +740,7 @@ export function sandboxView(key, { onExit } = {}) {
     const a = m.adv;
     return withModal(page(h('div', { class: 'k-cardh' }, h('b', null, ic('doc'), ' Overview'), h('div', { class: 'k-acts' }, ...actions)),
       h('div', { class: 'k-def' }, h('span', null, 'Date/time'), h('div', { class: 'k-dtv' }, h('div', null, h('small', null, 'Date'), h('b', null, dOf(m).date)), h('div', null, h('small', null, 'Time'), h('b', null, dOf(m).time)), h('div', { class: 'k-full' }, h('small', null, 'Timezone'), h('span', null, 'Brussels (UTC +01:00)')))),
-      m.kind === 'hi' ? null : h('div', { class: 'k-def' }, h('span', null, 'Translation type'), h('div', { class: 'k-typebox' }, m.type === 'speech' ? 'AI speech and captions' : 'AI captions only')),
+      m.kind === 'hi' ? null : h('div', { class: 'k-def' }, h('span', null, 'Translation type'), h('div', { class: 'k-typebox' }, m.type === 'speech' ? 'AI speech and captions' : 'Captions-Only')),
       m.kind === 'hi' ? h('div', { class: 'k-def' }, h('span', null, 'Languages'), h('div', null, h('small', null, 'Translation languages'), h('div', null, m.speakers.map((l) => h('span', { class: 'k-lchip' }, l))), (m.sign || []).length ? h('small', null, 'Sign languages') : null, h('div', null, (m.sign || []).map((l) => h('span', { class: 'k-lchip' }, l))),
           h('button', { class: `k-book ${canBook(m) ? 'on' : ''}`, type: 'button', disabled: !canBook(m), on: { click: () => { S.bk = { subject: '', topics: [], agree: false, q: '' }; S.modal = { kind: 'book' }; log('click', 'Book Interpreters'); draw(); } } }, ic('user', 13), ' Book Interpreters')))
         : h('div', { class: 'k-def' }, h('span', null, 'Languages'), h('div', null, h('small', null, 'Speaker languages'), h('div', null, m.speakers.map((l) => h('span', { class: 'k-lchip' }, l))), h('small', null, 'Translation languages'), h('div', null, m.translations.map((l) => h('span', { class: 'k-lchip' }, l))))),
@@ -1252,7 +1252,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (t.ev.start !== '14:00') return 'Team meetings app: open "Quarterly All-hands", move it to 14:00 and click "Save and close".';
         if (!t.added) return 'In the meeting, click Apps, search KUDO and Add it.';
         if (t.region !== 'eu' && !k?.step) return 'Log in to KUDO with "Meeting data will be processed in" set to European Union.';
-        if (k.step !== 'overview') return 'KUDO tab: AI Translation, NEXT, AI Speech and Captions, English to Spanish and Arabic, Force Close KUDO Meeting on, SAVE.';
+        if (k.step !== 'overview') return 'KUDO tab: AI Translation, NEXT, Audio + Captions, English to Spanish and Arabic, Force Close KUDO Meeting on, SAVE.';
         if (k.start !== t.ev.start) return 'The Teams meeting moved after KUDO was set up: KUDO tab, Sync meeting.';
         if (t.view !== 'live') return 'Join the meeting.';
         if (t.bot === 'lobby') return 'The KUDO AI Translator bot is in the waiting room: Admit it.';
@@ -1268,7 +1268,7 @@ export function sandboxView(key, { onExit } = {}) {
           ['Teams meeting moved to 14:00 and saved', t.ev.start === '14:00', 6],
           ['KUDO added to the meeting from Apps', !!t.added, 6],
           ['Meeting data processed in the European Union', t.region === 'eu', 10],
-          ['AI Translation, AI Speech and Captions', made && k.type === 'ai' && k.ttype === 'speech', 8],
+          ['AI Translation, Audio + Captions', made && k.type === 'ai' && k.ttype === 'speech', 8],
           ['English speaker, Spanish and Arabic translation, nothing extra', made && k.speakers.length === 1 && k.speakers[0] === 'English' && k.translations.some(es) && k.translations.includes('Arabic') && !extra.length, 8],
           ['Force Close KUDO Meeting on', made && !!k.force, 8],
           ['Recording and Transcript on, recorded automatically', made && !!k.rec && !!k.auto, 6],
@@ -1713,7 +1713,7 @@ export function sandboxView(key, { onExit } = {}) {
       const lock = (x) => h('small', { class: 'tm-lock' }, x === 'c' ? 'This setting cannot be changed once the meeting has been created.' : 'This setting cannot be changed once the meeting starts.');
       return h('div', { class: 'tm-kudo' }, h('div', { class: 'tm-kh' }, h('b', null, 'KUDO'), h('h2', null, 'Meeting settings')),
         h('div', { class: 'tm-kbox' },
-          ai ? row(h('span', null, 'Translation type', lock('c')), radio('tmtt', [['speech', 'AI Speech and Captions', 'Offer multilingual audio, captions, recording, transcriptions, and AI customization for greater accuracy.'], ['captions', 'AI Captions Only', 'Supports multilingual closed captioning only, minimizing perceived latency.']], d.ttype, (v) => { d.ttype = v; log('choose', `Teams KUDO: Translation type ${v}`); draw(); })) : null,
+          ai ? row(h('span', null, 'Translation type', lock('c')), radio('tmtt', [['speech', 'Audio + Captions', 'Offer multilingual audio, captions, recording, transcriptions, and AI customization for greater accuracy.'], ['captions', 'Captions-Only', 'Supports multilingual closed captioning only, minimizing perceived latency.']], d.ttype, (v) => { d.ttype = v; log('choose', `Teams KUDO: Translation type ${v}`); draw(); })) : null,
           row('Languages', h('small', null, ai ? 'Speaker language(s)' : 'Spoken language(s)'), picker('Teams speaker language', SPEAKER, d.speakers, { onChange: (l) => { if (ai && l === 'English' && !d.translations.includes('English (US)')) d.translations.unshift('English (US)'); } }),
             ai ? h('small', null, 'Translation language(s)') : null, ai ? picker('Teams translation language', TRANSLATION, d.translations) : null),
           row(h('span', null, 'Meeting Description', h('small', { class: 'k-mini' }, ' Optional')), h('textarea', { class: 'k-in', rows: 2, on: { input: (e) => { d.desc = e.target.value; } } }, d.desc)),
