@@ -2,6 +2,7 @@
 // item, does it, and marks it done with a note, so nobody has to ask who does what. Claude keeps the list current.
 import { h, api, toast, modal } from './ui.js';
 import { pageHead, tile, tiles, status, aicon } from './adm-ui.js';
+import { catchUp } from './launch-catchup.js';
 
 const DAY = 864e5;
 const dayOf = (s) => new Date(`${s}T12:00:00`);
@@ -106,6 +107,7 @@ export async function launchView(me) {
   return h('div', { class: 'page lc-page' },
     pageHead('Launch', `Everything left before the Academy opens on ${dayOf(data.date).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}. Take an item, do it, then mark it done with a note so everyone knows.`,
       h('button', { class: 'btn ghost', on: { click: copyForClaude } }, 'Copy the updates for Claude'), h('button', { class: 'btn', on: { click: addItem } }, 'Add an item')),
+    catchUp(data),
     h('section', { class: 'card lc-hero' },
       h('div', { class: 'lc-count' }, h('b', null, String(Math.max(left, 0))), h('span', null, left > 0 ? (left === 1 ? 'day to launch' : 'days to launch') : left === 0 ? 'Launch day!' : 'days since launch')),
       h('div', { class: 'lc-prog' }, h('div', { class: 'lc-pl' }, h('b', null, `${doneN} of ${pre.length} done`), h('span', null, `${pct}%`)),

@@ -223,6 +223,7 @@ The app adapts below 860 px wide: the menu becomes a top bar with a menu button 
 Before shipping any change, check what depends on it and update it in the same change:
 
 - **Guided tour** (`public/tour.js`, admins) and **KUDOG's tips** (`public/onboard.js`, trainees): does any step or tip describe what changed?
+- **Catching up, Jack?** (`public/launch-catchup.js`): does any answer describe what changed?
 - **Collection** (`server/collectibles.js`): do card rules, texts or counts depend on it (modules, sandbox exercises, tests, phases)?
 - **Lessons and tests** (`server/curriculum*.js`): do lesson steps, questions, practice tasks or worked examples still match?
 - **Sandbox** (`public/sandbox.js`): scenarios, hints, scoring, and the scripted expert run (must still reach 100%) for every exercise.
@@ -379,6 +380,10 @@ Editorial audit decisions (Academy owner, 2 Dec 2026):
 - **Recognize limit: 1,000** per glossary (sandbox counter, lessons, KUDOG, a new bank question).
 - **The end of the Program:** the week 11 mock call is the **capstone**, scored by the KUDO Trainer on the four review criteria in the 1:1 input form (`inputs.capstone`); passed when none is a gap, otherwise the item reopens. The retest is the **Final knowledge test**. Passing the capstone and taking the Final knowledge test earns the **KUDO Academy certificate** card in My Collection.
 - **From the KUDO press releases:** the any-platform promise and 12,000 interpreters (Essentials), speaker names on Zoom and Teams, ten segmenter languages, Translate as in 32 languages, and what the Webex announcement promises versus what a locked-down site needs.
+
+## "Catching up, Jack?" on the Launch page (2 Dec 2026)
+
+`public/launch-catchup.js`, at the top of the Launch page: the handover for the KUDO Trainer in nine questions (what we built and for whom, each group's journey, the identity, manual to self-serve, where the KUDO Trainer is still essential with the time it takes, running it day to day, the end of the Program and the proposed next season, what is left, and what we still need to settle). One short answer each, with buttons to the pages; two answers are live from the Launch items. It folds, and stays folded on that browser. The questions raised for the handover call are Launch items (`dec-clock`, `dec-backup-trainer`, `dec-recording-retention`, `dec-behind-pace`, `dec-handover-zip`, `dec-capstone-load`, `dec-certificate`); "Approve every 12-week plan" waits for the start-date decision, since a plan's 12 weeks start the day it is approved. Facts in the section follow the code: update it with any change (checklist below).
 
 ## Cards at rest time, and the first-card pointer (2 Dec 2026)
 
