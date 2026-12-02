@@ -32,7 +32,7 @@ export const MODULES = [
       { title: 'Two ways to deliver languages', points: [
         'Human Interpretation (HI): professional interpreters work on dedicated language channels.',
         'AI Translation: KUDO listens to the speaker and translates live into speech, captions and transcripts.',
-        'On Zoom and the external meeting platforms, a KUDO bot joins the meeting. AI Translation works on all of them. Human Interpretation works on Zoom and Microsoft Teams (since May 2026, switched on account by account) and on Webex (all clients since November 2026); on ON24 it is a beta KUDO switches on by request.',
+        'On Zoom and the other External meeting platforms (Google Meet, Webex), a KUDO bot joins the meeting; Teams has its own KUDO app with the bot. AI Translation works on all of them. Human Interpretation works on Zoom and Microsoft Teams (since May 2026, switched on account by account) and on Webex (all clients since November 2026). ON24 has no bot: it uses the KUDO widget.',
       ] },
       { title: 'The two AI types', points: [
         'Audio + Captions: one speaker, many listeners (keynotes, webinars, town halls). AI voice, captions, multilingual recordings and the AI customization tools. About 90% of clients use it.',
@@ -365,12 +365,12 @@ export const MODULES = [
     ],
   },
   {
-    key: 'external', title: 'External meeting platforms: Google Meet, Webex and ON24', scenario: 'external', track: 'scenario', depth: 'setup', minutes: 75, delivery: 'both',
-    summary: 'The same bot model on other platforms, with the settings each one uses to keep guests out.',
+    key: 'external', title: 'External meeting: Google Meet, Zoom and Webex', scenario: 'external', track: 'scenario', depth: 'setup', minutes: 75, delivery: 'both',
+    summary: 'External meeting: a KUDO bot joins a Google Meet, Zoom or Webex meeting, with the settings each platform uses to keep guests out. ON24 is different: it uses the KUDO widget (see the Widget course).',
     objectives: [
-      'Link a Google Meet, Webex or ON24 event to KUDO with External Meeting.',
+      'Link a Google Meet, Zoom or Webex meeting to KUDO with External Meeting.',
       'Name the Webex settings that block the bot.',
-      'Set up the KUDO Widget inside the ON24 console.',
+      'Tell External meeting (the bot) from the widget model used on ON24.',
       'Run the day-of checks and avoid double audio.',
     ],
     sections: [
@@ -378,7 +378,8 @@ export const MODULES = [
         'The bot rule is the same on every platform: the KUDO AI Translator bot joins the platform meeting by itself as an external, non-registered user (a guest), captures the audio and video and sends them to the matching KUDO meeting. Google Meet and Webex work exactly like Zoom. Webex takes both Human Interpretation and AI meetings, for all clients since November 2026 (KUDO 69.5); Google Meet takes AI Translation.',
         'What changes is each platform\'s own way to keep guests, bots or third-party recording out: Zoom end-to-end encryption, the waiting room and the recording request; Meet\'s access type and "ask to join"; Webex\'s guest rule, lobby and automatic lock; Teams\' lobby. Your job is to find the setting that blocks it.',
         'Platform rules: a standard meeting (not a webinar, seminar or live stream), a new meeting ID, not recurring.',
-        'In KUDO: New meeting, AI speech translation meeting, same name, date and time; tick Force close meeting; turn on "External meeting: Using KUDO on another platform?", choose the Meeting platform (Microsoft Teams, Google Meet, Zoom or Webex) and paste the full join link. No option: ask the Client Manager. Detect language automatically and "Automatically record this meeting when it starts" on, same time zone.',
+        'External meeting covers Google Meet, Zoom (see its own course) and Webex. ON24 is not an External meeting platform: there is no bot, ON24 builds a widget from the KUDO Mobile Link (Widget course). Microsoft Teams has its own KUDO app.',
+        'In KUDO: New meeting, AI speech translation meeting, same name, date and time; tick Force close meeting; turn on "External meeting: Using KUDO on another platform?", choose the Meeting platform (Google Meet, Zoom or Webex) and paste the full join link. No option: ask the Client Manager. Detect language automatically and "Automatically record this meeting when it starts" on, same time zone.',
         'The help text next to the External meeting switch says it: KUDO automatically joins your chosen meeting platform to capture the audio and video and provide AI speech translation via the Mobile Link; to make sure the KUDO bot joins at the beginning, the KUDO meeting start time must match the start time on the meeting platform.',
         'Nothing to start in KUDO: it starts by itself when the client\'s meeting starts. The bot tries to join 1 minute before the start and must be let in by the host. Without that it hears nothing. The glossary carries over automatically.',
         'Attendees use the Mobile Link the bot posts in the chat (or its QR code), ideally on a second device. On the same computer, mute the meeting tab to avoid two audio sources.',
@@ -398,29 +399,21 @@ export const MODULES = [
         'The bot joins as a guest: allow guests in, directly or through the lobby (the host admits it), and turn off the automatic lock so the bot can rejoin if it drops.',
         'These belong to the client\'s Webex admin. If the bot is missing, check the lobby list first.',
       ] },
-      { title: 'ON24', points: [
-        'Check first: the webcast exists and you have its attendee link, External Meeting is enabled on the KUDO account, and coordinate with whoever hosts.',
-        'Paste the attendee link in KUDO, then copy the KUDO Mobile Link.',
-        'In ON24 Console Builder, Tools Manager, add the URL tool, paste the Mobile Link in Configuration and save. Resize so the full language list shows, test in Preview, then publish.',
-        'The host must approve the bot. The ON24 webcast player must stay muted: KUDO is now the audio source. Two voices means the player is still on.',
-        'ON24 for interpreted meetings: a bot integration exists as a beta (KUDO 69.2). It is switched on by KUDO from the back end, on request, and does not appear in the Meeting platform list.',
-        'Bot disconnected: Restart bot service in the KUDO dashboard.',
-      ] },
     ],
-    learn: [guide('Product 10 External Meeting Link'), hc('40516264139415', 'Connect KUDO to Zoom, Google Meet or ON24'), hc('40601760089367', 'Start KUDO translation in a Zoom or Google Meet meeting'), hc('40629295397271', 'Add the KUDO Widget to an ON24 webinar')],
+    learn: [guide('Product 10 External Meeting Link'), hc('40516264139415', 'Connect KUDO to Zoom, Google Meet or ON24'), hc('40601760089367', 'Start KUDO translation in a Zoom or Google Meet meeting')],
     practice: [
       'Sandbox: the Google Meet and Webex exercises, from the client call to the recordings.',
       'Link a Google Meet or Webex test meeting to KUDO, let the bot in and follow the translation on your phone.',
-      'Explain to a colleague, as to an ON24 client, why the webcast player must stay muted.',
+      'Explain to a colleague why an attendee on the same computer mutes the meeting tab.',
     ],
     escalate: ['A platform not listed, or a client admin who cannot change the guest settings: Technical Support before scheduling.'],
     quiz: [
-      { q: 'On ON24, attendees hear two voices at once. What is the fix?', o: ['Restart the KUDO bot in the webcast', 'Mute the ON24 webcast player', 'Remove the glossary from the KUDO meeting', 'Switch the meeting to Captions-Only'], a: 1, why: 'KUDO is the audio source in the Widget, so the ON24 player must stay muted.' },
+      { q: 'A Webex meeting is set to "Guests can\'t join". What happens to the KUDO bot?', o: ['It joins anyway as a host', 'It is refused: let guests in directly or through the lobby', 'It waits until the meeting ends', 'It joins as an interpreter'], a: 1, why: 'The bot joins as a guest. The guest rule must let guests in, directly or through the lobby.' },
       { q: 'Which Webex setting was built to keep AI bots out and can refuse the KUDO bot?', o: ['Blocked email domains', 'Screen share permissions', 'Breakout session assignment', 'Video layout lock'], a: 0, why: 'Admins can block external users by email domain in Control Hub. Ask them to remove the bot\'s domain.' },
       { q: 'In a Google Meet call, the host sees "1 waiting": the request reads "1 unverified user, KUDO AI Translator bot". What does the host do?', o: ['Deny it: unverified users are a security risk', 'Admit it: it is the KUDO bot that brings the translation', 'Ignore it: the bot comes in by itself after a minute', 'Restart bot service in KUDO first'], a: 1, why: 'The bot joins as an external, non-registered guest, so Meet marks it unverified. Admit it; once in, it shows its QR code and posts the Mobile Link in the chat.' },
       { q: 'What do attendees of a Google Meet call get from the KUDO bot to follow in their language?', o: ['A Participant/Speaker link by email', 'A QR code in its video tile and the Mobile Link in the Meet chat', 'A Meet captions setting to switch on', 'Nothing: they hear the translation in Meet'], a: 1, why: 'The bot shows a large KUDO QR code as its video and posts the Mobile Link in the chat. Attendees pick their language there.' },
       { q: 'When does the bot try to join a Google Meet or Webex AI meeting?', o: ['15 minutes before', '1 minute before', 'At the end', 'Only when the host clicks Add bot'], a: 1, why: 'For AI meetings the bot joins 1 minute before the start.' },
-      { q: 'Where does the KUDO Mobile Link go in ON24?', o: ['The webcast title and description', 'The URL tool in Console Builder', 'A field on the registration form', 'The presenter notes in Studio'], a: 1, why: 'Tools Manager, URL tool, Configuration: paste the Mobile Link there.' },
+      { q: 'What do you paste in KUDO for a Google Meet call?', o: ['The whole invitation text', 'The Meet link only (meet.google.com and the code)', 'The KUDO Mobile Link', 'The host\'s email'], a: 1, why: 'External meeting needs the meeting link only, never the whole invitation.' },
     ],
   },
   {
@@ -509,12 +502,13 @@ export const MODULES = [
   },
   {
     key: 'widget', title: 'Third-party event platforms: the KUDO Widget', scenario: 'widget', track: 'scenario', depth: 'handover', minutes: 60, delivery: 'both',
-    summary: 'The Mobile Link embedded in the client\'s website or event platform, fed by a manual AV ingest.',
+    summary: 'The Mobile Link embedded in the client\'s website or event platform (ON24 and Bizzabo included), fed by a manual AV ingest.',
     objectives: [
       'Explain the two parts that must both run: AV ingest and the embed.',
       'Spot when a technical person and Technical Support are needed.',
       'Brief the web team on the session-specific code and placement.',
       'Plan the joint end-to-end test.',
+      'Set up the KUDO widget in an ON24 webcast.',
     ],
     sections: [
       { title: 'Two parts', points: [
@@ -528,6 +522,14 @@ export const MODULES = [
         'Up to 32 languages per event, spoken and sign.',
         'One full test with the AV operator, the web team and KUDO active at the same time.',
       ] },
+      { title: 'ON24', points: [
+        'ON24 is not an External meeting platform: no KUDO bot joins. KUDO is an ON24 ISV partner integration: ON24 builds a widget from the KUDO meeting\'s Mobile Link.',
+        'The client needs a KUDO account and the KUDO meeting booked with its languages. As for any widget, the webcast audio has to reach the KUDO meeting.',
+        'In ON24 Elite: Create a webcast, then Console Builder in the left menu. The Tools manager icon in the top menu, then the URL integration at the bottom: a new widget appears in the console.',
+        'Its gear, Configuration: paste the KUDO Mobile Link, choose the options for Desktop/Tablet and Mobile Phone, Save. The KUDO Language Selector shows the languages of the KUDO booking.',
+        'Preview: the URL icon in the top menu, then Preview next to the webcast URL. Adjust the height and width so the whole dropdown is visible, then publish.',
+        'Attendees see a KUDO tab, choose their language (spoken languages as audio, sign languages as video) and mute the main audio by hand; otherwise they hear both. Up to 32 languages per event, up to 3,000 users per language.',
+      ] },
       { title: 'Example: Bizzabo', points: [
         'Each interpreted session needs a KUDO meeting and its Widget link (the KUDO source URL).',
         'The organizer edits KUDO\'s embed script: for each session, the Bizzabo session ID (the 6-digit number at the end of the session URL in Website & Mobile, Agenda) and its KUDO source URL; nothing below the "DO NOT EDIT" line changes.',
@@ -535,7 +537,7 @@ export const MODULES = [
         'Attendees click the Translations or Interpretation button under the session, pick a language and mute the player; Original Audio and the CC icon bring back the floor and the captions.',
       ] },
     ],
-    learn: [video('Widget'), guide('Product 03 KUDO Widget'), hc('43897688162711', 'Embed the KUDO Widget Beside a Livestream on Your Website'), hc('10726578611223', 'Implement Auto-Floor API for KUDO Widget'), hc('40782565823895', 'Send Computer Audio and Video to KUDO')],
+    learn: [video('Widget'), guide('Product 03 KUDO Widget'), hc('43897688162711', 'Embed the KUDO Widget Beside a Livestream on Your Website'), hc('10726578611223', 'Implement Auto-Floor API for KUDO Widget'), hc('40629295397271', 'Add the KUDO Widget to an ON24 webinar'), hc('40782565823895', 'Send Computer Audio and Video to KUDO')],
     practice: ['Draw the two-track runsheet (AV ingest and web) for a client webinar on their own platform and review it with a TSE.'],
     escalate: ['Every first Widget deployment and any ingest setup: Technical Support, with the platform name, who the AV operator is and the event date.'],
     quiz: [
@@ -689,7 +691,7 @@ export const MODULES = [
       ] },
       { title: 'Using it', points: [
         'My glossaries, Create glossary, then Add term, Import terms (KUDO template, one action per import) or Generate terms with AI, reviewed before adding.',
-        'In the meeting: My glossaries tab, Use for this meeting. Otherwise the default glossary applies. It carries over to Zoom, Webex, ON24 and Google Meet.',
+        'In the meeting: My glossaries tab, Use for this meeting. Otherwise the default glossary applies. It carries over to Zoom, Webex and Google Meet.',
         'Live, a Client can add terms and restart translation: captions pause about five seconds. Not in the KUDO app in Teams: finish the glossary first.',
       ] },
     ],
@@ -882,9 +884,9 @@ export const MODULE_FOR_SCENARIO = Object.fromEntries(MODULES.filter((m) => m.sc
 // Decisions where sources disagree (shown in the admin Curriculum page).
 export const SOURCE_DECISIONS = [
   { topic: 'Bot join time in AI meetings (all platforms)', decision: 'Confirmed by the Academy owner in November 2026: the bot joins 1 minute before the start of an AI meeting. The KUDO 69.4 release note says "a couple of minutes"; the confirmed rule is the one taught.' },
-  { topic: 'External meeting switch and platforms', decision: 'Confirmed by the Academy owner in November 2026 (screenshot of the scheduling page): the switch reads "External meeting: Using KUDO on another platform?" and the Meeting platform list is Microsoft Teams, Google Meet, Zoom and Webex. The KUDO 69.1 release note calls it "Meeting Integration"; the page label is the one taught. ON24 is not in the list: it is switched on from the back end on request.' },
+  { topic: 'External meeting switch and platforms', decision: 'Confirmed by the Academy owner in November 2026 (screenshot of the scheduling page): the switch reads "External meeting: Using KUDO on another platform?" and the Meeting platform list is Microsoft Teams, Google Meet, Zoom and Webex. The KUDO 69.1 release note calls it "Meeting Integration"; the page label is the one taught. On 2 Dec 2026 the Academy owner confirmed External meeting is for Google Meet, Zoom and Webex, and that ON24 is a different solution: ON24 builds a widget from the KUDO Mobile Link (KUDO <> ON24 integration guide).' },
   { topic: 'Google Meet walkthrough', decision: 'From the Academy owner\'s screen recording of a Google Meet session (30 November 2026): link created from meet.google.com (Create a meeting for later), AI speech translation meeting with External meeting, platform Google Meet and the Meet link; speaker languages are added to the translation languages automatically; the Host field is hidden with External meeting; the bot asks to join as "1 unverified user, KUDO AI Translator bot" and is admitted by the host; it shows a KUDO QR code as its video and posts the Mobile Link in the chat; the Mobile Link page offers Original audio and each translation language, then voice and captions. The recording itself is not published (it shows a personal account).' },
-  { topic: 'Human Interpretation on bot platforms', decision: 'From the KUDO release notes, confirmed by the Academy owner: Human Interpretation works through the bot on Zoom and Microsoft Teams since KUDO 67.6 (May 2026, account by account), on Webex for all clients since KUDO 69.5 (26 November 2026), and on ON24 as a beta since KUDO 69.2. Google Meet: AI Translation.' },
+  { topic: 'Human Interpretation on bot platforms', decision: 'From the KUDO release notes, confirmed by the Academy owner: Human Interpretation works through the bot on Zoom and Microsoft Teams since KUDO 67.6 (May 2026, account by account), on Webex for all clients since KUDO 69.5 (26 November 2026). Google Meet: AI Translation. A KUDO 69.2 note mentioned an ON24 bot beta; the Academy owner confirmed ON24 is taught as the widget model (2 Dec 2026).' },
   { topic: 'Bot join time', decision: 'AI meetings: 1 minute before the start. Human Interpretation meetings: 15 minutes before. The Guide says 15 minutes for Zoom and external platforms, which are AI meetings.' },
   { topic: 'Glossary limits', decision: 'Glossary video and Help Center: unlimited glossaries, one per meeting; Recognize and Do-not-translate 1,000, Replace and Block 500, Translate as 2,000 entries. The Guide figures (5 glossaries, 500 terms) are outdated.' },
   { topic: 'Venue Audio IN', decision: 'Human Interpretation only (confirmed by Nils). Venue Audio OUT works for both.' },

@@ -37,7 +37,7 @@ export const EXTRA_ITEMS = {
   ],
   external: [
     { t: 'multi', q: 'Which Webex settings can keep the KUDO bot out?', o: ['Blocked email domains', 'The guest rule ("Guests can\'t join")', 'The lobby', 'Auto-lock', 'Virtual backgrounds', 'Screen sharing limited to the host', 'Meeting chat turned off'], a: [0, 1, 2, 3], why: 'These four belong to the client\'s Webex admin.' },
-    { t: 'order', q: 'Setting up KUDO in ON24: put it in order.', steps: ['Paste the ON24 attendee link in KUDO (External Meeting)', 'Copy the KUDO Mobile Link', 'Add the URL tool in Console Builder and paste the link', 'Test in Preview, then publish'], why: 'KUDO first, then the Mobile Link into the ON24 console, then test.' },
+    { t: 'order', q: 'Setting up the KUDO widget in ON24: put it in order.', steps: ['Copy the Mobile Link of the KUDO meeting', 'In Console Builder, Tools manager: add the URL integration', 'Its gear, Configuration: paste the Mobile Link, Save', 'Preview from the URL icon, resize, then publish'], why: 'No External meeting and no bot for ON24: ON24 builds the widget from the KUDO Mobile Link.' },
     { q: 'An attendee follows on the same computer as the meeting and hears two voices. What do you advise?', o: ['Mute the meeting\'s browser tab', 'Turn captions off', 'Switch to Safari', 'Leave the meeting'], a: 0, why: 'Mute the original meeting tab, or better, use a second device for the Mobile Link.' },
   ],
   onsite: [
@@ -168,10 +168,10 @@ export const WALKTHROUGHS = {
     title: 'The quarterly webcast on ON24, and the briefings around it',
     intro: 'Hannah, head of investor communications at a client (fictional): "Our quarterly results webcast runs on ON24, and investors should not have to leave the player. The week before, we brief analysts on Google Meet, and one session is hosted by our partner on their Webex."',
     steps: [
-      { text: 'The first call. Hannah also asks for interpreters for the CEO\'s Q&A on ON24.', choices: [
-        { t: 'AI translation works today; interpreters on ON24 are a beta KUDO switches on by request, so I check it for your account first.', q: 2, fb: 'Honest, specific, and she still has a working answer.' },
-        { t: 'Yes, same as AI translation.', q: 0, fb: 'On ON24, interpreted meetings are a beta.' },
-        { t: 'No, ON24 cannot do interpretation.', q: 0, fb: 'It can, as a beta switched on by request.' }] },
+      { text: 'The first call. Hannah asks: "So a KUDO bot joins our ON24 webcast, like on Meet?"', choices: [
+        { t: 'No bot on ON24: ON24 builds a widget from our Mobile Link, in your console. The bot is for Meet and Webex.', q: 2, fb: 'Right model for each platform: External meeting covers Google Meet, Zoom and Webex.' },
+        { t: 'Yes: External meeting, then choose ON24.', q: 0, fb: 'ON24 is not an External meeting platform.' },
+        { t: 'No, ON24 cannot work with KUDO.', q: 0, fb: 'It can, through the KUDO widget.' }] },
       { text: 'Two days later, the partner\'s Webex admin: "Our meetings lock automatically after they start."', choices: [
         { t: 'Turn the automatic lock off for this session, so the bot can rejoin if it drops.', q: 2, fb: 'A locked meeting keeps a dropped bot out.' },
         { t: 'It does not matter, the bot joins before the start.', q: 1, fb: 'True, but if it drops it cannot get back in.' },
@@ -182,7 +182,7 @@ export const WALKTHROUGHS = {
         { t: 'Remove some languages so it fits.', q: 0, fb: 'The languages are fine; the widget is too small.' }] },
       { text: 'The day. An investor says she hears two voices at once.', choices: [
         { t: 'Mute the ON24 webcast player: KUDO is now her audio.', q: 2, fb: 'Two voices means the player is still on.' },
-        { t: 'Restart Bot Service.', q: 0, fb: 'The bot is fine.' },
+        { t: 'Restart Bot Service.', q: 0, fb: 'There is no bot on ON24: her player is unmuted.' },
         { t: 'Close the KUDO Widget.', q: 0, fb: 'Then she loses her language.' }] },
       { text: 'After the webcast, Hannah: "Where is the German recording, in ON24?"', choices: [
         { t: 'In KUDO: the client account, Previous Meetings, Content, one per language, for 30 days.', q: 2, fb: 'The translated recordings are in KUDO.' },
@@ -267,9 +267,9 @@ export const EXPLAIN = {
   zoom: { prompt: 'Lucas asks: "Why can\'t KUDO just join my usual Zoom room for the partner webinar?" Explain the idea.',
     points: ['KUDO joins Zoom as a bot that listens and translates', 'It needs a standard, new, non-recurring meeting, not a Personal Meeting Room', 'Encryption must be Enhanced, not end-to-end', 'The host lets the bot in and approves its recording request', 'Partners listen through the Mobile Link: no app, no Zoom account'],
     kw: [['bot', 'listens', 'joins'], ['standard', 'new meeting', 'recurring', 'personal meeting room', 'personal room'], ['encryption', 'end-to-end', 'end to end', 'enhanced'], ['approve', 'admit', 'recording', 'let it in'], ['mobile link', 'no app', 'no zoom account', 'phone', 'browser']] },
-  external: { prompt: 'Hannah asks: "My events run on ON24, Google Meet and a partner\'s Webex. How can KUDO work on all of them?" Explain the idea.',
-    points: ['A KUDO bot joins each event and brings the languages', 'On ON24, the KUDO widget sits next to the player, tested in Preview', 'On Meet and Webex, attendees use the QR code or Mobile Link', 'The host has to let the bot in', 'Attendees keep the ON24 player muted so they only hear the translation'],
-    kw: [['bot', 'external meeting', 'joins'], ['widget', 'console builder', 'preview', 'next to the player'], ['qr', 'mobile link', 'phone'], ['admit', 'approve', 'let the bot in', 'lobby', 'guest'], ['mute', 'player', 'two voices']] },
+  external: { prompt: 'Hannah asks: "Our briefings run on Google Meet, and one on a partner\'s Webex. How does KUDO get into a meeting on someone else\'s platform?" Explain the idea.',
+    points: ['A KUDO bot joins the meeting as a guest and brings the audio to KUDO', 'The KUDO meeting is linked to it: same date and start time, the platform and the meeting link', 'Attendees follow with the QR code or the Mobile Link the bot shares', 'The host has to let the bot in; the platform\'s guest settings decide it', 'On the same computer, mute the meeting tab, or use a second device'],
+    kw: [['bot', 'guest', 'joins', 'external meeting'], ['same time', 'same date', 'linked', 'link', 'start time'], ['qr', 'mobile link', 'phone'], ['admit', 'approve', 'let the bot in', 'lobby', 'guest settings'], ['mute', 'second device', 'tab', 'two voices']] },
   onsite: { prompt: 'Raj, the venue IT manager, asks: "Why would 800 phones listening to audio stress my Wi-Fi?" Explain the idea.',
     points: ['Every listener streams audio at the same time', 'About 48 kbps per listener', 'The limit is listeners per access point, not internet speed', 'UDP allowed, no captive portal, no per-device limits', 'A channel plan and a test with the hall full'],
     kw: [['same time', 'every listener', 'each listener', 'all at once', 'stream'], ['48', 'kilobit', 'kbps'], ['access point', 'airtime', 'not internet speed', 'not bandwidth'], ['udp', 'captive portal', 'per-device', 'per device'], ['channel plan', 'test', 'hall full', 'full room']] },
@@ -340,9 +340,9 @@ export const PRACTICE = {
   zoom: { type: 'recall', stage: 'Setting it up', secs: 90, prompt: 'A client wants KUDO in their Zoom meeting. What matters when it is set up and when the bot arrives?',
     points: ['A standard, new, non-recurring Zoom meeting', 'Encryption set to Enhanced, not end-to-end', 'KUDO meeting with the same title and time, full invite link pasted', 'Automatic Language Detection and Auto-Record on', 'Admitted the bot and approved the recording request'],
     kw: [['standard meeting', 'new meeting', 'not a webinar', 'recurring', 'meeting id'], ['encryption', 'enhanced', 'end-to-end', 'end to end'], ['same title', 'same time', 'invite link', 'pasted', 'full link'], ['language detection', 'auto-record', 'auto record', 'automatic recording'], ['admit', 'approve', 'recording request', 'waiting room']] },
-  external: { type: 'recall', stage: 'On the day: the attendees', secs: 90, prompt: 'Attendees will follow an ON24 webinar with KUDO translation. What matters for them to know?',
-    points: ['Open the KUDO widget in the event console', 'Choose your language', 'Keep the ON24 webcast player muted', 'No login or app needed', 'What to do if the widget does not appear'],
-    kw: [['widget', 'kudo tab', 'console', 'panel'], ['choose', 'select', 'pick', 'language'], ['mute', 'player', 'two voices'], ['no login', 'no app', 'no account', 'nothing to install'], ['refresh', 'reload', 'not appear', "doesn't appear", 'contact', 'support']] },
+  external: { type: 'recall', stage: 'On the day: the attendees', secs: 90, prompt: 'Attendees will follow a Google Meet call with KUDO AI translation. What matters for them to know?',
+    points: ['The KUDO bot joins the call: the host admits it', 'Scan the QR code on the bot\'s video, or open the Mobile Link it posts in the chat', 'Choose your language', 'No login or app needed', 'Use a second device, or mute the Meet tab'],
+    kw: [['bot', 'admit', 'host'], ['qr', 'mobile link', 'chat', 'scan'], ['choose', 'select', 'pick', 'language'], ['no login', 'no app', 'no account', 'nothing to install'], ['second device', 'phone', 'mute', 'tab', 'two voices']] },
   onsite: { type: 'recall', stage: 'Before the event: the venue network', secs: 90, prompt: '600 listeners will follow KUDO on their phones at a venue. What matters for its network provider to know?',
     points: ['Every listener streams audio at the same time', 'About 48 kbps per listener (roughly 29 Mbps for 600)', 'The limit is listeners per access point, not internet speed', 'UDP allowed, no captive portal, no per-device limits', 'A channel plan and a coverage test in the seats'],
     kw: [['same time', 'simultaneous', 'every listener', 'each listener', 'all at once'], ['48', 'kbps', 'kilobit', '29'], ['access point', 'airtime', 'per access point'], ['udp', 'captive portal', 'per-device', 'per device'], ['channel plan', 'test', 'seats', 'coverage']] },
