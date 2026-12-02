@@ -269,7 +269,7 @@ export const SCENARIOS = {
         { id: 'plat', key: true, q: 'Which platform is it on, and who schedules the meeting?', a: 'Webex, on our company site. I schedule it, and you have access: the "Webex" tab.', note: 'Webex, scheduled by the client; access in the "Webex" tab', why: 'KUDO joins Webex as a bot: you need the meeting\'s join link.' },
         { id: 'stay', key: true, q: 'Do attendees stay in Webex, and do they speak?', a: 'They stay in Webex. A short Q&A at the end, in English.', note: 'Attendees stay in Webex; Q&A in English', why: 'They stay in Webex: the bot listens there, attendees follow on the Mobile Link.' },
         { id: 'lang', key: true, q: 'Which language do the speakers use, and which do attendees need?', a: 'English. Japanese and Portuguese for the teams.', note: 'Speakers: English. Translation: Japanese and Portuguese', why: 'Speaker language English, translation languages Japanese and Portuguese.' },
-        { id: 'sec', key: true, q: 'What are your Webex security settings?', a: 'Guests can\'t join, and meetings lock automatically after 10 minutes.', note: 'Default: guests can\'t join; automatic lock after 10 minutes', why: 'The bot joins as a guest: guests must be let in (directly or through the lobby), and an automatic lock keeps the bot out if it has to rejoin.' },
+        { id: 'sec', key: true, q: 'What are your Webex security settings?', a: 'Unlocked meetings: "They can\'t join the meeting" for guests, and meetings lock automatically after 10 minutes.', note: 'Guests: "They can\'t join the meeting"; automatic lock after 10 minutes', why: 'The bot joins as a guest: guests must be let in (directly or through the lobby), and an automatic lock keeps the bot out if it has to rejoin.' },
         { id: 'admin', key: true, q: 'Has your Webex admin blocked any external email domains?', a: 'Not that I know. Our admin can check if needed.', note: 'Blocked email domains: the admin checks if the bot never appears', why: 'A blocked domain in the admin settings stops the bot before the lobby: the admin checks it if the bot never appears.' },
         { id: 'rec', key: true, q: 'Do you need a recording, and should KUDO stop with Webex?', a: 'Yes, a recording, and nothing running after we end.', note: 'Recording on; KUDO ends with Webex', why: 'Automatic recording, and Force close meeting so KUDO ends with Webex; recordings come from KUDO afterwards.' },
         { id: 'budget', q: 'What is the budget?', a: 'That is with our account manager.', why: 'Pricing is the account manager\'s: it does not change the set-up.' },
@@ -1778,20 +1778,20 @@ export function sandboxView(key, { onExit } = {}) {
       fields: (f, set2, tick) => [
         row('Recurrence', check(f.recurring, 'Recurring meeting', tick('recurring', 'Recurring'))),
         row('Meeting password', h('div', { class: 'k-in fake' }, 'mP3vK8qw (generated)')),
-        row('Advanced options: Security', h('small', null, 'When the meeting is unlocked, guests (people outside your organization)'),
-          radio('vmguest', [['direct', 'Guests can join directly'], ['lobby', 'Guests wait in the lobby until the host admits them'], ['cant', 'Guests can\'t join']], f.guests, set2('guests', 'Guests')),
+        row('Advanced options: Security', h('small', null, 'When the meeting is unlocked, guests (not signed in, or from another organization)'),
+          radio('vmguest', [['direct', 'They can join the meeting'], ['lobby', 'They wait in the lobby until the host lets them in'], ['cant', 'They can\'t join the meeting']], f.guests, set2('guests', 'Guests')),
           check(f.autoLock, 'Automatically lock meeting after it starts', tick('autoLock', 'Automatically lock meeting')),
-          f.autoLock ? h('div', { class: 'k-row' }, select(['0', '5', '10', '15', '20'], f.lockMin, set2('lockMin', 'Lock after (minutes)'), 'sm'), h('small', { class: 'k-mini' }, 'minutes after the meeting starts. Once locked, nobody new gets in without the host.')) : null)],
-      blocked: (x) => (x.guests === 'cant' ? 'A guest tried to join and was refused: guests can\'t join this meeting. The KUDO AI Translator bot joins as a guest. End the meeting, edit it (Advanced options, Security) and let guests in.' : null),
-      lobby: (x) => x.guests === 'lobby', lobbyText: 'KUDO AI Translator bot is waiting in the lobby.',
-      fix: 'Open the meeting, Edit, Show advanced options, Scheduling options: under Unlocked meetings let guests in (directly or through the lobby) and untick Automatic lock, then Save.',
+          f.autoLock ? h('div', { class: 'k-row' }, select(['0', '5', '10', '15', '20'], f.lockMin, set2('lockMin', 'Lock after (minutes)'), 'sm'), h('small', { class: 'k-mini' }, 'minutes after the meeting starts. Once locked, everyone waits in the lobby until the host admits them.')) : null)],
+      blocked: (x) => (x.guests === 'cant' ? 'A guest tried to join and was refused: "They can\'t join the meeting" is set for guests. The KUDO AI Translator bot joins as a guest. End the meeting, edit it (Advanced options, Security) and let guests in.' : null),
+      lobby: (x) => x.guests === 'lobby', lobbyText: 'KUDO AI Translator bot is waiting in the lobby (Unverified users).',
+      fix: 'Open the meeting, Edit, Show advanced options, Advanced options, Security: for unlocked meetings choose "They can join the meeting" or "They wait in the lobby until the host lets them in", and untick Automatic lock, then Save.',
       copy: 'Open the meeting and use "Copy link" next to Meeting link (not the whole invitation).', start: 'open the meeting and click Start', admit: 'Let in', 
       bad: (x) => x.guests === 'cant' || x.autoLock,
       checks: (x) => [
         ['Not recurring', !!x && !x.recurring, 4],
         ['Guests allowed in, directly or through the lobby', !!x && x.guests !== 'cant', 12],
         ['Automatic lock off, so the bot can come back if it drops', !!x && !x.autoLock, 6]],
-      traps: (x, F) => [F.vmBlocked ? ['Started the meeting with "Guests can\'t join": the bot was refused', 6] : null, F.botWaited ? ['Guests wait in the lobby: the bot had to be admitted by hand', 1] : null] },
+      traps: (x, F) => [F.vmBlocked ? ['Started the meeting with "They can\'t join the meeting": the bot was refused', 6] : null, F.botWaited ? ['Guests wait in the lobby: the bot had to be admitted by hand', 1] : null] },
   };
   const PL = VM[sc.vm || 'zoom'];
   APPS.vmeet = PL.app;
@@ -1907,7 +1907,7 @@ export function sandboxView(key, { onExit } = {}) {
       const adv = v.adv ? h('div', { class: 'wx-adv' }, h('div', { class: 'wx-advtabs' }, h('span', null, 'Agenda'), h('span', { class: 'on' }, 'Scheduling options'), h('span', null, 'Audio connection options'), h('span', null, 'Attendee privileges')),
         row('Exclude password', check(false, 'Exclude password from email invitation', () => log('toggle', 'App: Exclude password'))),
         row('Automatic lock', check(f.autoLock, 'Automatically lock my meeting', tick('autoLock', 'Automatic lock')), f.autoLock ? h('div', { class: 'k-row' }, select(['0', '5', '10', '15', '20'], f.lockMin, set2('lockMin', 'Lock after (minutes)'), 'sm'), h('small', { class: 'k-mini' }, 'minutes after the meeting starts')) : null),
-        row('Unlocked meetings', radio('vmguest', [['direct', 'Guests can join directly'], ['lobby', 'Guests wait in the lobby until the host admits them'], ['cant', 'Guests can\'t join the meeting']], f.guests, set2('guests', 'Unlocked meetings'))),
+        row('Unlocked meetings', radio('vmguest', [['direct', 'They can join the meeting'], ['lobby', 'They wait in the lobby until the host lets them in'], ['cant', 'They can\'t join the meeting']], f.guests, set2('guests', 'Unlocked meetings'))),
         row('Join before host', check(false, 'Attendees can join before the host', () => log('toggle', 'App: Join before host')))) : null;
       return h('div', { class: 'wx' }, h('div', { class: 'wx-top' }, h('b', null, 'Meetings'), h('small', { class: 'k-mini' }, 'Client Sales Operations site')), h('div', { class: 'wx-body' }, nav,
         h('div', { class: 'wx-main' }, h('h2', null, v.editing ? 'Edit a Meeting' : 'Schedule a Meeting'),
@@ -1924,7 +1924,7 @@ export function sandboxView(key, { onExit } = {}) {
       h('div', { class: 'wx-main' }, h('button', { class: 'k-link small', type: 'button', on: { click: () => { v.mode = 'home'; draw(); } } }, 'Back to Meetings'), h('h2', null, x.topic), h('small', { class: 'k-mini' }, `Today, ${x.time} to ${plus1(x.time)}${v.ended ? ', ended' : ''}`),
         h('div', { class: 'wx-info' }, h('div', null, h('small', null, 'Meeting link'), h('div', { class: 'k-row' }, h('span', { class: 'k-break' }, vmLink(x)), h('button', { class: 'k-link small', type: 'button', on: { click: () => clipItem('vm-link', vmLink(x), 'Video meeting join link') } }, 'Copy link'))),
           h('div', null, h('small', null, 'Meeting number'), h('b', null, x.id)), h('div', null, h('small', null, 'Meeting password'), h('b', null, x.pwd)),
-          h('div', null, h('small', null, 'Security'), h('span', null, { direct: 'Guests can join directly', lobby: 'Guests wait in the lobby', cant: 'Guests can\'t join' }[x.guests], x.autoLock ? `, locks ${x.lockMin} minutes after the start` : ', no automatic lock'))),
+          h('div', null, h('small', null, 'Security'), h('span', null, { direct: 'Guests can join', lobby: 'Guests wait in the lobby', cant: 'Guests can\'t join' }[x.guests], x.autoLock ? `, locks ${x.lockMin} minutes after the start` : ', no automatic lock'))),
         h('div', { class: 'k-row' }, v.ended ? null : h('button', { class: 'wx-btn', type: 'button', on: { click: () => { vmStart(); draw(); } } }, 'Start'), v.ended ? null : h('button', { class: 'wx-btn ghost', type: 'button', on: { click: () => { v.mode = 'schedule'; v.editing = true; v.f = { ...x }; log('click', 'App: Edit'); draw(); } } }, 'Edit'),
           h('button', { class: 'wx-btn ghost', type: 'button', on: { click: () => clipItem('vm-invite', vmInvite(x), 'Meeting invitation (whole text)') } }, 'Copy invitation')))));
     if (v.mode === 'live' && x) {

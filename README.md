@@ -360,6 +360,10 @@ The same warm look as the trainee side, calmer and denser (`body.warm.adm` in `p
 - Weekly Challenge **leagues**: the Program league, and the Everyone league (8 questions on KUDO essentials and concepts) for Month 0 and other tracks. Standings, podiums and the Hall of Fame are per league.
 - Extra courses (`essentials`, `concepts`, `field`) are outside MODULES, so the Program, cards, releases and the 12-question challenge are unchanged. Their KUDO facts come from the existing courses only.
 
+## Webex: what keeps the bot out (Webex Help Center, 2 Dec 2026)
+
+Sources: Prevent AI bots and unwanted users from joining Webex Meetings; Webex best practices for secure meetings (Control Hub; hosts); Collaboration restrictions in Control Hub. The bot is a guest (Unverified users in the lobby). Blockers taught: "They can't join the meeting" for unlocked meetings (site setting, default "They wait in the lobby until the host lets them in" since 43.3), the meeting lock (5 minutes by default; locked = lobby, or "No one can join"), the organization's external-user rule (block all, approved domains only, block selected domains), "Require login before site access", Personal Rooms (CAPTCHA, fewer options). Open question on Launch: the bot's email domain and whether any Webex recording setting matters.
+
 ## No repetition inside a course (2 Dec 2026)
 
 - A situation is asked once per course: a story decision that the Decide step (scored walkthrough) also asks is dropped from the story at load (`server/stories.js`, end of file, 60% of meaningful words in common).

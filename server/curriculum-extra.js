@@ -36,7 +36,7 @@ export const EXTRA_ITEMS = {
     { q: 'The bot was in the meeting and disconnected. What do you use?', o: ['Add bot', 'Restart bot service', 'A new Zoom meeting', 'Nothing'], a: 1, why: 'Add bot brings a missing bot; Restart bot service reconnects one that dropped.' },
   ],
   external: [
-    { t: 'multi', q: 'Which Webex settings can keep the KUDO bot out?', o: ['Blocked email domains', 'The guest rule ("Guests can\'t join")', 'The lobby', 'Auto-lock', 'Virtual backgrounds', 'Screen sharing limited to the host', 'Meeting chat turned off'], a: [0, 1, 2, 3], why: 'These four belong to the client\'s Webex admin.' },
+    { t: 'multi', q: 'Which Webex settings can keep the KUDO bot out?', o: ['Blocked email domains, or external users blocked', '"They can\'t join the meeting" for unlocked meetings', 'A locked meeting where no one can join', '"Require login before site access"', 'Virtual backgrounds', 'Screen sharing limited to the host', 'Meeting chat turned off'], a: [0, 1, 2, 3], why: 'All four keep guests out, and the bot joins as a guest. They belong to the client\'s Webex admin.' },
     { t: 'order', q: 'Setting up the KUDO widget in ON24: put it in order.', steps: ['Copy the Mobile Link of the KUDO meeting', 'In Console Builder, Tools manager: add the URL integration', 'Its gear, Configuration: paste the Mobile Link, Save', 'Preview from the URL icon, resize, then publish'], why: 'No External meeting and no bot for ON24: ON24 builds the widget from the KUDO Mobile Link.' },
     { q: 'The bot dropped out of the Google Meet call halfway through. What brings it back?', o: ['Restart bot service, on the KUDO Overview', 'Restart the Google Meet call', 'A new KUDO meeting', 'Nothing: it rejoins by itself'], a: 0, why: 'The KUDO Overview has Add bot (missing) and Restart bot service (disconnected). On Webex, turn off the automatic lock so it can rejoin.' },
   ],
@@ -173,8 +173,8 @@ export const WALKTHROUGHS = {
         { t: 'Yes: External meeting, then choose ON24.', q: 0, fb: 'ON24 is not an External meeting platform.' },
         { t: 'No, ON24 cannot work with KUDO.', q: 0, fb: 'It can, through the KUDO widget.' }] },
       { text: 'Two days later, the partner\'s Webex admin: "Our meetings lock automatically after they start."', choices: [
-        { t: 'Turn the automatic lock off for this session, so the bot can rejoin if it drops.', q: 2, fb: 'A locked meeting keeps a dropped bot out.' },
-        { t: 'It does not matter, the bot joins before the start.', q: 1, fb: 'True, but if it drops it cannot get back in.' },
+        { t: 'Turn the automatic lock off for this session, so the bot can rejoin if it drops.', q: 2, fb: 'Once locked, a dropped bot waits in the lobby for the host, or cannot come back at all if the admin chose "No one can join".' },
+        { t: 'It does not matter, the bot joins before the start.', q: 1, fb: 'True, but if it drops, the lock holds it in the lobby or keeps it out.' },
         { t: 'Send us your Webex admin password and we will check.', q: 0, fb: 'Never ask for a client\'s admin password.' }] },
       { text: 'Setting it up, the producer: "The KUDO tool is in the ON24 console. Shall I publish?"', choices: [
         { t: 'Test it in Preview first: is the full language list visible, and do you hear the translation?', q: 2, fb: 'Resize until every language shows, then publish.' },
