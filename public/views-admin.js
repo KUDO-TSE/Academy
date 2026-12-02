@@ -107,7 +107,7 @@ export async function teamView() {
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} trainees. Click anyone for their results, plan, notes and 1:1s.`)),
       h('a', { class: 'btn', href: '/api/admin/export/results.csv' }, 'Export results (CSV)')),
     h('section', { class: 'card tm-hero' },
-      h('div', { class: 'tm-hero-h' }, h('h2', null, 'Where everyone stands'), h('p', null, `${readyN} of ${list.length} at the ${target}% target. Faint dot: where they started. Avatar: today.`)),
+      h('div', { class: 'tm-hero-h' }, h('h2', null, 'Where everyone stands'), h('p', null, `${readyN} of ${list.length} at the ${target}% target, from where they started to today. Point at anyone for their figures.`)),
       readinessTrack(list, target)),
     h('div', { class: 'tm-tiles' },
       h('div', { class: 'card tm-tile' }, h('h2', null, 'Keeping pace'),
