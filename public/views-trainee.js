@@ -1,4 +1,5 @@
 import { h, api, toast, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, metaRow, svg, icon, firstName } from './ui.js';
+import { showRecap } from './recap.js';
 import { pairedBars, lineChart, COLORS } from './charts.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { kudogNote } from './assess-ui.js';
@@ -161,6 +162,11 @@ function academyResults(startingPoint = null) {
     const COURSE = new Set(STEPS.map((x) => x[0]));
     const meOf = () => (document.body.dataset.me === '1' ? 'me-' : '');
     // Straight into the course (and, for a retake, onto its Prove it step).
+    // The course recap pop-up; if it is not ready (not every step scored yet), straight to the course instead.
+    const openRecap = async (key) => {
+      try { const { recap } = await api('GET', `/api/me/modules/${encodeURIComponent(key)}/recap`); if (recap?.complete) { showRecap(recap, { markSeen: false }); return; } } catch { /* falls through */ }
+      goCourse(key);
+    };
     const goCourse = (key, step = null) => { if (step) { try { sessionStorage.setItem('academy.focusStep', step); } catch { /* storage off */ } } location.hash = `#${meOf()}module-${key}`; };
     const tile = (m) => {
       const its = plan.filter((i) => i.module === m.key && COURSE.has(i.kind) && (i.owner || 'you') === 'you');
@@ -183,7 +189,9 @@ function academyResults(startingPoint = null) {
         h('ol', { class: 'keys', 'aria-label': 'Steps of this course' }, STEPS.map(([k, l]) => { if (!steps.some((x) => x[0] === k)) return h('li', { class: 'key none', 'aria-hidden': 'true' }); const v = score[k], ok = done(k);
           const tone = v != null ? (k === 'check' ? state : (v >= passPct ? 'pass' : 'below')) : ok ? 'pass' : 'off';
           return h('li', { class: `key ${tone} ${v == null && ok ? 'k-done' : ''}` }, h('span', { class: 'key-l' }, l), h('span', { class: 'key-cap' }, v != null ? `${v}` : ok ? 'Done' : '–')); })),
-        h('button', { type: 'button', class: `btn sm ${started ? 'continue' : ''}`, on: { click: () => goCourse(m.key) } }, started ? 'Continue the course' : 'Go to course'));
+        // A finished course opens its recap first (scores and KUDOG's word), in the "results" color; others go to the course.
+        completed(m) ? h('button', { type: 'button', class: 'btn sm results', on: { click: () => openRecap(m.key) } }, 'Review my results')
+          : h('button', { type: 'button', class: `btn sm ${started ? 'continue' : ''}`, on: { click: () => goCourse(m.key) } }, started ? 'Continue the course' : 'Go to course'));
     };
     const weekOf = (m) => plan.filter((i) => i.module === m.key && COURSE.has(i.kind) && i.week).reduce((w, i) => Math.min(w, i.week), 99);
     // Only completed courses: every step of the course in the plan is done (outside the plan: its course test is taken).

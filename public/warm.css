@@ -3801,3 +3801,8 @@ body.warm.adm .tt-new p{margin:2px 0 0}
 body.warm.adm .tabs button{display:inline-flex;align-items:center;gap:7px}
 body.warm.adm .tab-desc{margin:-8px 0 16px;color:var(--ink-3);font-size:14px}
 body.warm.adm .tabs{scrollbar-width:none;overflow:visible}body.warm.adm .tabs::-webkit-scrollbar{display:none}
+
+/* "Review my results": a finished course, in the green of a pass, so it reads apart from Continue the course (amber). */
+body.warm .btn.results{background:#4F8A3C;border-color:#4F8A3C;color:#fff}
+body.warm .btn.results:hover{background:#43782F;border-color:#43782F}
+body.warm .btn.results:focus-visible{outline:2px solid #4F8A3C;outline-offset:2px}
