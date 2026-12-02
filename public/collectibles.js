@@ -3,6 +3,7 @@
 import { h, api, svg, firstName, modal } from './ui.js';
 import { kudogPuppet } from './kudog.js';
 import { kudogNote } from './assess-ui.js';
+import { pointToCollection } from './onboard.js';
 
 // Each set's colours; a theme can re-point them (--set-<name>-1 / -2), the admin side keeps these.
 const SET = { Journey: ['var(--set-journey-1,var(--primary-600))', 'var(--set-journey-2,var(--primary))'], Scenarios: ['var(--set-modules-1,var(--primary))', 'var(--set-modules-2,var(--teal))'], Topics: ['var(--set-topics-1,var(--c-24566b))', 'var(--set-topics-2,var(--c-3e8fa8))'], 'Hands-on': ['var(--set-hands-1,var(--c-1f6b4e))', 'var(--set-hands-2,var(--c-38a06f))'], Craft: ['var(--set-craft-1,var(--c-b8492a))', 'var(--set-craft-2,var(--coral))'], Habit: ['var(--set-habit-1,var(--c-b8860b))', 'var(--set-habit-2,var(--amber))'], Challenge: ['var(--set-habit-1,#A9790F)', 'var(--set-habit-2,#E3B23C)'] };
@@ -346,7 +347,7 @@ export function collectionStrip() {
 const BUSY = /^(module-|sandbox-|refresh-|survey|challenge|session-|preview|pview-)/;
 export const isRestTime = () => {
   const r = (location.hash || '#programme').slice(1).replace(/^me-/, '');
-  return !BUSY.test(r) && !document.querySelector('.tour-layer, .overlay, .nr-ov, .cm-tip');
+  return !BUSY.test(r) && !document.querySelector('.tour-layer, .overlay, .nr-ov, .ob-intro, .ob-tip');
 };
 
 /** At rest time: if a new card was earned, reveal it. */
@@ -395,31 +396,6 @@ export async function revealNew() {
     };
     document.body.append(ov); requestAnimationFrame(() => ov.classList.add('is-in')); dog.start(); show(); window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
   } catch { /* never block the page */ } finally { revealing = false; }
-}
-/** First card only: KUDOG points at My Collection in the menu (the sidebar, or the bottom bar on a phone), with a
- *  pulsing ring on the link. Closes on Got it, on Escape, on any page change, or by opening My Collection. */
-function pointToCollection() {
-  const link = [...document.querySelectorAll('.tabbar a[href="#collection"], .nav a[href="#collection"]')].find((a) => a.offsetParent && a.getClientRects().length);
-  if (!link) return;
-  link.classList.add('cm-spot');
-  const go = h('a', { class: 'btn primary sm', href: '#collection' }, 'Show me');
-  const ok = h('button', { type: 'button', class: 'btn sm' }, 'Got it');
-  const tip = h('div', { class: 'cm-tip', role: 'dialog', 'aria-label': 'Where your cards live' },
-    h('img', { class: 'cm-tip-dog', src: '/kudog-face.webp', alt: '' }),
-    h('div', null, h('p', { class: 'cm-tip-say' }, 'Psst! Every card you earn lands in My Collection: your binder, the cards still to win, and Brag about it for the Team wall.'),
-      h('div', { class: 'row', style: 'gap:8px;margin-top:8px' }, go, ok)));
-  const end = () => { link.classList.remove('cm-spot'); tip.remove(); window.removeEventListener('hashchange', end); document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', place); };
-  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); end(); } };
-  const place = () => {
-    const r = link.getBoundingClientRect(), bottom = !!link.closest('.tabbar');
-    tip.classList.toggle('up', bottom);
-    if (bottom) { tip.style.left = `${Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2))}px`; tip.style.top = `${r.top - tip.offsetHeight - 14}px`; tip.style.setProperty('--ax', `${r.left + r.width / 2 - tip.offsetLeft}px`); }
-    else { tip.style.left = `${r.right + 14}px`; tip.style.top = `${Math.max(8, r.top + r.height / 2 - 40)}px`; }
-  };
-  ok.addEventListener('click', end); go.addEventListener('click', () => setTimeout(end, 0)); link.addEventListener('click', end, { once: true });
-  window.addEventListener('hashchange', end); document.addEventListener('keydown', onKey, true); window.addEventListener('resize', place);
-  document.body.append(tip); place(); requestAnimationFrame(() => { tip.classList.add('is-in'); ok.focus({ preventScroll: true }); });
-  window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
 }
 function confetti() {
   const cols = ['var(--coral)', 'var(--amber)', 'var(--teal)', 'var(--c-2f7a45)', 'var(--primary)'];

@@ -13,6 +13,7 @@ import { startIdleWatch, restoreDrafts } from './idle.js';
 import { revealRecap } from './recap.js';
 import { coachWidget } from './coach.js';
 import { startTour, tourFor } from './tour.js';
+import { setOnboardUser, onboardRoute, replayOnboarding } from './onboard.js';
 import { sandboxView, SCENARIOS as SANDBOXES } from './sandbox.js';
 import { newsView } from './views-news.js';
 import { activityView } from './views-activity.js';
@@ -47,7 +48,9 @@ function render() {
   if (!me) return root.append(loginScreen());
   if (me.mustChange) return root.append(changePasswordScreen(true));
   root.append(shell()); startIdleWatch();
-  route().then(() => { if (!me.tourSeen) runTour(); });
+  setOnboardUser(me);
+  // Admins get the guided tour once; trainees meet KUDOG's introduction on Home, then his tips as they go (onboard.js).
+  route().then(() => { if (me.role === 'admin' && !me.actingAs && !me.tourSeen) runTour(); });
 }
 
 // ------------------------------------------------------------ Guided tour
@@ -130,7 +133,9 @@ function shell() {
   document.body.dataset.track = me.track || 'client';
   const nav = me.role === 'admin' ? [...NAV_ADMIN.slice(0, sepAt), ...(me.isTrainee ? [['SEP', 'My Academy'], ...NAV_ME] : []), ...NAV_ADMIN.slice(sepAt)] : navTrainee;
   const list = h('ul', { class: 'nav' }, nav.map(([k, l, ic]) => k === 'SEP' ? h('li', { class: 'sep' }, l) : h('li', null, h('a', { href: `#${k}`, 'data-r': k }, icon(ic), l))),
-    h('li', { class: 'nav-tour' }, h('a', { href: '#', class: 'tour-link', on: { click: (e) => { e.preventDefault(); runTour(); } } }, icon('info'), 'Guided tour')));
+    me.role !== 'admin' || me.actingAs
+      ? h('li', { class: 'nav-tour' }, h('a', { href: '#', class: 'tour-link', on: { click: (e) => { e.preventDefault(); document.body.classList.remove('nav-open'); replayOnboarding(); } } }, icon('info'), 'Show me around again'))
+      : h('li', { class: 'nav-tour' }, h('a', { href: '#', class: 'tour-link', on: { click: (e) => { e.preventDefault(); runTour(); } } }, icon('info'), 'Guided tour')));
   const menu = h('div', { class: 'menu', hidden: true }, h('button', { type: 'button', on: { click: () => { menu.hidden = true; changePasswordModal(); } } }, 'Change password'), h('button', { type: 'button', class: 'out', on: { click: logout } }, 'Log out'));
   const acct = h('div', { class: 'acct' }, menu, h('button', { type: 'button', class: 'acct-btn', 'aria-expanded': 'false', on: { click: (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; e.currentTarget.setAttribute('aria-expanded', String(!menu.hidden)); } } }, h('span', { class: 'avatar' }, initials(me.name)), h('span', { class: 'acct-meta' }, h('div', { class: 'acct-name' }, me.name), h('div', { class: 'acct-role' }, me.role === 'admin' ? 'Admin' : 'Trainee'))));
   const closeMenu = () => { menu.hidden = true; acct.querySelector('.acct-btn')?.setAttribute('aria-expanded', 'false'); };
@@ -230,6 +235,7 @@ async function route() {
     // KUDOG first congratulates a completed module (with its scores), then reveals any new card.
     if (!isAdmin || meMode) wallDot();
     if ((!isAdmin || meMode) && r !== 'collection' && !r.startsWith('sandbox-')) revealRecap(() => revealNew()).then((shown) => { if (!shown) revealNew(); });
+    if (!isAdmin) onboardRoute(); // KUDOG's first-time tip for this page, if any (after the reveal)
   } catch (e) {
     if (e.status === 401) { me = null; return render(); }
     if (e.code === 'MUST_CHANGE') { me.mustChange = true; return render(); }

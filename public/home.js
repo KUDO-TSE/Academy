@@ -520,6 +520,7 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
     if (!dogWrap.isConnected) { if (still) { clearInterval(still); quips.clear(); dog.stop?.(); ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach((e) => removeEventListener(e, nudge, true)); } return; }
     // Not while the chat panel is open: one KUDOG talks at a time.
     const chat = document.querySelector('.kg-panel'); if (chat && !chat.hidden) { lastMove = Date.now(); if (quips.busy()) quips.clear(); return; }
+    if (document.querySelector('.ob-intro, .ob-tip, .nr-ov')) { lastMove = Date.now(); return; } // not while KUDOG introduces himself or gives a tip
     if (!hovering && !quips.busy() && Date.now() - lastMove > 9000 && !document.hidden) { quips.next(); lastMove = Date.now() + 16000; }
   };
   ['pointermove', 'keydown', 'scroll', 'touchstart'].forEach((e) => addEventListener(e, nudge, { passive: true, capture: true }));

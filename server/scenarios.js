@@ -8,7 +8,7 @@ export const SCENARIOS = [
   { key: 'widget', label: '3rd Party Platform (KUDO Widget)', short: 'Widget', risk: 0 },
   { key: 'external', label: 'Google Meet and Webex', short: 'Meet & Webex', risk: 0 },
   { key: 'meetnow', label: 'Meet Now', short: 'Meet Now', risk: 0 },
-  { key: 'rtmp', label: 'RTMP (YouTube / Facebook / IBM)', short: 'RTMP', risk: 0 },
+  { key: 'rtmp', label: 'RTMP (YouTube / Facebook)', short: 'RTMP', risk: 0 },
   { key: 'hls', label: 'Broadcast to Web Page (HLS)', short: 'HLS', risk: 0 },
   { key: 'hi', label: 'Human Interpretation', short: 'Human Interp.', risk: 0 },
   { key: 'ai', label: 'AI Translation', short: 'AI Translation', risk: 0 },

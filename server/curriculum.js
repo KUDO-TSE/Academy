@@ -34,7 +34,7 @@ export const COURSE_MAP = [
     { key: 'hybrid', when: '"Some speak in the room, some online, with the venue\'s system."' }] },
   { group: 'Big audiences', intro: 'Many listeners, one way: KUDO on someone else\'s page or channel.', courses: [
     { key: 'widget', when: '"On our website, ON24, Bizzabo or RingCentral."' },
-    { key: 'rtmp', when: '"Stream it to YouTube, Facebook or IBM."' },
+    { key: 'rtmp', when: '"Stream it to YouTube or Facebook."' },
     { key: 'hls', when: '"An unlimited audience on our own web page."' }] },
 ];
 
@@ -637,7 +637,7 @@ export const MODULES = [
     ],
   },
   {
-    key: 'rtmp', title: 'Streaming to YouTube, Facebook and IBM (RTMP)', scenario: 'rtmp', track: 'scenario', depth: 'handover', minutes: 45, delivery: 'both',
+    key: 'rtmp', title: 'Streaming to YouTube and Facebook (RTMP)', scenario: 'rtmp', track: 'scenario', depth: 'handover', minutes: 45, delivery: 'both',
     summary: 'Pushing each KUDO language as its own live stream to social or video platforms.',
     objectives: [
       'Explain RTMP and when to propose it instead of HLS.',
@@ -649,7 +649,7 @@ export const MODULES = [
       { title: 'Prerequisites and limits', points: [
         'The meeting must be a Large Meeting and RTMP must be enabled on the account. No Broadcast tab means it is not enabled: customer service.',
         'Rule of thumb: every broadcast runs as a Large Meeting, the meeting type optimized for one-to-many.',
-        'YouTube and Facebook: one language per stream, three streams maximum each. IBM Video Streaming: several languages per stream and its own IBM account.',
+        'YouTube and Facebook: one language per stream, three streams maximum each.',
         'Up to 15 stream and language combinations per meeting, at most three of them sign language.',
       ] },
       { title: 'Setup', points: [
@@ -665,7 +665,7 @@ export const MODULES = [
     ],
     learn: [video('YouTube RTMP'), guide('Product 08 Broadcast to YouTube / Facebook'), hc('40566660461847', 'Configuring RTMP Streaming to YouTube'), hc('41128268189847', 'Can multiple languages share the same YouTube Stream Key?')],
     practice: ['Explain to a colleague, as to a client, why three languages on YouTube need three destinations and three keys.'],
-    escalate: ['First RTMP setup for a client, IBM streams and sign language combinations: Technical Support.'],
+    escalate: ['First RTMP setup for a client, and sign language combinations: Technical Support.'],
     quiz: [
       { q: 'A client wants English, French and Spanish on YouTube. How many stream keys?', o: ['One', 'Two', 'Three', 'None'], a: 2, why: 'One language, one destination, one key. Reusing a key interrupts the stream.' },
       { q: 'The Broadcast tab is missing in the meeting. Most likely reason?', o: ['The Host joined from Safari, which hides the Broadcast tab', 'RTMP is off for the account, or it is not a Large Meeting', 'The meeting has more languages than the Broadcast tab allows', 'The glossary has not been published for the meeting'], a: 1, why: 'RTMP must be enabled on the account and the meeting set to Large Meeting.' },

@@ -24,7 +24,7 @@ const SHORT = { foundations: 'Foundations', glossary: 'Glossary', network: 'IT &
 // tier: bronze (getting going), silver (real progress), gold (mastery)
 export const CATALOG = [
   // Journey: milestones of the 12 weeks
-  { key: 'first-step', set: 'Journey', tier: 'bronze', title: 'First step', earn: 'Log in to the KUDO Academy for the first time.', glyph: 'step' },
+  { key: 'first-step', set: 'Journey', tier: 'bronze', title: 'First step', earn: 'Finish your first step in the Academy: About you, a check or the first step of a course.', glyph: 'step' },
   { key: 'first-lesson', set: 'Journey', tier: 'bronze', title: 'Off the blocks', earn: 'Work through the Learn step of your first course.', glyph: 'flag' },
   ...PHASES.map((p, i) => ({ key: `phase-${p.n}`, set: 'Journey', tier: i === PHASES.length - 1 ? 'gold' : 'silver', title: `${p.name} cleared`, earn: `Finish every course and step of ${p.name} (weeks ${p.weeks[0]} to ${p.weeks[1]}) in your Program.`, glyph: ['spark', 'build', 'trophy'][i] })),
   { key: 'client-ready', set: 'Journey', tier: 'gold', title: 'Client-ready', earn: 'Pass your capstone: the mock client call with your KUDO Trainer.', glyph: 'handshake' },
@@ -82,7 +82,7 @@ const LIVE_KEYS = CATALOG.filter((c) => c.live).map((c) => c.key); // stored onc
 export async function earnedNow(uid) {
   const ctx = await loadContext(uid);
   const u = ctx.users.find((x) => x.id === uid); if (!u) return [];
-  const got = new Set(['first-step']); // being here is the first connection
+  const got = new Set();
   const plan = (await q("SELECT version,status,data,started_on FROM plans WHERE user_id=$1 AND status='approved' ORDER BY version DESC LIMIT 1", [uid])).rows[0];
   const attempts = (ctx.attempts.get(uid) || []).filter((a) => a.module_key !== 'baseline');
   const progress = ctx.progress.get(uid) || [];
@@ -96,6 +96,8 @@ export async function earnedNow(uid) {
   const pct = (a) => (a && Number(a.total) > 0 ? (Number(a.correct) / Number(a.total)) * 100 : null);
   const target = plan?.data?.target ?? 80;
 
+  // No card at the first connection (rule, 2 Dec 2026): the first one comes with the first real step.
+  if (progress.length || (ctx.attempts.get(uid) || []).length || subs.length || runs.length || u.background) got.add('first-step');
   if (progress.some((p) => String(p.item_key).endsWith('.lesson'))) got.add('first-lesson');
   if (plan) {
     const st = liveState(u, plan, ctx);

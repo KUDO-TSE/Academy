@@ -85,7 +85,7 @@ export async function createApp() {
 
   const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: Number(process.env.LOGIN_RATE_LIMIT) || 20, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many attempts. Try again in a few minutes.' } });
 
-  const publicUser = (u, admin = null) => ({ id: u.id, name: u.name, email: u.email, role: u.role, region: u.region, team: u.team, isTrainee: u.role === 'trainee' || !!u.is_trainee, mustChange: !!u.must_change_password, tourSeen: !!u.tour_seen_at, track: u.track || 'client', stage: u.stage || null, actingAs: admin ? { adminName: admin.name } : null });
+  const publicUser = (u, admin = null) => ({ id: u.id, name: u.name, email: u.email, role: u.role, region: u.region, team: u.team, isTrainee: u.role === 'trainee' || !!u.is_trainee, mustChange: !!u.must_change_password, tourSeen: !!u.tour_seen_at, hints: u.hints || {}, track: u.track || 'client', stage: u.stage || null, actingAs: admin ? { adminName: admin.name } : null });
 
   app.post('/api/auth/login', loginLimiter, async (req, res, next) => {
     try {
@@ -121,7 +121,21 @@ export async function createApp() {
     res.json({ user: { ...publicUser(req.user, req.realAdmin), practice: !req.realAdmin && req.user.role === 'admin' && !!req.session?.practice } });
   });
 
-  // Guided tour: shown once automatically (on first sign-in), then available from the menu. Done or skipped both count.
+  // KUDOG's first-time tips: { key } marks one tip seen, { off: true } turns them all off ("I'll explore on my own"),
+  // { reset: true } starts them over ("Show me around again").
+  app.post('/api/auth/hints', async (req, res, next) => {
+    try {
+      if (!req.user) return res.status(401).json({ error: 'Not signed in.' });
+      const b = req.body || {};
+      if (b.reset) await q("UPDATE users SET hints='{}'::jsonb WHERE id=$1", [req.user.id]);
+      else if (b.off) await q("UPDATE users SET hints = hints || jsonb_build_object('off', true) WHERE id=$1", [req.user.id]);
+      else if (typeof b.key === 'string' && /^[a-z0-9-]{1,40}$/.test(b.key)) await q('UPDATE users SET hints = hints || jsonb_build_object($2::text, now()) WHERE id=$1', [req.user.id, b.key]);
+      else return res.status(400).json({ error: 'Nothing to save.' });
+      res.json({ hints: (await q('SELECT hints FROM users WHERE id=$1', [req.user.id])).rows[0]?.hints || {} });
+    } catch (e) { next(e); }
+  });
+
+  // Guided tour (admins): shown once automatically (on first sign-in), then available from the menu. Done or skipped both count.
   app.post('/api/auth/tour-seen', async (req, res, next) => {
     try {
       if (!req.user) return res.status(401).json({ error: 'Not signed in.' });

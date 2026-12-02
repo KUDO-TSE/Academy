@@ -1023,7 +1023,7 @@ export function sandboxView(key, { onExit } = {}) {
     const inp = (k, ph) => h('div', { class: 'k-row' }, h('input', { class: 'k-in', placeholder: ph, value: f[k], on: { input: (e) => { f[k] = e.target.value; saveBtn.disabled = !ok(); }, change: (e) => log('input', `${k === 'url' ? 'Server URL' : 'Stream Key'} entered`) } }), pasteSel((t) => { f[k] = t; saveBtn.disabled = !ok(); log('input', `${k === 'url' ? 'Server URL' : 'Stream Key'} pasted`); draw(); }));
     const langs = ['Original audio', ...(m.kind === 'hi' ? m.speakers : m.translations)];
     return page(h('b', null, ic('speaker'), f.idx != null ? ` Edit RTMP Stream ${f.idx + 1}` : ' + Add RTMP Stream'),
-      row('Casting Medium *', select(['YouTube Live', 'Facebook Live', 'IBM Video Streaming'], f.medium, (v) => { f.medium = v; log('change', `Casting Medium: ${v}`); })),
+      row('Casting Medium *', select(['YouTube Live', 'Facebook Live'], f.medium, (v) => { f.medium = v; log('change', `Casting Medium: ${v}`); })),
       row('Server URL *', inp('url', 'Enter server URL')), row('Stream Key *', inp('key', 'Enter stream key')),
       row('Streamed Language *', select([['', 'Select a language'], ...langs], f.lang, (v) => { f.lang = v; saveBtn.disabled = !ok(); log('change', `Streamed Language: ${v}`); })),
       h('div', { class: 'k-row end' }, h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => go('broadcast', 'Cancel RTMP stream') } }, 'Cancel'), saveBtn));

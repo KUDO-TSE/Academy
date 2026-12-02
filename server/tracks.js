@@ -60,7 +60,7 @@ export const EXTRA_MODULES = [
         'On its own meeting platform, in the browser.',
         'Inside the tools clients already use: Microsoft Teams (the KUDO app), Zoom, Google Meet and Webex (a KUDO bot joins the meeting).',
         'Onsite: a room listens on their own phones through the Mobile Link. Hybrid: the room and people online get the same meeting, with the Audio Manager.',
-        'Broadcast: each language streamed to YouTube, Facebook or IBM (RTMP), or to the client\'s own web page (HLS). And Meet Now, the instant meeting in the KUDO Live mobile app.',
+        'Broadcast: each language streamed to YouTube or Facebook (RTMP), or to the client\'s own web page (HLS). And Meet Now, the instant meeting in the KUDO Live mobile app.',
       ] },
       { title: 'Who is who', points: [
         'The Client account creates meetings. A Host runs the meeting on the day. Participants speak. Interpreters work on their language channel.',

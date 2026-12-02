@@ -154,9 +154,15 @@ A cycle starts with each knowledge test round (`rounds.kind = 'live'`): importin
 - **Objectives** use observable verbs (no "Know ...").
 
 
-## Guided tour
+## Guided tour (admins) and KUDOG's soft onboarding (trainees)
 
-`public/tour.js`. Two scripts: trainees (17 steps: Home, My courses, a module, results, progress, the coach) and admins (12 steps: one per menu area). It opens automatically the first time someone signs in (after the password change), with Skip at every step; Done or Skip both record `users.tour_seen_at`. "Guided tour" at the bottom of the menu replays it at any time. Admins acting as a test trainee see the trainee tour. Keyboard: arrows to move, Esc to close. A step whose element is missing shows as a centred card, so the tour never gets stuck.
+**Admins:** `public/tour.js`, one script of 13 steps (one per menu area). It opens automatically the first time an admin signs in, with Skip at every step; Done or Skip both record `users.tour_seen_at`. "Guided tour" in the menu replays it.
+
+**Trainees (2 Dec 2026, replaces their tour):** `public/onboard.js`. The trainee leads; KUDOG never walks them around.
+1. First visit to Home: KUDOG introduces himself in three short beats (who he is, one step at a time, "You lead, I follow"); pet him and he answers. It ends with **Let's go** or **I'll explore on my own** (turns every tip off).
+2. Then one tip at a time, only where the trainee gets for the first time: the "Take the course" button on Home, the step tracker in their first course, a line on each page (My Courses, My Results, My Progress, the Weekly Challenge, the Team wall, My Collection), My Collection in the menu after the first card, and later the Ask KUDOG button. A tip is a pulsing ring on the thing plus a small bubble: Got it, or No more tips. It never blocks the page and never shows over a dialog or a card reveal.
+3. **No card at the first connection:** the First step card now comes with the first real step (About you, a check, a course step or a sandbox run).
+4. Seen tips are stored in `users.hints` (`POST /api/auth/hints` with `{key}`, `{off}` or `{reset}`). **Show me around again** in the menu starts over with the introduction.
 
 ## Sessions: the Academy learns from 1:1 and group sessions
 
@@ -215,7 +221,7 @@ The app adapts below 860 px wide: the menu becomes a top bar with a menu button 
 
 Before shipping any change, check what depends on it and update it in the same change:
 
-- **Guided tour** (`public/tour.js`): does any step describe what changed?
+- **Guided tour** (`public/tour.js`, admins) and **KUDOG's tips** (`public/onboard.js`, trainees): does any step or tip describe what changed?
 - **Collection** (`server/collectibles.js`): do card rules, texts or counts depend on it (modules, sandbox exercises, tests, phases)?
 - **Lessons and tests** (`server/curriculum*.js`): do lesson steps, questions, practice tasks or worked examples still match?
 - **Sandbox** (`public/sandbox.js`): scenarios, hints, scoring, and the scripted expert run (must still reach 100%) for every exercise.

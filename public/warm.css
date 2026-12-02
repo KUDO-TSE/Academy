@@ -3983,14 +3983,33 @@ body.warm .cmap .cm-wk{font-size:12px;font-weight:700;color:var(--coat-ink);marg
 body.warm .cmap .cm-done{color:var(--green);flex:none}
 @media (max-width:1100px){body.warm .cmap .cm-groups{grid-template-columns:repeat(2,minmax(0,1fr))}body.warm .cmap .cm-g+.cm-g::before{display:none}}
 @media (max-width:640px){body.warm .cmap .cm-groups{grid-template-columns:1fr}}
-/* First card: KUDOG points at My Collection */
-body.warm .cm-spot{position:relative;z-index:60;border-radius:12px;box-shadow:0 0 0 3px var(--coat);animation:cmSpot 1.6s ease-in-out infinite}
-@keyframes cmSpot{0%,100%{box-shadow:0 0 0 3px var(--coat),0 0 0 0 rgba(232,145,58,.45)}50%{box-shadow:0 0 0 3px var(--coat),0 0 0 10px rgba(232,145,58,0)}}
-body.warm .cm-tip{position:fixed;z-index:70;width:min(330px,calc(100vw - 16px));display:flex;gap:10px;align-items:flex-start;background:var(--white);border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px rgba(60,30,8,.22);opacity:0;transform:translateX(-6px);transition:opacity .2s cubic-bezier(.2,.8,.2,1),transform .2s cubic-bezier(.2,.8,.2,1)}
-body.warm .cm-tip.up{transform:translateY(6px)}
-body.warm .cm-tip.is-in{opacity:1;transform:none}
-body.warm .cm-tip::before{content:"";position:absolute;left:-7px;top:32px;width:14px;height:14px;background:var(--white);transform:rotate(45deg)}
-body.warm .cm-tip.up::before{left:calc(var(--ax,50%) - 7px);top:auto;bottom:-7px}
-body.warm .cm-tip-dog{width:46px;height:46px;border-radius:50%;flex:none}
-body.warm .cm-tip-say{margin:0;font-family:'Caveat',cursive;font-size:20px;line-height:1.2;color:var(--ink-900,#2b2118)}
-@media (prefers-reduced-motion:reduce){body.warm .cm-spot{animation:none}body.warm .cm-tip{transition:none}}
+
+/* KUDOG's soft onboarding (onboard.js): the introduction on Home, then one tip at a time */
+body.warm .ob-intro{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(43,33,24,.42);opacity:0;transition:opacity .22s cubic-bezier(.2,.8,.2,1)}
+body.warm .ob-intro.is-in{opacity:1}body.warm .ob-intro.is-out{opacity:0}
+body.warm .ob-box{width:min(620px,100%);background:var(--white);border-radius:26px;padding:22px 24px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;box-shadow:0 30px 70px rgba(60,30,8,.3);transform:translateY(10px);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+body.warm .ob-intro.is-in .ob-box{transform:none}
+body.warm .ob-dog{display:grid;justify-items:center;gap:4px}
+body.warm .ob-pet{min-height:22px;margin:0;font-family:'Caveat',cursive;font-size:19px;color:var(--coat-ink);text-align:center}
+body.warm .ob-t{margin:0 0 6px;font-size:24px}
+body.warm .ob-p{margin:0;font-family:'Caveat',cursive;font-size:23px;line-height:1.25;color:var(--ink-900)}
+body.warm .ob-dots{display:flex;gap:6px;margin:14px 0 12px}
+body.warm .ob-dots i{width:8px;height:8px;border-radius:50%;background:var(--border)}
+body.warm .ob-dots i.on{width:22px;border-radius:6px;background:var(--coat)}body.warm .ob-dots i.past{background:var(--coat-soft,#F2C79A)}
+body.warm .ob-acts{display:flex;flex-wrap:wrap;gap:10px}
+body.warm .ob-hint{margin:10px 0 0;font-size:13px;color:var(--ink-500)}
+@media (max-width:600px){body.warm .ob-box{grid-template-columns:1fr;text-align:center;justify-items:center}body.warm .ob-dots,body.warm .ob-acts{justify-content:center}}
+body.warm .ob-spot{position:relative;z-index:60;border-radius:12px;box-shadow:0 0 0 3px var(--coat);animation:obSpot 1.6s ease-in-out infinite}
+@keyframes obSpot{0%,100%{box-shadow:0 0 0 3px var(--coat),0 0 0 0 rgba(232,145,58,.45)}50%{box-shadow:0 0 0 3px var(--coat),0 0 0 10px rgba(232,145,58,0)}}
+body.warm .ob-tip{position:fixed;z-index:70;width:min(340px,calc(100vw - 16px));display:flex;gap:10px;align-items:flex-start;background:var(--white);border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px rgba(60,30,8,.22);opacity:0;transition:opacity .18s cubic-bezier(.2,.8,.2,1),transform .18s cubic-bezier(.2,.8,.2,1);transform:translateY(4px)}
+body.warm .ob-tip.is-in{opacity:1;transform:none}
+body.warm .ob-tip::before{content:"";position:absolute;width:14px;height:14px;background:var(--white);transform:rotate(45deg)}
+body.warm .ob-tip.right::before{left:-7px;top:32px}
+body.warm .ob-tip.up::before{left:calc(var(--ax,50%) - 7px);bottom:-7px}
+body.warm .ob-tip.down::before{left:calc(var(--ax,50%) - 7px);top:-7px}
+body.warm .ob-tip-dog{width:46px;height:46px;border-radius:50%;flex:none}
+body.warm .ob-tip-say{margin:0;font-family:'Caveat',cursive;font-size:20px;line-height:1.2;color:var(--ink-900)}
+body.warm .ob-tip-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+body.warm .ob-tip-off{all:unset;cursor:pointer;font-size:12.5px;color:var(--ink-500);text-decoration:underline;text-underline-offset:2px;margin-left:auto}
+body.warm .ob-tip-off:focus-visible{outline:2px solid var(--coat);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){body.warm .ob-spot{animation:none}body.warm .ob-tip,body.warm .ob-intro,body.warm .ob-box{transition:none}}

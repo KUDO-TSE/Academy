@@ -582,7 +582,7 @@ const SIGNAL_WORDS = {
   hybrid: ['hybrid', 'dante', 'audio manager', 'bosch', 'televic', 'taiden', 'venue audio'],
   platform: ['platform', 'host', 'recording', 'grace period', 'participant link', 'viewer', 'content tab'],
   widget: ['widget', 'iframe', 'embed', 'obs', 'vb-cable', 'ingest'], external: ['google meet', 'webex', 'on24', 'external meeting'],
-  meetnow: ['meet now', 'kudo live', 'two-way', 'one-way'], rtmp: ['rtmp', 'youtube', 'facebook', 'stream key', 'ibm'],
+  meetnow: ['meet now', 'kudo live', 'two-way', 'one-way'], rtmp: ['rtmp', 'youtube', 'facebook', 'stream key'],
   hls: ['hls', 'broadcast', 'large meeting'], hi: ['interpreter', 'interpretation', 'booth', 'marketplace', 'language services'],
   ai: ['ai ', 'captions', 'audio + captions', 'audio and captions', 'speech and captions', 'speech & captions', 'language detection', 'glossary', 'speedometer'],
 };

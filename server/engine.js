@@ -475,7 +475,7 @@ export function liveState(u, planRow, ctx) {
     // Every scored step shows its score as soon as the system has it: no need to wait for the KUDO Trainer.
     const score = rec ? round((rec.correct / rec.total) * 100) : stepScore(it, attempts, subs);
     // Plans approved before the naming review keep their old words: show today's names.
-    const title = String(it.title || '').replace(/^Practise: /, 'Practice: ').replace(/^Quick check: /, 'Prove it: ').replace(/^Spaced review: /, 'Refresher: ').replace(/^Final review: /, 'Final refresher: ').replace(/^Retest: the January knowledge test$/, 'Final knowledge test').replace(/^Mock client call with your KUDO Trainer(: )?/, (m0, c) => `Capstone: a mock client call with your KUDO Trainer${c ? ', ' : ''}`);
+    const title = String(it.title || '').replace(/^Practise: /, 'Practice: ').replace(/^Quick check: /, 'Prove it: ').replace(/^Spaced review: /, 'Refresher: ').replace(/^Final review: /, 'Final refresher: ').replace(/^Retest: the January knowledge test$/, 'Final knowledge test').replace(/YouTube, Facebook and IBM/, 'YouTube and Facebook').replace(/YouTube, Facebook or IBM/, 'YouTube or Facebook').replace(/^Mock client call with your KUDO Trainer(: )?/, (m0, c) => `Capstone: a mock client call with your KUDO Trainer${c ? ', ' : ''}`);
     const why = it.why ? String(it.why).replace('Your first attempt is the score we keep', 'Your first-attempt score is the one that counts').replace(/^In your plan because/, 'In your Program because').replace(/\bpractise\b/g, 'practice') : it.why;
     return { ...it, title, why, done, how, note: p?.note || null, signed_off: !!p?.signed_off_at, best: score, recorded: score, below: score != null && score < PASS * 100 };
   });

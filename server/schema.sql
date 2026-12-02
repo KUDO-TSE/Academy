@@ -479,3 +479,10 @@ CREATE TABLE IF NOT EXISTS recall_starts (
 
 -- Capstone (2 Dec 2026): the week 11 mock client call is scored on the four review criteria.
 ALTER TABLE inputs ADD COLUMN IF NOT EXISTS capstone JSONB;
+
+-- First-time tips (2 Dec 2026): which of KUDOG's onboarding tips each user has seen, and whether they turned them off.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS hints JSONB NOT NULL DEFAULT '{}'::jsonb;
+
+-- IBM streaming is not offered (2 Dec 2026): plans saved earlier carry the old RTMP course name.
+UPDATE plans SET data = replace(replace(data::text, 'YouTube, Facebook and IBM', 'YouTube and Facebook'), 'YouTube, Facebook or IBM', 'YouTube or Facebook')::jsonb
+ WHERE data::text LIKE '%Facebook and IBM%' OR data::text LIKE '%Facebook or IBM%';

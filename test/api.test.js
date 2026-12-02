@@ -95,6 +95,14 @@ test('first login forces a password change and blocks data until done', async ()
   assert.equal((await c('POST', '/api/auth/change-password', { current: GEN, next: 'Brand-new-pass-77' })).status, 200);
   assert.equal((await c('POST', '/api/auth/tour-seen')).status, 200);
   assert.equal((await c('GET', '/api/auth/me')).json.user.tourSeen, true, 'and only once');
+  // KUDOG's first-time tips: nothing seen at first; one tip saved; "No more tips" turns them off; "Show me around again" resets.
+  assert.deepEqual((await c('GET', '/api/auth/me')).json.user.hints, {});
+  assert.ok((await c('POST', '/api/auth/hints', { key: 'intro' })).json.hints.intro);
+  assert.equal((await c('POST', '/api/auth/hints', { key: 'Bad key!' })).status, 400);
+  assert.equal((await c('POST', '/api/auth/hints', { off: true })).json.hints.off, true);
+  assert.deepEqual((await c('POST', '/api/auth/hints', { reset: true })).json.hints, {});
+  // No card at the first connection: the First step card comes with the first real step.
+  assert.ok(!(await c('GET', '/api/me/collectibles')).json.cards.find((x) => x.key === 'first-step').earned, 'no card for logging in');
   const me = await c('GET', '/api/me');
   assert.equal(me.status, 200); assert.equal(me.json.user.email, 'ann@test.local');
   const c2 = client();

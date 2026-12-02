@@ -2018,7 +2018,7 @@ export const STORIES = {
         say: 'Ask these, and her answers decide RTMP or another way.',
         items: [
           { q: 'Where will viewers watch?',
-            routes: [{ if: 'YouTube or Facebook', fit: true, then: 'RTMP: one language per stream, three streams each at most.' }, { if: 'IBM Video Streaming', fit: true, then: 'Several languages per stream, with its own IBM account.' }, { if: 'Her own web page', then: 'The Broadcasting (HLS) widget, or the KUDO Widget. See their courses.' }] },
+            routes: [{ if: 'YouTube or Facebook', fit: true, then: 'RTMP: one language per stream, three streams each at most.' }, { if: 'Her own web page', then: 'The Broadcasting (HLS) widget, or the KUDO Widget. See their courses.' }] },
           { q: 'How many languages, sign language included?',
             routes: [{ if: 'Up to 15 stream and language combinations', fit: true, then: 'Possible, at most three of them sign language.' }, { if: 'More', then: 'Above the per-meeting limit.' }] },
           { q: 'Is RTMP on for your account, and is it a Large Meeting?',
@@ -2094,7 +2094,7 @@ export const STORIES = {
         behind: ['KUDO recordings: Previous Meetings, the session, Content; deleted after 30 days.', 'The streams on YouTube follow your channel\'s settings.'] },
       { ch: 4, kind: 'traps', title: 'Where people slip', points: ['Reusing a stream key.', 'More than three streams on YouTube or Facebook.', 'Starting the broadcast before the meeting.', 'Streaming from Safari.', 'No Broadcast tab and no request to enable RTMP.'] },
       { ch: 4, kind: 'recap', title: 'Five things to say with confidence',
-        points: ['RTMP pushes each language as its own live stream.', 'YouTube and Facebook: one language per stream, three at most; IBM: several.', 'One stream key per language, never reused.', 'Start the meeting, then the broadcast; 10 to 25 seconds of delay.', 'The first set-up is with Technical Support.'],
+        points: ['RTMP pushes each language as its own live stream.', 'YouTube and Facebook: one language per stream, three at most each.', 'One stream key per language, never reused.', 'Start the meeting, then the broadcast; 10 to 25 seconds of delay.', 'The first set-up is with Technical Support.'],
         next: 'Now practice it in Step 2. The step tracker at the top of the page shows what is left.' },
     ],
   },

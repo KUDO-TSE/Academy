@@ -1,4 +1,4 @@
-// Guided tour: a short, role-based walk through the Academy Tracker.
+// Guided tour for admins: a short walk through the admin side of the Academy Tracker.
 // Shown automatically on the first sign-in (with Skip), then available any time from "Guided tour" in the menu.
 // Each step can open a page (route), then highlights one element on it. When the element is not there (for example a
 // trainee with no plan yet), the step shows as a centred card instead, so the tour never gets stuck.
@@ -6,14 +6,7 @@ import { h } from './ui.js';
 import { kudogPuppet } from './kudog.js';
 
 // ------------------------------------------------------------------ scripts
-const TRAINEE = [
-  { title: 'Woof! I am KUDOG', text: 'Your virtual coach, all the way through the KUDO Academy. This is your personal 12-week program to master the KUDO client scenarios: what to set up yourself, what to hand over, and how to explain it to a client. It is self-paced within each week. Six quick stops and you are ready.', center: true, mood: 'excited' },
-  { route: 'programme', sel: '.hh-cards', title: 'Home: where you start', text: 'The bar at the top takes you straight back to your course. These four cards open My Courses, My Results, My Progress and My Weekly Challenge: point at one and I will tell you what is inside.' },
-  { route: 'training', sel: '.month-plan', title: 'My Courses: your whole Program', text: 'Three months, week by week. Every course works the same way, one step at a time: Learn, Practice, Decide, Explain it, then Prove it with the course test, where your first attempt counts.' },
-  { route: 'progress', sel: '.ps-card', title: 'See yourself grow', text: 'My Progress shows how far each course has moved since your initial assessment, and My Results has every test you take. Point at any dot for details.' },
-  { route: 'wall', sel: '.tw-page .page-head', title: 'The Team wall', text: 'Earn a card, open it in My Collection and tap Brag about it: I announce it here for every trainee. Send a Paw five when a colleague shares theirs. A dot in the menu tells you when something is new.' },
-  { route: 'programme', sel: '.co-fab', title: 'Ask me anything', text: 'Click me any time: what is next, your sessions, your scores. Cards, the Weekly Challenge, the Team wall and KUDO News are in the menu when you want them. This tour is there too, under Guided tour.' },
-];
+// Trainees no longer get a tour: KUDOG introduces himself on Home and gives one tip at a time as they go (onboard.js).
 
 const ADMIN = [
   { title: 'Woof! I am KUDOG', text: 'The virtual coach of the KUDO Academy, and your guide to the admin side. Plans are built automatically from each trainee\'s results and your inputs; you approve them. Practice and recordings are reviewed by the system, so your time goes to coaching. Let me show you around: it takes about two minutes.', center: true, mood: 'excited' },
@@ -28,13 +21,10 @@ const ADMIN = [
   { route: 'users', sel: '.nav a[data-r="users"]', title: 'Users & access', text: 'Who can sign in: add people, reset passwords, and import the roster or results from a CSV file.' },
   { route: 'try', sel: '.nav a[data-r="try"]', title: 'Try as a trainee', text: 'Step into a test trainee and take the Program exactly as trainees do. Test trainees never count anywhere.' },
   { route: 'practice', sel: '.nav a[data-r="practice"]', title: 'Try as an Admin: practise on a fictional team', text: 'Switch your session to a practice team of fictional trainees: approve plans, review recordings, set team targets, read the Team page. Courses and settings stay read-only, and the real team never sees it. Reset the practice team any time.' },
-  { route: 'board', sel: '.nav .tour-link', title: 'That is the tour', text: 'Open it again from here at any time. Trainees get their own tour the first time they sign in.' },
+  { route: 'board', sel: '.nav .tour-link', title: 'That is the tour', text: 'Open it again from here at any time. Trainees meet KUDOG instead: he introduces himself on Home, then shows one tip at a time as they go.' },
 ];
 
-// Month 0 and the other tracks have no My Progress page and no 12-week Program yet: their tour skips that stop.
-const PLAIN = [{ ...TRAINEE[0], text: 'Your virtual coach in the KUDO Academy. Your plan is short and self-paced: one course at a time, a lesson then a quick test. A few quick stops and you are ready.' },
-  ...TRAINEE.slice(1).filter((s) => s.route !== 'progress').map((s) => (s.route === 'training' ? { ...s, title: 'My Courses: your plan', text: 'Week by week, one course at a time: Learn, then Prove it with the course test, where your first attempt counts.' } : s.sel === '.hh-cards' ? { ...s, text: 'The bar at the top takes you straight back to your course. The cards open My Courses, My Results and My Weekly Challenge: point at one and I will tell you what is inside.' } : s))];
-export const tourFor = (me) => (me.role === 'admin' && !me.actingAs ? ADMIN : ((me.track || 'client') !== 'client' || me.stage === 'onboarding') ? PLAIN : TRAINEE);
+export const tourFor = () => ADMIN;
 
 // ------------------------------------------------------------------ engine
 let active = null;
