@@ -31,7 +31,7 @@ export async function programmeOverview() {
       tile('calendar', jackItems.length, 'sessions to book', 'kick-offs, coaching, check-ins, capstone calls', { tone: 'coral', go: () => document.getElementById('pl-book')?.scrollIntoView({ behavior: 'smooth' }) })),
     h('h2', { class: 'pl-h' }, 'Trainees\' plans'),
     h('div', { class: 'pl-grid' }, ...d.rows.slice().sort((x, y) => (x.status === 'approved') - (y.status === 'approved') || x.name.localeCompare(y.name)).map((r) => planCard(r, d.settings.target))),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Program goal'), h('p', { class: 'sub' }, 'Shown at the top of every trainee\'s page. The target is the readiness score on Set up scenarios; Hand over scenarios use 10 points less.'),
+    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Program goal'), h('p', { class: 'sub' }, 'Shown at the top of every trainee\'s page. The target is the readiness score on Set up scenarios; Set up with Support scenarios use 10 points less.'),
       h('div', { class: 'row', style: 'align-items:flex-end;gap:12px;flex-wrap:wrap' }, h('label', { class: 'f', style: 'flex:1;min-width:280px;margin:0' }, h('span', { class: 'l' }, 'Goal'), goal), h('label', { class: 'f', style: 'margin:0' }, h('span', { class: 'l' }, 'Target %'), target),
         h('button', { class: 'btn', on: { click: async () => { try { await api('PUT', '/api/admin/programme/settings', { goal: goal.value, target: Number(target.value) }); toast('Saved. Plans recalculated.'); } catch (e) { toast(e.message, true); } } } }, 'Save'))),
     groupSessionsCard(),

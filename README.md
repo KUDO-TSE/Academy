@@ -67,7 +67,7 @@ Each trainee gets a 12-week, self-paced programme in three months of four weeks,
 - the team priorities (Priority Weighting System v1),
 - the Academy team's inputs: 1:1 sessions, call or video reviews and observations, each with Gap / Developing / Solid ratings per scenario.
 
-Targets depend on depth: Set up scenarios 80%, Hand over scenarios 70% (the KUDO Trainer can change the base target on the Programme page).
+Targets depend on depth: Set up scenarios 80%, Set up with Support scenarios 70% (depth key `handover`, renamed 2 Dec 2026: the trainee plans and configures, Technical Support runs the live part) (the KUDO Trainer can change the base target on the Programme page).
 The three scenarios with the highest personal priority become the focus. Every module has a lesson, practice, a graded check (pass 80%) and hand-over rules (`server/curriculum.js`, 12 modules, sourced from the CM Onboarding Guide V3, the explainer videos and the Help Center).
 
 **How the weeks are filled (Nov 2026).** The program has the 12 modules of My Readiness. The five cross-cutting topics live inside the module they belong to (`MERGED_INTO` in `curriculum.js`): Foundations and IT & network in the KUDO Meeting Platform, the Glossary in AI Translation, Marketplace in Human Interpretation, RingCentral in the Widget module. Their sections, links, objectives, story slides (`stories.js`) and test questions (`assess.js`, same question ids) join that module; the topic entries stay for past results and admin pages, and a link to one opens its module. Every module is a full course (learn, practise, decide when it has a walkthrough, prove it; focus modules add explain-it). Modules are spread evenly over the three months whatever their number (an extra one goes to the earliest month), then spaced over the month's weeks: with 12, four a month and one a week. Month 1 opens with the Platform and the focus modules; the others follow by personal priority. Fixed points: kick-off (and baseline, missed questions) in week 1, mid-point in week 6, spaced reviews three weeks after each focus module, mock client call in week 11, final reviews, survey and retest in week 12. Month cards on Home say in one sentence what the month's modules teach. Plans already approved move to this structure when the KUDO Trainer approves their new draft; topic cards in My Collection are earned on the course test of the module that now holds the topic.
@@ -372,6 +372,14 @@ Editorial audit decisions (Academy owner, 2 Dec 2026):
 - **Recognize limit: 1,000** per glossary (sandbox counter, lessons, KUDOG, a new bank question).
 - **The end of the Program:** the week 11 mock call is the **capstone**, scored by the KUDO Trainer on the four review criteria in the 1:1 input form (`inputs.capstone`); passed when none is a gap, otherwise the item reopens. The retest is the **Final knowledge test**. Passing the capstone and taking the Final knowledge test earns the **KUDO Academy certificate** card in My Collection.
 - **From the KUDO press releases:** the any-platform promise and 12,000 interpreters (Essentials), speaker names on Zoom and Teams, ten segmenter languages, Translate as in 32 languages, and what the Webex announcement promises versus what a locked-down site needs.
+
+## Pre-launch editorial fixes (2 Dec 2026, evening)
+
+- **Recordings taught once:** the full download walkthrough is in the Platform story only. The other stories end with one short slide on what differs there (AI: record from the start, Captions-Only has no AI voice; Teams: the KUDO tab; Zoom: 15 to 20 minutes, speaker names; onsite: one session per room; Meet and Webex: the files are in KUDO for both).
+- **Recap, not re-teaching:** "Two ways to deliver languages" (Platform) and "The two AI types" (AI) carry `recap: 'essentials'`. A trainee who did the KUDO essentials lesson sees them as a closed "Recap from KUDO essentials" section; the others learn them there, once.
+- **Course map** (`COURSE_MAP` in `curriculum.js`, card on My Courses): four groups in reading order (the KUDO meeting, in the client's own tools, in the room, big audiences), one line per course with the client request that leads to it, the course's week and a tick once its test is done.
+- **Zoom before Google Meet and Webex:** the plan always schedules KUDO for Zoom first, since the Google Meet and Webex course builds on it. Existing plans with the opposite order get a draft to approve.
+- **Depth "Hand over" renamed "Set up with Support"** (key `handover` unchanged): plan and configure it with the client, as in the sandbox; Technical Support runs the live part.
 
 ## No repetition inside a course (2 Dec 2026)
 

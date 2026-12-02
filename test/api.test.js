@@ -335,6 +335,12 @@ test('programme: built automatically, approved by an admin, graded on the server
   assert.ok(!(await cards()).find((c) => c.key === 'certificate').earned, 'the certificate also needs the Final knowledge test');
   await q("INSERT INTO plan_progress (user_id,item_key,status,completed_at) VALUES ($1,'retest','done',now()) ON CONFLICT DO NOTHING", [annId]);
   assert.ok((await cards()).find((c) => c.key === 'certificate').earned, 'capstone passed and Final knowledge test taken');
+  // KUDO bot for Google Meet and Webex builds on KUDO for Zoom: Zoom is always scheduled first.
+  const its = (await ann('GET', '/api/me/programme')).json.state.items;
+  const wk = (mk) => its.find((i) => i.module === mk && i.kind === 'lesson')?.week;
+  assert.ok(wk('zoom') <= wk('external'), `Zoom (week ${wk('zoom')}) before Google Meet and Webex (week ${wk('external')})`);
+  const pf = (await ann('GET', '/api/me/modules/platform')).json;
+  assert.ok(pf.sections[0].recap === 'essentials' && pf.didEssentials === false, 'Two ways is taught here when Essentials was not done');
 });
 
 test('explain-it recordings are reviewed automatically and spot-checks reach the board', { timeout: 240000 }, async () => {

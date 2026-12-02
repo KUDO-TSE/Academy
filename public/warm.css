@@ -3963,3 +3963,21 @@ body.warm.adm .rr-row small{grid-column:2;color:var(--ink-3)}
 /* Capstone score in the 1:1 input form */
 body.warm .cap-box[hidden]{display:none}
 body.warm .cap-box{border-top:1px solid var(--border-soft);margin-top:12px;padding-top:4px}
+body.warm details.les.les-recap>summary h3{color:var(--ink-500);font-weight:600}
+/* Course map on My Courses: four groups in reading order */
+body.warm .cmap .cm-groups{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+body.warm .cmap .cm-g{background:#FBF6EF;border-radius:18px;padding:14px;position:relative}
+body.warm .cmap .cm-g+.cm-g::before{content:"";position:absolute;left:-12px;top:26px;width:10px;height:2px;background:var(--border)}
+body.warm .cmap .cm-gh{display:flex;align-items:center;gap:8px}
+body.warm .cmap .cm-n{width:24px;height:24px;border-radius:50%;background:var(--coat);color:var(--white);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+body.warm .cmap .cm-gi{margin:6px 0 10px;font-size:13px;color:var(--ink-500)}
+body.warm .cmap .cm-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+body.warm .cmap .cm-row{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:12px;background:var(--white);color:inherit;text-decoration:none}
+body.warm .cmap a.cm-row:hover,body.warm .cmap a.cm-row:focus-visible{box-shadow:inset 0 0 0 2px var(--coat)}
+body.warm .cmap .cm-txt{display:grid;gap:2px;flex:1;min-width:0}
+body.warm .cmap .cm-t{font-weight:700;font-size:14px}
+body.warm .cmap .cm-w{font-size:12.5px;color:var(--ink-500)}
+body.warm .cmap .cm-wk{font-size:12px;font-weight:700;color:var(--coat-ink);margin-top:2px}
+body.warm .cmap .cm-done{color:var(--green);flex:none}
+@media (max-width:1100px){body.warm .cmap .cm-groups{grid-template-columns:repeat(2,minmax(0,1fr))}body.warm .cmap .cm-g+.cm-g::before{display:none}}
+@media (max-width:640px){body.warm .cmap .cm-groups{grid-template-columns:1fr}}

@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { q, audit } from './db.js';
 import { SCENARIOS, SCENARIO_KEYS } from './scenarios.js';
-import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, SOURCE_DECISIONS, ACADEMY_FOLDER, EXTRA_MODULES } from './curriculum.js';
+import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, SOURCE_DECISIONS, ACADEMY_FOLDER, EXTRA_MODULES, COURSE_MAP } from './curriculum.js';
 import { BACKGROUND } from './tracks.js';
 import { POOLS, draw, publicItem, grade, walk, walkthroughIntro, itemById } from './assess.js';
 import { EXPLAIN, RUBRIC, SURVEY, WALKTHROUGHS, PRACTICE } from './curriculum-extra.js';
@@ -69,7 +69,7 @@ export async function programmeFor(userId, { useDraft = false } = {}) {
   const shared = (ctx.inputs.get(userId) || []).filter((i) => i.shared_summary).map((i) => ({ title: i.title, on: i.happened_on, text: i.shared_summary })).reverse();
   // First visit: one visit (the current one) or none yet, so Home says "Welcome" instead of "Welcome back".
   const visits = Number((await q('SELECT count(*)::int AS n FROM user_visits WHERE user_id=$1', [userId]).catch(() => ({ rows: [{ n: 2 }] }))).rows[0]?.n ?? 2);
-  const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: ctx.settings, phases: PHASES, modules: moduleMeta(), depth: DEPTH, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
+  const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: ctx.settings, phases: PHASES, modules: moduleMeta(), depth: DEPTH, courseMap: COURSE_MAP, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
   if (!row) return { ...base, status: 'pending' };
   // Month 0 and the other tracks carry their own single phase: the pages show it instead of the three months.
   const own = (row.data.selfServe || row.data.stage) && row.data.phases?.length ? { phases: row.data.phases } : {};
@@ -237,6 +237,7 @@ meProgramme.get('/modules/:key', async (req, res, next) => {
       ...rest, check: draw(key, key === 'concepts' ? 15 : undefined, { reserve: await reserveOpen() }).map(publicItem), poolSize: POOLS[key].length, pass: PASS,
       attempts: at.rows.filter((a) => a.kind === 'check'), walkAttempts: at.rows.filter((a) => a.kind === 'scenario'),
       progress: prog.rows, feedbackGiven: fb.rowCount > 0,
+      didEssentials: m.sections.some((x) => x.recap) ? (await q("SELECT 1 FROM plan_progress WHERE user_id=$1 AND item_key='essentials.lesson'", [uid])).rowCount > 0 : false,
       walkthrough: walkthroughIntro(key), explain: EXPLAIN[key] ? { prompt: EXPLAIN[key].prompt } : null, submissions: subs.rows.filter((x) => x.kind !== 'practice'), rubric: RUBRIC,
       practiceTask: PRACTICE[key] ? (PRACTICE[key].type === 'recall' ? await recallState(uid, key) : { prompt: PRACTICE[key].prompt, type: PRACTICE[key].type }) : null, practiceSubmissions: subs.rows.filter((x) => x.kind === 'practice'),
       caseStudy: CASES[key] || null, story: STORIES[key] || null, video: (await videoLinks())[key] || null, conceptVideo: (await conceptLinks())[key] || null, faq: (await faqFor(key)).map(({ question, answer }) => ({ question, answer })), updates: await updatesFor(key), updatedLines: editedIn(key),

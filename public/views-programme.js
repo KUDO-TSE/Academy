@@ -11,11 +11,30 @@ import { cheer, kudogConfirm } from './kudog.js';
 
 // ------------------------------------------------------------------ shared bits
 export const KIND_LABEL = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Course test', review: 'Refresher', baseline: 'Baseline check', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone', missed: 'Review', teach: 'Teach-back' };
-export const DEPTH_LABEL = { know: 'Know', setup: 'Set up', handover: 'Hand over' };
+export const DEPTH_LABEL = { know: 'Know', setup: 'Set up', handover: 'Set up with Support' };
 const check = () => svg('<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');
 // The first name only: "Lena Moreau (test)" is Lena; the built-in test trainees ("Test Trainee (Halfway)") go by
 // the word in brackets.
 const first = (n) => firstName(n);
+
+/** How the 12 courses fit together: four groups in reading order, each course with the client request that leads
+ *  to it, its week in this Program and a tick once its course test is done. */
+function courseMapCard(map, modules, items, readOnly) {
+  if (!map?.length) return null;
+  const title = (k) => modules.find((m) => m.key === k)?.title || k;
+  const row = (c) => {
+    const inPlan = items.find((i) => i.module === c.key && COURSE_KINDS.has(i.kind) && i.week);
+    const done = items.some((i) => i.module === c.key && i.kind === 'check' && i.done);
+    const body = [h('span', { class: 'cm-t' }, title(c.key)), h('span', { class: 'cm-w' }, c.when), !done && inPlan ? h('span', { class: 'cm-wk' }, `Week ${inPlan.week} of your Program`) : null];
+    const side = done ? h('span', { class: 'cm-done', 'aria-label': 'Course test done' }, check()) : null;
+    return h('li', null, readOnly ? h('div', { class: 'cm-row' }, h('div', { class: 'cm-txt' }, ...body), side)
+      : h('a', { class: 'cm-row', href: `#module-${c.key}`, on: { click: () => focusStep('lesson') } }, h('div', { class: 'cm-txt' }, ...body), side));
+  };
+  return h('section', { class: 'card cmap' }, h('h2', null, 'How the courses fit together'),
+    h('p', { class: 'sub' }, 'Your Program puts your focus areas first. When you have a choice, read left to right: each group builds on the one before.'),
+    h('ol', { class: 'cm-groups' }, map.map((g, i) => h('li', { class: 'cm-g' }, h('div', { class: 'cm-gh' }, h('span', { class: 'cm-n', 'aria-hidden': 'true' }, String(i + 1)), h('b', null, g.group)), h('p', { class: 'cm-gi' }, g.intro),
+      h('ul', { class: 'cm-list' }, g.courses.map(row))))));
+}
 
 function itemHref(it) {
   if (it.kind === 'baseline') return '#module-baseline';
@@ -192,6 +211,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
           ),
       ),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
+    courseMapCard(data.courseMap, data.modules, st.items, readOnly),
   ];
   const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses')));
 
@@ -407,7 +427,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           videoBlock(m, admin),
           updatesBlock(m.updates, Object.keys(m.updatedLines || {}).length),
           lessonBody(m, () => [
-          m.sections.map((s, si) => h('details', { class: 'les', open: si === 0 || s.points.some((_, pi) => m.updatedLines?.[`${si}.${pi}`]) }, h('summary', null, h('h3', null, s.title)), h('ul', null, s.points.map((p, pi) => { const u = m.updatedLines?.[`${si}.${pi}`]; return h('li', { class: u ? 'upd' : null }, p, u ? h('span', { class: 'upd-tag', title: `Changed with ${u.release || 'a release'}` }, 'Updated') : null); })))),
+          m.sections.map((s, si) => { const rc = s.recap && m.didEssentials, first = m.sections.findIndex((x) => !(x.recap && m.didEssentials)); return h('details', { class: `les${rc ? ' les-recap' : ''}`, open: si === first || s.points.some((_, pi) => m.updatedLines?.[`${si}.${pi}`]) }, h('summary', null, h('h3', null, rc ? `Recap from KUDO essentials: ${s.title}` : s.title)), h('ul', null, s.points.map((p, pi) => { const u = m.updatedLines?.[`${si}.${pi}`]; return h('li', { class: u ? 'upd' : null }, p, u ? h('span', { class: 'upd-tag', title: `Changed with ${u.release || 'a release'}` }, 'Updated') : null); }))); }),
           m.faq?.length ? h('div', { class: 'faq' }, h('h3', null, 'Asked in sessions'), m.faq.map((f) => h('details', null, h('summary', null, f.question), h('p', null, f.answer)))) : null,
           m.caseStudy ? h('div', { class: 'case' }, h('h3', null, 'Worked example'), h('p', null, m.caseStudy.example), h('p', { class: 'case-note' }, 'An illustrative case built from the course.')) : null,
           m.caseStudy?.mistakes?.length ? h('div', { class: 'mistakes' }, h('h3', null, 'Where people slip'), h('ul', null, m.caseStudy.mistakes.map((x) => h('li', null, h('span', { class: 'mk-x', 'aria-hidden': 'true' }, '✕'), h('span', null, x))))) : null
@@ -439,7 +459,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       firstWk && !admin ? h('span', { class: `chip mchip m${firstWk.phase ?? Math.ceil(firstWk.week / 4)}` }, `Month ${firstWk.phase ?? Math.ceil(firstWk.week / 4)}, week ${firstWk.week}`) : null,
       h('h1', null, m.title), h('p', null, m.summary),
       h('div', { class: 'lesson-meta' }, metaRow([m.depth ? `${DEPTH_LABEL[m.depth]} depth` : null, m.minutes ? `about ${m.minutes} min` : null, m.delivery && m.delivery !== 'both' ? (m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation') : null]),
-        m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this course: Set up (you do it yourself), Hand over (you prepare it and pass it on), Know (you can explain it).')) : null),
+        m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this course: Set up (you do it yourself, live included), Set up with Support (you plan and configure it; Technical Support runs the live part), Know (you can explain it).')) : null),
       why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Refresher: ' : 'Why it is in your Program: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),

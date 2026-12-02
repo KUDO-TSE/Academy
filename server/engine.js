@@ -305,6 +305,9 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
   // Every module a trainee takes (curriculum.js, TRAINEE_MODULES), a new one included: the Platform, the focus, the
   // others by personal priority, then any module without a scenario.
   const order = [...new Set(['platform', ...focus.map((s) => MODULE_FOR_SCENARIO[s]), ...pri.map((p) => p.module), ...TRAINEE_MODULES.map((m) => m.key)])].filter((k) => TRAINEE_MODULES.some((m) => m.key === k));
+  // KUDO bot for Google Meet and Webex builds on KUDO for Zoom (the bot model is taught there): Zoom always comes first.
+  const iz = order.indexOf('zoom'), ie = order.indexOf('external');
+  if (iz > ie && ie >= 0) { order.splice(iz, 1); order.splice(ie, 0, 'zoom'); }
   const coachMax = pref === '1:1 Coaching' ? 2 : 1;
   const coachOn = new Set(focus.filter((s) => levels.per[s].est < 50 || pref === '1:1 Coaching').sort((a, b) => levels.per[a].est - levels.per[b].est).slice(0, coachMax));
   const sectionOf = (w) => PHASES.find((p) => w >= p.weeks[0] && w <= p.weeks[1])?.n || PHASES.length;

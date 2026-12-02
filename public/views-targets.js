@@ -44,7 +44,7 @@ function teamCard(t, data, reload) {
       on: { click: () => { delete st.courses[c.scenario]; bar.set(derived(c)); follow.hidden = true; dirty(); } } }, 'Follow the general target');
     const bar = targetBar({ now: c.now, value: valueOf(c), label: c.label, onInput: (v) => { st.courses[c.scenario] = v; bar.set(v, { silent: true }); follow.hidden = false; dirty(); } });
     return { c, bar, follow, el: h('div', { class: 'gt-row' },
-      h('div', { class: 'gt-name' }, h('b', null, c.short), h('small', null, c.depth === 'handover' ? 'Hand over' : c.depth === 'know' ? 'Know' : 'Set up'), follow),
+      h('div', { class: 'gt-name' }, h('b', null, c.short), h('small', null, c.depth === 'handover' ? 'Set up with Support' : c.depth === 'know' ? 'Know' : 'Set up'), follow),
       bar.el) };
   });
   const syncCourses = () => rows.forEach((r) => { if (st.courses[r.c.scenario] == null) r.bar.set(derived(r.c)); else { r.bar.set(st.courses[r.c.scenario]); r.follow.hidden = false; } });

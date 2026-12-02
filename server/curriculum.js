@@ -14,8 +14,29 @@ const guide = (part) => ({ type: 'guide', title: `CM Onboarding Guide V3: ${part
 export const DEPTH = {
   know: { label: 'Know', can: 'Explain what it is, who it is for and when to propose it' },
   setup: { label: 'Set up', can: 'Configure it with the client and run event day' },
-  handover: { label: 'Hand over', can: 'Spot the trigger, brief Technical Support and stay in the conversation' },
+  handover: { label: 'Set up with Support', can: 'Plan it with the client, set it up as you did in the sandbox, and hand the live part to Technical Support' },
 };
+
+// The course map (editorial audit, 2 Dec 2026): how the 12 courses fit together, and which client request leads to
+// each. The Program orders courses by each trainee's focus areas; this map is the reading order when there is a choice.
+export const COURSE_MAP = [
+  { group: 'The KUDO meeting', intro: 'Start here: everything else builds on these three.', courses: [
+    { key: 'platform', when: '"We want a multilingual meeting." Every request starts here.' },
+    { key: 'ai', when: '"Can AI do it?" Speed, scale, captions, the glossary.' },
+    { key: 'hi', when: '"We want real interpreters." Booking, preparation, timing.' }] },
+  { group: 'In the client\'s own tools', intro: 'The client keeps their meeting tool; KUDO comes to it.', courses: [
+    { key: 'teams', when: '"We run it in Microsoft Teams."' },
+    { key: 'zoom', when: '"We run it on Zoom." The KUDO bot, first time.' },
+    { key: 'external', when: '"It is on Google Meet, or a partner\'s Webex." The same bot, other rules.' },
+    { key: 'meetnow', when: '"A quick conversation, from a phone."' }] },
+  { group: 'In the room', intro: 'People in a venue, with or without people online.', courses: [
+    { key: 'onsite', when: '"The audience is in the room, on their phones."' },
+    { key: 'hybrid', when: '"Some speak in the room, some online, with the venue\'s system."' }] },
+  { group: 'Big audiences', intro: 'Many listeners, one way: KUDO on someone else\'s page or channel.', courses: [
+    { key: 'widget', when: '"On our website, ON24, Bizzabo or RingCentral."' },
+    { key: 'rtmp', when: '"Stream it to YouTube, Facebook or IBM."' },
+    { key: 'hls', when: '"An unlimited audience on our own web page."' }] },
+];
 
 export const MODULES = [
   {
@@ -855,8 +876,10 @@ export const MERGED_INTO = { foundations: 'platform', network: 'platform', gloss
   // Platform: how KUDO delivers languages, the platform itself, the habits of every event and what to tell IT.
   const pf = M.platform;
   sec('platform', 'Create the meeting').points.push('The Client account is the team\'s admin account, where meetings are created and recordings downloaded: recommend a shared inbox, not one person\'s email.');
+  // The two ways and the two AI types are first taught in KUDO essentials (Month 0, other teams). For a trainee who
+  // did Essentials they show as a recap, closed; for the others they are taught here, once.
   pf.sections = [
-    take('foundations', 'Two ways to deliver languages'),
+    { ...take('foundations', 'Two ways to deliver languages'), recap: 'essentials' },
     ...pf.sections,
     take('foundations', 'Lifecycle and habits', 'Habits for every event', not('Recording is not automatic')),
     take('network', 'What IT allows', 'What the client\'s IT must allow'),
@@ -872,7 +895,7 @@ export const MERGED_INTO = { foundations: 'platform', network: 'platform', gloss
   // AI Translation: the two AI types, then AI in depth, then the Glossary that briefs the AI.
   const ai = M.ai;
   ai.sections = [
-    take('foundations', 'The two AI types'),
+    { ...take('foundations', 'The two AI types'), recap: 'essentials' },
     ...ai.sections,
     take('glossary', 'Five actions', 'Glossary: the five actions'),
     take('glossary', 'Limits', 'Glossary: the limits'),
