@@ -1,9 +1,8 @@
-import { h, api, toast, fmtDate, dateOnly, modal, metaRow } from './ui.js';
+import { h, api, toast, fmtDate, dateOnly, modal, metaRow, initials } from './ui.js';
 import { programmeView, moduleView, KIND_LABEL, DEPTH_LABEL } from './views-programme.js';
 import { trajectoryChart } from './charts.js';
 import { weeksCard } from './home.js';
 
-const STATUS = { draft: ['amber', 'Draft: needs approval'], changes: ['amber', 'Changes waiting'], approved: ['green', 'Approved'] };
 const RATING = [['', 'Not set'], ['gap', 'Gap'], ['developing', 'Developing'], ['solid', 'Solid']];
 const INPUT_KIND = { one_to_one: '1:1 session', recording: 'Call or video review', observation: 'Observation', other: 'Other' };
 let META = null;
@@ -28,22 +27,36 @@ export async function programmeOverview() {
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Waiting for your approval'), h('div', { class: 'value' }, drafts), h('div', { class: 'note' }, 'New plans or changes')),
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Practice to sign off'), h('div', { class: 'value' }, awaiting), h('div', { class: 'note' }, 'Focus practice tasks marked done')),
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Your next sessions'), h('div', { class: 'value' }, jackItems.length), h('div', { class: 'note' }, 'Kick-offs, coaching, check-ins, mock calls'))),
+    h('h2', { class: 'pl-h' }, 'Trainees\' plans'),
+    h('div', { class: 'pl-grid' }, ...d.rows.slice().sort((x, y) => (x.status === 'approved') - (y.status === 'approved') || x.name.localeCompare(y.name)).map((r) => planCard(r, d.settings.target))),
     h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Program goal'), h('p', { class: 'sub' }, 'Shown at the top of every trainee\'s page. The target is the readiness score on Set up scenarios; Hand over scenarios use 10 points less.'),
       h('div', { class: 'row', style: 'align-items:flex-end;gap:12px;flex-wrap:wrap' }, h('label', { class: 'f', style: 'flex:1;min-width:280px;margin:0' }, h('span', { class: 'l' }, 'Goal'), goal), h('label', { class: 'f', style: 'margin:0' }, h('span', { class: 'l' }, 'Target %'), target),
         h('button', { class: 'btn', on: { click: async () => { try { await api('PUT', '/api/admin/programme/settings', { goal: goal.value, target: Number(target.value) }); toast('Saved. Plans recalculated.'); } catch (e) { toast(e.message, true); } } } }, 'Save'))),
     groupSessionsCard(),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Trainees'),
-      h('div', { class: 'tbl-wrap', style: 'margin-top:10px' }, h('table', { class: 'tbl' },
-        h('thead', null, h('tr', null, ['Name', 'Plan', 'Focus', 'Week', 'Done', 'Readiness', 'Next step', 'Sign-off'].map((x, i) => h('th', { class: [3, 4, 7].includes(i) ? 'num' : '' }, x)))),
-        h('tbody', null, d.rows.map((r) => h('tr', { class: 'click', on: { click: () => { sessionStorage.setItem('personTab', 'programme'); location.hash = `person-${r.id}`; } } },
-          h('td', null, h('b', null, r.name), h('div', { class: 'muted small' }, metaRow([r.team, r.region]))),
-          h('td', null, h('span', { class: `chip ${STATUS[r.status][0]}` }, STATUS[r.status][1])),
-          h('td', null, r.focus.map((f) => h('span', { class: 'chip', style: 'margin:1px' }, sc(f)))),
-          h('td', { class: 'num' }, r.week ?? 'None'), h('td', { class: 'num' }, r.progress ? `${r.progress.pct}%` : 'None'),
-          h('td', null, r.readiness ? `${r.readiness.now}% → ${r.readiness.end}%` : 'None'),
-          h('td', { class: 'small' }, r.next || 'None'), h('td', { class: 'num' }, r.awaiting || ''))))))),
     jackItems.length ? h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Sessions to book'), h('p', { class: 'sub' }, 'The next open KUDO Trainer sessions in approved plans. Log each one as an input on the person\'s page: that ticks it off.'),
       jackItems.map((x) => h('div', { class: 'row spread', style: 'padding:7px 0;border-top:1px solid var(--border-soft)' }, h('span', null, h('b', null, x.who), `, ${x.t}`), h('a', { href: `#person-${x.id}`, on: { click: () => sessionStorage.setItem('personTab', 'inputs') } }, 'Log it')))) : null);
+}
+/** One trainee's plan at a glance: status, the 12 weeks as a strip (done weeks filled, this week outlined), how far
+ *  readiness moved and where it heads, and the next step. Waiting plans lead with the button to review them. */
+function planCard(r, target) {
+  const open = () => { sessionStorage.setItem('personTab', 'programme'); location.hash = `person-${r.id}`; };
+  const wk = r.week || 0;
+  const strip = h('div', { class: 'pl-weeks', role: 'img', 'aria-label': r.week ? `Week ${wk} of 12` : 'Not started' },
+    ...Array.from({ length: 12 }, (_, i) => h('span', { class: i + 1 < wk ? 'past' : i + 1 === wk ? 'now' : '' })));
+  const rd = r.readiness;
+  const pos = (v) => `${Math.max(0, Math.min(100, ((v - 50) / 50) * 100))}%`;
+  const scale = rd ? h('div', { class: 'pl-rd', title: `Readiness: started ${rd.start}%, now ${rd.now}%, heading for ${rd.end}%` },
+    h('span', { class: 'pl-rd-track' }, h('span', { class: 'pl-rd-fill', style: `left:${pos(Math.min(rd.start, rd.now))};width:calc(${pos(Math.max(rd.start, rd.now))} - ${pos(Math.min(rd.start, rd.now))})` }),
+      h('span', { class: 'pl-rd-end', style: `left:${pos(rd.end)}` }), h('em', { style: `left:${pos(target)}` }), h('span', { class: 'pl-rd-now', style: `left:${pos(rd.now)}` })),
+    h('small', null, `Readiness ${rd.now}%, heading for ${rd.end}%`)) : null;
+  const status = { approved: ['Approved', 'p-ok'], changes: ['Changes to approve', 'p-mid'], draft: ['New plan to approve', 'p-mid'] }[r.status];
+  return h('div', { class: `pl-card ${r.status !== 'approved' ? 'is-waiting' : ''}` },
+    h('div', { class: 'pl-top' }, h('span', { class: 'avatar' }, initials(r.name)), h('div', null, h('b', null, r.name), h('small', { class: status[1] }, status[0]))),
+    r.status === 'approved' ? h('div', { class: 'pl-body' }, h('div', { class: 'pl-row' }, h('span', null, r.week ? `Week ${wk} of 12` : 'Starts soon'), h('b', null, r.progress ? `${r.progress.pct}% done` : '')), strip, scale,
+      r.next ? h('p', { class: 'pl-next' }, h('span', null, 'Next: '), r.next) : null,
+      r.awaiting ? h('p', { class: 'pl-sign p-mid' }, `${r.awaiting} practice to sign off`) : null)
+      : h('div', { class: 'pl-body' }, h('p', { class: 'muted small' }, r.focus.length ? `Focus: ${r.focus.map(sc).join(', ')}` : 'Built from their results.')),
+    h('button', { type: 'button', class: `btn sm ${r.status !== 'approved' ? 'primary' : ''}`, on: { click: open } }, r.status !== 'approved' ? 'Review and approve' : 'Open the plan'));
 }
 function confirmBox(text) { return window.confirm(text); }
 

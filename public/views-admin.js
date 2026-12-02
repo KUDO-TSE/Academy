@@ -2,6 +2,7 @@ import * as P from './views-admin-programme.js';
 import { activityPanel } from './views-activity.js';
 import { h, api, toast, modal, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, initials, importsHead, tipI, metaRow } from './ui.js';
 import { pairedBars, COLORS } from './charts.js';
+import { scoreRing } from './assess-ui.js';
 import { homeView, resultsView, progressView, planView, latest, scoresFor } from './views-trainee.js';
 
 let META = null;
@@ -39,52 +40,99 @@ export async function overviewView() {
 }
 
 // ---------------------------------------------------------------- Team
-// The team at a glance (what Overview used to show) above the list of people. Test accounts are never in these figures.
+// Built to be read at a glance: where everyone stands against the target, who is keeping pace, which courses are
+// weakest, then one card per person. Test accounts are never in these figures.
+const PACE = { on: ['On track', 'p-ok'], close: ['Slightly behind', 'p-mid'], behind: ['Behind', 'p-low'] };
+const PACE_IC = { on: 'M5 12.5l4.2 4.2L19 7', close: 'M12 7v5l3 2', behind: 'M12 7v6M12 16.5v.5' };
+const paceIcon = (k) => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${k === 'on' ? '' : '<circle cx="12" cy="12" r="9"/>'}<path d="${PACE_IC[k]}"/></svg>`; return t.content.firstChild; };
+
+/** Everyone on one line from 0 to 100: a faint dot where they started, a solid avatar where they are now, the target
+ *  as a dashed line. People close together move to the next lane so no one hides another. */
+function readinessTrack(people, target) {
+  const pts = people.filter((p) => p.ready?.now != null).sort((a, b) => a.ready.now - b.ready.now);
+  const lo = Math.max(0, Math.floor((Math.min(...pts.map((p) => Math.min(p.ready.start ?? p.ready.now, p.ready.now)), target) - 8) / 10) * 10);
+  const x = (v) => ((v - lo) / (100 - lo)) * 100;
+  const lanes = [];
+  const marks = pts.map((p) => {
+    const from = Math.min(p.ready.start ?? p.ready.now, p.ready.now), to = Math.max(p.ready.start ?? p.ready.now, p.ready.now);
+    let lane = lanes.findIndex((end) => x(from) - end > 7); if (lane < 0) { lane = lanes.length; lanes.push(0); }
+    lanes[lane] = x(to);
+    const up = p.ready.now >= (p.ready.start ?? p.ready.now);
+    return h('a', { class: `rt-p ${p.ready.now >= target ? 'is-ready' : ''}`, href: `#person-${p.id}`, style: `--l:${lane};--a:${x(from)}%;--b:${x(to)}%`, title: `${p.name}: ${pct(p.ready.start)} at the start, ${pct(p.ready.now)} now`, 'aria-label': `${p.name}, readiness ${pct(p.ready.now)}` },
+      h('span', { class: 'rt-line' }), h('span', { class: 'rt-start', style: `left:${up ? 0 : 100}%` }), h('span', { class: 'rt-av', style: `left:${up ? 100 : 0}%` }, initials(p.name)));
+  });
+  const ticks = []; for (let v = lo; v <= 100; v += 10) ticks.push(h('span', { class: 'rt-tick', style: `left:${x(v)}%` }, `${v}%`));
+  return h('div', { class: 'rt', style: `--lanes:${Math.max(1, lanes.length)}` },
+    h('div', { class: 'rt-field' }, h('span', { class: 'rt-target', style: `left:${x(target)}%` }, h('b', null, `Target ${target}%`)), ...marks),
+    h('div', { class: 'rt-axis' }, ...ticks));
+}
+/** The weakest courses for the team: knowledge test average per course, lowest first, with the target notch. */
+function weakCourses(byScenario, target) {
+  const rows = byScenario.filter((s) => s.live != null).sort((a, b) => a.live - b.live).slice(0, 5);
+  if (!rows.length) return h('p', { class: 'muted small' }, 'Shows once knowledge test results are in, course by course.');
+  return h('ul', { class: 'wk-list' }, rows.map((s) => h('li', null, h('span', { class: 'wk-n' }, scLabel(s.scenario)),
+    h('span', { class: 'wk-bar' }, h('i', { class: s.live >= target ? 'p-ok' : s.live >= target - 15 ? 'p-mid' : 'p-low', style: `width:${Math.round(s.live)}%` }), h('em', { style: `left:${target}%` })), h('b', null, pct(s.live)))));
+}
+function personCard(p, target) {
+  const r = p.ready, pace = p.pace && PACE[p.pace];
+  const pl = p.planPct ?? (p.planTotal ? Math.round((p.planDone / p.planTotal) * 100) : null);
+  return h('a', { class: 'pc', href: `#person-${p.id}` },
+    h('div', { class: 'pc-head' }, h('span', { class: 'avatar' }, initials(p.name)), h('div', null, h('b', null, p.name), h('small', null, metaRow([p.team, p.region])))),
+    h('div', { class: 'pc-mid' },
+      h('div', { class: 'pc-ring' }, r?.now != null ? scoreRing(Math.round(r.now), { target, pass: r.now >= target, size: 'sm' }) : h('span', { class: 'pc-none' }, 'No plan'), h('small', null, 'Readiness')),
+      h('div', { class: 'pc-facts' },
+        h('div', null, h('span', null, 'Knowledge test'), p.live != null ? h('b', null, pct(p.live), ' ', gapNote(p.self, p.live)) : h('b', { class: 'muted' }, 'Not taken')),
+        h('div', null, h('span', null, p.week ? `Plan: week ${p.week} of 12, ${pl}% done` : 'Plan'), pl != null ? h('span', { class: 'pc-bar' }, h('i', { style: `width:${Math.max(pl, 2)}%` })) : h('b', { class: 'muted' }, 'Not started')))),
+    pace ? h('div', { class: `pc-pace ${pace[1]}` }, paceIcon(p.pace), pace[0]) : h('div', { class: 'pc-pace none' }, 'Plan waiting for approval'));
+}
 export async function teamView() {
   await meta();
-  const [list, d] = await Promise.all([api('GET', '/api/admin/trainees'), api('GET', '/api/admin/overview')]);
-  let q = '', region = '', team = '', noTest = false, sortKey = 'name', dir = 1;
-  const body = h('tbody');
+  const [list, d, prog] = await Promise.all([api('GET', '/api/admin/trainees'), api('GET', '/api/admin/overview'), api('GET', '/api/admin/programme')]);
+  const byId = new Map(prog.rows.map((r) => [r.id, r]));
+  const target = prog.settings?.target || 80;
+  for (const p of list) { const r = byId.get(p.id); p.ready = r?.readiness || null; p.pace = r?.progress?.pace || null; p.week = r?.week || null; p.planPct = r?.progress ? r.progress.pct : null; }
+  let q = '', region = '', team = '', noTest = false;
+  const grid = h('div', { class: 'pc-grid' });
   const draw = () => {
-    body.replaceChildren();
     const rows = list.filter((p) => (!q || (p.name + p.email).toLowerCase().includes(q)) && (!region || p.region === region) && (!team || p.team === team) && (!noTest || p.live == null))
-      .sort((a, b) => { const x = a[sortKey], y = b[sortKey]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'string' ? x.localeCompare(y) : x - y) * dir; });
-    if (!rows.length) body.append(h('tr', null, h('td', { colspan: 5, class: 'empty' }, 'No one matches.')));
-    rows.forEach((p) => body.append(h('tr', { class: 'click', tabindex: 0, on: { click: () => { location.hash = `person-${p.id}`; }, keydown: (e) => { if (e.key === 'Enter') location.hash = `person-${p.id}`; } } },
-      h('td', null, h('div', { class: 'row' }, h('span', { class: 'avatar' }, initials(p.name)), h('div', null, h('b', null, p.name), h('div', { class: 'muted small' }, metaRow([p.team, p.region]))))),
-      h('td', { class: 'num' }, pct(p.self)),
-      h('td', { class: 'num' }, p.live != null ? h('span', null, pct(p.live), ' ', gapNote(p.self, p.live)) : h('span', { class: 'muted' }, 'Not taken')),
-      h('td', null, p.planTotal ? h('span', { class: 'tm-plan' }, h('span', { class: 'bar' }, h('i', { style: `width:${Math.round((p.planDone / p.planTotal) * 100)}%` })), h('span', { class: 'muted small' }, `${p.planDone} of ${p.planTotal}`)) : h('span', { class: 'muted' }, 'No plan yet')),
-      h('td', { class: 'go' }, 'Open'))));
+      .sort((a, b) => ({ behind: 0, close: 1, on: 2 }[a.pace] ?? 3) - ({ behind: 0, close: 1, on: 2 }[b.pace] ?? 3) || a.name.localeCompare(b.name));
+    grid.replaceChildren(...(rows.length ? rows.map((p) => personCard(p, target)) : [h('p', { class: 'muted' }, 'No one matches.')]));
   };
-  const th = (l, k, num) => h('th', { class: num ? 'num' : '', style: 'cursor:pointer', 'aria-sort': sortKey === k ? (dir > 0 ? 'ascending' : 'descending') : null, on: { click: () => { dir = sortKey === k ? -dir : 1; sortKey = k; draw(); } } }, l);
   draw();
-  const stat = (v, l, n) => h('div', { class: 'tm-stat' }, h('b', null, v), h('span', null, l), n ? h('small', null, n) : null);
+  const withPace = list.filter((p) => p.pace);
+  const n = (k) => withPace.filter((p) => p.pace === k).length;
   const tested = list.filter((p) => p.live != null).length;
-  return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} trainees. Open a person for their results, plan, notes and 1:1s.`)),
+  const readyN = list.filter((p) => p.ready?.now >= target).length;
+  return h('div', { class: 'page tm-page' },
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} trainees. Click anyone for their results, plan, notes and 1:1s.`)),
       h('a', { class: 'btn', href: '/api/admin/export/results.csv' }, 'Export results (CSV)')),
-    h('div', { class: 'tm-top' },
-      h('div', { class: 'card tm-stats' },
-        stat(pct(d.avgLive), 'average test score', d.avgSelf != null && d.avgLive != null ? `self rating ${pct(d.avgSelf)}` : null),
-        stat(`${tested} of ${list.length}`, 'took the knowledge test', list.length - tested ? `${list.length - tested} still to take it` : 'everyone'),
-        stat(d.planTotals.total ? pct((d.planTotals.done / d.planTotals.total) * 100) : 'None', 'of plan steps done', d.planTotals.total ? `${d.planTotals.done} of ${d.planTotals.total}` : 'no plans yet')),
-      h('div', { class: 'card tm-next' }, h('h2', null, 'Train next'),
-        h('ol', null, d.topPriorities.slice(0, 3).map((p) => h('li', null, scLabel(p.scenario)))),
-        h('a', { href: '#priorities', class: 'small' }, 'How this is worked out'))),
+    h('section', { class: 'card tm-hero' },
+      h('div', { class: 'tm-hero-h' }, h('h2', null, 'Where everyone stands'), h('p', null, `${readyN} of ${list.length} at the ${target}% target. Faint dot: where they started. Avatar: today.`)),
+      readinessTrack(list, target)),
+    h('div', { class: 'tm-tiles' },
+      h('div', { class: 'card tm-tile' }, h('h2', null, 'Keeping pace'),
+        withPace.length ? h('div', { class: 'pace-bar', role: 'img', 'aria-label': `${n('on')} on track, ${n('close')} slightly behind, ${n('behind')} behind` }, ...['on', 'close', 'behind'].filter((k) => n(k)).map((k) => h('span', { class: PACE[k][1], style: `flex:${n(k)}` }, String(n(k))))) : h('p', { class: 'muted' }, 'No approved plans yet.'),
+        h('ul', { class: 'pace-key' }, ['on', 'close', 'behind'].map((k) => h('li', { class: PACE[k][1] }, paceIcon(k), `${n(k)} ${PACE[k][0].toLowerCase()}`)))),
+      h('div', { class: 'card tm-tile tm-rings' },
+        h('div', null, scoreRing(list.length ? Math.round((tested / list.length) * 100) : 0, { label: `${tested}/${list.length}` }), h('span', null, 'took the knowledge test')),
+        h('div', null, scoreRing(d.planTotals.total ? Math.round((d.planTotals.done / d.planTotals.total) * 100) : 0), h('span', null, 'of all plan steps done')),
+        h('div', null, scoreRing(d.avgLive != null ? Math.round(d.avgLive) : 0, { target, label: pct(d.avgLive) }), h('span', null, 'average test score'))),
+      h('div', { class: 'card tm-tile' }, h('h2', null, 'Weakest courses'), weakCourses(d.byScenario, target), h('a', { href: '#priorities', class: 'small' }, 'Full training priorities'))),
     h('div', { class: 'row tm-filters' },
+      h('h2', null, 'People'),
       h('input', { type: 'search', placeholder: 'Search a name or email', 'aria-label': 'Search', on: { input: (e) => { q = e.target.value.toLowerCase(); draw(); } } }),
       select([['', 'All regions'], ...META.regions.map((r) => [r, r])], '', { 'aria-label': 'Region', on: { change: (e) => { region = e.target.value; draw(); } } }),
       select([['', 'All teams'], ...META.teams.map((r) => [r, r])], '', { 'aria-label': 'Team', on: { change: (e) => { team = e.target.value; draw(); } } }),
       h('label', { class: 'tm-check' }, h('input', { type: 'checkbox', on: { change: (e) => { noTest = e.target.checked; draw(); } } }), 'Test not taken yet')),
-    h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl tm-tbl' }, h('thead', null, h('tr', null, th('Name', 'name'), th('Self rating', 'self', 1), th('Knowledge test', 'live', 1), th('Plan', 'planDone'), h('th', null, ''))), body)),
-    h('p', { class: 'muted small tm-foot' }, h('a', { href: '#logic' }, 'How the Academy reads the numbers')));
+    grid,
+    h('p', { class: 'muted small tm-foot' }, 'Behind first, then slightly behind, then on track. ', h('a', { href: '#logic' }, 'How the Academy reads the numbers')));
 }
 /** How the test compares with the self rating, in words: no chip. */
 function gapNote(s, l) {
   const r = reading(s, l); if (!r) return null;
   const g = Math.round(r.gap);
-  return h('span', { class: `tm-gap ${r.cls}`, title: 'Knowledge test compared with the self rating' }, g > 0 ? `+${g}` : String(g));
+  if (Math.abs(g) < 5) return null;
+  return h('span', { class: `tm-gap ${r.cls}`, title: 'Knowledge test compared with the self rating' }, g > 0 ? `${g} above self rating` : `${-g} under self rating`);
 }
 
 // ---------------------------------------------------------------- Person

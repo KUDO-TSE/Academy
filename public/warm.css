@@ -3565,7 +3565,7 @@ body.warm.adm .tm-check{display:inline-flex;align-items:center;gap:8px;font-weig
 body.warm.adm .tm-plan{display:inline-flex;align-items:center;gap:10px}
 body.warm.adm .tm-plan .bar{width:110px;height:8px;border-radius:99px;background:#F3EADF;overflow:hidden;display:block}
 body.warm.adm .tm-plan .bar i{display:block;height:100%;background:var(--coat);border-radius:99px}
-body.warm.adm .tm-gap{font-size:12.5px;font-weight:800;margin-left:4px}
+body.warm.adm .tm-gap{display:block;font-size:12px;font-weight:700;margin-top:1px}
 body.warm.adm .tm-gap.green{color:#2F7A3B}body.warm.adm .tm-gap.coral{color:#B4432F}body.warm.adm .tm-gap.blue{color:#2F5684}
 body.warm.adm .tm-tbl td.go{color:var(--coat-ink);font-weight:800;text-align:right}
 body.warm.adm .tm-foot{margin-top:12px}
@@ -3580,3 +3580,124 @@ body.warm.adm .wk-over{border-radius:16px;background:#FDF0E2;border:0}
 body.warm.adm .warn-line{border-radius:12px;background:#FDF0E2;color:#8A4A12}
 body.warm.adm .auto-box{background:#FBF6EF;border-radius:14px;padding:12px 14px}
 body.warm.adm .note-box{background:#FBF6EF;border-radius:14px}
+
+/* ---- Admin Team, visual (views-admin.js teamView) ---- */
+body.warm.adm .tm-hero{padding:20px 22px 14px;margin:0 0 16px}
+body.warm.adm .tm-hero-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+body.warm.adm .tm-hero-h h2,body.warm.adm .tm-tile h2{margin:0;font-size:18px}
+body.warm.adm .tm-hero-h p{margin:0;color:var(--ink-3);font-size:14px}
+body.warm.adm .rt{margin:18px 6px 0}
+body.warm.adm .rt-field{position:relative;height:calc(var(--lanes) * 46px + 26px);border-bottom:2px solid #EADCCB;
+  background:linear-gradient(90deg,rgba(242,140,40,0) 0,rgba(242,140,40,0) 100%)}
+body.warm.adm .rt-target{position:absolute;top:0;bottom:-2px;border-left:2px dashed #6E9B57;z-index:0}
+body.warm.adm .rt-target b{position:absolute;top:-4px;left:6px;white-space:nowrap;font-size:12.5px;font-weight:800;color:#4F7A3B}
+body.warm.adm .rt-p{position:absolute;left:var(--a);width:calc(var(--b) - var(--a));top:calc(var(--l) * 46px + 30px);height:34px;z-index:1;text-decoration:none}
+body.warm.adm .rt-line{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:linear-gradient(90deg,#F6D2AA,var(--coat))}
+body.warm.adm .rt-start{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:2.5px solid #E9B987}
+body.warm.adm .rt-av{position:absolute;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;
+  background:var(--coat);color:#fff;font-weight:800;font-size:12.5px;box-shadow:0 0 0 3px #fff,0 4px 10px -2px rgba(90,50,20,.4)}
+body.warm.adm .rt-p.is-ready .rt-av{background:#5C8F45}
+body.warm.adm .rt-p:hover .rt-av,body.warm.adm .rt-p:focus-visible .rt-av{box-shadow:0 0 0 3px #fff,0 0 0 6px #FCE3C8}
+body.warm.adm .rt-axis{position:relative;height:22px;margin-top:6px}
+body.warm.adm .rt-tick{position:absolute;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--ink-3)}
+body.warm.adm .tm-tiles{display:grid;grid-template-columns:1fr 1.25fr 1.2fr;gap:16px;margin:0 0 22px}
+body.warm.adm .tm-tile{padding:18px 20px;display:grid;align-content:start;gap:12px}
+body.warm.adm .pace-bar{display:flex;height:34px;border-radius:12px;overflow:hidden;gap:3px}
+body.warm.adm .pace-bar span{display:grid;place-items:center;font-weight:900;color:#fff;font-size:15px;min-width:30px}
+body.warm.adm .pace-bar .p-ok{background:#5C8F45}body.warm.adm .pace-bar .p-mid{background:#E5A23B}body.warm.adm .pace-bar .p-low{background:#D9583F}
+body.warm.adm .pace-key{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-weight:700;font-size:14px}
+body.warm.adm .pace-key li{display:flex;align-items:center;gap:8px}
+body.warm.adm .p-ok{color:#3E7A2E}body.warm.adm .p-mid{color:#A0640E}body.warm.adm .p-low{color:#B4432F}
+body.warm.adm .pace-bar span{color:#fff}
+body.warm.adm .tm-rings{grid-template-columns:repeat(3,1fr);align-items:start;text-align:center}
+body.warm.adm .tm-rings>div{display:grid;justify-items:center;gap:6px}
+body.warm.adm .tm-rings span{font-size:13px;font-weight:700;color:var(--ink-2);line-height:1.25}
+body.warm.adm .wk-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+body.warm.adm .wk-list li{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 40px;align-items:center;gap:10px;font-size:14px}
+body.warm.adm .wk-n{font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.warm.adm .wk-bar{position:relative;height:10px;border-radius:99px;background:#F3EADF}
+body.warm.adm .wk-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+body.warm.adm .wk-bar i.p-ok{background:#7DB063}body.warm.adm .wk-bar i.p-mid{background:#E9B04F}body.warm.adm .wk-bar i.p-low{background:#E07358}
+body.warm.adm .wk-bar em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#4F7A3B;border-radius:1px}
+body.warm.adm .wk-list b{text-align:right;font-variant-numeric:tabular-nums}
+body.warm.adm .tm-filters{align-items:center}
+body.warm.adm .tm-filters h2{margin:0 10px 0 0;font-size:20px}
+body.warm.adm .pc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+body.warm.adm .pc{display:grid;gap:12px;padding:16px 18px 14px;border-radius:20px;background:#fff;text-decoration:none;color:inherit;
+  box-shadow:0 1px 0 #F1E6D8,0 10px 26px -22px rgba(90,50,20,.35);border:1px solid transparent}
+body.warm.adm .pc:hover,body.warm.adm .pc:focus-visible{border-color:#F2C899}
+body.warm.adm .pc-head{display:flex;align-items:center;gap:10px}
+body.warm.adm .pc-head b{display:block;font-size:16px}
+body.warm.adm .pc-head small{color:var(--ink-3);font-size:13px}
+body.warm.adm .pc-mid{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+body.warm.adm .pc-ring{display:grid;justify-items:center;gap:2px}
+body.warm.adm .pc-ring small{font-size:12px;font-weight:700;color:var(--ink-3)}
+body.warm.adm .pc-none{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:3px dashed #EADCCB;font-size:12px;font-weight:800;color:var(--ink-3)}
+body.warm.adm .pc-facts{display:grid;gap:8px}
+body.warm.adm .pc-facts>div{display:grid;gap:3px}
+body.warm.adm .pc-facts span{font-size:12.5px;font-weight:700;color:var(--ink-3)}
+body.warm.adm .pc-facts b{font-size:16px}
+body.warm.adm .pc-bar{display:block;height:8px;border-radius:99px;background:#F3EADF;overflow:hidden}
+body.warm.adm .pc-bar i{display:block;height:100%;background:var(--coat);border-radius:99px}
+body.warm.adm .pc-pace{display:flex;align-items:center;gap:7px;padding-top:10px;border-top:1px solid #F3EADF;font-weight:800;font-size:14px}
+body.warm.adm .pc-pace.none{color:var(--ink-3);font-weight:700}
+@media (max-width:1100px){body.warm.adm .tm-tiles{grid-template-columns:1fr 1fr}body.warm.adm .tm-tiles>:last-child{grid-column:1/-1}}
+@media (max-width:700px){body.warm.adm .tm-tiles{grid-template-columns:1fr}body.warm.adm .tm-rings{grid-template-columns:repeat(3,1fr)}}
+
+/* ---- Admin Today, visual (views-board.js) ---- */
+body.warm.adm{--t-session:#E07358;--t-approval:#E5A23B;--t-review:#5B86B8;--t-signoff:#5C8F45;--t-nudge:#9B7BB8;--t-message:#D9822B;--t-milestone:#E07358;--t-pairing:#5C8F45;--t-learning:#5B86B8;--t-content:#8C7A68}
+body.warm.adm .tt-session{--tc:var(--t-session)}body.warm.adm .tt-milestone{--tc:var(--t-milestone)}body.warm.adm .tt-approval{--tc:var(--t-approval)}
+body.warm.adm .tt-review{--tc:var(--t-review)}body.warm.adm .tt-signoff{--tc:var(--t-signoff)}body.warm.adm .tt-nudge{--tc:var(--t-nudge)}
+body.warm.adm .tt-message{--tc:var(--t-message)}body.warm.adm .tt-pairing{--tc:var(--t-pairing)}body.warm.adm .tt-learning{--tc:var(--t-learning)}body.warm.adm .tt-content{--tc:var(--t-content)}
+body.warm.adm .task-ic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;color:#fff;background:var(--tc,#8C7A68)}
+body.warm.adm .task-ic.sm{width:26px;height:26px;border-radius:9px}
+body.warm.adm .task-ic.sm svg{width:14px;height:14px}
+body.warm.adm .td-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 16px}
+body.warm.adm .td-tile{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:14px;align-items:center;text-align:left;
+  padding:16px 18px;border:0;border-radius:20px;background:#fff;font:inherit;cursor:pointer;box-shadow:0 1px 0 #F1E6D8,0 10px 26px -22px rgba(90,50,20,.35);border-top:4px solid var(--tc)}
+body.warm.adm .td-tile .task-ic{grid-row:1/3;width:48px;height:48px;border-radius:16px}
+body.warm.adm .td-tile .task-ic svg{width:24px;height:24px}
+body.warm.adm .td-n{font-size:34px;font-weight:900;line-height:1;color:var(--ink)}
+body.warm.adm .td-l{font-weight:800;font-size:14px;color:var(--ink-2)}
+body.warm.adm .td-tile small{grid-column:1/-1;margin-top:8px;font-size:12.5px;color:var(--ink-3)}
+body.warm.adm .td-tile.is-zero{opacity:.55;border-top-color:#EADCCB}
+body.warm.adm .td-tile.is-zero .task-ic{background:#D8CBBB}
+body.warm.adm .td-tile:hover:not(.is-zero){box-shadow:0 0 0 2px #FCE3C8,0 10px 26px -22px rgba(90,50,20,.35)}
+body.warm.adm .task{display:flex;gap:14px;align-items:flex-start;border-left-width:1px!important}
+body.warm.adm .task.overdue,body.warm.adm .task.now{border-left:1px solid var(--line)!important;box-shadow:inset 4px 0 0 var(--tc)}
+body.warm.adm .task-main{flex:1;min-width:0}
+body.warm.adm .task-kind{font-size:12.5px;font-weight:800;color:var(--tc)}
+body.warm.adm .wday-load{display:block;height:6px;border-radius:99px;background:#F3EADF;margin:6px 0 8px;overflow:hidden}
+body.warm.adm .wday-load i{display:block;height:100%;background:var(--coat);border-radius:99px}
+body.warm.adm .wtask{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:start;padding:8px 0;border-top:1px solid #F3EADF}
+body.warm.adm .wtask .task-ic{grid-row:1/4}
+body.warm.adm .wtask>b,body.warm.adm .wtask>div,body.warm.adm .wtask>span:not(.task-ic){grid-column:2}
+@media (max-width:1000px){body.warm.adm .td-tiles{grid-template-columns:1fr 1fr}}
+
+/* ---- Admin Plans, visual ---- */
+body.warm.adm .pl-h{margin:22px 0 10px;font-size:20px}
+body.warm.adm .pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:8px}
+body.warm.adm .pl-card{display:grid;gap:12px;align-content:start;padding:16px 18px;border-radius:20px;background:#fff;box-shadow:0 1px 0 #F1E6D8,0 10px 26px -22px rgba(90,50,20,.35)}
+body.warm.adm .pl-card.is-waiting{box-shadow:inset 0 4px 0 var(--t-approval),0 1px 0 #F1E6D8,0 10px 26px -22px rgba(90,50,20,.35)}
+body.warm.adm .pl-card .btn{justify-self:start}
+body.warm.adm .pl-top{display:flex;gap:10px;align-items:center}
+body.warm.adm .pl-top b{display:block;font-size:16px}
+body.warm.adm .pl-top small{font-weight:800;font-size:13px}
+body.warm.adm .pl-body{display:grid;gap:8px}
+body.warm.adm .pl-row{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--ink-2)}
+body.warm.adm .pl-weeks{display:grid;grid-template-columns:repeat(12,1fr);gap:3px}
+body.warm.adm .pl-weeks span{height:12px;border-radius:4px;background:#F3EADF}
+body.warm.adm .pl-weeks span.past{background:#F2B67A}
+body.warm.adm .pl-weeks span.now{background:var(--coat);box-shadow:0 0 0 2px #fff,0 0 0 4px #FCE3C8}
+body.warm.adm .pl-rd{display:grid;gap:4px;margin-top:4px}
+body.warm.adm .pl-rd-track{position:relative;height:8px;border-radius:99px;background:#F3EADF}
+body.warm.adm .pl-rd-fill{position:absolute;top:0;bottom:0;border-radius:99px;background:#F6CFA5}
+body.warm.adm .pl-rd-end{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px dashed #9BBF85;background:#fff}
+body.warm.adm .pl-rd-now{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--coat);box-shadow:0 0 0 2px #fff}
+body.warm.adm .pl-rd em{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#4F7A3B}
+body.warm.adm .pl-rd small{font-size:12.5px;color:var(--ink-3);font-weight:700}
+body.warm.adm .pl-next{margin:0;font-size:13.5px;color:var(--ink-2)}
+body.warm.adm .pl-next span{font-weight:800;color:var(--ink)}
+body.warm.adm .pl-sign{margin:0;font-weight:800;font-size:13.5px}
+/* Today: no leftover dots or borders from the old task cards */
+body.warm.adm .task::before{display:none}
