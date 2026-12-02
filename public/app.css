@@ -1438,3 +1438,38 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .k-sugg .off{opacity:.55}
 .k-intm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;margin:0 0 8px;border-top:1px solid var(--mock-e5e5e5);border-bottom:1px solid var(--mock-e5e5e5);font-size:12.5px;color:var(--mock-555555)}
 .k-intm .k-gchip{gap:3px}
+/* Sandbox: RingCentral Events replica (from the RingCentral Support Center screenshots) */
+.rc{display:grid;grid-template-columns:200px 1fr;min-height:520px;background:#fff;font-size:13px;color:#1f2733}
+.rc-side{background:#f6f7f9;border-right:1px solid #e3e6ea;padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+.rc-brand b{color:#f37321;font-size:14px}
+.rc-ev{margin:10px 4px 12px;display:grid}.rc-ev small{color:#6b7280}
+.rc-grp{margin:8px 6px 2px;font-weight:600;color:#374151}
+.rc-nav{border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;font:inherit;color:#374151;cursor:pointer}
+.rc-nav.sub{padding-left:22px}.rc-nav.on{background:#fde9dc;color:#b4520f;font-weight:600}
+.rc-user{margin-top:auto;color:#6b7280;font-size:12px;padding:6px}
+.rc-main{padding:14px 18px;display:grid;gap:10px;align-content:start}
+.rc-head{display:flex;align-items:center;gap:8px;border-bottom:1px solid #e3e6ea;padding-bottom:10px}.rc-head b{font-size:16px}
+.rc-out{border:1px solid #d1d5db;background:#fff;border-radius:6px;padding:5px 10px;font:inherit;font-size:12px;color:#1d4ed8;cursor:pointer}
+.rc-list{display:grid;gap:8px}.rc-item{display:flex;justify-content:space-between;align-items:center;border:1px solid #e3e6ea;border-radius:8px;padding:10px 12px}
+.rc-item div{display:grid}.rc-item small{color:#6b7280}
+.rc-pen{border:0;background:#eef2ff;border-radius:6px;padding:4px 8px;cursor:pointer}
+.rc-add{justify-self:start;border:1px dashed #9ca3af;background:#fff;border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit}
+.rc-form{display:grid;gap:10px;max-width:760px}.rc-form label{display:grid;gap:4px;font-weight:600}
+.rc-sec{display:grid;gap:6px;border-top:1px solid #e3e6ea;padding-top:10px}
+.rc-app{border:2px solid #f59e0b;border-radius:8px;padding:10px;display:grid;gap:6px}
+.rc-app-row{display:grid;grid-template-columns:1fr 1.3fr auto;gap:10px;align-items:end}
+.rc-on{display:grid;justify-items:center;gap:4px;font-weight:500}
+.rc-save{border-top:1px solid #e3e6ea;padding-top:10px}
+.rc-btn{background:#1d5ea8;color:#fff;border:0;border-radius:6px;padding:8px 18px;font:inherit;font-weight:600;cursor:pointer}
+.rc-att{display:grid;grid-template-columns:1fr 300px;gap:0;border:1px solid #e3e6ea;border-radius:8px;overflow:hidden;min-height:320px}
+.rc-stage{background:#111827;color:#e5e7eb;padding:10px;display:grid;grid-template-rows:auto 1fr;gap:8px}
+.rc-video{display:grid;place-items:center;background:#1f2937;border-radius:6px;color:#9ca3af}
+.rc-panel{background:#fff;display:grid;grid-template-rows:auto auto 1fr;border-left:1px solid #e3e6ea}
+.rc-pt{display:grid;grid-template-columns:1fr 1fr;text-align:center;background:#1e1b4b;color:#c7d2fe}.rc-pt span{padding:9px}.rc-pt .on{background:#fff;color:#1e1b4b;font-weight:600}
+.rc-tabs{display:flex;gap:4px;padding:8px;flex-wrap:wrap;background:#1e1b4b}
+.rc-tabs button{border:0;background:none;color:#e0e7ff;border-radius:14px;padding:4px 10px;font:inherit;cursor:pointer}.rc-tabs button.on{background:#2563eb;color:#fff}
+.rc-kudo{padding:14px;display:grid;gap:6px;align-content:start}
+.rc-kv{height:120px;border-radius:8px;background:#eef2ff;display:grid;place-items:center;font-size:18px;color:#3730a3}
+.rc-pow{justify-self:end;color:#6b7280;margin-top:8px}
+.rc{width:100%;box-sizing:border-box}.rc-video{min-height:250px}.rc-stage>span{color:#e5e7eb;font-weight:600}
+.rc-form label.k-check,.rc-form .k-radios label{display:flex;align-items:center;gap:6px;font-weight:500}.rc-form .k-radios{display:flex;gap:16px}

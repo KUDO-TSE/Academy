@@ -812,12 +812,18 @@ export const MODULES = [
     objectives: ['Explain the two parts that must run together.', 'Put the KUDO Meeting ID in the right place in RingCentral.', 'Run the basic checks.'],
     sections: [
       { title: 'How it works', points: [
-        'Not a bot: a KUDO tab inside the RingCentral stage or session. AI or Human Interpretation.',
+        'Not a bot: KUDO is an app in the right-side activity panel of a Stage, a Session or an Expo Booth, as a tab next to Chat, Polls and Q&A. AI or Human Interpretation. Attendees pick a language under Select Language and hear the translation live.',
+        'Desktop only: the KUDO tab is not in the RingCentral attendee app or in a mobile browser. Tell attendees to join from a computer.',
+        'Attendees mute the stage audio, otherwise they hear the original and the translation on top of each other (the tab reminds them: "Please mute the original audio").',
+        'RingCentral\'s own AI caption translation (Enterprise plan) gives captions only, from English only. KUDO adds a translated voice, several speaker languages and human interpreters.',
         'Two parts: the event audio and video must reach KUDO (an AV operator joins with the Participant link, virtual audio cable as mic, OBS virtual camera for video), and the KUDO tab must be enabled in RingCentral.',
       ] },
       { title: 'Setup and checks', points: [
-        'Copy the Mobile Link: the 11 or 12 digit Meeting ID inside it goes into Widget ID under Venue, Stages or Sessions, Apps, KUDO. Name the tab, select Enabled, clear RingCentral captions (English only), save.',
-        'No tab: not enabled. No access: wrong Meeting ID. No audio: the KUDO meeting has not started. Changes not applied: save again and refresh.',
+        'Once per Organization: KUDO needs a paid KUDO license. In the RingCentral Organization Dashboard, Apps tab, Discover More on App Store; in the App Gallery find KUDO for Events, Install, then Install app and confirm.',
+        'Copy the Mobile Link: the 11 or 12 digit Meeting ID at the end (https://audio-widget.kudoway.com/[Widget ID]) is the Widget ID. Paste the ID only, never the whole link.',
+        'Virtual and Hybrid events: Event Dashboard, Venue, Stages, Sessions or Expo, edit the area, Apps, KUDO: Tab name (for example "Translation"), Widget ID, Enabled, Save. Each Stage, Session and Expo Booth is set on its own. Webinar events have one activity panel: Event Dashboard, Setup, Basics, Apps.',
+        'Leave "Enabled in breakout rooms" off: every breakout room would get the main room\'s KUDO configuration. Clear RingCentral\'s live closed captioning (English only): KUDO brings the captions.',
+        'Check with Preview Event: the tab shows, a language plays. No tab: not enabled or not saved. No access: wrong Meeting ID. No audio: the KUDO meeting has not started. Changes not applied: save again and refresh. To remove KUDO, clear Enabled on the area, or uninstall it from the Organization Apps tab.',
       ] },
     ],
     learn: [video('RingCentral'), hc('40788487466391', 'Integrating with RingCentral')],
