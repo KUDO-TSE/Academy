@@ -340,14 +340,25 @@ export function collectionStrip() {
   return box;
 }
 
-/** After each page: if a new card was earned, reveal it. */
+/** Rest time (rule, 2 Dec 2026): a card is never revealed in the middle of something. Not inside a course, a sandbox,
+ *  a final refresher or the survey, not while the Weekly Challenge is open, not over a dialog or the guided tour.
+ *  Earned cards wait (they stay new) and appear on the next calm page: Home, My Courses, My Results, and so on. */
+const BUSY = /^(module-|sandbox-|refresh-|survey|challenge|session-|preview|pview-)/;
+export const isRestTime = () => {
+  const r = (location.hash || '#programme').slice(1).replace(/^me-/, '');
+  return !BUSY.test(r) && !document.querySelector('.tour-layer, .overlay, .nr-ov, .cm-tip');
+};
+
+/** At rest time: if a new card was earned, reveal it. */
 let revealing = false;
 export async function revealNew() {
-  if (revealing || document.querySelector('.tour-layer, .kd-modal')) return; revealing = true;
+  if (revealing || !isRestTime()) return; revealing = true;
   try {
     const d = await api('GET', '/api/me/collectibles');
     const fresh = d.cards.filter((c) => c.isNew);
-    if (!fresh.length) return;
+    if (!fresh.length || !isRestTime()) return;
+    // The very first card: KUDOG says so, and once it is closed he points to My Collection.
+    const first = d.earned === fresh.length;
     await api('POST', '/api/me/collectibles/seen');
     let i = 0;
     // KUDOG presents each new card: light rays turn behind it, the card flips over, KUDOG says a word in his hand.
@@ -355,7 +366,8 @@ export async function revealNew() {
     const dog = kudogPuppet({ size: 96 });
     const line = h('p', { class: 'nr-say' });
     const ov = h('div', { class: 'nr-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'New card collected' }, h('div', { class: 'nr-box' }, stage));
-    const close = () => { ov.classList.add('is-out'); setTimeout(() => { ov.remove(); dog.stop(); }, 260); window.removeEventListener('hashchange', close); document.removeEventListener('keydown', onKey, true); };
+    let toBinder = false;
+    const close = () => { ov.classList.add('is-out'); setTimeout(() => { ov.remove(); dog.stop(); if (first && !toBinder && location.hash.replace(/^#(me-)?/, '') !== 'collection') pointToCollection(); }, 260); window.removeEventListener('hashchange', close); document.removeEventListener('keydown', onKey, true); };
     const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
     window.addEventListener('hashchange', close); document.addEventListener('keydown', onKey, true);
     const show = () => {
@@ -364,7 +376,7 @@ export async function revealNew() {
       line.textContent = c.shiny ? `Woof woof! ${c.title} is the hardest card of its set. And it is yours!`
         : r && ['Epic', 'Legendary'].includes(r.label) ? `Woof! An ${r.label === 'Epic' ? 'Epic' : 'Legendary'} card! One of the hardest to get.`
           : r && r.label === 'Rare' ? 'Woof! A Rare one. Not easy to get. Good job!'
-            : i ? 'Another one for your binder!' : 'Woof! A new card for your binder!';
+            : i ? 'Another one for your binder!' : first ? 'Woof! Your very first card! It goes in your binder.' : 'Woof! A new card for your binder!';
       setTimeout(() => dog.mood('excited'), 200);
       const flip = h('div', { class: 'flip nr-flip' }, h('div', { class: 'flip-in' }, h('div', { class: 'flip-back' }, cardArt({ ...c, title: '?', glyph: 'spark', shiny: false }, { earned: false, size: 220 })), h('div', { class: 'flip-front' }, cardArt(c, { earned: true, size: 220 }))));
       const next = i < fresh.length - 1;
@@ -376,13 +388,38 @@ export async function revealNew() {
         fresh.length > 1 ? h('div', { class: 'nr-dots', 'aria-label': `New card ${i + 1} of ${fresh.length}` }, fresh.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'seen' : '' }))) : '',
         h('div', { class: 'nr-acts' },
           next ? h('button', { type: 'button', class: 'btn primary', on: { click: () => { i++; show(); } } }, 'Next card') : h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going'),
-          h('a', { class: 'nr-link', href: '#collection', on: { click: close } }, 'See it in my binder')),
+          h('a', { class: 'nr-link', href: '#collection', on: { click: () => { toBinder = true; close(); } } }, 'See it in my binder')),
         d.brag?.on && !c.bragged ? bragPanel(c, d.brag) : '');
       requestAnimationFrame(() => setTimeout(() => flip.classList.add('on'), 160));
       setTimeout(() => stage.querySelector('.nr-acts .btn')?.focus({ preventScroll: true }), 60);
     };
     document.body.append(ov); requestAnimationFrame(() => ov.classList.add('is-in')); dog.start(); show(); window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
   } catch { /* never block the page */ } finally { revealing = false; }
+}
+/** First card only: KUDOG points at My Collection in the menu (the sidebar, or the bottom bar on a phone), with a
+ *  pulsing ring on the link. Closes on Got it, on Escape, on any page change, or by opening My Collection. */
+function pointToCollection() {
+  const link = [...document.querySelectorAll('.tabbar a[href="#collection"], .nav a[href="#collection"]')].find((a) => a.offsetParent && a.getClientRects().length);
+  if (!link) return;
+  link.classList.add('cm-spot');
+  const go = h('a', { class: 'btn primary sm', href: '#collection' }, 'Show me');
+  const ok = h('button', { type: 'button', class: 'btn sm' }, 'Got it');
+  const tip = h('div', { class: 'cm-tip', role: 'dialog', 'aria-label': 'Where your cards live' },
+    h('img', { class: 'cm-tip-dog', src: '/kudog-face.webp', alt: '' }),
+    h('div', null, h('p', { class: 'cm-tip-say' }, 'Psst! Every card you earn lands in My Collection: your binder, the cards still to win, and Brag about it for the Team wall.'),
+      h('div', { class: 'row', style: 'gap:8px;margin-top:8px' }, go, ok)));
+  const end = () => { link.classList.remove('cm-spot'); tip.remove(); window.removeEventListener('hashchange', end); document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', place); };
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); end(); } };
+  const place = () => {
+    const r = link.getBoundingClientRect(), bottom = !!link.closest('.tabbar');
+    tip.classList.toggle('up', bottom);
+    if (bottom) { tip.style.left = `${Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left + r.width / 2 - tip.offsetWidth / 2))}px`; tip.style.top = `${r.top - tip.offsetHeight - 14}px`; tip.style.setProperty('--ax', `${r.left + r.width / 2 - tip.offsetLeft}px`); }
+    else { tip.style.left = `${r.right + 14}px`; tip.style.top = `${Math.max(8, r.top + r.height / 2 - 40)}px`; }
+  };
+  ok.addEventListener('click', end); go.addEventListener('click', () => setTimeout(end, 0)); link.addEventListener('click', end, { once: true });
+  window.addEventListener('hashchange', end); document.addEventListener('keydown', onKey, true); window.addEventListener('resize', place);
+  document.body.append(tip); place(); requestAnimationFrame(() => { tip.classList.add('is-in'); ok.focus({ preventScroll: true }); });
+  window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
 }
 function confetti() {
   const cols = ['var(--coral)', 'var(--amber)', 'var(--teal)', 'var(--c-2f7a45)', 'var(--primary)'];

@@ -373,6 +373,11 @@ Editorial audit decisions (Academy owner, 2 Dec 2026):
 - **The end of the Program:** the week 11 mock call is the **capstone**, scored by the KUDO Trainer on the four review criteria in the 1:1 input form (`inputs.capstone`); passed when none is a gap, otherwise the item reopens. The retest is the **Final knowledge test**. Passing the capstone and taking the Final knowledge test earns the **KUDO Academy certificate** card in My Collection.
 - **From the KUDO press releases:** the any-platform promise and 12,000 interpreters (Essentials), speaker names on Zoom and Teams, ten segmenter languages, Translate as in 32 languages, and what the Webex announcement promises versus what a locked-down site needs.
 
+## Cards at rest time, and the first-card pointer (2 Dec 2026)
+
+- **Rule:** a card is never revealed in the middle of something. `isRestTime()` in `public/collectibles.js` blocks the reveal inside a course (`module-`), a sandbox, a final refresher, the survey, the Weekly Challenge, live session pages and previews, and over any dialog or the guided tour. Earned cards stay new and appear on the next calm page (Home, My Courses, My Results...). The course page no longer calls the reveal itself; after a course, the recap shows first and the cards follow on My Courses.
+- **First card:** KUDOG says it is the very first one, and once the reveal closes he points at My Collection in the menu (the sidebar, or the bottom bar on a phone) with a pulsing ring and a short bubble: Show me / Got it. Skipped when the trainee already opened the binder from the reveal.
+
 ## Pre-launch editorial fixes (2 Dec 2026, evening)
 
 - **Recordings taught once:** the full download walkthrough is in the Platform story only. The other stories end with one short slide on what differs there (AI: record from the start, Captions-Only has no AI voice; Teams: the KUDO tab; Zoom: 15 to 20 minutes, speaker names; onsite: one session per room; Meet and Webex: the files are in KUDO for both).

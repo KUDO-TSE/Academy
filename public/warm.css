@@ -3983,3 +3983,14 @@ body.warm .cmap .cm-wk{font-size:12px;font-weight:700;color:var(--coat-ink);marg
 body.warm .cmap .cm-done{color:var(--green);flex:none}
 @media (max-width:1100px){body.warm .cmap .cm-groups{grid-template-columns:repeat(2,minmax(0,1fr))}body.warm .cmap .cm-g+.cm-g::before{display:none}}
 @media (max-width:640px){body.warm .cmap .cm-groups{grid-template-columns:1fr}}
+/* First card: KUDOG points at My Collection */
+body.warm .cm-spot{position:relative;z-index:60;border-radius:12px;box-shadow:0 0 0 3px var(--coat);animation:cmSpot 1.6s ease-in-out infinite}
+@keyframes cmSpot{0%,100%{box-shadow:0 0 0 3px var(--coat),0 0 0 0 rgba(232,145,58,.45)}50%{box-shadow:0 0 0 3px var(--coat),0 0 0 10px rgba(232,145,58,0)}}
+body.warm .cm-tip{position:fixed;z-index:70;width:min(330px,calc(100vw - 16px));display:flex;gap:10px;align-items:flex-start;background:var(--white);border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px rgba(60,30,8,.22);opacity:0;transform:translateX(-6px);transition:opacity .2s cubic-bezier(.2,.8,.2,1),transform .2s cubic-bezier(.2,.8,.2,1)}
+body.warm .cm-tip.up{transform:translateY(6px)}
+body.warm .cm-tip.is-in{opacity:1;transform:none}
+body.warm .cm-tip::before{content:"";position:absolute;left:-7px;top:32px;width:14px;height:14px;background:var(--white);transform:rotate(45deg)}
+body.warm .cm-tip.up::before{left:calc(var(--ax,50%) - 7px);top:auto;bottom:-7px}
+body.warm .cm-tip-dog{width:46px;height:46px;border-radius:50%;flex:none}
+body.warm .cm-tip-say{margin:0;font-family:'Caveat',cursive;font-size:20px;line-height:1.2;color:var(--ink-900,#2b2118)}
+@media (prefers-reduced-motion:reduce){body.warm .cm-spot{animation:none}body.warm .cm-tip{transition:none}}

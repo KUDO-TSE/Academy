@@ -2,7 +2,6 @@ import { h, api, toast, fmtDate, svg, tipI, metaRow, mark, firstName } from './u
 import { monthPlan, isStarted, courseLabel, COURSE_KINDS, weekRecapCard, homeHub } from './home.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer } from './story.js';
-import { revealNew } from './collectibles.js';
 import { recapBanner, revealRecap } from './recap.js';
 import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, kudogNote, scoreRing } from './assess-ui.js';
 import { wallTeaser } from './wall.js';
@@ -338,7 +337,6 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     if (finishing) return; finishing = true;
     const here = location.hash;
     const shown = await revealRecap(() => { setTimeout(() => { if (location.hash === here) location.hash = `#${document.body.dataset.me === '1' ? 'me-' : ''}training`; }, 0); });
-    if (!shown) revealNew();
     finishing = false;
     if (!shown && asked) { recapBox.replaceChildren(recapBanner(m.key)); recapBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   };
@@ -349,7 +347,6 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     paint();
     if (!advanceFrom) return;
     if (allDone()) { if (advanceFrom !== 'check') finishModule(false); return; }
-    if (advanceFrom !== 'check') setTimeout(() => revealNew(), 1400); // a card earned by this step (after a check: once the answers are read)
     const nx = nextOpen();
     // Steps whose feedback shows on the spot (Decide, Explain it, Prove it) stay in place so the trainee can read it;
     // the others move on to the next step.
@@ -389,8 +386,6 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
         setTimeout(() => io.observe(foot), 1500); // after the scroll to the result has settled
       } else {
         if (nx) foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: () => goTo(nx) } }, `Next: step ${num(nx)}, ${STEP_NAME[nx]}`));
-        const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => revealNew(), 800); } });
-        setTimeout(() => io.observe(foot), 1500); // after the scroll to the result has settled
       }
       if (!nx && !allDone()) foot.append(h('a', { class: 'btn', href: '#training' }, 'Back to My Courses'));
     } }));
