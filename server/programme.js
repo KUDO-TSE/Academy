@@ -790,7 +790,7 @@ adminProgramme.delete('/inputs/:id', async (req, res, next) => {
 adminProgramme.get('/reviews', async (_req, res, next) => {
   try {
     const r = await q(`SELECT s.id,s.user_id,u.name,s.module_key,s.kind,s.counts,s.text_answer,s.transcript,s.auto,s.needs_human,s.human_requested,s.audio_seconds,(s.audio IS NOT NULL) AS has_audio,s.self_points,s.status,s.rubric,s.review_comment,s.created_at,s.reviewed_at
-                         FROM submissions s JOIN users u ON u.id=s.user_id ORDER BY (s.needs_human AND s.status <> 'reviewed') DESC, s.created_at DESC LIMIT 150`);
+                         FROM submissions s JOIN users u ON u.id=s.user_id WHERE NOT u.is_demo ORDER BY (s.needs_human AND s.status <> 'reviewed') DESC, s.created_at DESC LIMIT 150`);
     res.json({ rubric: RUBRIC, items: r.rows.map((x) => ({ ...x, module: MODULE_BY_KEY[x.module_key]?.title || x.module_key, prompt: (x.kind === 'practice' ? PRACTICE : EXPLAIN)[x.module_key]?.prompt, points: (x.kind === 'practice' ? PRACTICE : EXPLAIN)[x.module_key]?.points || [] })) });
   } catch (e) { next(e); }
 });
@@ -802,6 +802,43 @@ adminProgramme.get('/submissions/:id/audio', async (req, res, next) => {
     res.send(r.rows[0].audio);
   } catch (e) { next(e); }
 });
+// Before a review is saved: what it will change for the trainee, worked out without writing anything. The admin
+// sees the recap and confirms. Same rules as the save below: the score of record, the course level, readiness, a
+// practice sign-off and whether their plan would change.
+adminProgramme.post('/submissions/:id/review/preview', async (req, res, next) => {
+  try {
+    const id = Number(req.params.id); const rb = req.body?.rubric || {};
+    const scores = {}; for (const c of RUBRIC) { const v = rb[c.key]; if (![1, 2, 3].includes(v)) return bad(res, 'Score every criterion from 1 to 3.'); scores[c.key] = v; }
+    const sub = (await q('SELECT id,user_id,module_key,kind,counts,status,rubric,auto FROM submissions WHERE id=$1', [id])).rows[0];
+    if (!sub) return res.status(404).json({ error: 'Not found.' });
+    const avg = Object.values(scores).reduce((a, b) => a + b, 0) / RUBRIC.length;
+    const rating = avg >= 2.5 ? 'solid' : avg >= 1.75 ? 'developing' : 'gap';
+    const m = MODULE_BY_KEY[sub.module_key];
+    const scenario = m?.scenario || m?.related?.[0] || null;
+    const was = sub.rubric || sub.auto?.rubric || null;
+    const out = {
+      kind: sub.kind || 'explain', module: m?.title || sub.module_key, counts: sub.counts !== false,
+      score: { before: was ? Math.round(explainScore(was)) : null, after: Math.round(explainScore(scores)), by: sub.status === 'reviewed' ? 'your earlier review' : was ? 'the automatic review' : null },
+      rating, signOff: (sub.kind === 'practice') && sub.counts !== false && rating !== 'gap',
+      course: null, readiness: null, planChange: false,
+    };
+    if (out.counts) {
+      const ctx = await loadContext(sub.user_id); const u = ctx.users.find((x) => x.id === sub.user_id);
+      if (u && (u.track || 'client') === 'client' && u.stage !== 'onboarding') {
+        const after = { ...ctx, subs: new Map(ctx.subs), inputs: new Map(ctx.inputs) };
+        after.subs.set(u.id, (ctx.subs.get(u.id) || []).map((x) => (x.id === id ? { ...x, status: 'reviewed', rubric: scores } : x)));
+        after.inputs.set(u.id, [...(ctx.inputs.get(u.id) || []), { kind: 'recording', happened_on: new Date().toISOString(), created_at: new Date().toISOString(), signals: scenario ? [{ scenario, rating }] : [] }]);
+        const L0 = computeLevels(u, ctx).per, L1 = computeLevels(u, after).per;
+        const avgOf = (L) => Math.round(SCENARIO_KEYS.reduce((t, k) => t + L[k].est, 0) / SCENARIO_KEYS.length);
+        if (scenario && L0[scenario]) out.course = { label: SCENARIOS.find((x) => x.key === scenario)?.label || scenario, before: Math.round(L0[scenario].est), after: Math.round(L1[scenario].est), target: targetsFor(u, ctx.settings)[scenario] };
+        out.readiness = { before: avgOf(L0), after: avgOf(L1) };
+        try { out.planChange = buildPlan(u, ctx).signature !== buildPlan(u, after).signature; } catch { out.planChange = false; }
+      }
+    }
+    res.json(out);
+  } catch (e) { next(e); }
+});
+
 adminProgramme.post('/submissions/:id/review', async (req, res, next) => {
   try {
     const id = Number(req.params.id); const rb = req.body?.rubric || {};

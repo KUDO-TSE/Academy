@@ -286,6 +286,10 @@ test('programme: built automatically, approved by an admin, graded on the server
   const rv = await adm('GET', '/api/admin/reviews'); const sub = rv.json.items.find((x) => x.name === 'Ann One');
   assert.ok(sub);
   assert.equal((await adm('POST', `/api/admin/submissions/${sub.id}/review`, { rubric: { accurate: 3, complete: 3, clear: 2 } })).status, 400, 'every criterion is needed');
+  // The recap before saving: what the review changes, and nothing written yet.
+  const pv = await adm('POST', `/api/admin/submissions/${sub.id}/review/preview`, { rubric: { accurate: 3, complete: 3, clear: 3, handover: 2 } });
+  assert.equal(pv.status, 200); assert.equal(pv.json.rating, 'solid'); assert.equal(typeof pv.json.score.after, 'number'); assert.equal(typeof pv.json.planChange, 'boolean');
+  assert.notEqual((await q('SELECT status FROM submissions WHERE id=$1', [sub.id])).rows[0].status, 'reviewed', 'the preview saves nothing');
   const rr = await adm('POST', `/api/admin/submissions/${sub.id}/review`, { rubric: { accurate: 3, complete: 3, clear: 3, handover: 2 }, comment: 'Clear and complete' });
   assert.equal(rr.json.rating, 'solid');
   assert.equal((await ann('GET', '/api/admin/reviews')).status, 403);

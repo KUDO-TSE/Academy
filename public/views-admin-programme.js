@@ -239,6 +239,29 @@ function whyHere(x) {
   return ['Random spot-check of an automatic review', 'info', 'sparkle'];
 }
 const KP = { ok: ['Covered', 'check'], unsure: ['Not sure', 'clock'], miss: ['Not heard', 'alert'] };
+const RATING_WORD = { solid: 'Solid', developing: 'Developing', gap: 'Gap' };
+/** The recap before a review is saved: what changes for the trainee. Resolves true on Confirm. */
+function confirmReview(x, pv) {
+  return new Promise((resolve) => {
+    let done = false; const finish = (v, close) => { if (done) return; done = true; close?.(); resolve(v); };
+    const delta = (a, b) => (a == null || b == null ? '' : b === a ? ' (no change)' : ` (${b > a ? '+' : ''}${b - a})`);
+    const row = (label, value, note) => h('div', { class: 'rr-row' }, h('span', null, label), h('b', null, value), note ? h('small', null, note) : null);
+    const rows = [
+      row('Score', pv.score.before != null ? `${pv.score.before}% → ${pv.score.after}%` : `${pv.score.after}%`, pv.score.by ? `replaces ${pv.score.by}` : null),
+      row('Rating', RATING_WORD[pv.rating], pv.rating === 'gap' ? 'below what the course needs' : null),
+    ];
+    if (!pv.counts) rows.push(row('Counts?', 'No', 'a retry: the trainee gets your feedback, nothing else changes'));
+    else {
+      if (pv.course) rows.push(row(pv.course.label, `${pv.course.before}% → ${pv.course.after}%${delta(pv.course.before, pv.course.after)}`, `course target ${pv.course.target}%`));
+      if (pv.readiness) rows.push(row('Readiness', `${pv.readiness.before}% → ${pv.readiness.after}%${delta(pv.readiness.before, pv.readiness.after)}`, 'the average of the 12 courses'));
+      if (x.kind === 'practice') rows.push(row('Practice task', pv.signOff ? 'Signed off' : 'Stays open', pv.signOff ? 'ticked on their plan' : 'a Gap does not sign it off'));
+      rows.push(row('Their plan', pv.planChange ? 'Changes' : 'Unchanged', pv.planChange ? 'a new version waits for your approval in Plans' : null));
+    }
+    modal(`Confirm your review of ${x.name}`, h('div', { class: 'rr' }, h('p', { class: 'muted' }, `${x.module}, ${x.kind === 'practice' ? 'practice task' : 'Explain it'}. Here is what saving changes for the trainee:`), ...rows,
+      h('p', { class: 'muted small' }, 'The trainee sees your score and comment in the course.')),
+    { onClose: () => finish(false), actions: (close) => [h('button', { class: 'btn', on: { click: () => finish(false, close) } }, 'Back'), h('button', { class: 'btn primary', on: { click: () => finish(true, close) } }, 'Confirm and save')] });
+  });
+}
 export async function reviewsView() {
   const d = await api('GET', '/api/admin/reviews');
   const pending = d.items.filter((x) => x.status !== 'reviewed' && x.needs_human), done = d.items.filter((x) => !(x.status !== 'reviewed' && x.needs_human));
@@ -268,6 +291,8 @@ export async function reviewsView() {
           h('button', { class: 'btn primary', on: { click: async () => {
             const rubric = Object.fromEntries(segs.map((g) => [g.c.key, Number(g.s.value())]));
             if (Object.values(rubric).some((v) => !v)) { toast('Pick a level on each line first.', true); return; }
+            let pv; try { pv = await api('POST', `/api/admin/submissions/${x.id}/review/preview`, { rubric }); } catch (e) { toast(e.message, true); return; }
+            if (!(await confirmReview(x, pv))) return;
             try { const r = await api('POST', `/api/admin/submissions/${x.id}/review`, { rubric, comment: comment.value.trim() || null }); toast(`Saved: it counts as ${r.rating}${r.planChanged ? '. Their plan changed: approve it in Plans.' : '.'}`); window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); }
           } } }, isDone ? 'Update the score' : x.status === 'auto' ? 'Save my score' : 'Save my score'))));
   };

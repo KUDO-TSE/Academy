@@ -32,7 +32,7 @@ const PERSON_ROUTES = [/^\/trainees\/(\d+)(\/|$)/];
 const OWNED = [
   [/^\/notes\/(\d+)$/, 'SELECT user_id FROM notes WHERE id=$1'],
   [/^\/inputs\/(\d+)$/, 'SELECT user_id FROM inputs WHERE id=$1'],
-  [/^\/submissions\/(\d+)\/review$/, 'SELECT user_id FROM submissions WHERE id=$1'],
+  [/^\/submissions\/(\d+)\/review(\/preview)?$/, 'SELECT user_id FROM submissions WHERE id=$1'],
   [/^\/trainer-messages\/(\d+)\/reply$/, 'SELECT user_id FROM trainer_messages WHERE id=$1'],
 ];
 const FREE = [/^\/programme\/approve-all$/, /^\/programme\/rebuild-waiting$/, /^\/group-targets\//, /^\/demo(\/|$)/, /^\/practice\//, /^\/inputs\/suggest$/, /^\/board\/tasks$/, /^\/board\/group-done$/];
