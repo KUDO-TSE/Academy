@@ -4,14 +4,16 @@
 //    only), one course a week, approved automatically. No 1:1s, no reviews: nothing lands on the KUDO Trainer's Today.
 // The three courses below are not part of the client-facing Program (they are not in MODULES): essentials (everyone,
 // and newcomers in Month 0), concepts (the newcomer's starting check, generic, no KUDO product facts) and field (the
-// Engineering / Product lens). Every KUDO fact in them comes from the existing courses.
+// Engineering / Product lens), security (Infosec, from the Security, Privacy and Compliance article and the KUDO AI
+// technical specification, May 2026) and clientsession (the client-facing playbook for onboarding, test and pilot calls).
+// Every KUDO fact in them comes from the existing courses or those sources.
 
 export const TRACKS = {
   client: { label: 'Client-facing', short: 'Client-facing', courses: null, about: 'The full 12-week Program.' },
   marketing: { label: 'Marketing', short: 'Marketing', courses: ['essentials', 'platform', 'ai', 'hi'], about: 'KUDO essentials, then the platform and the two ways KUDO delivers languages.', pending: 'Positioning and claims guidelines' },
   finance: { label: 'Finance and accounting', short: 'Finance', courses: ['essentials', 'platform', 'hi'], about: 'KUDO essentials, then the platform and human interpretation (Marketplace, booking, cancellation terms).', pending: 'Pricing models and how usage becomes an invoice' },
-  infosec: { label: 'Infosec and IT', short: 'Infosec', courses: ['essentials', 'platform', 'teams'], about: 'KUDO essentials, then the platform (with what a client IT team must allow) and the Teams IT setup.', pending: 'Data handling, recordings, retention and certifications' },
-  engineering: { label: 'Engineering and Product', short: 'Engineering', courses: ['essentials', 'field', 'platform', 'ai', 'zoom', 'teams'], about: 'KUDO essentials, what happens in the field, then the platform, AI Translation and the two main integrations.' },
+  infosec: { label: 'Infosec and IT', short: 'Infosec', courses: ['essentials', 'security', 'network', 'platform', 'teams'], about: 'KUDO essentials, security, privacy and compliance, what a client network must allow, then the platform and the Teams IT setup.' },
+  engineering: { label: 'Engineering and Product', short: 'Engineering', courses: ['essentials', 'field', 'platform', 'ai', 'zoom', 'teams', 'security'], about: 'KUDO essentials, what happens in the field, then the platform, AI Translation and the two main integrations.' },
   general: { label: 'Everyone else', short: 'General', courses: ['essentials'], about: 'KUDO essentials.' },
 };
 export const TRACK_KEYS = Object.keys(TRACKS);
@@ -139,6 +141,100 @@ export const EXTRA_MODULES = [
       { obj: 1, q: 'Why does the client-facing team send the Teams IT guide on the very first call?', o: ['It is a contract requirement', 'The app approval in the Teams admin center can take 24 hours or more', 'To sell more licenses', 'Teams asks for it'], a: 1, why: 'IT approval is the usual delay: starting it early keeps the event on time.' },
       { obj: 1, q: 'Attendees on a client\'s event page hear the speaker twice, in two languages. Likely cause?', o: ['The interpreter is too loud', 'The player is not muted next to the Widget', 'The bot joined twice', 'The glossary is wrong'], a: 1, why: 'The player and the Widget are two audio sources: mute the player.' },
       { obj: 2, q: 'How does a new release reach the trainees in the Academy?', o: ['It does not', 'Its release note is imported: trainees read it on KUDO News and the lessons are updated', 'By email only', 'At the next yearly assessment'], a: 1, why: 'Imported release notes feed KUDO News and draft the lesson updates.' },
+    ],
+  },
+  {
+    key: 'security', title: 'Security, privacy and compliance', scenario: null, track: 'core', depth: 'know', minutes: 40, delivery: 'both', extra: true,
+    summary: 'What an enterprise IT, security or procurement team asks before KUDO joins their meetings: certifications, GDPR, encryption, recordings, the AI and client data, regions, SSO and the Managed Private Cloud.',
+    objectives: ['Name KUDO\'s certifications and its GDPR role.', 'Explain how meeting data is encrypted, who can reach recordings and how long they are kept.', 'Answer "Do you train your AI on our meetings?" correctly.', 'Explain regions, SSO and the Managed Private Cloud, and when to hand over.'],
+    sections: [
+      { title: 'Certifications and GDPR', points: [
+        'ISO/IEC 27001:2022 for the whole platform, KUDO AI and Marketplace included, and SOC 2 Type 2 continuously since 2021: the controls are independently audited, not just written down.',
+        'Under the GDPR, KUDO is the data processor and the client (the organization hosting the meeting) is the data controller.',
+        'Regional hosting in the USA, Canada, the EU and Asia; cross-border transfers under Standard Contractual Clauses where required. Requests from data subjects go to privacy@kudo.ai.',
+        'KUDO runs on AWS with tenant isolation. The KUDO regions are not connected to each other: data stays in its region unless explicitly configured. EU-only processing can be set up when the infrastructure and AI providers support it: it is agreed during deployment planning.',
+      ] },
+      { title: 'Encryption and recordings', points: [
+        'In transit: TLS on TCP 443 for signaling, DTLS-SRTP for audio and video. At rest: recordings and transcriptions encrypted with AES-128 and AES-256.',
+        'End-to-end encryption with the client\'s own key is available on the KUDO Managed Private Cloud only.',
+        'Only the Client role downloads recordings and transcriptions; hosts, speakers and participants cannot. Recordings are deleted automatically after 30 days.',
+        'KUDO staff do not access meeting content, except for technical support with the client\'s authorization.',
+      ] },
+      { title: 'The AI and client data', points: [
+        'KUDO does not use client audio, transcripts or translations to train or improve AI models. They are processed to deliver the translation, ephemerally by default, and not kept unless the client configures it (recordings, for example).',
+        'KUDO AI combines its own segmentation layer with third-party models: speech recognition (Microsoft Azure, Speechmatics), machine translation (DeepL, Microsoft Azure) and AI voices (Google Cloud, Microsoft Azure). A language model (Azure) is used only for optional summaries, never for the translation itself.',
+        'Sub-processors use the data only to process it and do not store it. KUDO does not share personal data with third parties.',
+      ] },
+      { title: 'Access: roles, SSO and the Managed Private Cloud', points: [
+        'Each role has its own link and rights: Client (full account access), Host (runs assigned meetings), Speaker and Interpreter (microphone and camera in a session), Participant and Viewer (listen and read). Host, interpreter and client links are never shared publicly.',
+        'SSO with any SAML 2.0 identity provider (Okta, Azure AD, OneLogin, ADFS…), for the roles that sign in with an email and password. Viewers and WebLink viewers do not sign in, so SSO does not apply to them.',
+        'SSO takes 1 to 2 weeks once the client sends its identity provider details, an SSO admin contact and the list of users. KUDO tests each identity provider, and each KUDO region needs its own configuration; a new identity provider means a new setup.',
+        'KUDO Managed Private Cloud (KMPC): dedicated infrastructure, 24/7 monitoring, IP whitelisting, custom SSL certificates and client-controlled encryption keys, in the USA, Canada, Europe or Asia. Usually deployed in under two weeks; for governments and the strictest requirements.',
+        'Monitoring, tested incident response aligned with ISO 27001, regular penetration tests and prompt patching. Changes to KUDO\'s IP ranges are announced at least three weeks ahead.',
+      ] },
+    ],
+    learn: [],
+    practice: ['A procurement team asks three questions: are you certified, do you train AI on our meetings, and who can download recordings? Answer each in one sentence.'],
+    escalate: ['Security questionnaires, contract terms (DPA), SSO setup, EU-only processing and the Managed Private Cloud: Technical Support and the account team, with the client\'s IT or security contact.', 'Requests from data subjects: privacy@kudo.ai.'],
+    quiz: [
+      { q: 'A procurement team asks which security certifications KUDO holds. What do you say?', o: ['ISO/IEC 27001:2022 and SOC 2 Type 2', 'PCI DSS only', 'None: KUDO relies on AWS certifications', 'HIPAA certification'], a: 0, why: 'ISO/IEC 27001:2022 for the whole platform and SOC 2 Type 2 continuously since 2021.' },
+      { q: 'Under the GDPR, what is KUDO\'s role?', o: ['Data controller', 'Data processor: the client is the controller', 'Joint controller with Microsoft', 'Neither: GDPR does not apply to meetings'], a: 1, why: 'The organization hosting the meeting decides the purpose: it is the controller. KUDO processes the data for it.' },
+      { q: 'A client asks: "Will you train your AI on our board meetings?"', o: ['Yes, to improve quality for them', 'Only when captions are on', 'No: client data is never used to train or improve AI models', 'Only with an opt-out'], a: 2, why: 'Client audio, transcripts and translations are processed to deliver the service only.' },
+      { q: 'Who can download a meeting\'s recordings and transcriptions?', o: ['Any participant', 'The Host', 'The Client role only', 'Every interpreter'], a: 2, why: 'Only the Client role (the account holder) downloads them.' },
+      { q: 'How long are recordings kept?', o: ['7 days', '30 days, then deleted automatically', '1 year', 'Forever, until the client deletes them'], a: 1, why: 'They are deleted after 30 days: download them early.' },
+      { q: 'A government client needs end-to-end encryption with its own key. What fits?', o: ['Any KUDO account, by default', 'The KUDO Managed Private Cloud', 'A VPN for every attendee', 'AI Captions Only'], a: 1, why: 'E2EE with the client\'s own key comes with the Managed Private Cloud.' },
+      { q: 'A client wants SSO for the thousands of viewers of a public webinar. What do you say?', o: ['Yes, any role can use SSO', 'SSO covers the roles that sign in; viewers join without signing in, so SSO does not apply to them', 'SSO only works with Okta', 'Viewers must create KUDO accounts first'], a: 1, why: 'Viewer and WebLink viewer roles are built for access without credentials. Requiring SSO for them is a Technical Support conversation.' },
+      { q: 'How long does an SSO setup usually take?', o: ['The same day', '1 to 2 weeks after KUDO receives the identity provider details and user list', 'Three months', 'It is self-service in the client account'], a: 1, why: 'KUDO tests and maps each identity provider: 1 to 2 weeks, depending on the client\'s IT.' },
+      { q: 'A client on the EU servers asks whether their data leaves the EU.', o: ['Yes, every meeting goes through the US', 'The regions are separate: data stays in its region unless explicitly configured', 'Only recordings leave the EU', 'It depends on the browser'], a: 1, why: 'KUDO regions are not connected to each other.' },
+      { q: 'What is the language model (LLM) used for in KUDO AI?', o: ['The live translation', 'Optional meeting summaries only, never the translation', 'Speech recognition', 'The AI voices'], a: 1, why: 'The translation chain is speech recognition, machine translation and AI voices; the LLM only writes optional summaries.' },
+    ],
+  },
+  {
+    key: 'clientsession', title: 'Running a client session: onboarding, test and pilot calls', scenario: null, track: 'core', depth: 'know', minutes: 35, delivery: 'both', extra: true,
+    summary: 'How the client-facing team runs onboarding, test and pilot calls as outcomes for the client, not product tours: the intel sheet, discovery, the run of show, the demo loop, the controlled live test, concerns, and a close with a real next step.',
+    objectives: ['Prepare a session with the intel sheet and a one-sentence objective.', 'Ask the discovery questions that decide the demo, starting with one-way or back and forth.', 'Run the demo loop and a controlled live test.', 'Handle an AI concern in the right order and close with a next step that has a what, a who, a when and a success measure.'],
+    sections: [
+      { title: 'Before: the intel sheet and the objective', points: [
+        'Nothing is scheduled until the intel sheet is shared between the Relationship Manager and the Solutions Engineer: what the client does, which languages in which direction, which platform (Teams, Zoom, Webex, KUDO), how many meetings, the people and who decides. A blank field becomes the first question of the call.',
+        'The field that decides everything: are the meetings interactive (workshops, negotiations, Q&A) or one-way (presentations, training, webinars)?',
+        'The one-sentence test: "By the end of this hour, the client will be able to ___, which matters to them because ___." If you cannot finish it, the session is not ready.',
+        'If the decision-maker cannot attend, say so and plan for it: a recording of the key part and a dated session with them.',
+        'Two people, two jobs agreed before the call: the Relationship Manager owns the room, the commercial threads and the close; the Solutions Engineer drives the product and owns the technical answers.',
+      ] },
+      { title: 'The run of show (60 minutes)', points: [
+        '0 to 5: open and level the room: welcome and roles, a bridge from last time, KUDO in one sentence, each attendee says what would make the hour useful, objectives, agenda and end time, and "please interrupt".',
+        '5 to 12: discovery, before any screen share. Six questions: a typical meeting where language bites; one direction or back and forth; how they handle it today; what that costs; what changes in six months if this works; what they need to see to call the hour worth it.',
+        '15 to 35: hands-on in their scenario, with their languages, meeting type and terms. 35 to 45: their turn to speak and test. 45 to 52: administration (scheduling, data residency, recording, glossary, fallbacks), only now and only what applies. 52 to 60: the close.',
+        'Prove value before explaining administration. If twenty minutes pass without a moment of value for the client, change course. A 30-minute session keeps the same shape: drop demo breadth, never the open or the close.',
+      ] },
+      { title: 'The demo loop and the live test', points: [
+        'Never more than two minutes of uninterrupted presenting: show, pause, ask, validate, move on. Every feature opens a business question ("Which language pairs hurt most today?"). The client should talk at least 30% of the time.',
+        'Benefit before feature: "Your data stays in the EU, and here is where you set that", not "you can choose your server region here".',
+        'Name the known friction first: a few seconds of delay, text before voice, the headset requirement. Said early and honestly, it buys credibility.',
+        'Run the live test under control: set the rules (complete sentences, one person at a time, headset on, expect a short delay), start with one speaker and one language, ask each person what they understood, then add a second speaker. When something breaks (audio leaking, no headset), stop, fix it and restart.',
+      ] },
+      { title: 'Concerns and the close', points: [
+        'Explore before you justify: acknowledge, ask how often it happens, then explain only as far as needed. Never contradict first: "show me what you are seeing".',
+        'An AI concern follows a ladder: optimize the AI first (glossary, captions, speaking discipline, audio), then match the mode to the meeting (captions only for interactive sessions, translated voice for one-way), and only then offer human interpretation for the high-stakes calls, as a recommended upgrade, not a retreat.',
+        'Size the buying signal: how many people, engagements and costs today. Without a number there is no business case.',
+        'Close in the last eight minutes: recap in three sentences, check the objective out loud, list open concerns with an owner and a date, recommend, and book the next meeting before anyone leaves. A next step has four parts: what, who, when, and how we will know it worked.',
+        'After: a follow-up pack within 24 hours that someone absent can read, written technical answers within 48 hours, the session logged, and a 15-minute internal debrief.',
+      ] },
+    ],
+    learn: [],
+    practice: ['Write the one-sentence objective and the six discovery questions for your next client session.'],
+    escalate: ['Commercial questions (price, scope, contract, pilot): the Relationship Manager. Technical depth: the Solutions Engineer or Technical Support.'],
+    quiz: [
+      { q: 'Which discovery question decides the whole session?', o: ['Which browser they use', 'Whether their meetings are one direction or back and forth', 'How many attendees joined today', 'Which glossary they want'], a: 1, why: 'Interactive and one-way meetings need different demos, recommendations and latency expectations.' },
+      { q: 'When does administration (scheduling, data residency, recording, glossary) come in a 60-minute session?', o: ['First, to set the scene', 'After the client has experienced the value, around minute 45', 'Never', 'Only by email'], a: 1, why: 'Prove value before explaining administration: it reassures once value is established.' },
+      { q: 'What is the longest you present without stopping?', o: ['Two minutes', 'Ten minutes', 'Until the feature list is done', 'Half the session'], a: 0, why: 'Show, pause, ask, validate, move on: never more than two minutes alone.' },
+      { q: 'A client says the AI mistranslated a term. What comes first?', o: ['Offer human interpreters straight away', 'Optimize the AI: add the term to the glossary, check audio and speaking discipline', 'Say it should not happen', 'Move on to the next feature'], a: 1, why: 'Optimize the AI, then match the mode to the meeting, and only then offer human interpretation for high-stakes calls.' },
+      { q: 'Which of these is a real next step?', o: ['"I\'ll reach back out in a couple of days"', '"Let us know your thoughts"', '"A two-week pilot on your Dutch workshops, four users, starting the 6th; success is three workshops without a local consultant"', '"This could be piloted with anyone"'], a: 2, why: 'A next step has a what, a who, a when and a success measure.' },
+      { q: 'During the live test, an attendee on laptop speakers leaks audio into the translation. What do you do?', o: ['Keep going and apologize later', 'Stop, name the problem, fix it (headset or mute), then restart the exercise', 'Switch to human interpretation', 'End the session'], a: 1, why: 'Continuing through a broken setup turns every impression into a broken product.' },
+      { q: 'How do you start the live test?', o: ['Everyone talks at once to show scale', 'One speaker, one language, one success, then add a second speaker', 'Free conversation from the start', 'With music to test the audio'], a: 1, why: 'Set the rules, prove one controlled case, then widen.' },
+      { q: 'The decision-maker cannot attend. What do you do?', o: ['Run the session and hope the notes reach them', 'Say it in the opening, record the key part and book a dated session with them', 'Cancel without notice', 'Ask the client to explain it to them'], a: 1, why: 'Never run and hope: name the absence and plan the decision-maker path.' },
+      { q: 'What should the client be able to say at the end of a successful session?', o: ['How many features KUDO has', 'What they will do next and why it is worth doing', 'The name of every setting', 'Nothing: the follow-up email covers it'], a: 1, why: 'A client-success session ends when the client can say what they will do next and why.' },
+      { q: 'When do the written technical answers go out after the call?', o: ['Within 48 hours', 'Within a month', 'Only if asked twice', 'Never: verbal answers are enough'], a: 0, why: 'The follow-up pack within 24 hours, the technical answers in writing within 48 hours.' },
     ],
   },
 ];

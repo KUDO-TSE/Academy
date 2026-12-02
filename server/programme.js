@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { q, audit } from './db.js';
 import { SCENARIOS, SCENARIO_KEYS } from './scenarios.js';
-import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, SOURCE_DECISIONS, ACADEMY_FOLDER } from './curriculum.js';
+import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, SOURCE_DECISIONS, ACADEMY_FOLDER, EXTRA_MODULES } from './curriculum.js';
 import { BACKGROUND } from './tracks.js';
 import { POOLS, draw, publicItem, grade, walk, walkthroughIntro, itemById } from './assess.js';
 import { EXPLAIN, RUBRIC, SURVEY, WALKTHROUGHS, PRACTICE } from './curriculum-extra.js';
@@ -654,7 +654,7 @@ adminProgramme.put('/curriculum/:key/video', async (req, res, next) => {
     res.json({ ok: true, video: v[key] || null });
   } catch (e) { next(e); }
 });
-adminProgramme.get('/curriculum', async (_req, res) => { const vids = await videoLinks(), cvids = await conceptLinks(); const faqs = (await q("SELECT id,module_key,question,answer FROM field_notes WHERE status='published' AND kind='faq'")).rows; res.json({ modules: MODULES.map((m) => ({ ...m, faq: faqs.filter((f) => f.module_key === m.key), caseStudy: CASES[m.key] || null, story: STORIES[m.key] || null, video: vids[m.key] || null, conceptVideo: cvids[m.key] || null, pool: POOLS[m.key], walkthroughFull: WALKTHROUGHS[m.key] || null, explainFull: EXPLAIN[m.key] || null, practiceFull: PRACTICE[m.key] || null })), rubric: RUBRIC, decisions: SOURCE_DECISIONS, depth: DEPTH, folder: ACADEMY_FOLDER, baseline: BASELINE.length }); });
+adminProgramme.get('/curriculum', async (_req, res) => { const vids = await videoLinks(), cvids = await conceptLinks(); const faqs = (await q("SELECT id,module_key,question,answer FROM field_notes WHERE status='published' AND kind='faq'")).rows; res.json({ modules: [...MODULES, ...EXTRA_MODULES.filter((x) => !x.noLesson)].map((m) => ({ ...m, faq: faqs.filter((f) => f.module_key === m.key), caseStudy: CASES[m.key] || null, story: STORIES[m.key] || null, video: vids[m.key] || null, conceptVideo: cvids[m.key] || null, pool: POOLS[m.key], walkthroughFull: WALKTHROUGHS[m.key] || null, explainFull: EXPLAIN[m.key] || null, practiceFull: PRACTICE[m.key] || null })), rubric: RUBRIC, decisions: SOURCE_DECISIONS, depth: DEPTH, folder: ACADEMY_FOLDER, baseline: BASELINE.length }); });
 
 adminProgramme.get('/trainees/:id/programme', async (req, res, next) => {
   try {

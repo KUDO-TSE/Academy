@@ -324,6 +324,13 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
     add({ key: `review.${mk}`, kind: 'review', module: mk, scenario: s, phase: phaseOfWeek(wk), week: wk, title: `Refresher: ${short(s)}`, why: 'Weeks after the course, ten minutes to keep it fresh: recall its key points, answer a client, spot the slips and three questions. This is what makes it last.', minutes: 10, mandatory: true });
     add({ key: `review.final.${mk}`, kind: 'review', module: mk, scenario: s, phase: 3, week: 12, title: `Final refresher: ${short(s)}`, why: 'One last refresher before the mock call and the retest.', minutes: 10, mandatory: true });
   });
+  // Two short courses outside the scenarios, Learn then Prove it: how to run a client session (week 2) and the security,
+  // privacy and compliance answers IT and procurement teams ask for (week 7). They do not move readiness.
+  [['clientsession', 2, 'How the client-facing team runs onboarding, test and pilot calls.'], ['security', 7, 'What IT, security and procurement teams ask before KUDO joins their meetings.']].forEach(([mk, wk, why]) => {
+    const m = MODULE_BY_KEY[mk]; if (!m) return;
+    add({ key: `${mk}.lesson`, kind: 'lesson', module: mk, scenario: null, phase: phaseOfWeek(wk), week: wk, title: `Learn: ${m.title}`, why, minutes: m.minutes || 30, mandatory: true });
+    add({ key: `${mk}.check`, kind: 'check', module: mk, scenario: null, phase: phaseOfWeek(wk), week: wk, title: `Prove it: ${m.title}`, why: 'A short check: your first attempt is the one that counts.', minutes: 10, mandatory: true });
+  });
   const lead = focus[0];
   add({ key: 'mock', kind: 'one_to_one', phase: 3, week: 11, title: `Mock client call with your KUDO Trainer${lead ? `: ${short(lead)}` : ''}`, why: 'Your KUDO Trainer plays the client. You set up the scenario, answer the hard questions and say when you would hand over.', owner: 'jack', minutes: 30, mandatory: true });
   add({ key: 'survey', kind: 'survey', phase: 3, week: 12, title: 'Tell us how the Program worked for you', why: 'Ten questions. Your answers shape the next round of the Academy.', minutes: 5 });

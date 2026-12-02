@@ -2,6 +2,7 @@
 // case studies, check questions with their explanations, the KUDO Trainer's published FAQ). For each question the best
 // passages are picked by keyword relevance and given to Claude, so answers stay grounded in what the Academy teaches.
 import { MODULES } from './curriculum.js';
+import { EXTRA_MODULES } from './tracks.js';
 import { STORIES } from './stories.js';
 import { EXPLAIN, PRACTICE, WALKTHROUGHS } from './curriculum-extra.js';
 import { CASES } from './curriculum-bank.js';
@@ -29,6 +30,13 @@ function staticChunks() {
     if (STORIES[m0.key]) add(m.key, `${m.title}: lesson story`, strings(STORIES[m0.key].slides).join('\n'));
     if (WALKTHROUGHS[m0.key]) add(m.key, `${m.title}: decision walkthrough`, strings(WALKTHROUGHS[m0.key]).join('\n').slice(0, 3000));
     for (const x of m0.quiz || []) add(m.key, `${m.title}: check question`, `Q: ${x.q}\nRight answer: ${Array.isArray(x.a) ? x.a.map((i) => x.o[i]).join('; ') : x.o?.[x.a] ?? ''}\nWhy: ${x.why || ''}`);
+  }
+  // The courses outside the Program (KUDO essentials, Security, Running a client session, the Engineering lens): their
+  // lessons and check questions are part of KUDOG's knowledge too. The concept check has no KUDO facts.
+  for (const m of EXTRA_MODULES.filter((x) => !x.noLesson)) {
+    add(m.key, `${m.title}: overview`, [m.summary, ...(m.objectives || []).map((o) => `- ${o}`)].join('\n'));
+    for (const s of m.sections || []) add(m.key, `${m.title}: ${s.title}`, s.points.map((p) => `- ${p}`).join('\n'));
+    if (m.escalate?.length) add(m.key, `${m.title}: when to hand over`, m.escalate.map((p) => `- ${p}`).join('\n'));
   }
   return out;
 }

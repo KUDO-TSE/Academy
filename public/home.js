@@ -206,6 +206,7 @@ const joinAnd = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')
 /** In a few words, what a month teaches: its courses (full ones first), then the sessions with the KUDO Trainer. */
 // What each module teaches, as a short action, for the month cards (the five topics now sit inside these modules).
 const MOD_ABOUT = {
+  clientsession: 'run a client session that ends with a real next step', security: 'answer the security, privacy and compliance questions of IT teams',
   essentials: 'say what KUDO does and who is who in a meeting', field: 'recognize what clients run into most',
   platform: 'run a meeting on the KUDO platform', ai: 'get the best from AI Translation', hi: 'book interpreters through Marketplace',
   teams: 'add KUDO to Microsoft Teams', zoom: 'bring the KUDO bot into Zoom', external: 'take the KUDO bot to other meeting platforms',
