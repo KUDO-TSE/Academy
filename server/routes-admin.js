@@ -407,3 +407,49 @@ adminRouter.post('/launch/:key', async (req, res, next) => {
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
+
+// ---------------------------------------------------------------- possible duplicates
+// The same person twice: the same name (accents and case ignored), or the same name before the @ on kudo.ai and
+// kudoway.com. Test accounts are left out. Merging keeps the older account (its email, password and history) and takes
+// the newer one's track, team and region (the newer one usually comes from the latest roster), then deletes the newer
+// one. Only an account that never signed in and has no results can be removed this way.
+const ACTIVITY = ['quiz_attempts', 'submissions', 'sandbox_runs', 'inputs'];
+async function activityOf(id) {
+  let n = 0;
+  for (const t of ACTIVITY) n += (await q(`SELECT count(*)::int AS n FROM ${t} WHERE user_id=$1`, [id]).catch(() => ({ rows: [{ n: 0 }] }))).rows[0].n;
+  return n;
+}
+adminRouter.get('/duplicates', async (_req, res, next) => {
+  try {
+    const users = (await q('SELECT id,email,name,role,track,team,region,created_at,last_login_at FROM users WHERE NOT is_demo ORDER BY created_at, id')).rows;
+    const groups = new Map();
+    const keyOf = (u) => { const [l, d] = u.email.toLowerCase().split('@'); return [`n:${imp.normName(u.name)}`, imp.KUDO_DOMAINS.includes(d) ? `e:${l}` : null].filter(Boolean); };
+    // Union of the two keys so a pair matched by either lands in one group.
+    const parent = new Map(users.map((u) => [u.id, u.id]));
+    const find = (x) => { while (parent.get(x) !== x) x = parent.get(x); return x; };
+    const seen = new Map();
+    for (const u of users) for (const k of keyOf(u)) { if (k === 'n:') continue; if (seen.has(k)) parent.set(find(u.id), find(seen.get(k))); else seen.set(k, u.id); }
+    for (const u of users) { const r = find(u.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(u); }
+    const out = [];
+    for (const g of groups.values()) if (g.length > 1) out.push(await Promise.all(g.map(async (u) => ({ ...u, activity: await activityOf(u.id) }))));
+    res.json(out);
+  } catch (e) { next(e); }
+});
+adminRouter.post('/duplicates/merge', async (req, res, next) => {
+  try {
+    const keep = Number(req.body?.keep), drop = Number(req.body?.remove);
+    if (!keep || !drop || keep === drop) return bad(res, 'Choose the account to keep and the one to remove.');
+    if (drop === req.user.id) return bad(res, 'You cannot remove your own account.');
+    const [k, d] = await Promise.all([keep, drop].map(async (id) => (await q('SELECT id,email,name,role,track,stage,team,region,weight,last_login_at,is_demo FROM users WHERE id=$1', [id])).rows[0]));
+    if (!k || !d) return res.status(404).json({ error: 'Not found.' });
+    if (d.is_demo || k.is_demo) return bad(res, 'Test accounts are managed under Try as a trainee.');
+    if (d.last_login_at || await activityOf(drop)) return bad(res, `${d.email} has signed in or has results: it cannot be removed here.`);
+    if (d.role === 'admin') return bad(res, 'An admin account cannot be removed here.');
+    await q('UPDATE users SET track=$2, stage=$3, team=COALESCE($4, team), region=COALESCE($5, region), weight=$6 WHERE id=$1', [keep, d.track, d.stage, d.team, d.region, d.weight]);
+    await q('UPDATE sessions SET user_ids=array_remove(user_ids,$1) WHERE $1 = ANY(user_ids)', [drop]).catch(() => {});
+    await q('DELETE FROM users WHERE id=$1', [drop]);
+    await refreshPlan(keep).catch(() => {});
+    await audit(req, 'user.merge', d.email, `into ${k.email}`);
+    res.json({ ok: true, kept: k.email, removed: d.email });
+  } catch (e) { next(e); }
+});

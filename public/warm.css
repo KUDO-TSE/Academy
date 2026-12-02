@@ -3862,3 +3862,12 @@ body.warm .rc-bar i{display:block;height:100%;background:#E8913A;border-radius:9
 body.warm .rc.rc-low .rc-clock{color:#B4432F}
 body.warm .rc.rc-low .rc-bar i{background:#D9573F}
 @media (prefers-reduced-motion:reduce){body.warm .rc-bar i{transition:none}}
+
+/* Users & access: possible duplicates */
+body.warm.adm .dup-card{border:2px solid #F0CF9C;background:#FFF8EE;margin:0 0 18px}
+body.warm.adm .dup-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+body.warm.adm .dup-list li{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+body.warm.adm .dup-who{display:grid;gap:6px}
+body.warm.adm .dup-who > div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+body.warm.adm .dup-who small{color:var(--ink-3)}
+body.warm.adm .dup-acts{display:flex;flex-direction:column;gap:6px}
