@@ -7,8 +7,10 @@ page and in `README.md`; when they disagree with this file, they win.
 
 ## Who's who
 - **Nils**: started and built the project. Leads Technical Support and Meeting Services at KUDO. Reports to Fardad.
-- **Jack**: Academy owner and **KUDO Trainer** (runs it day to day: plan approvals, 1:1s, capstones, spot-checks,
-  trainee messages). Takes over the build from 3 Dec 2026.
+- **Jack**: Academy owner and the KUDO Trainer who runs it day to day (plan approvals, 1:1s, capstones,
+  spot-checks, trainee messages). Contributes to the build alongside Nils from 3 Dec 2026.
+- **KUDO Trainer is a role** (settled 3 Dec 2026 by Nils): every admin is a KUDO Trainer. Jack does most of the
+  day-to-day work; any admin from the Technical Support team covers when Jack is on PTO, or takes over if he leaves.
 - **Nils and Jack decide at the same level** (from 3 Dec 2026): either one can make a decision or close a Launch
   decision. If they disagree, say so and ask both.
 - **Erick**: admin; holds the team's documentation, videos and articles (Help Center).

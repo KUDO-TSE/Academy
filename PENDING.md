@@ -67,7 +67,7 @@ Choices that change how the Academy behaves. Write the decision in the note.
   How: Write the start date in the note, or "at approval".
   Done when: The start date is in the note.
 - **Who covers the KUDO Trainer role when Jack is away?** (Nils or Jack, due 2026-12-16)
-  Approvals, 1:1s, capstones and trainees' messages wait for the KUDO Trainer. Erick and Nils are admins: who takes over during Jack's time off, and how do they know?
+  Settled 3 Dec: every admin is a KUDO Trainer, and any admin from the Technical Support team covers when Jack is on PTO or takes over if he leaves. Still open: who covers by default during Jack's time off, and how they hear that approvals, 1:1s, capstones and trainees' messages are waiting.
   How: Write the name in the note. The backup then runs one week in Practice mode before January.
   Done when: A backup is named and has run a week in Practice mode.
 - **How long do we keep trainees' data?** (Nils or Jack, due 2026-12-16)

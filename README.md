@@ -2,7 +2,7 @@
 
 Training tracker for KUDO's client-facing team. Two sides in one app:
 
-- **Admin** (the KUDO Trainer + backup owners): everyone's results, priorities, plans, targets, imports, users, audit log.
+- **Admin** (every admin is a KUDO Trainer: Jack day to day, any Technical Support admin when he's away): everyone's results, priorities, plans, targets, imports, users, audit log.
 - **Trainee**: each person logs in and sees only their own test results, progress over time and 3-month training plan.
 
 Node 20 or later (Railway runs Node 20) + Express, PostgreSQL, vanilla JS front end. No data or password is stored in this repository.

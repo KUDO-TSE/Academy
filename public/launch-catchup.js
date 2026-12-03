@@ -119,7 +119,7 @@ const QUESTIONS = [
 const CALL_QUESTIONS = [
   ['dec-clock', 'When does the 12-week clock start?', 'Today a plan starts the day it\'s approved, and plans are due for approval by 16 December: week 1 would fall in the holidays and the capstone in late February. The plan was 1 January.'],
   ['dec-capstone-load', 'How do we fit the capstones into week 11?', 'About 30 minutes per client-facing trainee, all in the same week, on top of the Final knowledge test. Spread them over weeks 10 to 12, or keep week 11?'],
-  ['dec-backup-trainer', 'Who covers the KUDO Trainer role when Jack is away?', 'Approvals, 1:1s, capstones and messages wait for him. Erick and Nils are admins: does one of them take over, and from when?'],
+  ['dec-backup-trainer', 'Who covers the KUDO Trainer role when Jack is away?', 'Every admin is a KUDO Trainer, and any admin from the Technical Support team can cover. Still open: who covers by default when Jack is off, and how they know things are waiting.'],
   ['dec-recording-retention', 'How long do we keep trainees\' Explain it recordings?', 'They\'re kept until the person is deleted from the Academy. Infosec may want a limit, and trainees may ask.'],
   ['dec-behind-pace', 'What happens when a trainee falls far behind?', 'Today suggests a friendly check-in after 10 quiet days. Is there a point where their manager hears about it, or a second plan?'],
   ['dec-certificate', 'Is the Certificate card enough?', 'It lives in My Collection. Some may want something to show outside the Academy: a PDF, or a line in their HR file.'],
