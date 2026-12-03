@@ -1,6 +1,6 @@
 # KUDO Academy: working rules for Claude
 
-Read this first, then `README.md` (how everything works, section by section) and `PENDING.md` (what's left). The live
+Read this first, then `docs/HISTORY.md` (who's who, what was decided and why, confirmed product facts), `README.md` (how everything works, section by section) and `PENDING.md` (what's left). The live
 to-do list is the **Launch** page in the Academy (admins); "Copy the updates for Claude" there gives you what changed.
 
 ## The project
