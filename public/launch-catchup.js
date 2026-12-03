@@ -74,7 +74,7 @@ const QUESTIONS = [
       ['KUDO News and Session recordings', 'Release notes in, lesson updates out; sessions in, questions found'],
       ['Users & access', 'Add people, reset passwords, import a roster or results, set a missing team'],
       ['Activity log and Export', 'Who changed what, filtered by person or kind; CSV files of everything tracked (Team, Export)'],
-      ['View as a trainee / Practice mode', 'Take a course as a test trainee; practise the admin side on a fictional team. Neither ever counts'],
+      ['View as a trainee / Practice mode', 'Take a course as a test trainee; practice the admin side on a fictional team. Neither ever counts'],
     ]),
     h('p', { class: 'cu-note' }, 'The week\'s rhythm: Today groups your tasks by urgency and suggests a week; trainees behind pace or quiet for 10 days appear there with a message ready to copy (never in their first week). The Weekly Challenge opens Monday and closes Sunday at 8:00, Paris time. When a fact changes, write it on this page and use "Copy the updates for Claude".'),
     h('p', { class: 'cu-note' }, 'Rules that protect the data: test trainees and the practice team never count in team figures; the generic password only works for the first sign-in; content never names clients, personal emails, real links or keys, and the brand is always KUDO.'),

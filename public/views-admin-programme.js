@@ -405,7 +405,7 @@ export async function practiceView(me) {
   const reset = async (btn) => { btn.disabled = true; btn.textContent = 'Resetting…'; try { await api('POST', '/api/admin/practice/reset'); toast('The practice team is back to its starting point'); location.reload(); } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Reset the practice team'; } };
   const what = [
     ['people', 'A fictional team', 'About a dozen test trainees across Sales, Client Managers, Meeting Services, Language Services, Partnerships and Support, with knowledge test results, plans waiting, plans under way, one newcomer in Month 0 and one on another track.'],
-    ['check', 'Practise every admin task', 'Approve plans, review recordings, sign off practice, log 1:1s, set team targets, read the Team page and Today.'],
+    ['check', 'Practice every admin task', 'Approve plans, review recordings, sign off practice, log 1:1s, set team targets, read the Team page and Today.'],
     ['lock', 'Nothing real changes', 'Courses, content, people, imports and Program settings are read-only. Team targets set here only apply to the practice team.'],
   ];
   return h('div', { class: 'page' }, pageHead('Practice mode', 'Learn the admin side on a fictional team before working with the real one, or check every page and course before handing over.'),
