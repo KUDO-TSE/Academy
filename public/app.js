@@ -31,7 +31,7 @@ const NAV_TRAINEE = [['programme', 'Home', 'home'], ['SEP', 'Learn'], ['training
 const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-collection', 'My Collection', 'star'], ['me-wall', 'Team wall', 'team'], ['me-activity', 'My Activities', 'log']];
 // Admin menu: Today first (Jack's to-dos), then People, Content and Admin. Overview, Priorities, Feedback, Imports and
 // Logic notes were folded into Team, Courses and Users & access; their old addresses still open the page they live in.
-const NAV_ADMIN = [['board', 'Today', 'board'], ['launch', 'Launch', 'flag'], ['SEP', 'People'], ['team', 'Team', 'team'], ['programme', 'Plans', 'plan'], ['targets', 'Targets', 'target'], ['weekly-challenge', 'Weekly Challenge', 'cup'], ['reviews', 'Reviews', 'inbox'], ['SEP', 'Content'], ['curriculum', 'Courses', 'book'], ['releases', 'KUDO News', 'news'], ['sessions', 'Session recordings', 'upload'], ['SEP', 'Admin'], ['users', 'Users & access', 'key'], ['try', 'Try as a trainee', 'user'], ['practice', 'Try as an Admin', 'team'], ['audit', 'Activity log', 'log']];
+const NAV_ADMIN = [['board', 'Today', 'board'], ['launch', 'Launch', 'flag'], ['SEP', 'People'], ['team', 'Team', 'team'], ['programme', 'Plans', 'plan'], ['targets', 'Targets', 'target'], ['weekly-challenge', 'Weekly Challenge', 'cup'], ['reviews', 'Reviews', 'inbox'], ['SEP', 'Content'], ['curriculum', 'Courses', 'book'], ['releases', 'KUDO News', 'news'], ['sessions', 'Session recordings', 'upload'], ['SEP', 'Admin'], ['users', 'Users & access', 'key'], ['try', 'View as a trainee', 'user'], ['practice', 'Practice mode', 'team'], ['audit', 'Activity log', 'log']];
 // Old addresses and pages without a menu entry light up the menu item they belong to.
 const NAV_PARENT = { overview: 'team', priorities: 'team', logic: 'team', feedback: 'curriculum', news: 'releases', imports: 'users' };
 
@@ -127,17 +127,22 @@ async function logout() { try { await api('POST', '/api/auth/logout'); } catch {
 
 // ------------------------------------------------------------ Shell
 function shell() {
-  const sepAt = NAV_ADMIN.findIndex((x) => x[0] === 'SEP' && x[1] === 'Admin');
+  // Launch sits at the top until the reveal (17 Dec 2026); after it, it moves to the end of the Admin group.
+  const launched = Date.now() >= Date.UTC(2026, 11, 18);
+  const navAdmin = launched ? [...NAV_ADMIN.filter((x) => x[0] !== 'launch'), NAV_ADMIN.find((x) => x[0] === 'launch')] : NAV_ADMIN;
+  const sepAt = navAdmin.findIndex((x) => x[0] === 'SEP' && x[1] === 'Admin');
   // My Progress (readiness) starts with the 12-week Program: not shown in Month 0 or on the self-serve tracks.
   const plainTrack = (me.track && me.track !== 'client') || me.stage === 'onboarding';
   const navTrainee = NAV_TRAINEE.filter(([k]) => !(plainTrack && k === 'progress'));
   document.body.dataset.track = me.track || 'client';
-  const nav = me.role === 'admin' ? [...NAV_ADMIN.slice(0, sepAt), ...(me.isTrainee ? [['SEP', 'My Academy'], ...NAV_ME] : []), ...NAV_ADMIN.slice(sepAt)] : navTrainee;
+  const nav = me.role === 'admin' ? [...navAdmin.slice(0, sepAt), ...(me.isTrainee ? [['SEP', 'My Academy'], ...NAV_ME] : []), ...navAdmin.slice(sepAt)] : navTrainee;
   const list = h('ul', { class: 'nav' }, nav.map(([k, l, ic]) => k === 'SEP' ? h('li', { class: 'sep' }, l) : h('li', null, h('a', { href: `#${k}`, 'data-r': k }, icon(ic), l))),
     me.role !== 'admin' || me.actingAs
       ? h('li', { class: 'nav-tour' }, h('a', { href: '#', class: 'tour-link', on: { click: (e) => { e.preventDefault(); document.body.classList.remove('nav-open'); replayOnboarding(); } } }, icon('info'), 'Show me around again'))
-      : h('li', { class: 'nav-tour' }, h('a', { href: '#', class: 'tour-link', on: { click: (e) => { e.preventDefault(); runTour(); } } }, icon('info'), 'Guided tour')));
-  const menu = h('div', { class: 'menu', hidden: true }, h('button', { type: 'button', on: { click: () => { menu.hidden = true; changePasswordModal(); } } }, 'Change password'), h('button', { type: 'button', class: 'out', on: { click: logout } }, 'Log out'));
+      : null);
+  // Admins replay the guided tour from the account menu: it's used once, so it doesn't take a place in the menu.
+  const menu = h('div', { class: 'menu', hidden: true }, me.role === 'admin' && !me.actingAs ? h('button', { type: 'button', class: 'tour-link', on: { click: () => { menu.hidden = true; document.body.classList.remove('nav-open'); runTour(); } } }, 'Guided tour') : null,
+    h('button', { type: 'button', on: { click: () => { menu.hidden = true; changePasswordModal(); } } }, 'Change password'), h('button', { type: 'button', class: 'out', on: { click: logout } }, 'Log out'));
   const acct = h('div', { class: 'acct' }, menu, h('button', { type: 'button', class: 'acct-btn', 'aria-expanded': 'false', on: { click: (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; e.currentTarget.setAttribute('aria-expanded', String(!menu.hidden)); } } }, h('span', { class: 'avatar' }, initials(me.name)), h('span', { class: 'acct-meta' }, h('div', { class: 'acct-name' }, me.name), h('div', { class: 'acct-role' }, me.role === 'admin' ? 'Admin' : 'Trainee'))));
   const closeMenu = () => { menu.hidden = true; acct.querySelector('.acct-btn')?.setAttribute('aria-expanded', 'false'); };
   document.addEventListener('click', closeMenu);

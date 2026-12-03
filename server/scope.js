@@ -1,4 +1,4 @@
-// Practice mode ("Try as an Admin"): an admin switches their own session to a fictional team. While it is on, every
+// Practice mode ("Practice mode"): an admin switches their own session to a fictional team. While it is on, every
 // admin page reads the test trainees instead of the real ones, the same pages, the same database. Changes are allowed
 // only on test trainees (plans, notes, reviews, sign-offs, their team targets, kept apart); courses, content, people,
 // imports and Program settings are read-only. The real team never sees anything done in practice.

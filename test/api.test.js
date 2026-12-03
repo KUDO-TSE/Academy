@@ -41,8 +41,9 @@ function client() {
     const raw = Buffer.isBuffer(body);
     const res = await fetch(base + url, { method, headers: { 'Content-Type': raw ? 'application/octet-stream' : 'application/json', 'X-Requested-With': 'academy', ...(cookie ? { cookie } : {}), ...headers }, body: body === undefined ? undefined : raw ? body : JSON.stringify(body), redirect: 'manual' });
     const sc = res.headers.get('set-cookie'); if (sc) cookie = sc.split(';')[0];
-    let json = null; try { json = await res.json(); } catch { /* */ }
-    return { status: res.status, json };
+    const text = await res.text();
+    let json = null; try { json = JSON.parse(text); } catch { /* */ }
+    return { status: res.status, json, text };
   };
 }
 
@@ -287,6 +288,22 @@ test('programme: built automatically, approved by an admin, graded on the server
   assert.equal(ca.json.questions.length, 12); assert.ok(ca.json.questions.every((x) => x.answered >= 1 && x.answer));
   assert.ok(ca.json.summary.played >= 1 && ca.json.summary.eligible >= ca.json.summary.played);
   assert.ok(ca.json.trend.some((t) => t.week === ca.json.week));
+  // Exports: one CSV per area, real people only, logged; trainees can't download them.
+  for (const a of ['people', 'tests', 'challenge', 'inputs', 'feedback', 'results']) {
+    const r = await adm('GET', `/api/admin/export/${a}.csv`);
+    assert.equal(r.status, 200, a); const t = r.text; assert.ok(!/demo\.|test trainee/i.test(t), `${a}: no test accounts`);
+    if (a === 'tests') assert.ok(t.includes('Ann One') && t.includes('Weekly Challenge'));
+  }
+  assert.equal((await ann('GET', '/api/admin/export/people.csv')).status, 403);
+  // Activity log: changes without sign-ins by default, sign-ins apart, one person, older pages.
+  const al = await adm('GET', '/api/admin/audit');
+  assert.ok(al.json.rows.length && !al.json.rows.some((r) => r.action === 'login'), 'no sign-ins by default');
+  assert.ok(al.json.rows.some((r) => r.action === 'export'), 'exports are logged');
+  assert.ok((await adm('GET', '/api/admin/audit?kind=signins')).json.rows.every((r) => ['login', 'login.fail', 'logout', 'password.change'].includes(r.action)));
+  // The Monday summary: built from Today and the challenge; not sent without a channel.
+  const dg = await adm('GET', '/api/admin/digest');
+  assert.equal(dg.status, 200); assert.ok(dg.json.lines.length >= 2 && /Weekly Challenge/.test(dg.json.text));
+  assert.equal((await adm('POST', '/api/admin/digest/send')).status, 400);
   // Trainees can tick lessons but not sessions with Jack.
   assert.equal((await ann('POST', '/api/me/items/kickoff/done', {})).status, 400);
   const lesson = p.json.state.items.find((i) => i.kind === 'lesson');

@@ -1,13 +1,15 @@
 # KUDO Academy: pending items
 
-Updated 2 Dec 2026, evening. The live list is the **Launch** page in the Academy (admins), with Jack's catch-up section on top; this file mirrors its open items. Items marked done in the app (with a note) may be ahead of this file.
+Updated 3 Dec 2026, morning (admin audit follow-ups). The live list is the **Launch** page in the Academy (admins), with Jack's catch-up section on top; this file mirrors its open items. Items marked done in the app (with a note) may be ahead of this file.
 
 ## Before the 17 December reveal
 
 ### Nils (decisions, recordings, facts)
 - **When does the 12-week clock start?** (due 2026-12-14): Today a 12-week plan starts the day an admin approves it. Plans are due for approval by 16 December, so week 1 would fall in the holidays and the capstone in late February, while the plan was to start on 1 January. Claude's suggestion: one …
-- **Who covers the KUDO Trainer role when Jack is away?** (due 2026-12-16): Approvals, 1:1s, capstones and trainees' messages wait for the KUDO Trainer. Erick and Nils are admins: who takes over during Jack's time off, and how do they know?
-- **How long do we keep trainees' Explain it recordings?** (due 2026-12-16): Recordings and their transcripts are kept until the person is deleted from the Academy. Infosec may want a limit (for example, deleted after review, or after the Program), and trainees may ask.
+- **Who covers the KUDO Trainer role when Jack is away?** (due 2026-12-16): Approvals, 1:1s, capstones and trainees' messages wait for the KUDO Trainer. Erick and Nils are admins: who takes over during Jack's time off, and how do they know? The backup then runs one week in Practice mode before January.
+- **How long do we keep trainees' data?** (due 2026-12-16): Recordings, transcripts, answers and notes are kept until the person is deleted, and nothing deletes leavers. Claude's proposal: recordings deleted 90 days after review; everything else deleted 12 months after the person is deactivated. Claude then builds the clean-up.
+- **Turn on daily backups of the Academy database** (due 2026-12-10): checked 3 Dec, the Railway Postgres has no backups and no schedule. Say yes and Claude sets daily and weekly backups (a Railway Pro setting), then tests one restore.
+- **Connect a Teams channel for the Monday summary** (due 2026-12-16): built and previewed on Today. Add the Workflows template "Post to a channel when a webhook request is received" in the admins' channel and put its link in Railway as DIGEST_WEBHOOK_URL (a Slack webhook works too).
 - **What happens when a trainee falls far behind?** (due 2026-12-16): Today suggests a friendly check-in when a trainee is behind pace or quiet for 10 days. Is there a point where their manager is told, or where the plan is rebuilt for them?
 - **Do you still want Jack's handover ZIP?** (due 2026-12-10): The "Catching up, Jack?" section on this page now covers the briefing. A ZIP would only add the sandbox scenario notes, once the recordings are in.
 
@@ -45,6 +47,12 @@ Updated 2 Dec 2026, evening. The live list is the **Launch** page in the Academy
 - **Jack's handover pack, up to date** (due 2026-12-16), waits for: dec-handover-zip, c-operator, c-mocks: One current version once the recordings are in.
 
 ## After launch
+
+- **One Program overview for the whole cohort** (Claude, once the start date is decided): who's in which week, what's due, where the group slips.
+- **A read-only role for team leads and management** (Claude): Team, Targets and Weekly Challenge without notes, recordings or settings.
+- **Send nudges from the Academy** (Claude, once the Teams channel is connected): Today's check-ins and the challenge's Not played yet list.
+- **Search across the admin side** (Claude).
+- **Sign in with KUDO company accounts** (Nils, with IT).
 - **How do we fit the capstones into week 11?** (due 2027-01-15): About 30 minutes per client-facing trainee, all in the same week, next to the Final knowledge test. Spread them over weeks 10 to 12, or keep week 11?
 - **Is the Certificate card enough?** (due 2027-01-15): The certificate is a card in My Collection. Some may want something to show outside the Academy: a PDF, or a line in their HR file.
 - **Seasons: the Academy after the 12 weeks** (due 2027-01-15): What changed and Up to date (from KUDO releases), refreshers, an Expert level, mentoring newcomers, a yearly re-baseline, seasonal card sets.

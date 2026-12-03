@@ -27,7 +27,9 @@ targetsRouter.get('/group-targets', async (_req, res, next) => {
     const ctx = await loadContext();
     const all = (practice() ? ctx.settings.groupTargetsPractice : ctx.settings.groupTargets) || {};
     const inProgram = (u) => inScope(u.is_demo) && (u.track || 'client') === 'client' && u.stage !== 'onboarding';
-    const teams = [...new Set([...TEAMS, ...ctx.users.filter(inProgram).map((u) => u.team).filter(Boolean)])];
+    // Only the teams of the list: someone with no team, or one outside the list ("Admin"), is named apart so it gets fixed.
+    const teams = TEAMS;
+    const unlisted = ctx.users.filter((u) => inProgram(u) && !TEAMS.includes(u.team)).map((u) => ({ id: u.id, name: u.name, team: u.team || null }));
     const out = teams.map((team) => {
       const members = ctx.users.filter((u) => inProgram(u) && u.team === team);
       const g = all[team] || {};
@@ -44,7 +46,7 @@ targetsRouter.get('/group-targets', async (_req, res, next) => {
         courses,
       };
     });
-    res.json({ programTarget: ctx.settings.target, offsets: { handover: 10, know: 20 }, ai: !!process.env.ANTHROPIC_API_KEY, teams: out });
+    res.json({ programTarget: ctx.settings.target, offsets: { handover: 10, know: 20 }, ai: !!process.env.ANTHROPIC_API_KEY, teams: out, unlisted });
   } catch (e) { next(e); }
 });
 

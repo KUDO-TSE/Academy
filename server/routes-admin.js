@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { toCsv } from './exports.js';
 import { TRACKS } from './tracks.js';
 import { LAUNCH_DATE, GROUPS } from './launch.js';
 import { parse } from 'csv-parse/sync';
@@ -344,14 +345,48 @@ adminRouter.post('/import', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-adminRouter.get('/audit', async (_req, res, next) => {
-  try { res.json((await q('SELECT id,at,actor_email,action,target,detail FROM audit_log ORDER BY id DESC LIMIT 200')).rows); } catch (e) { next(e); }
+// Activity log, filtered (December 2026 audit): sign-ins apart from changes, one person, one kind of action, older
+// pages with "before", and the same filters as a CSV.
+const AUDIT_KINDS = {
+  signins: ['login', 'login.fail', 'logout', 'password.change'],
+  people: ['user.%', 'act_as.%', 'demo.%', 'import', 'export', 'hints', 'digest.%'],
+  plans: ['programme.%', 'plan.%', 'item.%', 'targets.%', 'input.%', 'note.%', 'board.%'],
+  reviews: ['explain.%', 'review.%', 'message.%'],
+  content: ['release.%', 'session.%', 'field_note.%', 'curriculum.%', 'lesson.%', 'launch.%'],
+};
+function auditWhere(qs) {
+  const w = [], p = [];
+  const kind = String(qs.kind || 'changes');
+  const like = (list) => `(${list.map((x) => { p.push(x); return `action LIKE $${p.length}`; }).join(' OR ')})`;
+  if (kind === 'changes') w.push(`NOT ${like(AUDIT_KINDS.signins)}`);
+  else if (AUDIT_KINDS[kind]) w.push(like(AUDIT_KINDS[kind]));
+  if (qs.who) { p.push(String(qs.who).toLowerCase()); w.push(`lower(actor_email)=$${p.length}`); }
+  if (Number(qs.before) > 0) { p.push(Number(qs.before)); w.push(`id < $${p.length}`); }
+  return { where: w.length ? `WHERE ${w.join(' AND ')}` : '', p };
+}
+adminRouter.get('/audit', async (req, res, next) => {
+  try {
+    const { where, p } = auditWhere(req.query);
+    const rows = (await q(`SELECT id,at,actor_email,action,target,detail FROM audit_log ${where} ORDER BY id DESC LIMIT 201`, p)).rows;
+    const people = (await q("SELECT DISTINCT lower(actor_email) e FROM audit_log WHERE actor_email IS NOT NULL AND at > now() - interval '180 days' ORDER BY e")).rows.map((r) => r.e);
+    res.json({ rows: rows.slice(0, 200), more: rows.length > 200, people });
+  } catch (e) { next(e); }
+});
+adminRouter.get('/audit.csv', async (req, res, next) => {
+  try {
+    const { where, p } = auditWhere(req.query);
+    const rows = (await q(`SELECT at,actor_email,action,target,detail FROM audit_log ${where} ORDER BY id DESC LIMIT 20000`, p)).rows;
+    await audit(req, 'export', 'activity.csv', `${rows.length} rows`);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="academy-activity-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.send(toCsv(['at', 'actor_email', 'action', 'target', 'detail'], rows));
+  } catch (e) { next(e); }
 });
 
 adminRouter.get('/export/results.csv', async (req, res, next) => {
   try {
     const r = await q(`SELECT u.name,u.email,u.region,u.team,rd.label AS round,rd.kind,s.scenario,round(s.pct,1) AS pct,s.correct,s.total
-                         FROM scores s JOIN users u ON u.id=s.user_id JOIN rounds rd ON rd.id=s.round_id ORDER BY u.name, rd.sort, s.scenario`);
+                         FROM scores s JOIN users u ON u.id=s.user_id JOIN rounds rd ON rd.id=s.round_id WHERE NOT u.is_demo ORDER BY u.name, rd.sort, s.scenario`);
     const esc = (v) => { let t = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     const head = ['name', 'email', 'region', 'team', 'round', 'kind', 'scenario', 'pct', 'correct', 'total'];
     const csv = [head.join(','), ...r.rows.map((x) => head.map((h) => esc(x[h])).join(','))].join('\n');
@@ -446,7 +481,7 @@ adminRouter.post('/duplicates/merge', async (req, res, next) => {
     if (drop === req.user.id) return bad(res, 'You cannot remove your own account.');
     const [k, d] = await Promise.all([keep, drop].map(async (id) => (await q('SELECT id,email,name,role,track,stage,team,region,weight,last_login_at,is_demo FROM users WHERE id=$1', [id])).rows[0]));
     if (!k || !d) return res.status(404).json({ error: 'Not found.' });
-    if (d.is_demo || k.is_demo) return bad(res, 'Test accounts are managed under Try as a trainee.');
+    if (d.is_demo || k.is_demo) return bad(res, 'Test accounts are managed under View as a trainee.');
     if (d.last_login_at || await activityOf(drop)) return bad(res, `${d.email} has signed in or has results: it cannot be removed here.`);
     if (d.role === 'admin') return bad(res, 'An admin account cannot be removed here.');
     await q('UPDATE sessions SET user_ids=array_remove(user_ids,$1) WHERE $1 = ANY(user_ids)', [drop]).catch(() => {});

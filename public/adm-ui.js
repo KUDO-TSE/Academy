@@ -1,6 +1,6 @@
 // Shared pieces of the admin side, so every page reads the same way: a title with one line on what the page is for
 // and its main action, icon tiles for the figures, plain status words with an icon, and KUDOG on empty states.
-import { h } from './ui.js';
+import { h, helpQ, modal } from './ui.js';
 
 // One small icon set, drawn with a stroke, used for tiles, statuses and task kinds.
 export const AIC = {
@@ -66,4 +66,23 @@ export function segmented(label, options, value = null, hint = null) {
   const btns = options.map(([val, txt]) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(val === v), on: { click: () => { v = val; btns.forEach((b, i) => b.setAttribute('aria-checked', String(options[i][0] === v))); } } }, txt));
   const el = h('div', { class: 'seg-f' }, h('span', { class: 'seg-l' }, label), h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label }, ...btns), hint ? h('small', null, hint) : null);
   return { el, value: () => v };
+}
+
+// The figures admins see, with one name and one meaning each (December 2026 audit). Every page uses these names, and
+// the "?" next to a figure shows its line from here; "What the figures mean" on Team lists them all.
+export const FIG = {
+  readiness: ['Readiness', 'How ready someone is for client calls: the average of their knowledge in the 12 courses of the Program, from 0 to 100%. It starts from the knowledge test and moves with every course test. Month 0 and the self-serve tracks have none.'],
+  teamReadiness: ['Team readiness', 'The average readiness of that team\'s people in the 12-week Program.'],
+  test: ['Knowledge test', 'The test everyone took before the Program (12 scenarios). It sets where readiness starts and doesn\'t change after the plan starts.'],
+  target: ['Target', 'The readiness a team should reach by the end of the 12 weeks, set on Targets: 80% unless changed, 10 points lower for courses handed over to Technical Support.'],
+  atTarget: ['At target', 'People whose readiness has reached their team\'s target.'],
+  planDone: ['Plan steps done', 'Steps ticked off in approved plans, out of all the steps in those plans.'],
+  pace: ['Keeping pace', 'On track: every step due by this week is done. Slightly behind: one or two steps late. Behind: three or more.'],
+  challenge: ['Challenge score', 'Right answers in one week\'s Weekly Challenge. It\'s a game: it doesn\'t move readiness.'],
+};
+export const figHelp = (k) => helpQ(FIG[k][1]);
+/** "What the figures mean": every figure's name and meaning, in a small window. */
+export function figuresButton() {
+  return h('button', { type: 'button', class: 'btn', on: { click: () => modal('What the figures mean', h('dl', { class: 'fig-dl' },
+    Object.values(FIG).flatMap(([n, t]) => [h('dt', null, n), h('dd', null, t)]))) } }, 'What the figures mean');
 }

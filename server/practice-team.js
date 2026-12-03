@@ -1,4 +1,4 @@
-// The practice team for "Try as an Admin": fictional test trainees (is_demo) spread over the real teams, with varied
+// The practice team for "Practice mode": fictional test trainees (is_demo) spread over the real teams, with varied
 // knowledge test results and plans at different stages, so a new admin can practise every admin page: approve plans,
 // review recordings, sign off practice, set team targets, read the Team page. Never counted with the real team.
 // The halfway test trainees (Lena, Tomas, Priya) are part of it, with their courses, tests and recordings.

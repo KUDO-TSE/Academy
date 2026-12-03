@@ -650,7 +650,7 @@ adminProgramme.post('/programme/rebuild-waiting', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-// Try as an Admin: put the practice team back to its starting point (practice mode only).
+// Practice mode: put the practice team back to its starting point (practice mode only).
 adminProgramme.post('/practice/reset', async (req, res, next) => {
   try {
     if (!req.practice) return res.status(400).json({ error: 'Only in practice mode.' });

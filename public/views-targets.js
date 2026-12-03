@@ -5,7 +5,7 @@
 // that team: their course targets, their readiness and KUDOG's answers. When unsure, describe the team in plain English
 // and KUDOG suggests targets to review before saving.
 import { h, api, toast } from './ui.js';
-import { pageHead, status, aicon } from './adm-ui.js';
+import { pageHead, status, aicon, figHelp, figuresButton } from './adm-ui.js';
 
 const bandOf = (v, t) => (v == null ? 'none' : v >= t ? 'ready' : v >= t - 10 ? 'nearly' : v >= 50 ? 'developing' : 'gap');
 const OFF = { handover: 10, know: 20 };
@@ -94,7 +94,7 @@ function teamCard(t, data, reload) {
     : status('Program target', 'off');
   return h('section', { class: `card gt-card${t.members ? '' : ' is-empty'}` },
     h('div', { class: 'gt-head' },
-      h('div', null, h('h2', null, t.team), h('p', { class: 'gt-sub' }, t.members ? `${t.members} ${t.members === 1 ? 'person' : 'people'} in the 12-week Program${t.now != null ? `, ${t.now}% on average now` : ''}` : 'No one from this team in the 12-week Program yet')),
+      h('div', null, h('h2', null, t.team), h('p', { class: 'gt-sub' }, t.members ? `${t.members} ${t.members === 1 ? 'person' : 'people'} in the 12-week Program${t.now != null ? `, team readiness ${t.now}% now` : ''}` : 'No one from this team in the 12-week Program yet', t.now != null ? figHelp('teamReadiness') : null)),
       who),
     general.el,
     open, list,
@@ -109,7 +109,9 @@ export async function targetsView() {
     const data = await api('GET', '/api/admin/group-targets');
     const teams = [...data.teams].sort((a, b) => (b.members > 0) - (a.members > 0) || b.members - a.members || a.team.localeCompare(b.team));
     root.replaceChildren(
-      pageHead('Targets', `What each team should reach by the end of the 12-week Program. The bar is the team now; drag the flag to set the target. Saving applies right away to everyone on that team. Without a team target, the Program target applies (${data.programTarget}%, ${OFF.handover} points lower for courses handed over to Technical Support).`),
+      pageHead('Targets', `What each team should reach by the end of the 12-week Program. The bar is the team now; drag the flag to set the target. Saving applies right away to everyone on that team. Without a team target, the Program target applies (${data.programTarget}%, ${OFF.handover} points lower for courses handed over to Technical Support).`, figuresButton()),
+      data.unlisted?.length ? h('div', { class: 'card gt-unlisted' }, status(`${data.unlisted.length} ${data.unlisted.length === 1 ? 'person isn\'t' : 'people aren\'t'} counted in any team`, 'wait', 'alert'),
+        h('p', null, `${data.unlisted.map((u) => `${u.name} (${u.team || 'no team'})`).join(', ')}. They follow the Program target until they have a team from the list. `, h('a', { href: '#users' }, 'Fix in Users & access'))) : null,
       h('div', { class: 'gt-grid' }, teams.map((t) => teamCard(t, data, load))));
   };
   await load();

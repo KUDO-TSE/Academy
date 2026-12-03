@@ -15,7 +15,7 @@ const sc = (k) => META.scenarios.find((s) => s.key === k)?.short || k;
 export async function programmeOverview() {
   await meta();
   const d = await api('GET', '/api/admin/programme');
-  // Test trainees never count: their plans are reached from Try as a trainee, not listed here.
+  // Test trainees never count: their plans are reached from View as a trainee, not listed here.
   d.rows = d.rows.filter((r) => inScope(r.demo));
   const goal = h('textarea', { rows: 2, maxlength: 400 }, d.settings.goal);
   const target = h('input', { type: 'number', min: 50, max: 100, value: d.settings.target, style: 'width:90px' });
@@ -398,8 +398,8 @@ export async function actAs(id) {
   try { await api('POST', '/api/auth/act-as', { id }); location.hash = 'programme'; location.reload(); } catch (e) { toast(e.message, true); }
 }
 
-// "Try as a trainee": step straight into the admin's own test trainee (demo.<first name>@kudo.ai), or pick one.
-/** Try as an Admin: switch to practice mode on a fictional team (the test trainees), reset it, or leave. */
+// "View as a trainee": step straight into the admin's own test trainee (demo.<first name>@kudo.ai), or pick one.
+/** Practice mode: switch to practice mode on a fictional team (the test trainees), reset it, or leave. */
 export async function practiceView(me) {
   const go = async (on) => { try { await api('POST', '/api/auth/practice', { on }); location.hash = on ? 'team' : 'practice'; location.reload(); } catch (e) { toast(e.message, true); } };
   const reset = async (btn) => { btn.disabled = true; btn.textContent = 'Resetting…'; try { await api('POST', '/api/admin/practice/reset'); toast('The practice team is back to its starting point'); location.reload(); } catch (e) { toast(e.message, true); btn.disabled = false; btn.textContent = 'Reset the practice team'; } };
@@ -408,7 +408,7 @@ export async function practiceView(me) {
     ['check', 'Practise every admin task', 'Approve plans, review recordings, sign off practice, log 1:1s, set team targets, read the Team page and Today.'],
     ['lock', 'Nothing real changes', 'Courses, content, people, imports and Program settings are read-only. Team targets set here only apply to the practice team.'],
   ];
-  return h('div', { class: 'page' }, pageHead('Try as an Admin', 'Learn the admin side on a fictional team before working with the real one, or check every page and course before handing over.'),
+  return h('div', { class: 'page' }, pageHead('Practice mode', 'Learn the admin side on a fictional team before working with the real one, or check every page and course before handing over.'),
     h('section', { class: 'card pr-card' },
       h('ul', { class: 'pr-list' }, what.map(([ic, t, d]) => h('li', null, h('span', { class: 'pr-ic' }, aicon(ic, 20)), h('div', null, h('b', null, t), h('p', null, d))))),
       h('div', { class: 'row', style: 'gap:10px;margin-top:8px' },
@@ -419,7 +419,7 @@ export async function tryView(me) {
   const list = await api('GET', '/api/admin/demo');
   const first = String(me.email || '').split('@')[0].split(/[._-]/)[0].toLowerCase();
   const mine = list.find((u) => u.email.toLowerCase() === `demo.${first}@kudo.ai`);
-  const page = h('div', { class: 'page' }, pageHead('Try as a trainee', 'See the Academy exactly as a trainee does, with a test account that never counts. A banner at the top brings you back here in one click.'),
+  const page = h('div', { class: 'page' }, pageHead('View as a trainee', 'See the Academy exactly as a trainee does, with a test account that never counts. A banner at the top brings you back here in one click.'),
     mine ? h('div', { class: 'card tt-mine' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('div', null, h('b', null, 'Your own test trainee'), h('p', { class: 'muted small' }, `${mine.name}, ${mine.email}`)), h('button', { class: 'btn primary', on: { click: () => actAs(mine.id) } }, aicon('play', 16), 'Start as my test trainee')) : null,
     testTraineesCard());
   return page;

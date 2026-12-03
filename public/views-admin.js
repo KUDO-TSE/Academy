@@ -3,7 +3,7 @@ import { activityPanel } from './views-activity.js';
 import { h, api, toast, modal, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, initials, importsHead, tipI, metaRow, inScope } from './ui.js';
 import { pairedBars, COLORS } from './charts.js';
 import { scoreRing } from './assess-ui.js';
-import { pageHead, tile, tiles, status, emptyKd, aicon } from './adm-ui.js';
+import { pageHead, tile, tiles, status, emptyKd, aicon, figHelp, figuresButton } from './adm-ui.js';
 import { homeView, resultsView, progressView, planView, latest, scoresFor } from './views-trainee.js';
 
 let META = null;
@@ -82,6 +82,19 @@ function weakCourses(byScenario) {
     h('span', { class: 'wc-name' }, scLabel(s.scenario)), h('b', null, pct(s.live)),
     h('span', { class: 'wk-bar' }, h('i', { class: s.live >= s.target ? 'p-ok' : s.live >= s.target - 15 ? 'p-mid' : 'p-low', style: `width:${Math.round(s.live)}%` }), h('em', { style: `left:${s.target}%` })))));
 }
+// Export: one CSV per area, so each opens as a plain table in Excel or Google Sheets.
+const EXPORTS = [['people', 'People and progress', 'One row per person: readiness, target, plan week, steps done, pace, capstone'],
+  ['tests', 'Course tests', 'Every course test, Weekly Challenge and spaced review, with the score'],
+  ['challenge', 'Weekly Challenge', 'Every finished run, week by week, with the rank'],
+  ['inputs', '1:1s, observations and capstones', 'What was logged, by whom, and capstone scores (the notes stay in the Academy)'],
+  ['feedback', 'Course feedback', 'Ratings and comments trainees left on each course'],
+  ['results', 'Knowledge test', 'The test taken before the Program, per scenario']];
+function exportMenu() {
+  return h('button', { type: 'button', class: 'btn', on: { click: () => modal('Export', h('div', { class: 'exp-list' },
+    h('p', { class: 'muted' }, 'CSV files for Excel or Google Sheets. Test accounts are left out. Each download is written to the Activity log.'),
+    EXPORTS.map(([k, l, d]) => h('a', { class: 'exp-row', href: `/api/admin/export/${k}.csv`, download: '' }, h('b', null, l), h('small', null, d))))) } }, 'Export');
+}
+
 function personCard(p, target) {
   const r = p.ready, pace = p.pace && PACE[p.pace];
   const pl = p.planPct ?? (p.planTotal ? Math.round((p.planDone / p.planTotal) * 100) : null);
@@ -123,18 +136,18 @@ export async function teamView() {
   const noPlan = list.some((p) => p.ready?.test);
   return h('div', { class: 'page tm-page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team'), h('p', null, `${list.length} in the 12-week Program${all.length > list.length ? `, ${all.length - list.length} on Month 0 or another track` : ''}. Click anyone for their results, plan, notes and 1:1s.`)),
-      h('a', { class: 'btn', href: '/api/admin/export/results.csv' }, 'Export results (CSV)')),
+      h('div', { class: 'ph-acts' }, figuresButton(), exportMenu())),
     h('section', { class: 'card tm-hero' },
-      h('div', { class: 'tm-hero-h' }, h('h2', null, 'Where everyone stands'), h('p', null, `${readyN} of ${list.length} at ${tset.length > 1 ? 'their team\'s target' : `the ${tset[0] ?? target}% target`}, ${noPlan ? 'from the knowledge test until their plan starts' : 'from where they started to today'}. Point at anyone for their figures.`)),
+      h('div', { class: 'tm-hero-h' }, h('h2', null, 'Where everyone stands ', figHelp('atTarget')), h('p', null, `${readyN} of ${list.length} at ${tset.length > 1 ? 'their team\'s target' : `the ${tset[0] ?? target}% target`}, ${noPlan ? 'from the knowledge test until their plan starts' : 'from where they started to today'}. Point at anyone for their figures.`)),
       readinessTrack(list)),
     h('div', { class: 'tm-tiles' },
-      h('div', { class: 'card tm-tile' }, h('h2', null, 'Keeping pace'),
+      h('div', { class: 'card tm-tile' }, h('h2', null, 'Keeping pace ', figHelp('pace')),
         withPace.length ? h('div', { class: 'pace-bar', role: 'img', 'aria-label': `${n('on')} on track, ${n('close')} slightly behind, ${n('behind')} behind` }, ...['on', 'close', 'behind'].filter((k) => n(k)).map((k) => h('span', { class: PACE[k][1], style: `flex:${n(k)}` }, String(n(k))))) : h('p', { class: 'muted' }, 'No approved plans yet.'),
         h('ul', { class: 'pace-key' }, ['on', 'close', 'behind'].map((k) => h('li', { class: PACE[k][1] }, paceIcon(k), `${n(k)} ${PACE[k][0].toLowerCase()}`)))),
       h('div', { class: 'card tm-tile tm-rings' },
-        h('div', null, scoreRing(list.length ? Math.round((tested / list.length) * 100) : 0, { label: `${tested}/${list.length}` }), h('span', null, 'took the knowledge test')),
-        (() => { const pr = prog.rows.filter((r) => inScope(r.demo) && r.progress && byId.has(r.id) && list.some((p) => p.id === r.id)); const tot = pr.reduce((a, r) => a + r.progress.total, 0), done = pr.reduce((a, r) => a + r.progress.done, 0); return h('div', null, scoreRing(tot ? Math.round((done / tot) * 100) : 0), h('span', null, 'of all plan steps done')); })(),
-        h('div', null, scoreRing(d.avgLive != null ? Math.round(d.avgLive) : 0, { target, label: pct(d.avgLive) }), h('span', null, 'average test score'))),
+        h('div', null, scoreRing(list.length ? Math.round((tested / list.length) * 100) : 0, { label: `${tested}/${list.length}` }), h('span', null, 'took the knowledge test ', figHelp('test'))),
+        (() => { const pr = prog.rows.filter((r) => inScope(r.demo) && r.progress && byId.has(r.id) && list.some((p) => p.id === r.id)); const tot = pr.reduce((a, r) => a + r.progress.total, 0), done = pr.reduce((a, r) => a + r.progress.done, 0); return h('div', null, scoreRing(tot ? Math.round((done / tot) * 100) : 0), h('span', null, 'plan steps done ', figHelp('planDone'))); })(),
+        h('div', null, scoreRing(d.avgLive != null ? Math.round(d.avgLive) : 0, { target, label: pct(d.avgLive) }), h('span', null, 'average knowledge test ', figHelp('test')))),
       h('div', { class: 'card tm-tile' }, h('h2', null, 'Weakest courses'), weakCourses(d.byScenario), h('a', { href: '#priorities', class: 'small' }, 'Full training priorities'))),
     h('div', { class: 'row tm-filters' },
       h('h2', null, 'People'),
@@ -403,6 +416,23 @@ function idCard(items) {
     ...groups.map(([k, title]) => { const list = items.filter((x) => x.kind === k); return list.length ? h('div', { class: 'idc-sec' }, h('h3', null, `${title} (${list.length})`), h('ul', { class: 'idc-list' }, list.map(line))) : null; }),
     h('div', { class: 'row', style: 'margin-top:12px' }, apply));
 }
+/** People who learn but have no team from the list (empty, or "Admin"): they drop out of team figures and targets. */
+function teamFixCard(real) {
+  const todo = real.filter((u) => u.active && (u.role === 'trainee' || u.is_trainee) && !META.teams.includes(u.team));
+  if (!todo.length) return null;
+  return h('div', { class: 'card tf-card' }, h('h2', null, `Team to set (${todo.length})`),
+    h('p', { class: 'muted' }, 'These people have no team from the list, so they\'re left out of team readiness and team targets. Pick their team.'),
+    todo.map((u) => {
+      const sel = h('select', { 'aria-label': `Team for ${u.name}` }, h('option', { value: '' }, u.team ? `${u.team} (not in the list)` : 'No team'), META.teams.map((t) => h('option', { value: t }, t)));
+      const save = h('button', { type: 'button', class: 'btn sm primary', on: { click: async () => {
+        if (!sel.value) return toast('Pick a team first.', true);
+        try { await api('PATCH', `/api/admin/trainees/${u.id}`, { team: sel.value }); toast(`${u.name} is now in ${sel.value}.`); row.remove(); } catch (e) { toast(e.message, true); }
+      } } }, 'Save');
+      const row = h('div', { class: 'tf-row' }, h('b', null, u.name), h('small', null, u.email), sel, save);
+      return row;
+    }));
+}
+
 export async function usersView() {
   await meta();
   const [list, { user: me }, ids] = await Promise.all([api('GET', '/api/admin/users'), api('GET', '/api/auth/me'), api('GET', '/api/admin/academy-ids').catch(() => [])]);
@@ -416,7 +446,7 @@ export async function usersView() {
     track.addEventListener('change', () => { const t = META.tracks.find((x) => x.key === track.value); about.textContent = t.about; nwRow.hidden = track.value !== 'client'; });
     modal('Add a person', h('div', null, field('Email', email), field('Name', name), field('Access', role), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), field('Track', track), about, nwRow, h('p', { class: 'muted small' }, 'They sign in with the generic password and are asked to choose their own.')), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/admin/users', { email: email.value, name: name.value, role: role.value, region: region.value, team: team.value, track: track.value, newcomer: track.value === 'client' && newcomer.checked }); close(); toast('Account created'); location.hash = 'users'; window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } } } }, 'Create')] });
   };
-  // Test trainees live under Try as a trainee: not listed here, so this list is the real team and its admins.
+  // Test trainees live under View as a trainee: not listed here, so this list is the real team and its admins.
   const tests = list.filter((u) => u.is_demo).length;
   const real = list.filter((u) => inScope(u.is_demo));
   const ago = (d) => { if (!d) return 'Never signed in'; const n = Math.floor((Date.now() - new Date(d).getTime()) / 86400000); return n < 1 ? 'Signed in today' : n === 1 ? 'Signed in yesterday' : n < 30 ? `Signed in ${n} days ago` : `Last sign-in ${fmtDate(d)}`; };
@@ -432,10 +462,11 @@ export async function usersView() {
     pageHead('Users & access', 'Who can sign in. Admins see the whole team; trainees only see their own work.', h('a', { class: 'btn', href: '#imports' }, 'Import from CSV'), h('button', { class: 'btn primary', on: { click: add } }, 'Add a person')),
     tiles(tile('people', people.length, 'trainees', null, { tone: 'blue' }), tile('key', admins.length, 'admins', null, { tone: 'coral' }),
       tile('clock', real.filter((u) => u.active && u.must_change_password).length, 'haven\'t signed in yet', 'still on the generic password', { tone: 'amber' })),
+    teamFixCard(real),
     ids.length ? idCard(ids) : null,
     h('h2', { class: 'pl-h' }, 'Admins'), h('div', { class: 'card ul-list' }, admins.map(row)),
     h('h2', { class: 'pl-h' }, 'Trainees'), h('div', { class: 'card ul-list' }, people.length ? people.map(row) : h('p', { class: 'muted' }, 'No trainees yet: add a person or import the roster.')),
-    tests ? h('p', { class: 'muted small', style: 'margin-top:10px' }, `${tests} test trainee${tests > 1 ? 's are' : ' is'} under `, h('a', { href: '#try' }, 'Try as a trainee'), '.') : null);
+    tests ? h('p', { class: 'muted small', style: 'margin-top:10px' }, `${tests} test trainee${tests > 1 ? 's are' : ' is'} under `, h('a', { href: '#try' }, 'View as a trainee'), '.') : null);
 }
 
 // ---------------------------------------------------------------- Activity
@@ -454,13 +485,13 @@ const AUD = { login: ['signed in', 'key', 'ok'], 'login.fail': ['failed to sign 
   'message.reply': ['replied to a trainee message', 'chat', 'ok'], 'message.noted': ['marked a trainee message as noted', 'chat', 'ok'],
   'release.import': ['imported a release note', 'news', 'info'], 'release.apply': ['applied release updates to the courses', 'news', 'ok'], 'release.revert': ['undid release updates', 'news', 'wait'], 'release.delete': ['deleted a release', 'news', 'wait'], 'release.news': ['published KUDO News', 'news', 'ok'], 'release.bundle': ['imported several releases', 'news', 'info'],
   'session.upload': ['uploaded a session recording', 'upload', 'info'], 'session.create': ['added a session', 'upload', 'info'], 'session.delete': ['deleted a session', 'upload', 'wait'], 'field_note.withdraw': ['withdrew an addition to a course', 'book', 'wait'],
-  import: ['imported a CSV file', 'upload', 'info'], export: ['exported results', 'doc', 'info'], 'board.settings': ['changed their weekly hours', 'calendar', 'info'], 'board.group_done': ['logged a group session', 'people', 'ok'], 'board.ics': ['downloaded the week to a calendar', 'calendar', 'info'],
+  import: ['imported a CSV file', 'upload', 'info'], 'digest.send': ['sent the Monday summary', 'news', 'info'], export: ['exported', 'doc', 'info'], 'board.settings': ['changed their weekly hours', 'calendar', 'info'], 'board.group_done': ['logged a group session', 'people', 'ok'], 'board.ics': ['downloaded the week to a calendar', 'calendar', 'info'],
   'curriculum.video': ['changed a course video', 'play', 'info'], 'settings.critical': ['changed the risk settings', 'alert', 'wait'] };
+const AUD_KINDS = [['changes', 'All changes'], ['plans', 'Plans and notes'], ['reviews', 'Reviews'], ['content', 'Content'], ['people', 'People and exports'], ['signins', 'Sign-ins']];
 export async function auditView() {
-  const rows = await api('GET', '/api/admin/audit');
+  const root = h('div', { class: 'page' });
+  let f = { kind: 'changes', who: '' };
   const day = (d) => new Date(d).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const groups = [];
-  for (const r of rows) { const k = day(r.at); if (!groups.length || groups.at(-1).k !== k) groups.push({ k, rows: [] }); groups.at(-1).rows.push(r); }
   const line = (r) => {
     const a = AUD[r.action];
     const who = r.actor_email || r.target || 'Someone';
@@ -469,8 +500,33 @@ export async function auditView() {
       h('span', { class: `al-ic st-${a ? a[2] : 'info'}` }, aicon(a ? a[1] : 'pen', 14)),
       h('span', null, h('b', null, who), ` ${what}`, r.target && r.target !== who && !/^\d+$/.test(String(r.target)) ? h('span', null, `: ${r.target}`) : null, r.detail && !a ? h('small', null, ` (${r.detail})`) : null));
   };
-  return h('div', { class: 'page' }, pageHead('Activity log', 'The last 200 sign-ins and changes, newest first. Useful to check who changed what, and failed sign-ins.'),
-    rows.length ? groups.map((g) => h('section', { class: 'card al-day' }, h('h2', null, g.k), h('ul', null, g.rows.map(line)))) : emptyKd('Nothing yet', 'Sign-ins and changes appear here.'));
+  const qs = (extra = {}) => new URLSearchParams(Object.fromEntries(Object.entries({ ...f, ...extra }).filter(([, v]) => v))).toString();
+  const list = h('div');
+  let last = null;
+  const addRows = (rows) => {
+    for (const r of rows) {
+      const k = day(r.at);
+      if (!last || last.k !== k) { last = { k, ul: h('ul') }; list.append(h('section', { class: 'card al-day' }, h('h2', null, k), last.ul)); }
+      last.ul.append(line(r));
+    }
+  };
+  const load = async () => {
+    const d = await api('GET', `/api/admin/audit?${qs()}`);
+    last = null; list.replaceChildren();
+    const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Show' }, AUD_KINDS.map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(k === f.kind), on: { click: () => { f.kind = k; load(); } } }, l)));
+    const who = h('select', { 'aria-label': 'Person', on: { change: (e) => { f.who = e.target.value; load(); } } }, h('option', { value: '' }, 'Everyone'), d.people.map((e) => h('option', { value: e, selected: e === f.who }, e)));
+    const more = h('button', { type: 'button', class: 'btn', hidden: !d.more, on: { click: async () => {
+      const n = await api('GET', `/api/admin/audit?${qs({ before: more.dataset.before || d.rows.at(-1).id })}`);
+      addRows(n.rows); more.dataset.before = n.rows.at(-1)?.id || ''; more.hidden = !n.more;
+    } } }, 'Show older');
+    if (d.rows.length) addRows(d.rows);
+    else list.append(emptyKd('Nothing here', f.who || f.kind !== 'changes' ? 'Nothing matches these filters.' : 'Changes appear here.'));
+    root.replaceChildren(
+      pageHead('Activity log', 'Who changed what, newest first. Sign-ins are apart, under Sign-ins.', h('a', { class: 'btn', href: `/api/admin/audit.csv?${qs()}`, download: '' }, 'Export (CSV)')),
+      h('div', { class: 'al-ctrl' }, seg, who), list, h('div', { class: 'al-more' }, more));
+  };
+  await load();
+  return root;
 }
 
 // ---------------------------------------------------------------- Logic notes

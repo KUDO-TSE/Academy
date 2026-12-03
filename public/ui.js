@@ -26,7 +26,7 @@ export const svg = (markup) => { const t = document.createElement('template'); t
 
 // A trainee's first name, the same rule everywhere (KUDOG, Home, the binder): "Lena Moreau (test)" is Lena; the
 // built-in test trainees ("Test Trainee (Halfway)") go by the word in brackets. Mirrors server/names.js.
-/** Try as an Admin: in practice mode the admin pages show the test trainees, otherwise the real team. */
+/** Practice mode: in practice mode the admin pages show the test trainees, otherwise the real team. */
 export const inScope = (isDemo) => (globalThis.__academyPractice ? !!isDemo : !isDemo);
 export function firstName(name) {
   const raw = String(name || '').trim(), tag = raw.match(/\(([^)]+)\)/)?.[1];

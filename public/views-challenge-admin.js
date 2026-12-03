@@ -1,8 +1,8 @@
 // Weekly Challenge (admins): the standing of a week with full names, who hasn't played yet, how each question went and
 // how the weeks compare. One league at a time: the client-facing Program, or Everyone (other tracks and Month 0).
-// Read-only. Test accounts never count; in Try as an Admin the page reads the test trainees instead.
+// Read-only. Test accounts never count; in Practice mode the page reads the test trainees instead.
 import { h, api } from './ui.js';
-import { pageHead, tile, tiles, status, emptyKd } from './adm-ui.js';
+import { pageHead, tile, tiles, status, emptyKd, figHelp } from './adm-ui.js';
 
 const LEAGUES = [['client', 'Client-facing Program'], ['everyone', 'Everyone']];
 const fmtWeek = (w) => new Date(`${w}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -25,7 +25,7 @@ function standingsCard(d) {
       d.open ? 'Results show here as trainees finish. The list below shows who hasn\'t played.' : null);
   }
   const medal = ['ch-1', 'ch-2', 'ch-3'];
-  return h('div', { class: 'card' }, h('h2', null, d.final ? 'Final standing' : 'Standing so far'),
+  return h('div', { class: 'card' }, h('h2', null, d.final ? 'Final standing ' : 'Standing so far ', figHelp('challenge')),
     h('p', { class: 'muted' }, 'Ranked by correct answers, then time, then who finished first. Trainees see first names and an initial.'),
     table([['#', 1], ['Trainee'], ['Team'], ['Score', 1], ['Time', 1], ['Finished'], ['Weeks played', 1]], d.standings.map((r) => h('tr', { class: r.rank <= 3 ? `ch-top ${medal[r.rank - 1]}` : '' },
       h('td', { class: 'num' }, h('b', null, String(r.rank))),

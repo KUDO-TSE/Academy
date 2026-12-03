@@ -1,6 +1,8 @@
 import { coachRouter, groupAdminRouter, checkCoachAI } from './coach.js';
 import { targetsRouter } from './group-targets.js';
 import { challengeAdminRouter } from './challenge-admin.js';
+import { exportsRouter } from './exports.js';
+import { digestRouter, startDigestClock } from './digest.js';
 import { scopeMiddleware, practiceGuard } from './scope.js';
 import { ensurePracticeTeam } from './practice-team.js';
 import express from 'express';
@@ -157,7 +159,7 @@ export async function createApp() {
       req.session.save((err) => (err ? next(err) : res.json({ ok: true })));
     } catch (e) { next(e); }
   });
-  // Try as an Admin: the admin's own session switches to the fictional practice team, and back.
+  // Practice mode: the admin's own session switches to the fictional practice team, and back.
   app.post('/api/auth/practice', async (req, res, next) => {
     try {
       if (!req.user || req.realAdmin || req.user.role !== 'admin' || req.user.must_change_password) return res.status(403).json({ error: 'Admin access only.' });
@@ -200,7 +202,7 @@ export async function createApp() {
   app.use('/api/me', requireAuth, whatsNewRouter);
   app.use('/api/me', requireAuth, coachRouter);
   app.use('/api/me', requireAuth, meActivity);
-  // Practice mode (Try as an Admin): the admin's scope, and what may change there.
+  // Practice mode (Practice mode): the admin's scope, and what may change there.
   app.use('/api/admin', requireAdmin, scopeMiddleware, practiceGuard);
   app.use('/api/admin', requireAdmin, adminRouter);
   app.use('/api/admin', requireAdmin, adminProgramme);
@@ -210,6 +212,8 @@ export async function createApp() {
   app.use('/api/admin', requireAdmin, groupAdminRouter);
   app.use('/api/admin', requireAdmin, targetsRouter);
   app.use('/api/admin', requireAdmin, challengeAdminRouter);
+  app.use('/api/admin', requireAdmin, exportsRouter);
+  app.use('/api/admin', requireAdmin, digestRouter);
   app.use('/api/admin', requireAdmin, adminActivity);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 
@@ -226,5 +230,5 @@ export async function createApp() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT) || 3000;
-  createApp().then((app) => { const srv = app.listen(port, () => { console.log(`KUDO Academy listening on ${port}`); checkCoachAI(); }); srv.requestTimeout = 30 * 60 * 1000; /* large session recordings */ }).catch((e) => { console.error(e); process.exit(1); });
+  createApp().then((app) => { const srv = app.listen(port, () => { console.log(`KUDO Academy listening on ${port}`); checkCoachAI(); startDigestClock(); }); srv.requestTimeout = 30 * 60 * 1000; /* large session recordings */ }).catch((e) => { console.error(e); process.exit(1); });
 }

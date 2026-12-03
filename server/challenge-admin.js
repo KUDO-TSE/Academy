@@ -1,5 +1,5 @@
 // The Weekly Challenge for admins (December 2026): who played, the standing and how the questions went, week by week
-// and league by league. Real trainees only; in Try as an Admin it reads the test trainees instead (scope.js rewrites
+// and league by league. Real trainees only; in Practice mode it reads the test trainees instead (scope.js rewrites
 // "NOT is_demo"). Full names here, where trainees see "Lena M.". Read-only: nothing on this page changes a run.
 import { Router } from 'express';
 import { q } from './db.js';

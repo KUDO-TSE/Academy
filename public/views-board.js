@@ -17,6 +17,16 @@ const TIC = {
 const ticon = (k) => { const t = document.createElement('template'); t.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${TIC[k] || TIC.content}"/></svg>`; return t.content.firstChild; };
 const hrs = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim() : `${m} min`);
 
+/** The Monday summary: what goes to the admins' channel every Monday at 8:00, and a way to send it now. */
+async function mondaySummary() {
+  const d = await api('GET', '/api/admin/digest');
+  const body = h('div', { class: 'dg' }, h('b', null, d.title), h('ul', null, d.lines.map((l) => h('li', null, l))),
+    h('p', { class: 'muted small' }, d.webhook ? 'This is sent to your admins\' channel every Monday at 8:00, Paris time.' : 'Not sent anywhere yet: it goes out every Monday at 8:00, Paris time, once a Teams or Slack channel is connected (a pending item on the Launch page).'));
+  const actions = [h('button', { type: 'button', class: 'btn', on: { click: async () => { await navigator.clipboard?.writeText(d.text); toast('Copied.'); } } }, 'Copy')];
+  if (d.webhook) actions.push(h('button', { type: 'button', class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/admin/digest/send'); toast('Sent to the channel.'); } catch (e) { toast(e.message, true); } } } }, 'Send now'));
+  modal('Monday summary', body, { actions: () => actions });
+}
+
 export async function boardView() {
   const b = await api('GET', '/api/admin/board');
   // Test trainees' tasks are not real work: hidden unless asked for (Show them, at the bottom).
@@ -64,7 +74,8 @@ export async function boardView() {
 
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Today'), h('p', null, `What the Academy needs from you, week of ${fmtDate(b.weekOf)}. Doing the action clears the task.`)),
-      h('a', { class: 'btn', href: '/api/admin/board/week.ics' }, 'Add this week\'s sessions to my calendar')),
+      h('div', { class: 'ph-acts' }, h('button', { type: 'button', class: 'btn', on: { click: mondaySummary } }, 'Monday summary'),
+        h('a', { class: 'btn', href: '/api/admin/board/week.ics' }, 'Add this week\'s sessions to my calendar'))),
     h('div', { class: 'td-tiles' },
       tile('session', c.session, 'sessions to hold', 'this week, next week and overdue', 'g-overdue'),
       tile('approval', c.approval + (c.message || 0), 'approvals and messages', `${c.approval} plan${c.approval === 1 ? '' : 's'}, ${c.message || 0} message${c.message === 1 ? '' : 's'}`, 'g-now'),
