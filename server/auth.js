@@ -61,9 +61,10 @@ export async function loadUser(req, res, next) {
   const id = s?.userId;
   if (!id) return next();
   try {
-    const r = await q('SELECT id,email,name,role,region,team,is_trainee,is_demo,must_change_password,active,tour_seen_at,hints,track,stage FROM users WHERE id=$1', [id]);
+    const r = await q('SELECT id,email,name,role,region,team,is_trainee,is_demo,must_change_password,active,tour_seen_at,hints,track,stage,access_locked,opens_on FROM users WHERE id=$1', [id]);
     const u = r.rows[0];
-    if (u && u.active) req.user = u; else req.session.userId = null;
+    // A lock applied while someone is signed in ends their session at the next request.
+    if (u && u.active && !isClosed(u)) req.user = u; else req.session.userId = null;
     // An admin can step into a test trainee to take the courses. The session stays the admin's; while acting, the
     // request runs as the test trainee only (no admin rights), and only ever for accounts flagged as test trainees.
     const actAs = req.session?.actAs;
@@ -100,6 +101,12 @@ export function csrfGuard(req, res, next) {
   next();
 }
 
+// Today's date in Paris, and a DATE column as YYYY-MM-DD (pg returns it as a local-midnight Date).
+export const parisToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+const dayKey = (d) => (d instanceof Date ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : String(d).slice(0, 10));
+/** Locked now: locked, and no opening date reached yet. */
+export const isClosed = (u) => !!u?.access_locked && u.role !== 'admin' && !(u.opens_on && dayKey(u.opens_on) <= parisToday());
+
 const MAX_FAILS = 5;
 const LOCK_MIN = 15;
 export async function login(req, email, password) {
@@ -117,6 +124,14 @@ export async function login(req, email, password) {
       await q('UPDATE users SET failed_logins=$2 WHERE id=$1', [u.id, fails]);
     }
     return { ok: false };
+  }
+  // Access lock: the right password still doesn't open a locked account, until its opening date.
+  if (u.access_locked && u.role !== 'admin') {
+    if (!(u.opens_on && dayKey(u.opens_on) <= parisToday())) {
+      await q('UPDATE users SET failed_logins=0 WHERE id=$1', [u.id]);
+      return { ok: false, closed: true, opensOn: u.opens_on ? dayKey(u.opens_on) : null };
+    }
+    await q('UPDATE users SET access_locked=false, opens_on=NULL WHERE id=$1', [u.id]);
   }
   await q('UPDATE users SET failed_logins=0, locked_until=NULL, last_login_at=now() WHERE id=$1', [u.id]);
   return { ok: true, user: u };

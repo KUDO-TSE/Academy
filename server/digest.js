@@ -19,7 +19,7 @@ export async function buildDigest() {
   const nudge = real.filter((t) => t.type === 'nudge').map((t) => t.person);
   const week = lastClosedWeek();
   const [client, everyone, eligible] = await Promise.all([ranked(week, { league: 'client' }), ranked(week, { league: 'everyone' }),
-    q("SELECT count(*)::int n FROM users WHERE (role='trainee' OR is_trainee) AND active AND NOT is_demo")]);
+    q("SELECT count(*)::int n FROM users WHERE (role='trainee' OR is_trainee) AND active AND NOT is_demo AND NOT (access_locked AND role<>'admin' AND (opens_on IS NULL OR opens_on > (now() AT TIME ZONE 'Europe/Paris')::date))")]);
   const fullName = async (id) => (await q('SELECT name FROM users WHERE id=$1', [id])).rows[0]?.name;
   const lines = [];
   if (c.approval) lines.push(`${plural(c.approval, 'plan')} waiting for your approval.`);

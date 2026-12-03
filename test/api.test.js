@@ -1094,3 +1094,46 @@ test('Try as an Admin: practice mode shows the practice team only, keeps content
   assert.equal((await q("SELECT count(*)::int n FROM app_settings WHERE key='group_targets' AND value ? 'Sales'")).rows[0].n, 0, 'real team targets untouched');
   assert.ok((await adm('GET', '/api/admin/trainees')).json.every((u) => !String(u.email).startsWith('practice.')));
 });
+
+test('access lock: a locked account can\'t sign in until unlocked or its opening date, admins prepare it meanwhile', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const later = new Date(Date.now() + 20 * 864e5).toISOString().slice(0, 10);
+  const cr = await adm('POST', '/api/admin/users', { email: 'mara@test.local', name: 'Mara Locked', role: 'trainee', team: 'Sales', track: 'marketing', locked: true, opens_on: later });
+  assert.equal(cr.status, 200); const id = cr.json.id;
+  const m = client();
+  const no = await m('POST', '/api/auth/login', { email: 'mara@test.local', password: GEN });
+  assert.equal(no.status, 403); assert.equal(no.json.code, 'CLOSED'); assert.equal(no.json.opensOn, later);
+  // A wrong password still reads as a wrong password: the lock is only told to the right person.
+  assert.equal((await m('POST', '/api/auth/login', { email: 'mara@test.local', password: 'Wrong-pass-123' })).status, 401);
+  // Admins prepare the account meanwhile, and the Users list says it's locked.
+  assert.equal((await adm('PATCH', `/api/admin/trainees/${id}`, { team: 'Partnerships' })).status, 200);
+  const row = (await adm('GET', '/api/admin/users')).json.find((u) => u.id === id);
+  assert.ok(row.access_locked && row.opens_on === later);
+  // Unlocked: signs in. Locked again while signed in: signed out at the next request.
+  assert.equal((await adm('PATCH', `/api/admin/trainees/${id}`, { locked: false })).status, 200);
+  assert.equal((await m('POST', '/api/auth/login', { email: 'mara@test.local', password: GEN })).status, 200);
+  assert.equal((await adm('PATCH', `/api/admin/trainees/${id}`, { locked: true })).status, 200);
+  assert.equal((await m('GET', '/api/auth/me')).json?.user ?? null, null, 'signed out once locked');
+  // An opening date that has come opens the account by itself.
+  await q("UPDATE users SET opens_on=(now() AT TIME ZONE 'Europe/Paris')::date WHERE id=$1", [id]);
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'mara@test.local', password: GEN })).status, 200);
+  assert.equal((await q('SELECT access_locked FROM users WHERE id=$1', [id])).rows[0].access_locked, false);
+  // A whole track at once; admins and test accounts are never touched; admins can't be locked one by one either.
+  const g = await adm('POST', '/api/admin/users/access', { locked: true, track: 'marketing', opens_on: later });
+  assert.ok(g.json.changed >= 1);
+  assert.equal((await q("SELECT count(*)::int n FROM users WHERE role='admin' AND access_locked")).rows[0].n, 0);
+  const bossId = (await q("SELECT id FROM users WHERE email='boss@test.local'")).rows[0].id;
+  assert.equal((await adm('PATCH', `/api/admin/trainees/${bossId}`, { locked: true })).status, 400);
+  assert.equal((await adm('POST', '/api/admin/users/access', { locked: false, track: 'marketing' })).json.changed >= 1, true);
+  assert.ok((await q("SELECT 1 FROM audit_log WHERE action='user.lock'")).rowCount);
+});
+
+test('launch: the Q1 group carries each department head\'s questions, ready to send, outside the launch count', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const l = await adm('GET', '/api/admin/launch');
+  assert.ok(l.json.groups.some((g) => g.key === 'q1'));
+  const briefs = l.json.items.filter((i) => i.grp === 'q1' && i.questions);
+  assert.deepEqual(briefs.map((b) => b.to).sort(), ['Annabelle', 'Chloe', 'Chloe', 'Chloe', 'Fardad', 'Franck', 'Nitin']);
+  assert.ok(briefs.every((b) => b.message.startsWith(`Hi ${b.to},`) && b.message.includes('1. ')));
+  assert.ok(!l.json.items.some((i) => ['track-finance', 'track-marketing', 'c-lenses'].includes(i.key)), 'superseded items retired');
+});

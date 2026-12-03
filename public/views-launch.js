@@ -25,7 +25,7 @@ export async function launchView(me) {
   const launch = dayOf(data.date), left = Math.round((launch - today) / DAY);
   const waitingOn = (it) => (it.waits || []).map((k) => byKey.get(k)).filter((w) => w && w.status !== 'done');
   // Before launch: everything but the "after launch" group counts towards the launch.
-  const pre = data.items.filter((i) => i.grp !== 'after');
+  const pre = data.items.filter((i) => i.grp !== 'after' && i.grp !== 'q1');
   const doneN = pre.filter((i) => i.status === 'done').length;
   const free = pre.filter((i) => i.status === 'todo' && i.who !== 'claude' && !waitingOn(i).length);
   const doing = pre.filter((i) => i.status === 'doing');
@@ -57,6 +57,8 @@ export async function launchView(me) {
       it.what ? h('p', null, it.what) : null,
       it.how ? h('p', null, h('b', null, 'How: '), it.how) : null,
       it.done_when ? h('p', null, h('b', null, 'Done when: '), it.done_when) : null,
+      it.questions ? h('div', { class: 'lc-qs' }, h('b', null, `The questions for ${it.to}`), h('ol', null, it.questions.map((x) => h('li', null, x))),
+        h('button', { type: 'button', class: 'btn sm', on: { click: async () => { try { await navigator.clipboard.writeText(it.message); toast('Copied: paste it in an email or a Teams chat.'); } catch { modal(`Questions for ${it.to}`, h('textarea', { rows: 14, readonly: true }, it.message)); } } } }, 'Copy the questions')) : null,
       waits.length ? h('p', null, h('b', null, 'Waits for: '), waits.map((w) => w.title).join('; ')) : null);
     return h('li', { class: `lc-item is-${state[0]}` },
       h('span', { class: 'lc-mark', 'aria-hidden': 'true' }, aicon(state[3], 18)),

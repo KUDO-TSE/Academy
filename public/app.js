@@ -89,7 +89,8 @@ function loginScreen() {
   const form = h('form', { novalidate: true, on: { submit: async (e) => {
     e.preventDefault(); err.replaceChildren(); btn.disabled = true;
     try { me = (await api('POST', '/api/auth/login', { email: email.value, password: pw.value })).user; location.hash = ''; render(); }
-    catch (ex) { err.replaceChildren(h('div', { class: 'err', role: 'alert' }, ex.message)); btn.disabled = false; pw.value = ''; pw.focus(); }
+    // A locked account: a calm note, not an error (their password is right; the Academy just isn't open for them yet).
+    catch (ex) { err.replaceChildren(ex.code === 'CLOSED' ? h('div', { class: 'note-soon', role: 'status' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, ex.message)) : h('div', { class: 'err', role: 'alert' }, ex.message)); btn.disabled = false; pw.value = ''; if (ex.code !== 'CLOSED') pw.focus(); }
   } } },
   h('label', { class: 'f' }, h('span', { class: 'l' }, 'Email'), email), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Password'), h('span', { class: 'pw-wrap' }, pw, show)), err, btn);
   return h('div', { class: 'login' }, brandHero('Become the person clients trust with KUDO', 'Your own 12-week Program, built by your KUDO Trainer around your clients. Learn each course, practice it on real client situations, explain it and prove it.'),

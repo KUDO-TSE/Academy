@@ -4,6 +4,7 @@
 import { Router } from 'express';
 import { q } from './db.js';
 import { itemById } from './assess.js';
+import { isClosed } from './auth.js';
 import { MODULE_BY_KEY } from './curriculum.js';
 import { weekOf, weekSet, isOpen, closesAt, opensAt, addDays, lastClosedWeek } from './challenge.js';
 
@@ -72,9 +73,10 @@ challengeAdminRouter.get('/challenge', async (req, res, next) => {
   try {
     const week = isWeek(req.query.week) ? String(req.query.week) : weekOf();
     const league = LEAGUES.includes(req.query.league) ? req.query.league : 'client';
-    const users = (await q(`SELECT id, name, team, region, track, stage FROM users
+    const users = (await q(`SELECT id, name, team, region, track, stage, role, access_locked, opens_on FROM users
       WHERE (role='trainee' OR is_trainee) AND active AND NOT is_demo ORDER BY name`)).rows;
-    const eligible = users.filter((u) => leagueOfRow(u) === league);
+    // Locked accounts aren't open yet: they can't play, so they're not counted.
+    const eligible = users.filter((u) => leagueOfRow(u) === league && !isClosed(u));
     const [{ done, started, answers }, weeks, trend, history] = await Promise.all([
       runsOf(week, league), weeksList(), trendOf(league),
       q(`SELECT r.user_id, count(*)::int played, max(to_char(r.week,'YYYY-MM-DD')) last FROM challenge_runs r JOIN users u ON u.id=r.user_id

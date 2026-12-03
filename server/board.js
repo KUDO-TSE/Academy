@@ -2,6 +2,7 @@
 // that fits the owner's available hours. Tasks are derived from the live data, so doing the action clears the task.
 import { inScope } from './scope.js';
 import { Router } from 'express';
+import { isClosed } from './auth.js';
 import { firstName } from './names.js';
 import { q, audit } from './db.js';
 import { refreshAll, liveState } from './engine.js';
@@ -54,7 +55,8 @@ export async function buildBoard() {
 
   // 2. Sessions with the KUDO Trainer, from approved plans, dated from each plan's start
   for (const p of plans.rows.filter((x) => x.status === 'approved')) {
-    const u = users.get(p.user_id); if (!u) continue;
+    // A locked account isn't open yet: its plan can be approved, but nothing is due and nobody is nudged.
+    const u = users.get(p.user_id); if (!u || isClosed(u)) continue;
     const live = liveState(u, p, ctx);
     const start = p.started_on ? new Date(p.started_on) : today;
     for (const it of live.items.filter((i) => i.owner === 'jack' && !i.done)) {
@@ -89,7 +91,7 @@ export async function buildBoard() {
   // colleague consolidates learning and builds the team; the KUDO Trainer makes the introduction, so no one sees another's results.
   const broaden = [];
   for (const p of plans.rows.filter((x) => x.status === 'approved')) {
-    const u = users.get(p.user_id); if (!u || !inScope(u.is_demo)) continue;
+    const u = users.get(p.user_id); if (!u || !inScope(u.is_demo) || isClosed(u)) continue;
     const wk = p.started_on ? Math.floor((today - new Date(p.started_on)) / (7 * DAY)) + 1 : 0;
     const bw = [7, 11]; // the weeks for every other scenario
     if (wk >= bw[0] && wk <= bw[1] && p.data?.focus?.length) broaden.push({ u, focus: p.data.focus });

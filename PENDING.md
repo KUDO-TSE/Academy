@@ -1,6 +1,6 @@
 # KUDO Academy: pending items
 
-Updated 3 Dec 2026, morning (admin audit follow-ups). The live list is the **Launch** page in the Academy (admins), with Jack's catch-up section on top; this file mirrors its open items. Items marked done in the app (with a note) may be ahead of this file.
+Updated 3 Dec 2026 (admin audit follow-ups, account lock, Q1 extended access). The live list is the **Launch** page in the Academy (admins), with Jack's catch-up section on top; this file mirrors its open items. Items marked done in the app (with a note) may be ahead of this file.
 
 ## Before the 17 December reveal
 
@@ -25,8 +25,6 @@ Updated 3 Dec 2026, morning (admin audit follow-ups). The live list is the **Lau
 - **Users, the client's own interpreters, and booking** (due 2026-12-10): Users, Interpreters (adding a client's own interpreters), and the Book Interpreters screens: subject and tags, credits, confirmation.
 - **AI meeting setup and the Mobile Link captions** (due 2026-12-10): Setting up an AI meeting today (the translation types, what a speaker sees on joining), and the Mobile Link caption display.
 - **The questions asked in the client calls** (due 2026-12-11): The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions. Are they KUDO's real discovery list for that request? Anything missing?
-- **Finance and accounting: the facts for their course** (due 2026-12-10): How KUDO is priced and invoiced (credits, minutes, interpreter hours), what a quote includes, and the cancellation terms as Finance applies them.
-- **Marketing: the facts for their course** (due 2026-12-10): Approved positioning lines, the claims Marketing may and may not make (AI quality, languages, numbers), and the client names cleared for use.
 - **Check the new Explain it and quick recall questions** (due 2026-12-10): Explain it now asks for the idea, not the clicks (14 courses). The written practice became a timed quick recall: a stage of the client's journey, a hidden question, keywords (14 courses). All built from facts already in each course.
 - **Check the new courses: Security, and Running a client session** (due 2026-12-11): Built on 2 Dec from the documents you shared: Security, privacy and compliance (Infosec and Engineering tracks, and week 7 of the Program) and Running a client session (week 2 of the Program, from the client call cheat sheet). The Network, …
 - **Give everyone their track** (due 2026-12-12): Client-facing people take the 12-week Program. Marketing, Finance, Infosec, Engineering and Product, and everyone else get their own short track. Tick New to KUDO for newcomers: they start with Month 0.
@@ -41,10 +39,33 @@ Updated 3 Dec 2026, morning (admin audit follow-ups). The live list is the **Lau
 - **ON24 and RingCentral Events look-alikes** (due 2026-12-14), waits for: rec-client-tools: The client's screens in the sandboxes (Zoom, Teams, Google Meet and Webex are done).
 - **Correct the screen mocks in the lesson slides** (due 2026-12-15), waits for: rec-client-tools, rec-kudo-screens: The slides follow the real screens.
 - **A lesson on Usage & analytics** (due 2026-12-15), waits for: rec-usage: Built from the recording: a new section in the KUDO Meeting Platform course (what the client admin sees, how to read it, what to answer when a client asks about hours or attendance), slides in its story, test questions, the Usage & analytic…
-- **The Finance, Infosec and Marketing courses** (due 2026-12-15), waits for: track-finance, track-marketing: One short course per team, from the facts supplied. Until then those tracks take KUDO essentials and existing courses.
 - **Apply the checked facts and decisions** (due 2026-12-15), waits for: fact-discovery: Lessons, exercises and KUDOG's knowledge follow the answers. Done so far: End Meeting, the RingCentral Meeting ID, ON24, RTMP start, interpreter lead time, sandbox scoring, the AI type names, 48 kbps, Mobile Link and WebLink, Teams on mobil…
 - **Apply the expert times to the sandboxes** (due 2026-12-14), waits for: expert-pace: Each sandbox's expert time follows the KUDO Trainer's runs, and any step that differs from KUDO is fixed.
 - **Jack's handover pack, up to date** (due 2026-12-16), waits for: dec-handover-zip, c-operator, c-mocks: One current version once the recordings are in.
+
+## Extended access (Q1 2027)
+
+The other departments join in Q1. Prepare their accounts locked (Users & access, Lock or unlock a group). The full questions for each department head are on the Launch page (Copy the questions).
+
+### Decisions (Nils, by 8 Jan)
+- **When does each department open, and in what order?**
+- **Required or optional for the other departments, and how much time?** Also: do department heads see progress?
+- **Finance: in Q1, and with whom?** Finance has a track but isn't in the Q1 list.
+- **Language Services: the 12-week Program, or a track of its own?** Today it's a client-facing team.
+- **Split Engineering and Product into two tracks?**
+
+### Questions to send (Nils, answers by 15 Jan)
+- **Fardad (CEO):** the KUDO identity everyone shares, success measure, required or not, who sees progress, a welcome video, what's off limits.
+- **Chloe (Marketing):** positioning, claims allowed and not, cleared client names, outcomes, reviewer.
+- **Chloe (Product):** what can be said about what's coming, depth by department, Q1 changes, release notes, fact reviewer.
+- **Chloe (Language Services):** courses that matter, interpreter knowledge, client questions, AI vs human, outcomes.
+- **Nitin (Engineering):** field knowledge, depth by role, escalations, technical facts to check, reviewer, time.
+- **Franck (Infosec):** review the security course, questionnaire hand-over, staff data rules, yearly trainings, Academy retention and backups, single sign-on.
+- **Annabelle (Legal):** contracts and terms basics, what never to promise, client names and recordings, interpreters, an employee notice for the Academy, a Legal track.
+
+### Claude builds from the answers (by mid-February)
+- KUDO essentials in the CEO's words; Marketing, Product, Language Services, Engineering tracks fine-tuned; security course reviewed and data rules applied; a Legal track.
+- Then any admin prepares each department locked and opens it on its date.
 
 ## After launch
 

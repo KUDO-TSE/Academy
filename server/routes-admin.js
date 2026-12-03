@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import { toCsv } from './exports.js';
 import { TRACKS } from './tracks.js';
-import { LAUNCH_DATE, GROUPS } from './launch.js';
+import { LAUNCH_DATE, GROUPS, ITEMS } from './launch.js';
+import { questionsText } from './launch-q1.js';
 import { parse } from 'csv-parse/sync';
 import { q, audit, pool } from './db.js';
 import { hash, initialPassword } from './auth.js';
@@ -10,6 +11,7 @@ import { computePriorities, computeOneToOne, latestByUser } from './scoring.js';
 import * as imp from './importers.js';
 import { refreshAll, refreshPlan, getSettings, targetsFor } from './engine.js';
 
+const validDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && !Number.isNaN(Date.parse(v)) ? String(v) : null);
 export const adminRouter = Router();
 const bad = (res, msg) => res.status(400).json({ error: msg });
 const KINDS = ['session', 'resource', 'one_to_one', 'practice', 'checkpoint'];
@@ -129,6 +131,13 @@ adminRouter.patch('/trainees/:id', async (req, res, next) => {
     if (b.struggle_scenarios !== undefined) { if (!Array.isArray(b.struggle_scenarios) || b.struggle_scenarios.some((x) => !SCENARIO_KEYS.includes(x))) return bad(res, 'Unknown scenario.'); f.struggle_scenarios = b.struggle_scenarios; }
     if (b.track !== undefined) { if (!TRACKS[b.track]) return bad(res, 'Unknown track.'); f.track = b.track; }
     if (b.stage !== undefined) { if (![null, 'onboarding'].includes(b.stage)) return bad(res, 'Unknown stage.'); f.stage = b.stage; }
+    if (b.locked !== undefined) {
+      if (cur.rows[0].role === 'admin') return bad(res, 'Admins can\'t be locked: deactivate the account instead.');
+      f.access_locked = !!b.locked;
+      const d = validDay(b.opens_on);
+      if (b.locked && b.opens_on && !d) return bad(res, 'Pick a valid opening date.');
+      f.opens_on = b.locked ? d : null;
+    }
     if (b.active !== undefined) { if (id === req.user.id && !b.active) return bad(res, 'You cannot deactivate your own account.'); f.active = !!b.active; }
     if (b.role !== undefined) { if (!['admin', 'trainee'].includes(b.role)) return bad(res, 'Unknown role.'); if (id === req.user.id && b.role !== 'admin') return bad(res, 'You cannot remove your own admin role.'); f.role = b.role; f.role_locked = true; if (b.role === 'trainee') f.is_trainee = false; }
     const keys = Object.keys(f);
@@ -153,16 +162,36 @@ adminRouter.post('/users', async (req, res, next) => {
     const h = await hash(initialPassword());
     const track = TRACKS[b.track] ? b.track : 'client';
     const stage = role === 'trainee' && track === 'client' && b.newcomer ? 'onboarding' : null;
-    const r = await q(`INSERT INTO users (email,name,role,region,team,weight,password_hash,must_change_password,track,stage)
-                       VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE,$8,$9) ON CONFLICT (lower(email)) DO NOTHING RETURNING id`,
-      [email, String(b.name).trim(), role, b.region || null, team, role === 'admin' || track !== 'client' ? 0 : (DEFAULT_WEIGHT[team] ?? 1), h, track, stage]);
+    const opensOn = validDay(b.opens_on);
+    if (b.opens_on && !opensOn) return bad(res, 'Pick a valid opening date.');
+    const locked = role === 'trainee' && !!b.locked;
+    const r = await q(`INSERT INTO users (email,name,role,region,team,weight,password_hash,must_change_password,track,stage,access_locked,opens_on)
+                       VALUES ($1,$2,$3,$4,$5,$6,$7,TRUE,$8,$9,$10,$11) ON CONFLICT (lower(email)) DO NOTHING RETURNING id`,
+      [email, String(b.name).trim(), role, b.region || null, team, role === 'admin' || track !== 'client' ? 0 : (DEFAULT_WEIGHT[team] ?? 1), h, track, stage, locked, locked ? opensOn : null]);
     if (!r.rowCount) return bad(res, 'An account with that email already exists.');
-    await audit(req, 'user.create', email, role);
+    await audit(req, 'user.create', email, `${role}${locked ? `, locked${opensOn ? ` until ${opensOn}` : ''}` : ''}`);
     if (role === 'trainee' && (track !== 'client' || stage)) await refreshPlan(r.rows[0].id).catch(() => {});
     res.json({ id: r.rows[0].id });
   } catch (e) { next(e); }
 });
 
+// Lock or unlock a group at once (a track, a team, or a list of people): to prepare a department before it opens.
+// Admins and test accounts are never touched.
+adminRouter.post('/users/access', async (req, res, next) => {
+  try {
+    const b = req.body || {};
+    const lock = !!b.locked, opensOn = validDay(b.opens_on);
+    if (lock && b.opens_on && !opensOn) return bad(res, 'Pick a valid opening date.');
+    const w = ["role='trainee'", 'NOT is_demo'], p = [lock, lock ? opensOn : null];
+    if (b.track) { if (!TRACKS[b.track]) return bad(res, 'Unknown track.'); p.push(b.track); w.push(`COALESCE(track,'client')=$${p.length}`); }
+    if (b.team) { p.push(String(b.team)); w.push(`team=$${p.length}`); }
+    if (Array.isArray(b.ids)) { p.push(b.ids.map(Number).filter(Number.isInteger)); w.push(`id = ANY($${p.length})`); }
+    if (w.length === 2) return bad(res, 'Pick a track, a team or people.');
+    const r = await q(`UPDATE users SET access_locked=$1, opens_on=$2 WHERE ${w.join(' AND ')} RETURNING id`, p);
+    await audit(req, lock ? 'user.lock' : 'user.unlock', b.track || b.team || 'people', `${r.rowCount} people${lock && opensOn ? `, opens ${opensOn}` : ''}`);
+    res.json({ ok: true, changed: r.rowCount });
+  } catch (e) { next(e); }
+});
 adminRouter.post('/users/:id/reset-password', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
@@ -201,7 +230,7 @@ adminRouter.delete('/users/:id', async (req, res, next) => {
 
 adminRouter.get('/users', async (_req, res, next) => {
   try {
-    const r = await q('SELECT id,email,name,role,is_trainee,is_demo,region,team,active,must_change_password,last_login_at,track,stage FROM users ORDER BY role, name');
+    const r = await q("SELECT id,email,name,role,is_trainee,is_demo,region,team,active,must_change_password,last_login_at,track,stage,access_locked,to_char(opens_on,'YYYY-MM-DD') AS opens_on FROM users ORDER BY role, name");
     res.json(r.rows);
   } catch (e) { next(e); }
 });
@@ -348,7 +377,7 @@ adminRouter.post('/import', async (req, res, next) => {
 // Activity log, filtered (December 2026 audit): sign-ins apart from changes, one person, one kind of action, older
 // pages with "before", and the same filters as a CSV.
 const AUDIT_KINDS = {
-  signins: ['login', 'login.fail', 'logout', 'password.change'],
+  signins: ['login', 'login.fail', 'login.closed', 'logout', 'password.change'],
   people: ['user.%', 'act_as.%', 'demo.%', 'import', 'export', 'hints', 'digest.%'],
   plans: ['programme.%', 'plan.%', 'item.%', 'targets.%', 'input.%', 'note.%', 'board.%'],
   reviews: ['explain.%', 'review.%', 'message.%'],
@@ -404,7 +433,10 @@ adminRouter.get('/launch', async (_req, res, next) => {
                               l.taken_by, t.name AS taken_name, l.note, l.done_at, d.name AS done_name, l.updated_at, u.name AS updated_name
                          FROM launch_items l LEFT JOIN users t ON t.id=l.taken_by LEFT JOIN users d ON d.id=l.done_by LEFT JOIN users u ON u.id=l.updated_by
                         WHERE NOT l.retired ORDER BY l.sort, l.due NULLS LAST, l.title`);
-    res.json({ date: LAUNCH_DATE, groups: GROUPS.map(([key, label, about]) => ({ key, label, about })), items: r.rows });
+    // Items with questions for a department head carry them, and the message ready to send.
+    const src = new Map(ITEMS.filter((i) => i.questions).map((i) => [i.key, i]));
+    const items = r.rows.map((x) => { const it = src.get(x.key); return it ? { ...x, to: it.to, questions: it.questions, message: questionsText(it) } : x; });
+    res.json({ date: LAUNCH_DATE, groups: GROUPS.map(([key, label, about]) => ({ key, label, about })), items });
   } catch (e) { next(e); }
 });
 adminRouter.post('/launch', async (req, res, next) => {

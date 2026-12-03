@@ -3,6 +3,7 @@
 // task). On every start the items are synced to the database; what admins did (taken, notes, done) is kept.
 // An item Claude closes here (closed: 'what was settled') shows as done with that note.
 import { q } from './db.js';
+import { Q1_ITEMS } from './launch-q1.js';
 
 export const LAUNCH_DATE = '2026-12-17';
 
@@ -17,6 +18,7 @@ export const GROUPS = [
   ['people', 'People and data', 'Getting the real team into the Academy. Real data stays in the Academy only: never in shared folders, chats or the code.'],
   ['golive', 'Launch day', 'On 17 December.'],
   ['claude', 'Claude builds', 'Built by Claude once what it waits on is done. Nothing to do here but follow.'],
+  ['q1', 'Extended access (Q1 2027)', 'The rest of KUDO joins in Q1, each department with a track fitted to its role. Send each department head their questions (Copy the questions), paste the answers in the note, and Claude builds from them. Not counted in the launch.'],
   ['after', 'After launch', 'Planned for after 17 December.'],
 ];
 
@@ -62,17 +64,10 @@ export const ITEMS = [
     closed: 'Confirmed 2 Dec: still live, still called ON24. The courses keep the name.' },
 
   // ---------------------------------------------------------------- team-track facts
-  { key: 'track-finance', grp: 'content', who: 'any', due: '2026-12-10', title: 'Finance and accounting: the facts for their course',
-    what: 'How KUDO is priced and invoiced (credits, minutes, interpreter hours), what a quote includes, and the cancellation terms as Finance applies them.',
-    how: 'Ask the Finance lead. Paste the facts or a link to an approved document in the note.', doneWhen: 'The facts are in the note.' },
   { key: 'track-infosec', grp: 'content', who: 'any', due: '2026-12-10', title: 'Infosec and IT: the facts for their course',
     what: 'How recordings, transcripts and captions are handled and how long they\'re kept, where data is hosted, certifications, and the standard answers to security questionnaires.',
     how: 'Ask the Infosec lead. Paste the facts or a link to an approved document in the note.', doneWhen: 'The facts are in the note.' ,
     closed: 'Built on 2 Dec from the Security, Privacy and Compliance article (May 2026), the KUDO AI Technical Specification 2026 and the SSO sales enablement guide: the new Security, privacy and compliance course. The Infosec lead can still review it (see Check the new courses).'},
-  { key: 'track-marketing', grp: 'content', who: 'any', due: '2026-12-10', title: 'Marketing: the facts for their course',
-    what: 'Approved positioning lines, the claims Marketing may and may not make (AI quality, languages, numbers), and the client names cleared for use.',
-    how: 'Ask the Marketing lead. Paste the facts or a link to an approved document in the note.', doneWhen: 'The facts are in the note.' },
-
   { key: 'review-prompts', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Check the new Explain it and quick recall questions',
     what: 'Explain it now asks for the idea, not the clicks (14 courses). The written practice became a timed quick recall: a stage of the client\'s journey, a hidden question, keywords (14 courses). All built from facts already in each course.',
     how: 'Courses, open a course: its Practice and Explain it show the question and the points that are scored. Try one quick recall in View as a trainee. Write anything to change in the note: course, question, point.',
@@ -174,8 +169,8 @@ export const ITEMS = [
     how: 'Users & access, Import from CSV (or Add a person, one by one). Delete the file from your computer afterwards.', doneWhen: 'Everyone is listed in Users & access.',
     closed: 'Done 2 Dec: the real team is imported, with the Academy IDs on @kudo.ai.' },
   { key: 'tracks', grp: 'people', who: 'any', due: '2026-12-12', title: 'Give everyone their track', waits: ['roster'],
-    what: 'Client-facing people take the 12-week Program. Marketing, Finance, Infosec, Engineering and Product, and everyone else get their own short track. Tick New to KUDO for newcomers: they start with Month 0.',
-    how: 'Users & access, open a person, Account tab, Track. The Team page then filters by track.', doneWhen: 'Every person has the right track.' },
+    what: 'Client-facing people take the 12-week Program. Marketing, Finance, Infosec, Engineering and Product, and everyone else get their own short track. Tick New to KUDO for newcomers: they start with Month 0. The other departments open in Q1: lock them with their track (Users & access, Lock or unlock a group) so their accounts are ready but closed.',
+    how: 'Users & access, open a person, Account tab, Track. The Team page then filters by track.', doneWhen: 'Every person has the right track, and every department outside the client-facing team is locked.' },
   { key: 'assessment', grp: 'people', who: 'any', due: '2026-12-13', title: 'Import the initial assessment', waits: ['roster'],
     what: 'The Self Assessment and the live knowledge test results of the client-facing team. Their 12-week plans are built from them.',
     how: 'Users & access, Import from CSV, the Self Assessment then the knowledge test. Check a few people on Team afterwards.', doneWhen: 'Every client-facing person shows a knowledge test score on Team.',
@@ -207,8 +202,6 @@ export const ITEMS = [
     what: 'The slides follow the real screens.' },
   { key: 'c-usage', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'A lesson on Usage & analytics', waits: ['rec-usage'],
     what: 'Built from the recording: a new section in the KUDO Meeting Platform course (what the client admin sees, how to read it, what to answer when a client asks about hours or attendance), slides in its story, test questions, the Usage & analytics screen in the sandbox made to match, and KUDOG\'s knowledge.' },
-  { key: 'c-lenses', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'The Finance, Infosec and Marketing courses', waits: ['track-finance', 'track-infosec', 'track-marketing'],
-    what: 'One short course per team, from the facts supplied. Until then those tracks take KUDO essentials and existing courses.' },
   { key: 'c-lessons-facts', grp: 'claude', who: 'claude', due: '2026-12-15', title: 'Apply the checked facts and decisions', waits: ['fact-discovery', 'dec-practice-sandbox'],
     what: 'Lessons, exercises and KUDOG\'s knowledge follow the answers. Done so far: End Meeting, the RingCentral Meeting ID, ON24, RTMP start, interpreter lead time, sandbox scoring, the AI type names, 48 kbps, Mobile Link and WebLink, Teams on mobile, the glossary tools and the 24-hour advice, the Recognize limit, Webex recording and chat, roles, Zoom (bot, not Marketplace). Still waiting: the client-call questions.' },
   { key: 'c-expert-pace', grp: 'claude', who: 'claude', due: '2026-12-14', title: 'Apply the expert times to the sandboxes', waits: ['expert-pace'],
@@ -222,6 +215,8 @@ export const ITEMS = [
   { key: 'setup-digest', grp: 'setup', who: 'nils', due: '2026-12-16', title: 'Connect a Teams channel for the Monday summary',
     what: 'Every Monday at 8:00 Paris time the Academy can post what it needs from the admins this week: plans to approve, messages, reviews, who\'s behind, last week\'s challenge. It\'s built and previewed on Today (Monday summary); it only needs a channel.',
     how: 'In the admins\' Teams channel, add the Workflows template "Post to a channel when a webhook request is received" and copy its link. In Railway, add it to academy-tracker as DIGEST_WEBHOOK_URL. A Slack incoming webhook works too.', doneWhen: 'Today, Monday summary, Send now posts in the channel.' },
+
+  ...Q1_ITEMS,
 
   // ---------------------------------------------------------------- after launch
   { key: 'dec-capstone-load', grp: 'after', who: 'nils', due: '2027-01-15', title: 'How do we fit the capstones into week 11?',

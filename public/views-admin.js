@@ -433,6 +433,46 @@ function teamFixCard(real) {
     }));
 }
 
+// ---------------------------------------------------------------- Access lock
+// A locked account is being prepared: the plan, team and targets can be set, but the person can't sign in until an
+// admin unlocks it or its opening date comes (it then opens by itself). Admins are never locked.
+const todayKey = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+const lockedNow = (u) => !!u.access_locked && u.role !== 'admin' && !(u.opens_on && u.opens_on <= todayKey());
+const niceDay = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+const reloadView = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
+function lockOne(u) {
+  if (lockedNow(u)) {
+    return modal(`Unlock ${u.name}?`, h('p', null, `${u.name} can sign in straight away with the credentials they have.`), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'),
+      h('button', { class: 'btn primary', on: { click: async () => { try { await api('PATCH', `/api/admin/trainees/${u.id}`, { locked: false }); close(); toast(`${u.name} can sign in now.`); reloadView(); } catch (e) { toast(e.message, true); } } } }, 'Unlock')] });
+  }
+  const opens = h('input', { type: 'date', min: todayKey() });
+  return modal(`Lock ${u.name}?`, h('div', null, h('p', null, 'They can\'t sign in, even with the right password, and see when their Academy opens. You can still set their team, targets and plan. If they\'re signed in, they\'re signed out.'),
+    field('Opens on (optional): it unlocks by itself that day', opens)), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'),
+    h('button', { class: 'btn primary', on: { click: async () => { try { await api('PATCH', `/api/admin/trainees/${u.id}`, { locked: true, opens_on: opens.value || null }); close(); toast(`${u.name} is locked.`); reloadView(); } catch (e) { toast(e.message, true); } } } }, 'Lock')] });
+}
+/** Lock or unlock a whole track or team, with an optional opening date: how a department is prepared before it opens. */
+function lockGroup(people) {
+  const by = select([['track', 'A track'], ['team', 'A team']], 'track');
+  const track = select(META.tracks.map((t) => [t.key, t.label]), META.tracks.find((t) => t.key !== 'client')?.key || 'client');
+  const team = select(META.teams.map((t) => [t, t]), META.teams[0]);
+  const action = select([['lock', 'Lock'], ['unlock', 'Unlock']], 'lock');
+  const opens = h('input', { type: 'date', min: todayKey() });
+  const count = h('p', { class: 'muted small' });
+  const fTrack = field('Track', track), fTeam = field('Team', team), fOpens = field('Opens on (optional): it unlocks by itself that day', opens);
+  const who = () => people.filter((u) => u.active && !u.is_demo && (by.value === 'track' ? (u.track || 'client') === track.value : u.team === team.value));
+  const show = (el, on) => { el.style.display = on ? '' : 'none'; };
+  const sync = () => { show(fTrack, by.value === 'track'); show(fTeam, by.value === 'team'); show(fOpens, action.value === 'lock'); const n = who(); count.textContent = `${n.length} ${n.length === 1 ? 'person' : 'people'}: ${n.slice(0, 6).map((u) => u.name).join(', ')}${n.length > 6 ? ', …' : ''}`; };
+  [by, track, team, action].forEach((el) => el.addEventListener('change', sync)); sync();
+  modal('Lock or unlock a group', h('div', null, h('p', null, 'Prepare a department before it opens: lock it, set its plans and targets, then unlock it on the day, or set the opening date and it opens by itself. Admins are never locked.'),
+    h('div', { class: 'grid g2' }, field('What', action), field('Who', by)), fTrack, fTeam, fOpens, count), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'),
+    h('button', { class: 'btn primary', on: { click: async () => {
+      try {
+        const r = await api('POST', '/api/admin/users/access', { locked: action.value === 'lock', opens_on: action.value === 'lock' && opens.value ? opens.value : null, ...(by.value === 'track' ? { track: track.value } : { team: team.value }) });
+        close(); toast(`${r.changed} ${r.changed === 1 ? 'person' : 'people'} ${action.value === 'lock' ? 'locked' : 'unlocked'}.`); reloadView();
+      } catch (e) { toast(e.message, true); }
+    } } }, 'Apply')] });
+}
+
 export async function usersView() {
   await meta();
   const [list, { user: me }, ids] = await Promise.all([api('GET', '/api/admin/users'), api('GET', '/api/auth/me'), api('GET', '/api/admin/academy-ids').catch(() => [])]);
@@ -444,7 +484,12 @@ export async function usersView() {
     const nwRow = h('label', { class: 'tm-check' }, newcomer, 'New to KUDO: starts with Month 0 (onboarding) before the 12-week Program');
     const about = h('p', { class: 'muted small' }, META.tracks[0].about);
     track.addEventListener('change', () => { const t = META.tracks.find((x) => x.key === track.value); about.textContent = t.about; nwRow.hidden = track.value !== 'client'; });
-    modal('Add a person', h('div', null, field('Email', email), field('Name', name), field('Access', role), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), field('Track', track), about, nwRow, h('p', { class: 'muted small' }, 'They sign in with the generic password and are asked to choose their own.')), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/admin/users', { email: email.value, name: name.value, role: role.value, region: region.value, team: team.value, track: track.value, newcomer: track.value === 'client' && newcomer.checked }); close(); toast('Account created'); location.hash = 'users'; window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } } } }, 'Create')] });
+    const lockIt = h('input', { type: 'checkbox', style: 'width:auto' }), opens = h('input', { type: 'date', min: todayKey(), 'aria-label': 'Opens on' });
+    const opensRow = h('div', { class: 'lk-opens', style: 'display:none' }, field('Opens on (optional)', opens));
+    lockIt.addEventListener('change', () => { opensRow.style.display = lockIt.checked ? '' : 'none'; });
+    modal('Add a person', h('div', null, field('Email', email), field('Name', name), field('Access', role), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), field('Track', track), about, nwRow,
+      h('label', { class: 'tm-check' }, lockIt, 'Locked: prepare their Academy first. They can\'t sign in until you unlock it or the opening date comes.'), opensRow,
+      h('p', { class: 'muted small' }, 'They sign in with the generic password and are asked to choose their own.')), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/admin/users', { email: email.value, name: name.value, role: role.value, region: region.value, team: team.value, track: track.value, newcomer: track.value === 'client' && newcomer.checked, locked: role.value === 'trainee' && lockIt.checked, opens_on: lockIt.checked && opens.value ? opens.value : null }); close(); toast('Account created'); location.hash = 'users'; window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } } } }, 'Create')] });
   };
   // Test trainees live under View as a trainee: not listed here, so this list is the real team and its admins.
   const tests = list.filter((u) => u.is_demo).length;
@@ -453,15 +498,17 @@ export async function usersView() {
   const row = (u) => h('div', { class: 'ul-row' },
     h('span', { class: `avatar ${u.role === 'admin' ? 'is-admin' : ''}` }, initials(u.name)),
     h('div', { class: 'ul-who' }, h('b', null, u.name), h('small', null, u.role === 'admin' ? u.email : `${u.email}, ${trackLabel(u)}`)),
-    h('div', { class: 'ul-st' }, !u.active ? status('Deactivated', 'bad', 'lock') : u.must_change_password ? status('Hasn\'t chosen a password yet', 'wait', 'key') : status(ago(u.last_login_at), 'ok', 'check')),
+    h('div', { class: 'ul-st' }, !u.active ? status('Deactivated', 'bad', 'lock') : lockedNow(u) ? status(u.opens_on ? `Locked, opens ${niceDay(u.opens_on)}` : 'Locked', 'wait', 'lock') : u.must_change_password ? status('Hasn\'t chosen a password yet', 'wait', 'key') : status(ago(u.last_login_at), 'ok', 'check')),
     h('div', { class: 'ul-acts' }, u.role === 'trainee' ? h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Open') : null,
+      u.role === 'trainee' && u.active ? h('button', { class: 'btn sm', on: { click: () => lockOne(u) } }, lockedNow(u) ? 'Unlock' : 'Lock') : null,
       h('button', { class: 'btn sm', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password? They choose a new one at their next sign-in.`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
       u.id === myId ? null : h('button', { class: 'btn sm danger', 'aria-label': `Delete ${u.name}`, on: { click: () => deletePerson(u, () => location.reload()) } }, 'Delete')));
   const admins = real.filter((u) => u.role === 'admin'), people = real.filter((u) => u.role !== 'admin');
   return h('div', { class: 'page' },
-    pageHead('Users & access', 'Who can sign in. Admins see the whole team; trainees only see their own work.', h('a', { class: 'btn', href: '#imports' }, 'Import from CSV'), h('button', { class: 'btn primary', on: { click: add } }, 'Add a person')),
+    pageHead('Users & access', 'Who can sign in. Admins see the whole team; trainees only see their own work. Lock an account to prepare it before the person can sign in.', h('button', { class: 'btn', on: { click: () => lockGroup(people) } }, 'Lock or unlock a group'), h('a', { class: 'btn', href: '#imports' }, 'Import from CSV'), h('button', { class: 'btn primary', on: { click: add } }, 'Add a person')),
     tiles(tile('people', people.length, 'trainees', null, { tone: 'blue' }), tile('key', admins.length, 'admins', null, { tone: 'coral' }),
-      tile('clock', real.filter((u) => u.active && u.must_change_password).length, 'haven\'t signed in yet', 'still on the generic password', { tone: 'amber' })),
+      tile('clock', real.filter((u) => u.active && u.must_change_password && !lockedNow(u)).length, 'haven\'t signed in yet', 'still on the generic password', { tone: 'amber' }),
+      tile('lock', people.filter((u) => u.active && lockedNow(u)).length, 'locked', 'being prepared, can\'t sign in yet', { tone: 'violet' })),
     teamFixCard(real),
     ids.length ? idCard(ids) : null,
     h('h2', { class: 'pl-h' }, 'Admins'), h('div', { class: 'card ul-list' }, admins.map(row)),
@@ -473,7 +520,7 @@ export async function usersView() {
 // Each logged action as a plain sentence, with an icon and a tone. Unknown actions fall back to their raw name.
 /** A trainee's track in words, with Month 0 for a newcomer. */
 export const trackLabel = (u) => { const t = META?.tracks?.find((x) => x.key === (u.track || 'client')); return `${t ? t.label : 'Client-facing'}${u.stage === 'onboarding' ? ', Month 0' : ''}`; };
-const AUD = { login: ['signed in', 'key', 'ok'], 'login.fail': ['failed to sign in', 'alert', 'bad'], logout: ['signed out', 'key', 'off'],
+const AUD = { login: ['signed in', 'key', 'ok'], 'login.fail': ['failed to sign in', 'alert', 'bad'], 'login.closed': ['tried to sign in to a locked account', 'lock', 'wait'], 'user.lock': ['locked accounts', 'lock', 'wait'], 'user.unlock': ['unlocked accounts', 'lock', 'ok'], logout: ['signed out', 'key', 'off'],
   'password.change': ['changed their password', 'key', 'ok'], 'user.create': ['added a person', 'person', 'info'], 'user.delete': ['deleted a person', 'person', 'bad'], 'user.update': ['edited a person', 'person', 'info'], 'user.reset_password': ['reset a password', 'key', 'wait'],
   'act_as.start': ['stepped into a test trainee', 'play', 'info'], 'demo.create': ['created a test trainee', 'person', 'info'], 'demo.reset': ['reset a test trainee', 'person', 'wait'],
   'programme.approve': ['approved a plan', 'check', 'ok'], 'programme.approve_all': ['approved all waiting plans', 'check', 'ok'], 'programme.settings': ['changed the Program goal', 'pen', 'info'], 'programme.overrides': ['adjusted a plan', 'pen', 'info'],

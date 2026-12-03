@@ -95,6 +95,11 @@ export async function createApp() {
       const r = await login(req, req.body?.email, req.body?.password);
       if (!r.ok) {
         await audit({ user: null }, 'login.fail', String(req.body?.email || '').slice(0, 120));
+        if (r.closed) {
+          await audit({ user: null }, 'login.closed', String(req.body?.email || '').slice(0, 120));
+          const when = r.opensOn ? new Date(`${r.opensOn}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) : null;
+          return res.status(403).json({ code: 'CLOSED', opensOn: r.opensOn, error: when ? `Your KUDO Academy opens on ${when}. Your password will work from that day.` : 'Your KUDO Academy isn\'t open yet. Your admin will let you know when it is.' });
+        }
         return res.status(401).json({ error: r.locked ? 'This account is temporarily locked. Try again in 15 minutes.' : 'Email or password is not right.' });
       }
       req.session.regenerate((err) => {

@@ -486,3 +486,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS hints JSONB NOT NULL DEFAULT '{}'::js
 -- IBM streaming is not offered (2 Dec 2026): plans saved earlier carry the old RTMP course name.
 UPDATE plans SET data = replace(replace(data::text, 'YouTube, Facebook and IBM', 'YouTube and Facebook'), 'YouTube, Facebook or IBM', 'YouTube or Facebook')::jsonb
  WHERE data::text LIKE '%Facebook and IBM%' OR data::text LIKE '%Facebook or IBM%';
+
+-- Access lock (December 2026): an admin prepares an account before the person may use it (other departments join in
+-- Q1 2027). A locked person can't sign in; with an opening date the lock lifts by itself that day (Paris time).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS access_locked BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS opens_on DATE;

@@ -13,7 +13,7 @@ const table = (head, rows) => h('div', { class: 'tbl-wrap' }, h('table', { class
 const QUESTIONS = [
   { k: 'what', q: 'What did we build, and for whom?', a: () => [
     h('p', { class: 'cu-lead' }, 'A self-serve training platform for everyone at KUDO, built on the 12 client scenarios of the October assessment, with KUDOG as each trainee\'s coach. Its aim: the client-facing team speaks about KUDO with confidence, and sets it up right.'),
-    ul([[b('For whom: '), 'the client-facing team first (the 12-week Program), newcomers to KUDO (Month 0, then the Program), and every other team at KUDO (a short self-serve track).'],
+    ul([[b('For whom: '), 'the client-facing team from 17 December (the 12-week Program), newcomers to KUDO (Month 0, then the Program), and, from Q1 2027, every other department with a track fitted to its role. Until their department opens, their accounts are prepared and locked.'],
       [b('Admins: '), 'you, Erick and Nils. The tool always says "your KUDO Trainer", never a name, so the role can pass on.']]),
     ul([[b('12 courses, one per scenario. '), 'Each has up to five steps: Learn (a client story), Practice (a sandbox), Decide (choices in a client situation, in half the courses), Explain it (a recorded explanation), Prove it (the course test).'],
       [b('Sandboxes replace "try it in a test account". '), 'They replicate KUDO and the client\'s tools (Teams, Zoom, Google Meet, Webex, YouTube, an event platform) and score what the trainee does.'],
@@ -27,7 +27,7 @@ const QUESTIONS = [
     table(['', 'Start', 'Continue', 'End'], [
       ['Client-facing: the 12-week Program', 'Week 1: kick-off 1:1 with you, the baseline. Month 1: the Platform course and their three focus courses.', 'One course a week. Running a client session (week 2), mid-point 1:1 (week 6), Security (week 7), coaching 1:1s where a course is weak.', 'Week 11: the capstone mock call you score. Week 12: survey and Final knowledge test. Passing the capstone and taking the test earn the Certificate card.'],
       ['Newcomers to KUDO: Month 0', 'About you, a concept check, a welcome 1:1 with you.', 'KUDO essentials and the Platform course, plus the lessons behind what they missed.', 'A baseline check in week 4 opens their 12-week Program.'],
-      ['Other teams: self-serve tracks', 'Marketing, Finance, Infosec and IT, Engineering and Product, Everyone else. Start with KUDO essentials.', 'One course a week: Learn, then Prove it.', 'Approved automatically; no readiness figures and no 1:1s.'],
+      ['Other departments: self-serve tracks, from Q1 2027', 'Marketing, Product, Language Services (Chloe), Engineering (Nitin), Infosec (Franck), Legal (Annabelle). Locked until their department opens, then KUDO essentials first.', 'One course a week: Learn, then Prove it. Each track is fine-tuned from its department head\'s answers (Launch page, Extended access).', 'Approved automatically; no readiness figures and no 1:1s.'],
     ]),
     h('div', { class: 'cu-acts' }, go('programme', 'Open Plans'), go('team', 'Open Team')),
   ] },
@@ -94,7 +94,7 @@ const QUESTIONS = [
       [b('Once a year: '), 'a new baseline for the whole team, and a new set of cards.']]),
   ] },
   { k: 'left', q: 'What is left for me before 17 December?', a: (data) => {
-    const mine = data.items.filter((i) => i.status !== 'done' && i.grp !== 'after' && ['trainer', 'any'].includes(i.who));
+    const mine = data.items.filter((i) => i.status !== 'done' && i.grp !== 'after' && i.grp !== 'q1' && ['trainer', 'any'].includes(i.who));
     const nice = (s) => new Date(`${s}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     return [
       h('p', { class: 'cu-lead' }, mine.length ? `${mine.length} open item${mine.length > 1 ? 's' : ''} on this page you can take, kept live. Take one with "I'll take it" below.` : 'Nothing open for you on this page right now.'),
