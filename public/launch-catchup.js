@@ -14,7 +14,7 @@ const QUESTIONS = [
   { k: 'what', q: 'What did we build, and for whom?', a: () => [
     h('p', { class: 'cu-lead' }, 'A self-serve training platform for everyone at KUDO, built on the 12 client scenarios of the October assessment, with KUDOG as each trainee\'s coach. Its aim: the client-facing team speaks about KUDO with confidence, and sets it up right.'),
     ul([[b('For whom: '), 'the client-facing team from 17 December (the 12-week Program), newcomers to KUDO (Month 0, then the Program), and, from Q1 2027, every other department with a track fitted to its role. Until their department opens, their accounts are prepared and locked.'],
-      [b('Admins: '), 'you, Erick and Nils. The tool always says "your KUDO Trainer", never a name, so the role can pass on.']]),
+      [b('Admins: '), 'you, Erick and Nils. You and Nils decide at the same level: either of you can close a decision. The tool always says "your KUDO Trainer", never a name, so the role can pass on.']]),
     ul([[b('12 courses, one per scenario. '), 'Each has up to five steps: Learn (a client story), Practice (a sandbox), Decide (choices in a client situation, in half the courses), Explain it (a recorded explanation), Prove it (the course test).'],
       [b('Sandboxes replace "try it in a test account". '), 'They replicate KUDO and the client\'s tools (Teams, Zoom, Google Meet, Webex, YouTube, an event platform) and score what the trainee does.'],
       [b('Three journeys: '), 'the 12-week Program for client-facing people, Month 0 for newcomers to KUDO, and a short self-serve track for every other team.'],
@@ -99,7 +99,7 @@ const QUESTIONS = [
     return [
       h('p', { class: 'cu-lead' }, mine.length ? `${mine.length} open item${mine.length > 1 ? 's' : ''} on this page you can take, kept live. Take one with "I'll take it" below.` : 'Nothing open for you on this page right now.'),
       mine.length ? h('ul', { class: 'cu-list cu-left' }, mine.map((i) => h('li', null, b(i.title), i.due ? h('span', { class: 'cu-due' }, ` due ${nice(i.due)}`) : null, i.who === 'trainer' ? h('span', { class: 'cu-due' }, ', for the KUDO Trainer') : null))) : null,
-      h('p', { class: 'cu-note' }, 'The rest of the list belongs to Nils (decisions and recordings) or to Claude (building). Use the "Free to take" view to see only what you can start now.'),
+      h('p', { class: 'cu-note' }, 'The rest of the list is decisions and recordings (for you or Nils: you decide at the same level) or to Claude (building). Use the "Free to take" view to see only what you can start now.'),
     ];
   } },
   { k: 'ask', q: 'What do we still need to settle?', a: (data) => {

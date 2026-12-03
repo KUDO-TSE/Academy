@@ -218,7 +218,7 @@ Pending items and open decisions: `PENDING.md`.
 The app adapts below 860 px wide: the menu becomes a top bar with a menu button (drawer), trainees get a tab bar at the bottom (Home, Courses, Results, Progress, Collection) and the coach button sits above it, grids stack, tables scroll sideways, and charts are redrawn for the screen (the 12-week route turns vertical, one stop per week, and the selected week opens in place; other charts get a narrower drawing so text stays readable). Charts redraw when the screen crosses the phone breakpoint. The guided tour docks its card at the top or bottom on phones and opens the menu drawer for menu steps. Checked at 390 px (iPhone size) and 1400 px.
 
 ## Change checklist (every change)
-- When Nils brings new information (a fact, a recording, a decision, a new task), update `server/launch.js` too: close what it settles, add what it opens.
+- When Nils or Jack brings new information (a fact, a recording, a decision, a new task), update `server/launch.js` too: close what it settles, add what it opens.
 
 Before shipping any change, check what depends on it and update it in the same change:
 

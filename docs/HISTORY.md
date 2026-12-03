@@ -6,9 +6,11 @@ from the build conversation with Nils (Nov 23 to Dec 3, 2026, about 320 commits)
 page and in `README.md`; when they disagree with this file, they win.
 
 ## Who's who
-- **Nils**: owns the project and decides. Leads Technical Support and Meeting Services at KUDO. Reports to Fardad.
+- **Nils**: started and built the project. Leads Technical Support and Meeting Services at KUDO. Reports to Fardad.
 - **Jack**: Academy owner and **KUDO Trainer** (runs it day to day: plan approvals, 1:1s, capstones, spot-checks,
   trainee messages). Takes over the build from 3 Dec 2026.
+- **Nils and Jack decide at the same level** (from 3 Dec 2026): either one can make a decision or close a Launch
+  decision. If they disagree, say so and ask both.
 - **Erick**: admin; holds the team's documentation, videos and articles (Help Center).
 - **Admins** are Jack, Erick and Nils only. Bayardo is a trainee, not an admin.
 - **Department heads for Q1 2027**: Fardad (CEO), Chloe (Marketing, Product, Language Services), Nitin (VP of

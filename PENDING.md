@@ -4,7 +4,7 @@ Updated 3 Dec 2026 (admin audit follow-ups, account lock, Q1 extended access). T
 
 ## Before the 17 December reveal
 
-### Nils (decisions, recordings, facts)
+### Nils or Jack (decisions, recordings, facts; same level)
 - **When does the 12-week clock start?** (due 2026-12-14): Today a 12-week plan starts the day an admin approves it. Plans are due for approval by 16 December, so week 1 would fall in the holidays and the capstone in late February, while the plan was to start on 1 January. Claude's suggestion: one …
 - **Who covers the KUDO Trainer role when Jack is away?** (due 2026-12-16): Approvals, 1:1s, capstones and trainees' messages wait for the KUDO Trainer. Erick and Nils are admins: who takes over during Jack's time off, and how do they know? The backup then runs one week in Practice mode before January.
 - **How long do we keep trainees' data?** (due 2026-12-16): Explain it audio is already deleted after 60 days and session recordings right after transcription. Transcripts, answers, notes and results stay until the person is deleted, and nothing deletes leavers. Claude's proposal: keep the 60 days for audio; delete everything else 12 months after a person is deactivated. Claude then builds the clean-up.
@@ -47,14 +47,14 @@ Updated 3 Dec 2026 (admin audit follow-ups, account lock, Q1 extended access). T
 
 The other departments join in Q1. Prepare their accounts locked (Users & access, Lock or unlock a group). The full questions for each department head are on the Launch page (Copy the questions).
 
-### Decisions (Nils, by 8 Jan)
+### Decisions (Nils or Jack, by 8 Jan)
 - **When does each department open, and in what order?**
 - **Required or optional for the other departments, and how much time?** Also: do department heads see progress?
 - **Finance: in Q1, and with whom?** Finance has a track but isn't in the Q1 list.
 - **Language Services: the 12-week Program, or a track of its own?** Today it's a client-facing team.
 - **Split Engineering and Product into two tracks?**
 
-### Questions to send (Nils, answers by 15 Jan)
+### Questions to send (Nils or Jack, answers by 15 Jan)
 - **Fardad (CEO):** the KUDO identity everyone shares, success measure, required or not, who sees progress, a welcome video, what's off limits.
 - **Chloe (Marketing):** positioning, claims allowed and not, cleared client names, outcomes, reviewer.
 - **Chloe (Product):** what can be said about what's coming, depth by department, Q1 changes, release notes, fact reviewer.
@@ -73,7 +73,7 @@ The other departments join in Q1. Prepare their accounts locked (Users & access,
 - **A read-only role for team leads and management** (Claude): Team, Targets and Weekly Challenge without notes, recordings or settings.
 - **Send nudges from the Academy** (Claude, once the Teams channel is connected): Today's check-ins and the challenge's Not played yet list.
 - **Search across the admin side** (Claude).
-- **Sign in with KUDO company accounts** (Nils, with IT).
+- **Sign in with KUDO company accounts** (Nils or Jack, with IT).
 - **How do we fit the capstones into week 11?** (due 2027-01-15): About 30 minutes per client-facing trainee, all in the same week, next to the Final knowledge test. Spread them over weeks 10 to 12, or keep week 11?
 - **Is the Certificate card enough?** (due 2027-01-15): The certificate is a card in My Collection. Some may want something to show outside the Academy: a PDF, or a line in their HR file.
 - **Seasons: the Academy after the 12 weeks** (due 2027-01-15): What changed and Up to date (from KUDO releases), refreshers, an Expert level, mentoring newcomers, a yearly re-baseline, seasonal card sets.

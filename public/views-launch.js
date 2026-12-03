@@ -7,7 +7,7 @@ import { catchUp } from './launch-catchup.js';
 const DAY = 864e5;
 const dayOf = (s) => new Date(`${s}T12:00:00`);
 const niceDay = (s) => dayOf(s).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-const WHO = { any: 'Any admin', nils: 'Nils', trainer: 'The KUDO Trainer', claude: 'Claude builds it' };
+const WHO = { any: 'Any admin', nils: 'Nils or Jack', trainer: 'The KUDO Trainer', claude: 'Claude builds it' };
 
 /** Due in words, from today: "Due Tue, Dec 9, in 7 days", "2 days late". */
 function dueLine(it, today) {

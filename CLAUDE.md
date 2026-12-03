@@ -6,7 +6,9 @@ to-do list is the **Launch** page in the Academy (admins); "Copy the updates for
 ## The project
 - KUDO Academy at academy.kudo.ai: internal training for KUDO teams. Client-facing team from 17 Dec 2026 (all-hands
   reveal; the 12-week Program starts in January 2027); the other departments in Q1 2027 (Launch page, Extended access).
-- Owner: Nils. KUDO Trainer (runs it day to day): Jack. Admins: Jack, Erick, Nils.
+- Owners: Nils and Jack, at the same level since 3 Dec 2026: either of them decides, and decisions on the Launch page
+  can be closed by either. Jack is also the KUDO Trainer (runs it day to day). Admins: Jack, Erick, Nils.
+  If Nils and Jack give conflicting instructions, point out the conflict and ask; don't pick one.
 - Repo KUDO-TSE/Academy, branch `initial-tracker` (deployed). Hosted on Railway, project `kudo-tac-academy`:
   service `academy-tracker` (deploys on push) and `Postgres`.
 

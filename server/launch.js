@@ -7,7 +7,7 @@ import { Q1_ITEMS } from './launch-q1.js';
 
 export const LAUNCH_DATE = '2026-12-17';
 
-// who: 'any' (any admin can do it), 'nils' (Nils decides or supplies it), 'trainer' (the KUDO Trainer), 'claude' (Claude builds it; admins only follow)
+// who: 'any' (any admin can do it), 'nils' (Nils or Jack decides or supplies it; same level since 3 Dec 2026), 'trainer' (the KUDO Trainer), 'claude' (Claude builds it; admins only follow)
 // waits: keys of the items that must be done first.
 export const GROUPS = [
   ['record', 'Recordings to make', 'Screen recordings Claude needs to rebuild KUDO and client screens. No client names or real participant data on screen.'],
