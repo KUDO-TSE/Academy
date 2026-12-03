@@ -171,7 +171,7 @@ export async function personView(id) {
     ['inputs', '1:1s and inputs', 'chat', 'Log a 1:1, a session or an observation: the plan adapts to it.'],
     ['results', 'Results', 'star', 'Every test they took, course by course.'],
     ['activity', 'Activity', 'clock', 'What they did in the Academy, day by day.'],
-    ['coaching', 'Notes', 'pen', 'Your notes about them. Shared notes are visible to the trainee; private ones are not.'],
+    ['coaching', 'Notes', 'pen', 'Your notes about them. Shared notes are visible to the trainee; private ones aren\'t.'],
     ['profile', 'Account', 'key', 'Name, team, region, sign-in and password.']];
   const tabDesc = h('p', { class: 'tab-desc' });
   const draw = () => {
@@ -184,7 +184,7 @@ export async function personView(id) {
   return h('div', { class: 'page' },
     h('a', { href: '#team', class: 'back-link' }, 'Back to Team'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', { class: 'row' }, h('span', { class: 'avatar', style: 'width:52px;height:52px;font-size:16px' }, initials(u.name)),
-      h('div', null, h('h1', null, u.name), h('p', null, metaRow([u.email, u.region, u.team, u.last_login_at ? `last sign-in ${fmtDate(u.last_login_at)}` : 'has not signed in yet'])))),
+      h('div', null, h('h1', null, u.name), h('p', null, metaRow([u.email, u.region, u.team, u.last_login_at ? `last sign-in ${fmtDate(u.last_login_at)}` : 'hasn\'t signed in yet'])))),
       h('div', { class: 'row' }, !u.active ? h('span', { class: 'chip red' }, 'Deactivated') : null, h('a', { class: 'btn', href: `#pview-${id}` }, 'View as trainee'))),
     tabs, tabDesc, body);
 }
@@ -276,7 +276,7 @@ function tabProfile(d, reload) {
     h('div', { class: 'stack' },
       trackCard(u, reload),
       h('div', { class: 'card' }, h('h2', null, 'Struggle tags'), h('p', { class: 'sub' }, 'Scenarios their “dreaded question” relates to. Feeds the 15% struggle part of the priority score.'), h('div', { class: 'pick-list' }, sts.map((x) => h('label', null, x.el, x.s.label))), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', on: { click: save } }, 'Save tags'))),
-      h('div', { class: 'card' }, h('h2', null, 'Access'), h('p', { class: 'sub' }, metaRow([u.email, u.role === 'admin' ? 'Admin' : 'Trainee', u.active ? 'Active' : 'Deactivated', u.must_change_password ? 'has not set their own password yet' : null])),
+      h('div', { class: 'card' }, h('h2', null, 'Access'), h('p', { class: 'sub' }, metaRow([u.email, u.role === 'admin' ? 'Admin' : 'Trainee', u.active ? 'Active' : 'Deactivated', u.must_change_password ? 'hasn\'t set their own password yet' : null])),
         h('div', { class: 'row' },
           h('button', { class: 'btn', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password? They will be asked to change it at next sign-in.`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); reload(); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
           h('button', { class: `btn ${u.active ? 'danger' : ''}`, on: { click: async () => { if (u.active && !confirm(`Deactivate ${u.name}? They will no longer be able to sign in.`)) return; try { await api('PATCH', `/api/admin/trainees/${u.id}`, { active: !u.active }); toast(u.active ? 'Deactivated' : 'Reactivated'); reload(); } catch (e) { toast(e.message, true); } } } }, u.active ? 'Deactivate' : 'Reactivate'),
@@ -364,7 +364,7 @@ export async function importView() {
   const upd = () => { const i = IMPORTS[type.value]; noteBox.textContent = i.note + (type.value === 'profile' ? META.scenarios.map((s) => s.key).join(', ') : ''); tplLink.href = `/templates/${i.tpl}`; tplLink.textContent = `Download template (${i.tpl})`; tplLink.setAttribute('download', i.tpl); roundBox.replaceChildren(i.round ? h('div', { class: 'card flat', style: 'margin-bottom:14px;background:var(--bg-app)' }, h('div', { class: 'grid g2' }, field('Round key', key, 'Lowercase, numbers, hyphens'), field('Round label', lab, 'End with “Self Assessment” or “Knowledge Test”')), h('div', { class: 'grid g2' }, field('Date taken', when), field('Order', sort, 'Older rounds first: 1, 2, 3…'))) : ''); };
   type.addEventListener('change', upd); upd();
   const run = h('button', { class: 'btn primary', on: { click: async () => { out.replaceChildren(); run.disabled = true; try { const r = await api('POST', '/api/admin/import', { kind: type.value, csv: txt.value, round_key: key.value, round_label: lab.value, taken_on: when.value || null, sort: Number(sort.value) }); out.append(h('div', { class: r.errors?.length ? 'err' : 'ok' }, `${r.rows} rows read. ` + Object.entries(r).filter(([k]) => ['created', 'updated', 'saved'].includes(k)).map(([k, v]) => `${v} ${k}`).join(', ') + (r.errors?.length ? `. ${r.errors.length} problem${r.errors.length > 1 ? 's' : ''}:` : '.')), ...[r.check?.length ? h('div', { class: 'err' }, h('b', null, 'To check: '), h('ul', null, r.check.map((x) => h('li', null, x)))) : null, r.matched?.length ? h('div', { class: 'muted small' }, h('b', null, 'Already in the Academy, kept as they are: '), h('ul', null, r.matched.map((x) => h('li', null, x)))) : null, r.errors?.length ? h('ul', null, r.errors.slice(0, 30).map((e) => h('li', null, e))) : null].filter(Boolean)); if (type.value === 'roster' && !r.errors?.length) { toast('Roster imported: opening Users & access.'); setTimeout(() => { location.hash = 'users'; }, 1200); } } catch (e) { out.append(h('div', { class: 'err' }, e.message)); } run.disabled = false; } } }, 'Import');
-  return h('div', { class: 'page' }, ...importsHead('imports', 'Load the roster, assessment results and question banks from a CSV file. People are matched by email.'),
+  return h('div', { class: 'page' }, ...importsHead('imports', 'Load the roster, assessment results and question banks from a CSV file. The import matches people by email.'),
     h('div', { class: 'card', style: 'max-width:860px' }, field('What are you importing?', type), noteBox, h('p', { class: 'small' }, tplLink), roundBox, field('CSV file', file), field('Or paste CSV', txt), h('div', { class: 'row' }, run), h('div', { style: 'margin-top:14px' }, out)));
 }
 
@@ -423,7 +423,7 @@ export async function usersView() {
   const row = (u) => h('div', { class: 'ul-row' },
     h('span', { class: `avatar ${u.role === 'admin' ? 'is-admin' : ''}` }, initials(u.name)),
     h('div', { class: 'ul-who' }, h('b', null, u.name), h('small', null, u.role === 'admin' ? u.email : `${u.email}, ${trackLabel(u)}`)),
-    h('div', { class: 'ul-st' }, !u.active ? status('Deactivated', 'bad', 'lock') : u.must_change_password ? status('Has not chosen a password yet', 'wait', 'key') : status(ago(u.last_login_at), 'ok', 'check')),
+    h('div', { class: 'ul-st' }, !u.active ? status('Deactivated', 'bad', 'lock') : u.must_change_password ? status('Hasn\'t chosen a password yet', 'wait', 'key') : status(ago(u.last_login_at), 'ok', 'check')),
     h('div', { class: 'ul-acts' }, u.role === 'trainee' ? h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Open') : null,
       h('button', { class: 'btn sm', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password? They choose a new one at their next sign-in.`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
       u.id === myId ? null : h('button', { class: 'btn sm danger', 'aria-label': `Delete ${u.name}`, on: { click: () => deletePerson(u, () => location.reload()) } }, 'Delete')));
@@ -431,7 +431,7 @@ export async function usersView() {
   return h('div', { class: 'page' },
     pageHead('Users & access', 'Who can sign in. Admins see the whole team; trainees only see their own work.', h('a', { class: 'btn', href: '#imports' }, 'Import from CSV'), h('button', { class: 'btn primary', on: { click: add } }, 'Add a person')),
     tiles(tile('people', people.length, 'trainees', null, { tone: 'blue' }), tile('key', admins.length, 'admins', null, { tone: 'coral' }),
-      tile('clock', real.filter((u) => u.active && u.must_change_password).length, 'have not signed in yet', 'still on the generic password', { tone: 'amber' })),
+      tile('clock', real.filter((u) => u.active && u.must_change_password).length, 'haven\'t signed in yet', 'still on the generic password', { tone: 'amber' })),
     ids.length ? idCard(ids) : null,
     h('h2', { class: 'pl-h' }, 'Admins'), h('div', { class: 'card ul-list' }, admins.map(row)),
     h('h2', { class: 'pl-h' }, 'Trainees'), h('div', { class: 'card ul-list' }, people.length ? people.map(row) : h('p', { class: 'muted' }, 'No trainees yet: add a person or import the roster.')),
@@ -478,7 +478,7 @@ export function logicView() {
   const sec = (t, ...c) => [h('h3', null, t), ...c];
   return h('div', { class: 'page logic-page' }, h('a', { href: '#team', class: 'back-link' }, 'Back to Team'), h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'How the Academy reads the numbers'), h('p', null, 'The rules the Academy Tracker follows. If a rule changes, update this page too.'))),
     h('div', { class: 'card logic' },
-      sec('Who sees what', h('ul', null, h('li', null, h('b', null, 'Admin'), ': every person, every result, plans, targets, notes, imports, access and the activity log.'), h('li', null, h('b', null, 'Trainee'), ': only their own results, progress, targets, training plan and notes shared with them. They cannot see colleagues, team averages or rankings. The server enforces this; the screens do not decide it.'))),
+      sec('Who sees what', h('ul', null, h('li', null, h('b', null, 'Admin'), ': every person, every result, plans, targets, notes, imports, access and the activity log.'), h('li', null, h('b', null, 'Trainee'), ': only their own results, progress, targets, training plan and notes shared with them. They can\'t see colleagues, team averages or rankings. The server enforces this; the screens don\'t decide it.'))),
       sec('Sign-in', h('ul', null, h('li', null, 'Email and password, stored in the Academy’s own database as a bcrypt hash.'), h('li', null, 'New accounts start with the generic password and must choose their own at first sign-in (at least 10 characters, a letter and a number).'), h('li', null, 'Five wrong passwords lock the account for 15 minutes. An admin can reset a password to the generic one at any time.'))),
       sec('Self rating as a percentage', h('p', null, 'Each 1 to 5 rating is divided by 5, so 4 out of 5 is 80%. This lets the Self Assessment sit next to the knowledge test score.')),
       sec('Reading of self rating vs test', h('ul', null, h('li', null, 'Under-rated: test is 8 or more points above the self rating.'), h('li', null, 'Over-confident: test is 5 or more points below it.'), h('li', null, 'Accurate: anything in between.'))),
@@ -494,7 +494,7 @@ export function deletePerson(u, done) {
   const input = h('input', { type: 'email', placeholder: u.email, autocomplete: 'off', 'aria-label': 'Type the email to confirm' });
   const err = h('div');
   const body = h('div', null,
-    h('p', null, `This removes ${u.name} and everything that belongs to them: their account, plan, results, recordings, notes and cards. Team figures are recalculated without them. It cannot be undone.`),
+    h('p', null, `This removes ${u.name} and everything that belongs to them: their account, plan, results, recordings, notes and cards. Team figures are recalculated without them. It can't be undone.`),
     u.active ? h('p', { class: 'muted small' }, 'If they might come back, or you want to keep their results in the history, deactivate them instead: they can no longer sign in and nothing is lost.') : null,
     h('label', { class: 'f' }, h('span', { class: 'l' }, `Type ${u.email} to confirm`), input), err);
   modal(`Delete ${u.name}?`, body, { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'),

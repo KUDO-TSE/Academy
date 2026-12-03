@@ -10,7 +10,7 @@ export async function aboutView() {
   const picked = { ...(d.answers || {}) };
   const err = h('p', { class: 'qz-need-msg', role: 'alert' });
   const send = h('button', { type: 'button', class: 'btn continue', on: { click: async () => {
-    if (d.questions.some((x) => !picked[x.key])) { err.textContent = 'One answer on each question, and you are done.'; return; }
+    if (d.questions.some((x) => !picked[x.key])) { err.textContent = 'One answer on each question, and you\'re done.'; return; }
     send.disabled = true;
     try {
       await api('POST', '/api/me/background', { answers: picked });

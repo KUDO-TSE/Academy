@@ -41,7 +41,7 @@ function post(p, { canRemove, onRemoved }) {
     } catch { /* the wall stays as it was */ } finally { paw.disabled = false; }
   } } }, pawIcon(), h('span', { class: 'tw-pl' }, p.mine ? 'Paw fives' : 'Paw five'), count);
   const remove = canRemove ? h('button', { type: 'button', class: 'tw-rm', on: { click: async () => {
-    const ok = await kudogConfirm({ title: 'Remove this post?', text: `${p.who}'s post about ${p.card.title} leaves the Team wall for everyone. The card stays in their binder, and they cannot post it again.`, yes: 'Remove it', no: 'Keep it' });
+    const ok = await kudogConfirm({ title: 'Remove this post?', text: `${p.who}'s post about ${p.card.title} leaves the Team wall for everyone. The card stays in their binder, and they can't post it again.`, yes: 'Remove it', no: 'Keep it' });
     if (!ok) return;
     try { await api('DELETE', `/api/me/wall/${p.id}`); el.remove(); onRemoved?.(); } catch { /* left as is */ }
   } } }, 'Remove') : null;
@@ -73,14 +73,14 @@ export function wallView() {
     try {
       const [w, news] = await Promise.all([api('GET', '/api/me/wall?limit=60'), api('GET', '/api/me/wall/news')]);
       const list = h('ul', { class: 'tw-list tw-notes' });
-      const empty = () => h('p', { class: 'tw-empty' }, 'Nothing on the board yet. Earn a card, tap Brag about it, and I will write it up here. First one gets my loudest bark.');
+      const empty = () => h('p', { class: 'tw-empty' }, 'Nothing on the board yet. Earn a card, tap Brag about it, and I\'ll write it up here. First one gets my loudest bark.');
       const draw = () => list.replaceChildren(...w.posts.map((p) => post(p, { canRemove: w.canRemove, onRemoved: () => { w.posts = w.posts.filter((x) => x !== p); if (!w.posts.length) notes.replaceChildren(empty()); } })));
-      const intro = news.paws.length ? kudogNote(pawLine(news.paws)) : kudogNote('Earn a card, open it in My Collection and tap Brag about it. I will write it on the board.');
+      const intro = news.paws.length ? kudogNote(pawLine(news.paws)) : kudogNote('Earn a card, open it in My Collection and tap Brag about it. I\'ll write it on the board.');
       intro.classList.add('tw-intro'); head.firstChild.append(intro);
       if (w.posts.length) { draw(); notes.replaceChildren(list); } else notes.replaceChildren(empty());
       if (news.paws.length) dog.mood('excited');
       if (news.unseen || news.paws.length) api('POST', '/api/me/wall/seen').then(() => wallDot()).catch(() => {});
-    } catch { notes.replaceChildren(h('p', { class: 'tw-empty' }, 'The board did not load. Try again in a moment.')); }
+    } catch { notes.replaceChildren(h('p', { class: 'tw-empty' }, 'The board didn\'t load. Try again in a moment.')); }
   })();
   return h('div', { class: 'page tw-page' }, head, scene);
 }

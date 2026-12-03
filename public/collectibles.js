@@ -122,7 +122,7 @@ export async function collectionView() {
     const still = !src || matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
     // The card's story, in the Academy's voice: what it is, how it was earned (or how to earn it), when, how rare.
     const lab = c.rarity?.label || null;
-    const cheer = c.shiny && c.earned ? 'The hardest card of its set. I am so proud of you!' : c.shiny ? 'The hardest card of this set. Worth every effort!' : !c.earned ? 'One more for the binder. You can do it!'
+    const cheer = c.shiny && c.earned ? 'The hardest card of its set. I\'m so proud of you!' : c.shiny ? 'The hardest card of this set. Worth every effort!' : !c.earned ? 'One more for the binder. You can do it!'
       : ['Legendary', 'Epic'].includes(lab) ? 'One of the rarest cards around. Paw-some!' : lab === 'Rare' ? 'Not many have this one. Good job!' : 'A fine card for your binder.';
     const info = h('div', { class: 'bd-detail-t' },
       h('h2', null, c.title),
@@ -130,7 +130,7 @@ export async function collectionView() {
       !c.earned && c.progress ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Where you are'), h('p', null, c.progress)) : null,
       c.earned ? h('div', { class: 'bd-sec' }, h('span', { class: 'bd-k' }, 'Earned on'), h('p', null, new Date(c.earned_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), c.live ? '. You keep it while every new exercise is passed.' : '')) : null,
       kudogNote(cheer),
-      c.earned && d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag about it') : c.earned && c.bragged ? h('p', { class: 'bd-q' }, 'It is on the Team wall.') : null);
+      c.earned && d.brag?.on && !c.bragged ? h('button', { type: 'button', class: 'btn primary brag-link', on: { click: (e) => bragModal(c, d.brag, e.currentTarget) } }, 'Brag about it') : c.earned && c.bragged ? h('p', { class: 'bd-q' }, 'It\'s on the Team wall.') : null);
     const slot = h('div', { class: 'bd-slot' });
     const closeBtn = h('button', { type: 'button', class: 'bd-x', 'aria-label': 'Put the card back in its sleeve' }, '×');
     const ov = h('div', { class: 'bd-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': c.title },
@@ -374,7 +374,7 @@ export async function revealNew() {
     const show = () => {
       const c = fresh[i];
       const r = c.rarity;
-      line.textContent = c.shiny ? `Woof woof! ${c.title} is the hardest card of its set. And it is yours!`
+      line.textContent = c.shiny ? `Woof woof! ${c.title} is the hardest card of its set. And it's yours!`
         : r && ['Epic', 'Legendary'].includes(r.label) ? `Woof! An ${r.label === 'Epic' ? 'Epic' : 'Legendary'} card! One of the hardest to get.`
           : r && r.label === 'Rare' ? 'Woof! A Rare one. Not easy to get. Good job!'
             : i ? 'Another one for your binder!' : first ? 'Woof! Your very first card! It goes in your binder.' : 'Woof! A new card for your binder!';
@@ -441,7 +441,7 @@ const BRAG_SAY = 'Let me brag about it on the Team wall for you!';
 function bragModal(c, brag, from) {
   const dog = kudogPuppet({ size: 74 });
   let close;
-  const panel = bragPanel(c, brag, { head: false, onDone: () => { from.replaceWith(h('p', { class: 'bd-q' }, 'It is on the Team wall.')); setTimeout(() => close?.(), 1800); } });
+  const panel = bragPanel(c, brag, { head: false, onDone: () => { from.replaceWith(h('p', { class: 'bd-q' }, 'It\'s on the Team wall.')); setTimeout(() => close?.(), 1800); } });
   // The card is what the trainee looks at: big, on its own. KUDOG, his offer and his post share one section beside it.
   const body = h('div', { class: 'brag-m' },
     h('div', { class: `brag-card brag-hero${c.shiny ? ' is-shiny' : ''}` }, cardArt(c, { size: 260 })),

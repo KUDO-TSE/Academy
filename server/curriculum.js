@@ -66,11 +66,11 @@ export const MODULES = [
         'Participant: speaks with mic and camera. Viewer Only: watches and listens, no mic. Mobile Link and QR: attendees in the room or on mobile, no login.',
       ] },
       { title: 'Lifecycle and habits', points: [
-        'Plan the scenario and delivery type before scheduling. Speaker languages are the one decision that cannot change once the meeting starts.',
+        'Plan the scenario and delivery type before scheduling. Speaker languages are the one decision that can\'t change once the meeting starts.',
         'Rehearse with real speakers and real devices before every event.',
-        'Recording is not automatic by default: recommend Automatic Recording.',
+        'Recording isn\'t automatic by default: recommend Automatic Recording.',
         'Recordings and transcripts are deleted after 30 days: download on event day.',
-        'KUDO has no pause, and a stopped AI meeting cannot be restarted. A full-day event uses one session per block.',
+        'KUDO has no pause, and a stopped AI meeting can\'t be restarted. A full-day event uses one session per block.',
       ] },
     ],
     learn: [video('AI meetings'), guide('Product 01 KUDO Platform'), hc('41123904451735', 'What is the difference between AI Speech & Captions and AI Captions Only?'), hc('41124561864727', 'What happens if the meeting is stopped?')],
@@ -84,10 +84,10 @@ export const MODULES = [
     ],
     quiz: [
       { q: 'A client runs a keynote with one speaker and 400 listeners who want to hear a translated voice. Which AI type fits?', o: ['Captions-Only', 'Audio + Captions', 'Human Interpretation only', 'Meet Now on the speaker\'s phone'], a: 1, why: 'One speaker to many listeners who want a voice is the Audio + Captions case. Captions-Only gives text, no AI speech.' },
-      { q: 'Which decision cannot be changed once an AI meeting has started?', o: ['The translation languages', 'The speaker languages', 'The Host', 'The meeting links shared'], a: 1, why: 'Speaker languages (and AI customization) are locked once live. Translation languages can still be updated.' },
+      { q: 'Which decision can\'t be changed once an AI meeting has started?', o: ['The translation languages', 'The speaker languages', 'The Host', 'The meeting links shared'], a: 1, why: 'Speaker languages (and AI customization) are locked once live. Translation languages can still be updated.' },
       { q: 'Who operates the live meeting (recording, ending it, managing participants)?', o: ['The Client account', 'The Host', 'Any Viewer', 'The interpreter'], a: 1, why: 'The Host is the live operator. They join from an email link and are separate from the Client account.' },
-      { q: 'How long are KUDO recordings and transcripts kept?', o: ['7 days', '30 days', '90 days', 'Forever'], a: 1, why: 'They are permanently deleted after 30 days, so the habit is to download them on event day.' },
-      { q: 'A full-day event has a lunch break. What is the standard way to handle it in KUDO?', o: ['Press Pause', 'Leave the meeting running', 'One session per content block', 'Restart the stopped meeting after lunch'], a: 2, why: 'KUDO has no pause, and a stopped AI meeting cannot be restarted. Plan one session per block.' },
+      { q: 'How long are KUDO recordings and transcripts kept?', o: ['7 days', '30 days', '90 days', 'Forever'], a: 1, why: 'They\'re permanently deleted after 30 days, so the habit is to download them on event day.' },
+      { q: 'A full-day event has a lunch break. What is the standard way to handle it in KUDO?', o: ['Press Pause', 'Leave the meeting running', 'One session per content block', 'Restart the stopped meeting after lunch'], a: 2, why: 'KUDO has no pause, and a stopped AI meeting can\'t be restarted. Plan one session per block.' },
     ],
   },
   {
@@ -120,13 +120,13 @@ export const MODULES = [
         'Host: a participant you promote (Users, Participants, Make host). Can start and stop the recording, run polls, share documents, mute a microphone or turn off a camera, remove someone and end the meeting.',
         'Operator: added under Users, Operators, joins with the Operator link. Watches the Technical Support and interpreter chats, listens to the language channels and keeps an eye on the user list. Agree in advance whether they also run the recording, the polls, documents or the end of the meeting.',
         'Who operates: the client\'s own trained person, or KUDO\'s Meeting Services team runs the event white-glove and assigns an Operator. That option exists for every KUDO solution.',
-        'The Operator needs a KUDO account with the Operator role. One account can hold several roles, so one person needs one email. The email is the login ID, and an account has one connection at a time, in one role: the same person cannot be connected as admin and as Operator at once, and signing in on a second device disconnects the first.',
+        'The Operator needs a KUDO account with the Operator role. One account can hold several roles, so one person needs one email. The email is the login ID, and an account has one connection at a time, in one role: the same person can\'t be connected as admin and as Operator at once, and signing in on a second device disconnects the first.',
         'Viewer: watches and listens in the language they choose, never speaks. The right seat when the audience is larger than the speakers.',
-        'Removing someone is final: they cannot come back into that meeting. For a noisy line, mute the microphone instead.',
+        'Removing someone is final: they can\'t come back into that meeting. For a noisy line, mute the microphone instead.',
         'Cameras and microphones: KUDO can take more, but recommend at most 25 people on camera or microphone, so every participant\'s bandwidth keeps up.',
       ] },
       { title: 'In the meeting: polls, documents, screen sharing', points: [
-        'Polls are prepared when scheduling. The Host or Operator starts one, attendees answer, then the Host or Operator ends it and publishes the results: until then attendees do not see them.',
+        'Polls are prepared when scheduling. The Host or Operator starts one, attendees answer, then the Host or Operator ends it and publishes the results: until then attendees don\'t see them.',
         'Documents: the organizer adds them when scheduling, and a Host or Operator can upload one live (PDF, document, presentation or image) for attendees to download. Preparation material for interpreters goes under Users, Interpreters instead.',
         'Screen sharing: a browser tab, a window or the whole screen. Only a shared Chrome tab carries its sound, so play videos from a tab. On a Mac, the browser may first need Screen Recording permission (System Settings, Privacy & Security).',
         'End Meeting closes the meeting for good: every participant, interpreters and viewers included, is dropped from the meeting interface and sent to a page saying the meeting is now closed. Nobody can join again: carrying on means a new meeting. Agree before the event who ends it, the Host or the Operator.',
@@ -139,7 +139,7 @@ export const MODULES = [
         'The Speedometer shows speaking pace. Red means the AI is struggling: coach speakers to a natural pace.',
       ] },
       { title: 'Time, billing and recordings', points: [
-        'Usage is billed from when someone joins an active session until it is stopped. There is a one-hour grace period after the end time, or Force Close stops it on time.',
+        'Usage is billed from when someone joins an active session until it\'s stopped. There is a one-hour grace period after the end time, or Force Close stops it on time.',
         'Create all sessions of a multi-session day in advance so links are ready.',
         'Recordings are under Content, Recordings & transcripts, 15 to 20 minutes after the end. Download lists one file per language plus the original audio, each with its transcript, or everything as one zip.',
       ] },
@@ -156,12 +156,12 @@ export const MODULES = [
     quiz: [
       { q: 'A client wants someone behind the scenes to watch the chats and the language channels without being seen. Which role?', o: ['Host', 'Viewer', 'Operator', 'A second participant'], a: 2, why: 'The Operator is the behind-the-scenes seat (often Technical Support): not seen or heard, watching the chats, the user list and the channels.' },
       { q: 'A presenter plays a video in the meeting, but attendees hear nothing. What fixes it?', o: ['Share the whole screen instead', 'Play the video in a Chrome tab and share that tab', 'Unmute the presenter', 'Restart the translation service'], a: 1, why: 'Only a shared Chrome tab carries its sound. A shared window or screen sends the picture only.' },
-      { q: 'Attendees answered a poll but cannot see the results. Why?', o: ['Polls never show results', 'The Host or Operator has not ended and published it yet', 'Viewers cannot answer polls', 'Results only appear in the recording'], a: 1, why: 'Results stay hidden until the Host or Operator ends the poll and publishes them.' },
-      { q: 'A participant has a noisy line and keeps disturbing the meeting. What is the right first move?', o: ['Remove them from the meeting', 'Mute their microphone from the user list', 'End the meeting', 'Ask them to rejoin as a Viewer'], a: 1, why: 'Muting solves it. Removing is final: they could not come back into the meeting.' },
-      { q: 'The Host clicks End Meeting ten minutes early by mistake. What now?', o: ['Restart it from the Overview', 'Everyone rejoins with the same links', 'Create a new meeting: an ended meeting cannot be rejoined', 'Technical Support reopens it'], a: 2, why: 'End Meeting ends it for everyone and for good. Agree before the event who ends it.' },
+      { q: 'Attendees answered a poll but can\'t see the results. Why?', o: ['Polls never show results', 'The Host or Operator hasn\'t ended and published it yet', 'Viewers can\'t answer polls', 'Results only appear in the recording'], a: 1, why: 'Results stay hidden until the Host or Operator ends the poll and publishes them.' },
+      { q: 'A participant has a noisy line and keeps disturbing the meeting. What is the right first move?', o: ['Remove them from the meeting', 'Mute their microphone from the user list', 'End the meeting', 'Ask them to rejoin as a Viewer'], a: 1, why: 'Muting solves it. Removing is final: they couldn\'t come back into the meeting.' },
+      { q: 'The Host clicks End Meeting ten minutes early by mistake. What now?', o: ['Restart it from the Overview', 'Everyone rejoins with the same links', 'Create a new meeting: an ended meeting can\'t be rejoined', 'Technical Support reopens it'], a: 2, why: 'End Meeting ends it for everyone and for good. Agree before the event who ends it.' },
       { q: 'An attendee will only watch a livestream in a browser and never speak. Which link do they get?', o: ['Participant link', 'Viewer Only link', 'Host email link', 'Operator link'], a: 1, why: 'Viewer Only is browser only with no mic. The Participant link is for people with mic and camera.' },
       { q: 'Translation quality drops during a live AI meeting. What is the first step?', o: ['End the meeting and recreate it with the same links', 'Restart the translation service', 'Change the speaker language to match the speaker', 'Ask every participant to leave and rejoin'], a: 1, why: 'Restarting the translation service resolves most real-time quality issues without disrupting the meeting.' },
-      { q: 'Which browser is not recommended for joining KUDO?', o: ['Chrome', 'Edge', 'Firefox', 'Safari'], a: 3, why: 'KUDO needs the latest Chrome, Firefox or Edge. Safari has limitations, such as no screen sharing.' },
+      { q: 'Which browser isn\'t recommended for joining KUDO?', o: ['Chrome', 'Edge', 'Firefox', 'Safari'], a: 3, why: 'KUDO needs the latest Chrome, Firefox or Edge. Safari has limitations, such as no screen sharing.' },
       { q: 'The meeting runs past its scheduled end time. What happens by default?', o: ['It stops at the scheduled end time', 'A one-hour grace period applies', 'It keeps running until the Host ends it', 'It pauses until the Host resumes it'], a: 1, why: 'A one-hour grace period applies by default. Force Close stops it exactly at the end time.' },
       { q: 'Where does the client find recordings after the meeting?', o: ['In the Host invitation email', 'In the Content tab of the meeting', 'Behind the Mobile Link, after the event', 'In an email sent to the client automatically'], a: 1, why: 'The Content tab, 15 to 20 minutes after the end. One MP4 and one VTT per language.' },
     ],
@@ -172,15 +172,15 @@ export const MODULES = [
     objectives: [
       'Set speaker languages and Automatic Language Detection correctly.',
       'Explain why delay happens and what improves quality.',
-      'Say what can and cannot change once the meeting is live.',
+      'Say what can and can\'t change once the meeting is live.',
       'Brief speakers so the AI performs well.',
     ],
     sections: [
       { title: 'Languages and detection', points: [
         'Speaker languages are what people speak. Translation languages are what attendees hear or read.',
-        'Automatic Language Detection: choose up to ten speaker languages when scheduling. Only those are detected, and it cannot be switched on later: create a new session instead.',
+        'Automatic Language Detection: choose up to ten speaker languages when scheduling. Only those are detected, and it can\'t be switched on later: create a new session instead.',
         'Joining as a speaker: each speaker selects the language they will speak, or Automatic when the meeting has Automatic Language Detection on. Brief speakers on which one applies before the day.',
-        'Switching is not instant: KUDO needs several seconds and a few phrases. Speak one at a time and never change language mid-sentence. Fewer configured languages means faster detection.',
+        'Switching isn\'t instant: KUDO needs several seconds and a few phrases. Speak one at a time and never change language mid-sentence. Fewer configured languages means faster detection.',
         'For fast panels, a technician can switch the speaker language manually instead.',
       ] },
       { title: 'Delay and quality', points: [
@@ -189,11 +189,11 @@ export const MODULES = [
         'The names: Audio + Captions and Captions-Only. Older screens, documents and Help Center articles may say AI Speech & Captions and AI Captions Only, or One-Way and Interactive: same two types.',
         'The biggest factor is clean audio: a good microphone or headset, natural pace, little background noise, no overlapping speakers.',
         'Attendees can keep the original audio and read translated captions at the same time.',
-        'Language segmentation (release of May 11, 2026): in KUDO for Teams and Zoom, and KUDO meetings with Automatic Language Detection, speech is split into shorter segments automatically. It cuts latency, especially in Arabic, Chinese or Japanese, and improves punctuation. It reduces latency, it does not remove it. Nothing to set up.',
+        'Language segmentation (release of May 11, 2026): in KUDO for Teams and Zoom, and KUDO meetings with Automatic Language Detection, speech is split into shorter segments automatically. It cuts latency, especially in Arabic, Chinese or Japanese, and improves punctuation. It reduces latency, it doesn\'t remove it. Nothing to set up.',
         'KUDO\'s own segmenter (release of November 6, 2026) now covers ten languages, Chinese, Korean, Japanese and Russian included. It works alongside the speech recognition provider\'s segmenter and keeps segments short without cutting sentences: less waiting, more natural sentences, especially in panels, Q&A and discussions.',
         'What hurts quality most: background noise and music, microphones left on, reading a text at reading speed, and a video played through the room speakers (route its audio into the ingestion computer instead). Tell KUDO in advance if music will play.',
         'Humor, idioms and cultural references come out literally, and proper nouns without a glossary entry may be approximated.',
-        'KUDO does not train its AI on client meetings: the audio is processed to deliver the translation only.',
+        'KUDO doesn\'t train its AI on client meetings: the audio is processed to deliver the translation only.',
       ] },
       { title: 'Live changes', points: [
         'Translation languages can be added live: Edit meeting, Update, then Restart translation service.',
@@ -232,7 +232,7 @@ export const MODULES = [
       ] },
       { title: 'Booking and preparation', points: [
         'From the meeting dashboard, Book Interpreters: dates, times, subject matter and any regional variants, then Complete Booking.',
-        'Upload preparation materials under Users, Interpreters (slides, glossaries, speaker list, agenda). The Documents tab does not reach interpreters.',
+        'Upload preparation materials under Users, Interpreters (slides, glossaries, speaker list, agenda). The Documents tab doesn\'t reach interpreters.',
         'Tell the KUDO Project Manager or Language Services about any change to date, languages or schedule. Cancellation charges may apply within 72 hours.',
         'Lead time: the sooner the better. Language Services can usually accommodate 48 hours before the meeting, down to 24 hours for common pairs such as French-English or German-English. Common languages such as English, French, German and Spanish are easier to staff than rarer ones such as Tigrinya, Lao or Somali: for those, book as early as possible. The cancellation terms count too: once booked, changes within 72 hours cost.',
       ] },
@@ -247,7 +247,7 @@ export const MODULES = [
         'An interpreter works alone for one hour at most, so a longer meeting needs two.',
       ] },
       { title: 'Venue audio (hybrid)', points: [
-        'Venue Audio IN brings onsite interpreter booth audio into KUDO. It is for Human Interpretation only: on AI meetings the channels are already used by the AI.',
+        'Venue Audio IN brings onsite interpreter booth audio into KUDO. It\'s for Human Interpretation only: on AI meetings the channels are already used by the AI.',
         'Venue Audio OUT sends KUDO audio to venue systems and works for both AI and Human Interpretation.',
       ] },
     ],
@@ -260,7 +260,7 @@ export const MODULES = [
     quiz: [
       { q: 'The client brings its own interpreters. How do they get into the meeting?', o: ['Book Interpreters anyway', 'Add them under Users, Interpreters with their email', 'Send them the Participant link', 'Make them Hosts'], a: 1, why: 'Own interpreters are added under Users, Interpreters: KUDO emails each one their invitation and link.' },
       { q: 'When does the KUDO bot join a Human Interpretation meeting?', o: ['1 minute before', '5 minutes before', '15 minutes before', 'At the start time'], a: 2, why: 'Fifteen minutes before, so interpreters can prepare. On AI meetings it joins 1 minute before.' },
-      { q: 'Where should the client upload preparation materials so interpreters receive them?', o: ['The Documents tab', 'Users, Interpreters', 'The Mobile Link', 'By email to the Host'], a: 1, why: 'Users, Interpreters. The Documents tab does not reach interpreters.' },
+      { q: 'Where should the client upload preparation materials so interpreters receive them?', o: ['The Documents tab', 'Users, Interpreters', 'The Mobile Link', 'By email to the Host'], a: 1, why: 'Users, Interpreters. The Documents tab doesn\'t reach interpreters.' },
       { q: 'Venue Audio IN (bringing booth audio into KUDO) is available for which meetings?', o: ['AI meetings only', 'Human Interpretation only', 'AI and Human Interpretation meetings', 'Neither'], a: 1, why: 'Human Interpretation only. On AI meetings the channels are already used by the AI translation.' },
       { q: 'A client asks for interpreters for a French-English meeting in 30 hours. What do you tell them?', o: ['Not possible: Language Services needs at least 72 hours for every pair', 'Likely: common pairs can go to 24 hours, ask Language Services now', 'Book interpreters yourself in the meeting settings', 'Not possible: offer an AI meeting instead'], a: 1, why: 'The sooner the better, 48 hours is the usual minimum, and common pairs such as French-English can go down to 24 hours.' },
     ],
@@ -274,8 +274,8 @@ export const MODULES = [
       'Add KUDO to a Teams meeting and choose the meeting type.',
       'Use Sync meeting, Add bot and Cancel Meeting.',
       'Run day one: admit the bot, fix the common audio problem, use the Mobile Link as a fallback.',
-      'State what Teams does not support and what to offer instead.',
-      'Spot the tells in a client\'s request that KUDO for Teams fits, and ask what settles it when they are not enough.',
+      'State what Teams doesn\'t support and what to offer instead.',
+      'Spot the tells in a client\'s request that KUDO for Teams fits, and ask what settles it when they aren\'t enough.',
       'Close the meeting: end the KUDO session, download the recordings and transcripts, and read the Post-Meeting Report.',
     ],
     sections: [
@@ -288,14 +288,14 @@ export const MODULES = [
       { title: 'Setting up', points: [
         'Scheduled meetings work, including recurring meetings, on Teams desktop and mobile. Invite at least one attendee.',
         'Open the meeting in the Teams calendar, click Apps, search KUDO and add it. KUDO asks you to log in with an active KUDO account (the client admin account, or "Use meeting link instead") and to choose where "Meeting data will be processed in": Canada (live.kudoway.ca), Asia (asia.kudoway.com), European Union (live.kudoway.eu) or United States (live.kudoway.com). Save.',
-        'A KUDO tab appears in the meeting. Open it: Create meeting, Meeting type Human Interpretation or AI Translation, NEXT. For AI, the Translation type is Audio + Captions or Captions-Only; it cannot be changed once the meeting is created.',
-        'Meeting settings: Speaker language(s), Translation language(s), an optional Meeting Description, Force Close KUDO Meeting (ends KUDO with Teams; otherwise a 1-hour grace period after the scheduled end), Recording and Transcript (on by default, with "Automatically record this meeting when it starts"), Mobile Link (on by default) and Audio Manager. Force Close and recording are locked once the meeting starts; Mobile Link and Audio Manager once it is created. SAVE.',
+        'A KUDO tab appears in the meeting. Open it: Create meeting, Meeting type Human Interpretation or AI Translation, NEXT. For AI, the Translation type is Audio + Captions or Captions-Only; it can\'t be changed once the meeting is created.',
+        'Meeting settings: Speaker language(s), Translation language(s), an optional Meeting Description, Force Close KUDO Meeting (ends KUDO with Teams; otherwise a 1-hour grace period after the scheduled end), Recording and Transcript (on by default, with "Automatically record this meeting when it starts"), Mobile Link (on by default) and Audio Manager. Force Close and recording are locked once the meeting starts; Mobile Link and Audio Manager once it\'s created. SAVE.',
         'KUDO creates its meeting with the same start and end time as the Teams meeting. If the Teams meeting moves, open the KUDO tab and click Sync meeting.',
-        'Pick the glossary before the meeting: changes during a live Teams meeting do not apply. Run a full end-to-end test before the first live event.',
+        'Pick the glossary before the meeting: changes during a live Teams meeting don\'t apply. Run a full end-to-end test before the first live event.',
         'Only the person who added KUDO to the meeting sees Sync Meeting, Cancel Meeting and End Meeting: the person who runs the meeting adds KUDO. If the Teams meeting is canceled, also select Cancel Meeting.',
         'KUDO for Teams is the full integration: the bot captures the meeting and attendees get the translation or interpretation inside Teams, in the KUDO panel. Choosing Microsoft Teams under External meeting in KUDO is a limited integration: the bot joins and captures, but there is no KUDO app in Teams, so attendees follow on the Mobile Link.',
         'With "Use meeting link instead", the KUDO meeting link works once: each Teams meeting needs its own KUDO link.',
-        'An attendee does not see KUDO in Teams: check they are signed in with their company Microsoft 365 account (not a personal one) and not on a VPN; if it still does not show, sign out, clear the Teams cache and rejoin.',
+        'An attendee doesn\'t see KUDO in Teams: check they\'re signed in with their company Microsoft 365 account (not a personal one) and not on a VPN; if it still doesn\'t show, sign out, clear the Teams cache and rejoin.',
         'Glossary: in the KUDO panel, My glossaries, the menu next to a glossary, Use for this meeting; otherwise the account default applies. Glossaries are created in the KUDO platform by users with the Client role.',
         'For important meetings, rehearse in the live Teams meeting with a host, a KUDO Operator, a speaker and a test attendee, and practice recovering the bot (+ Add Bot, or Restart Bot Service by the Operator) before attendees join.',
       ] },
@@ -325,15 +325,15 @@ export const MODULES = [
       'Role-play the first client call with a colleague acting as IT: explain the admin tasks and timing in under three minutes.',
     ],
     escalate: [
-      'Bot never appears after Add bot, or the app cannot be added: Technical Support with the tenant name, meeting link and a screenshot of the policy.',
+      'Bot never appears after Add bot, or the app can\'t be added: Technical Support with the tenant name, meeting link and a screenshot of the policy.',
       'Town hall, webinar, channel meeting or browser Teams: offer the manual setup with the Mobile Link and involve Technical Support before scheduling.',
     ],
     quiz: [
       { q: 'The KUDO bot is waiting in the Teams lobby although the lobby is open to everyone. What is going on?', o: ['A KUDO fault: the bot should skip the lobby, so call Technical Support', 'Expected: Teams holds detected bots in the lobby, the host admits it', 'The Teams admin has blocked the KUDO app for the organization', 'The bot joined too early and waits for the scheduled start time'], a: 1, why: 'Teams treats it as an external bot and holds it in the lobby by default. The host admits it from People.' },
-      { q: 'Which Teams setup does KUDO NOT support?', o: ['A scheduled meeting on Teams desktop', 'A recurring scheduled meeting', 'A Teams town hall through the KUDO app', 'A scheduled meeting joined from the Teams mobile app'], a: 2, why: 'Town halls, webinars, channel meetings, Live events, breakout rooms and browser Teams are not supported in-app. Town halls use a manual setup with the Mobile Link.' },
+      { q: 'Which Teams setup does KUDO NOT support?', o: ['A scheduled meeting on Teams desktop', 'A recurring scheduled meeting', 'A Teams town hall through the KUDO app', 'A scheduled meeting joined from the Teams mobile app'], a: 2, why: 'Town halls, webinars, channel meetings, Live events, breakout rooms and browser Teams aren\'t supported in-app. Town halls use a manual setup with the Mobile Link.' },
       { q: 'A Teams meeting with KUDO is moved to another time. What does the client do in KUDO?', o: ['Nothing', 'Sync meeting', 'Cancel and recreate', 'Add bot'], a: 1, why: 'Sync meeting updates the KUDO meeting and bot timing.' },
-      { q: 'An attendee in the Teams meeting opens the chat while following the translation in the KUDO panel. What happens?', o: ['Nothing: translation keeps playing in the background', 'The KUDO panel closes and the translated audio and captions stop until it is reopened', 'The chat is translated too', 'The bot leaves the meeting'], a: 1, why: 'The KUDO panel must stay open. Moving to the chat closes it, and with it the voice and captions.' },
-      { q: 'A client in Germany adds KUDO to a Teams meeting. Where should "Meeting data will be processed in" point?', o: ['United States (live.kudoway.com), the default', 'European Union (live.kudoway.eu)', 'Asia (asia.kudoway.com)', 'It does not matter'], a: 1, why: 'Choose the client\'s region at sign-in: European Union for a European client.' },
+      { q: 'An attendee in the Teams meeting opens the chat while following the translation in the KUDO panel. What happens?', o: ['Nothing: translation keeps playing in the background', 'The KUDO panel closes and the translated audio and captions stop until it\'s reopened', 'The chat is translated too', 'The bot leaves the meeting'], a: 1, why: 'The KUDO panel must stay open. Moving to the chat closes it, and with it the voice and captions.' },
+      { q: 'A client in Germany adds KUDO to a Teams meeting. Where should "Meeting data will be processed in" point?', o: ['United States (live.kudoway.com), the default', 'European Union (live.kudoway.eu)', 'Asia (asia.kudoway.com)', 'It doesn\'t matter'], a: 1, why: 'Choose the client\'s region at sign-in: European Union for a European client.' },
       { q: 'What is the in-app attendee limit, and what takes the overflow?', o: ['300, with the Widget on the event page taking the overflow', '1,000, with the Mobile Link taking the overflow', '5,000, with no overflow needed', 'No limit, so no overflow is needed'], a: 1, why: '1,000 attendees in the app. The Mobile Link takes the overflow.' },
       { q: 'An attendee hears nothing in the KUDO tab. What is the first check?', o: ['Recreate the meeting and send everyone the new Teams link', 'Match the audio device in Teams and on the computer', 'Change the speaker language in the KUDO tab', 'Switch the meeting to Captions-Only'], a: 1, why: 'The common cause is a device mismatch between Teams and the computer.' },
     ],
@@ -350,16 +350,16 @@ export const MODULES = [
     sections: [
       { title: 'How it works', points: [
         'A KUDO bot joins the Zoom meeting as an external participant and listens. Attendees open translation in the KUDO Mobile Link, on a phone or a second tab.',
-        'KUDO for Zoom works with AI Translation and, since May 2026 (KUDO 67.6), with Human Interpretation too, through the same bot with video and screen sharing. It is switched on account by account: check it is on for the client before you promise interpreters.',
+        'KUDO for Zoom works with AI Translation and, since May 2026 (KUDO 67.6), with Human Interpretation too, through the same bot with video and screen sharing. It\'s switched on account by account: check it\'s on for the client before you promise interpreters.',
       ] },
       { title: 'In Zoom', points: [
         'Three rules: a standard Meeting (not a Webinar), a new Meeting ID (not the Personal Meeting Room), not recurring.',
-        'End-to-end encryption must be off: choose Enhanced encryption, otherwise the bot cannot capture audio.',
+        'End-to-end encryption must be off: choose Enhanced encryption, otherwise the bot can\'t capture audio.',
         'What blocks the bot: "Only authenticated users can join", the waiting room (the host must admit it), and recording permissions. Zoom treats the bot as a recorder; to auto-approve, allow recording to computer files, allow external participants to record and auto-approve recording permissions. Greyed-out options mean an admin locked them.',
       ] },
       { title: 'In KUDO', points: [
         'New meeting, then "AI speech translation meeting": the same name, date and time as in Zoom. Tick "Force close meeting" so KUDO ends with Zoom; otherwise it stays open for the 1-hour grace period.',
-        'Translation type: "AI speech & captions" or "Captions-Only". It cannot be changed once the meeting is created. Speaker language(s) with "Detect language automatically" (a little latency when the speaker switches language), then the translation language(s).',
+        'Translation type: "AI speech & captions" or "Captions-Only". It can\'t be changed once the meeting is created. Speaker language(s) with "Detect language automatically" (a little latency when the speaker switches language), then the translation language(s).',
         'Turn on "External meeting: Using KUDO on another platform?", choose Zoom as the Meeting platform and paste the full Zoom join link (it carries the passcode) in Meeting link. The switch is locked once the meeting is created, and the Host field disappears. No Zoom option: ask the Client Manager.',
         'Recording and transcript: tick "Automatically record this meeting when it starts". Check both show the same time zone, especially with a VPN. The glossary chosen on KUDO carries over automatically.',
       ] },
@@ -369,7 +369,7 @@ export const MODULES = [
         'Once in, the bot shows a QR code on its video and posts the Mobile Link in the Zoom chat. On the Mobile Link page attendees pick a language and Join, then choose voice and captions separately (for example hear German, read English), next to Zoom.',
         'KUDO bot timeout: the bot disconnects if no participant is detected after 10 minutes. Missing bot: Add bot. Disconnected: Restart bot service. Both are on the KUDO Overview.',
         'Speaker names (release of July 2026, Zoom and Microsoft Teams): KUDO picks up each speaker from the platform, shows their name next to the live captions, and the VTT and document transcripts carry a timestamped speaker header per segment. Nothing to set up. Useful for long meetings, decisions and audits: who said what, and when.',
-        'Bot will not join: check the link, that the schedules match, recording permissions, and host approval. Last step: a new Zoom meeting, reconnected.',
+        'Bot won\'t join: check the link, that the schedules match, recording permissions, and host approval. Last step: a new Zoom meeting, reconnected.',
         'Afterwards: ending the Zoom meeting closes KUDO when Force close meeting is ticked. The multilingual recordings are in KUDO, not Zoom: log in to the KUDO client account, open the meeting, Content, Recordings & transcripts, then Download (they appear 15 to 20 minutes after the end and are kept 30 days).',
       ] },
     ],
@@ -381,9 +381,9 @@ export const MODULES = [
     ],
     escalate: ['Bot still refused after the four checks and a new meeting: Technical Support with the Zoom account type and a screenshot of the admin settings.'],
     quiz: [
-      { q: 'Which Zoom setting stops the KUDO bot from capturing audio?', o: ['A waiting room with the host admitting people', 'End-to-end encryption', 'Enhanced encryption', 'Gallery view for all participants'], a: 1, why: 'With end-to-end encryption on, the bot cannot capture audio. Use Enhanced encryption.' },
+      { q: 'Which Zoom setting stops the KUDO bot from capturing audio?', o: ['A waiting room with the host admitting people', 'End-to-end encryption', 'Enhanced encryption', 'Gallery view for all participants'], a: 1, why: 'With end-to-end encryption on, the bot can\'t capture audio. Use Enhanced encryption.' },
       { q: 'Which Zoom meeting is right for KUDO?', o: ['A Zoom Webinar with panelists and attendees', 'The Personal Meeting Room', 'A new, standard, non-recurring Meeting', 'A recurring meeting reused every week'], a: 2, why: 'Standard Meeting, new Meeting ID, not recurring.' },
-      { q: 'A Zoom attendee wants to hear German but read English. Where is that set?', o: ['On the Mobile Link page: voice and captions are chosen separately', 'In the Zoom interpretation menu', 'In the KUDO meeting settings, by the host', 'It cannot be done: voice and captions use the same language'], a: 0, why: 'On the Mobile Link page attendees pick a language and Join, then choose voice and captions separately, next to Zoom.' },
+      { q: 'A Zoom attendee wants to hear German but read English. Where is that set?', o: ['On the Mobile Link page: voice and captions are chosen separately', 'In the Zoom interpretation menu', 'In the KUDO meeting settings, by the host', 'It can\'t be done: voice and captions use the same language'], a: 0, why: 'On the Mobile Link page attendees pick a language and Join, then choose voice and captions separately, next to Zoom.' },
       { q: 'The client wants KUDO to stop when they close their Zoom meeting. What do you set?', o: ['Nothing: KUDO always ends with Zoom', 'Tick "Force close meeting" when you create the KUDO meeting', 'Remove the bot from Zoom before the end', 'Turn off automatic recording'], a: 1, why: 'With "Force close meeting" KUDO ends with Zoom. Without it, the KUDO meeting stays open for the 1-hour grace period.' },
       { q: 'The KUDO meeting was started early and nobody joined Zoom for a while. The bot is gone. Why, and what do you do?', o: ['The bot only joins once, so create a new meeting', 'The bot disconnects when no participant is detected for 10 minutes: use Add bot or Restart bot service', 'The glossary failed to load: restart the browser', 'Zoom removed it for recording: turn recording off in KUDO'], a: 1, why: 'The KUDO bot timeout is 10 minutes without a participant. Add bot or Restart bot service brings it back.' },
       { q: 'How do Zoom attendees follow the translation?', o: ['In a KUDO tab inside the Zoom meeting window', 'In the KUDO Mobile Link, on a phone or second tab', 'Through the Zoom language interpretation channels in the toolbar', 'In the KUDO app, signed in with a KUDO account'], a: 1, why: 'Through the Mobile Link or its QR code: no login, no app, no Zoom account needed.' },
@@ -400,10 +400,10 @@ export const MODULES = [
     ],
     sections: [
       { title: 'What carries over from Zoom', points: [
-        'This course builds on KUDO for Zoom: take that one first. The model does not change: the KUDO AI Translator bot joins the client\'s meeting by itself as a guest (an external, non-registered user), captures the audio and video for the matching KUDO meeting, and attendees follow on the KUDO Mobile Link.',
-        'The KUDO side does not change either: AI speech translation meeting, the same name, date and start time, Force close meeting, "External meeting: Using KUDO on another platform?" on, the platform chosen, the join link only, automatic recording on. The bot tries to join 1 minute before the start of an AI meeting (15 minutes before an interpretation meeting), and the recordings and transcripts are in KUDO, not in the platform.',
-        'The platform rules do not change: a standard, scheduled meeting (not a webinar, Webex Events, seminar or live stream), a new meeting, not recurring.',
-        'What differs: interpreters (Webex takes Human Interpretation and AI meetings for all clients since November 2026, KUDO 69.5; Google Meet takes AI Translation only), the chat (on Webex the bot cannot post in the chat), recording on Webex, and each platform\'s own way to keep guests out.',
+        'This course builds on KUDO for Zoom: take that one first. The model doesn\'t change: the KUDO AI Translator bot joins the client\'s meeting by itself as a guest (an external, non-registered user), captures the audio and video for the matching KUDO meeting, and attendees follow on the KUDO Mobile Link.',
+        'The KUDO side doesn\'t change either: AI speech translation meeting, the same name, date and start time, Force close meeting, "External meeting: Using KUDO on another platform?" on, the platform chosen, the join link only, automatic recording on. The bot tries to join 1 minute before the start of an AI meeting (15 minutes before an interpretation meeting), and the recordings and transcripts are in KUDO, not in the platform.',
+        'The platform rules don\'t change: a standard, scheduled meeting (not a webinar, Webex Events, seminar or live stream), a new meeting, not recurring.',
+        'What differs: interpreters (Webex takes Human Interpretation and AI meetings for all clients since November 2026, KUDO 69.5; Google Meet takes AI Translation only), the chat (on Webex the bot can\'t post in the chat), recording on Webex, and each platform\'s own way to keep guests out.',
         'Microsoft Teams also appears in the Meeting platform list, with limited integration: the bot joins and captures, attendees follow on the Mobile Link. The full KUDO for Teams integration has its own course. ON24 has no bot: see the Widget course.',
       ] },
       { title: 'Google Meet', points: [
@@ -416,15 +416,15 @@ export const MODULES = [
         'Attendees scan the QR code or open the link: a page "Welcome!" with the meeting name, "Please select your language" (Original audio, then each language: DE - Deutsch, EN - English, FR - Français), Join. They get the translated voice and live captions, with Voice, Captions, Audio and Leave at the bottom and Aa for the text size. On the same computer as Meet, mute the Meet tab.',
       ] },
       { title: 'Webex', points: [
-        'To Webex, the KUDO bot is a guest: it does not sign in, so it lands with the "Unverified users" in the lobby, and the host lets it in. Everything that keeps guests out keeps the bot out.',
+        'To Webex, the KUDO bot is a guest: it doesn\'t sign in, so it lands with the "Unverified users" in the lobby, and the host lets it in. Everything that keeps guests out keeps the bot out.',
         'The lobby rule, per meeting (Advanced options, Security) within what the site allows, and per site (Control Hub, Services, Meetings, Sites, the site, Common Settings, Security, "When a meeting is unlocked"): "They can join the meeting", "They wait in the lobby until the host lets them in" (the default since Webex 43.3) or "They can\'t join the meeting". The last one makes meetings internal only: the bot is refused. Older sites say "Guests can join", "Guests wait in the lobby", "Guests can\'t join".',
-        'Meeting lock: by default Webex meetings lock 5 minutes after the start (the admin can set 0, 5, 10, 15 or 20 and force it). Once locked, everyone waits in the lobby until the host admits them, or, if the admin chose it, no one can join: a bot that drops then cannot come back. The host can unlock during the meeting.',
+        'Meeting lock: by default Webex meetings lock 5 minutes after the start (the admin can set 0, 5, 10, 15 or 20 and force it). Once locked, everyone waits in the lobby until the host admits them, or, if the admin chose it, no one can join: a bot that drops then can\'t come back. The host can unlock during the meeting.',
         'Organization rule (Control Hub, Services, Meeting, Settings, Meetings, Internal): "Allow all external users", "Allow external users with approved email domains", "Block external users with selected email domains" (Webex\'s own way to keep AI bots out, by their email domain; it replaces the Site Admin Blocked email list) or "Block all external users". It can apply to Personal Room meetings only, and settings templates can set it for one group of hosts.',
         '"Require login before site access" (Common Settings, Site Options) keeps every meeting to people with an account on the site: no guest, so no bot.',
-        'Recording: the KUDO bot records the meeting to translate it, so the client\'s Webex must allow recording for the meeting\'s host. If the Webex admin has turned recording off for that host or the whole site (Control Hub, Services, Meeting, Settings), the bot cannot capture the meeting. Check it with the admin, together with the guest settings.',
-        'The chat: the bot cannot post in the Webex chat. Once it is in, its video shows the KUDO QR code; the host copies the Mobile Link from the KUDO Overview and pastes it in the Webex chat for attendees on a computer.',
+        'Recording: the KUDO bot records the meeting to translate it, so the client\'s Webex must allow recording for the meeting\'s host. If the Webex admin has turned recording off for that host or the whole site (Control Hub, Services, Meeting, Settings), the bot can\'t capture the meeting. Check it with the admin, together with the guest settings.',
+        'The chat: the bot can\'t post in the Webex chat. Once it\'s in, its video shows the KUDO QR code; the host copies the Mobile Link from the KUDO Overview and pastes it in the Webex chat for attendees on a computer.',
         'What the announcement says, and what you check: KUDO\'s Webex release (26 November 2026) promises nothing to install and no extra setup on the Webex side. That holds on a site that lets guests in and allows recording for the host. On a locked-down site, the admin opens those first: say so before the client finds out on the day.',
-        'Use a scheduled meeting, not a Personal Room: Personal Rooms have fewer security options and can show guests a CAPTCHA. If the site does not let attendees join before the host, the host starts the meeting on time so the bot gets in when it arrives.',
+        'Use a scheduled meeting, not a Personal Room: Personal Rooms have fewer security options and can show guests a CAPTCHA. If the site doesn\'t let attendees join before the host, the host starts the meeting on time so the bot gets in when it arrives.',
         'All of these belong to the client\'s Webex admin; the host only picks the lobby option allowed. Bot missing: look in the lobby first (Unverified users), then whether the meeting is locked, then the site\'s lobby rule, then the organization\'s external-user rule and sign-in requirement. Bot in but no translation: the recording permission for the host.',
       ] },
     ],
@@ -434,14 +434,14 @@ export const MODULES = [
       'Link a Google Meet or Webex test meeting to KUDO, let the bot in and follow the translation on your phone.',
       'Explain to a colleague why an attendee on the same computer mutes the meeting tab.',
     ],
-    escalate: ['A platform not listed, or a client admin who cannot change the guest or recording settings: Technical Support before scheduling.'],
+    escalate: ['A platform not listed, or a client admin who can\'t change the guest or recording settings: Technical Support before scheduling.'],
     quiz: [
-      { q: 'A Webex meeting is set to "They can\'t join the meeting" for unlocked meetings. What happens to the KUDO bot?', o: ['It joins anyway as a host', 'It is refused: let guests join, or wait in the lobby until the host lets them in', 'It waits until the meeting ends', 'It joins as an interpreter'], a: 1, why: 'The bot joins as a guest. "They can\'t join the meeting" makes the meeting internal only.' },
+      { q: 'A Webex meeting is set to "They can\'t join the meeting" for unlocked meetings. What happens to the KUDO bot?', o: ['It joins anyway as a host', 'It\'s refused: let guests join, or wait in the lobby until the host lets them in', 'It waits until the meeting ends', 'It joins as an interpreter'], a: 1, why: 'The bot joins as a guest. "They can\'t join the meeting" makes the meeting internal only.' },
       { q: 'Which Webex setting was built to keep AI bots out and can refuse the KUDO bot?', o: ['Blocked email domains', 'Screen share permissions', 'Breakout session assignment', 'Video layout lock'], a: 0, why: 'In Control Hub (Services, Meeting, Settings), "Block external users with selected email domains" is Webex\'s way to keep AI bots out. Ask the admin to remove the bot\'s domain.' },
-      { q: 'In a Google Meet call, the host sees "1 waiting": the request reads "1 unverified user, KUDO AI Translator bot". What does the host do?', o: ['Deny it: unverified users are a security risk', 'Admit it: it is the KUDO bot that brings the translation', 'Ignore it: the bot comes in by itself after a minute', 'Restart bot service in KUDO first'], a: 1, why: 'The bot joins as an external, non-registered guest, so Meet marks it unverified. Admit it; once in, it shows its QR code and posts the Mobile Link in the chat.' },
+      { q: 'In a Google Meet call, the host sees "1 waiting": the request reads "1 unverified user, KUDO AI Translator bot". What does the host do?', o: ['Deny it: unverified users are a security risk', 'Admit it: it\'s the KUDO bot that brings the translation', 'Ignore it: the bot comes in by itself after a minute', 'Restart bot service in KUDO first'], a: 1, why: 'The bot joins as an external, non-registered guest, so Meet marks it unverified. Admit it; once in, it shows its QR code and posts the Mobile Link in the chat.' },
       { q: 'What do attendees of a Google Meet call get from the KUDO bot to follow in their language?', o: ['A Participant/Speaker link by email', 'A QR code in its video tile and the Mobile Link in the Meet chat', 'A Meet captions setting to switch on', 'Nothing: they hear the translation in Meet'], a: 1, why: 'The bot shows a large KUDO QR code as its video and posts the Mobile Link in the chat. Attendees pick their language there.' },
       { q: 'When does the bot try to join a Google Meet or Webex AI meeting?', o: ['15 minutes before', '1 minute before', 'At the end', 'Only when the host clicks Add bot'], a: 1, why: 'For AI meetings the bot joins 1 minute before the start.' },
-      { q: 'The client asks for Microsoft Teams in External meeting. What do they get?', o: ['Limited integration: the bot joins and captures, attendees follow on the Mobile Link', 'The full KUDO for Teams app, inside Teams', 'Nothing: External meeting does not list Teams', 'Translation inside the Teams captions panel'], a: 0, why: 'Teams can be chosen in External meeting with limited integration (capture only). The full KUDO for Teams integration also delivers the translation inside Teams.' },
+      { q: 'The client asks for Microsoft Teams in External meeting. What do they get?', o: ['Limited integration: the bot joins and captures, attendees follow on the Mobile Link', 'The full KUDO for Teams app, inside Teams', 'Nothing: External meeting doesn\'t list Teams', 'Translation inside the Teams captions panel'], a: 0, why: 'Teams can be chosen in External meeting with limited integration (capture only). The full KUDO for Teams integration also delivers the translation inside Teams.' },
     ],
   },
   {
@@ -457,8 +457,8 @@ export const MODULES = [
       { title: 'Audio chain', points: [
         'Mixing desk, to a USB audio interface, to a dedicated laptop joined to the KUDO session as a Participant. One laptop per translated room, on wired internet.',
         'Laptop: Windows 10 or macOS 13 or later, Intel Core i5 minimum, i7 recommended, 8 GB memory, Chrome preferred (Firefox or Edge also work, never Safari), 20 Mbps down and 10 up, TCP 443 and UDP 3478 open, notifications, sleep and updates off.',
-        'Passive audience only. If the audience also speaks, it is a hybrid meeting.',
-        'Mobile Link is the client-facing name: attendees use their phone to follow live interpretation or AI translation, with nothing to download first. WebLink is the product and engineering term for the same thing (technically, it is a web link).',
+        'Passive audience only. If the audience also speaks, it\'s a hybrid meeting.',
+        'Mobile Link is the client-facing name: attendees use their phone to follow live interpretation or AI translation, with nothing to download first. WebLink is the product and engineering term for the same thing (technically, it\'s a web link).',
       ] },
       { title: 'Venue network', points: [
         'Involve the venue network provider early and give them the number of attendees: every listener streams audio at the same time.',
@@ -483,7 +483,7 @@ export const MODULES = [
       'Work out the wireless capacity and the number of access points for a 600-person conference, and write the email to the venue network provider.',
       'Run the 60-second test on a test session with your phone.',
     ],
-    escalate: ['Venues with more than a few hundred listeners, or a venue that cannot meet the network requirements: involve Technical Support early.'],
+    escalate: ['Venues with more than a few hundred listeners, or a venue that can\'t meet the network requirements: involve Technical Support early.'],
     quiz: [
       { q: 'An attendee at an onsite event finds the captions on their phone too small. What do you tell them?', o: ['Use a tablet instead', 'Change the caption display on the Mobile Link page: bigger text or dark mode', 'Ask the AV team to zoom the projector', 'Switch the meeting to Human Interpretation'], a: 1, why: 'The Mobile Link page lets each attendee adjust how captions look on their own phone.' },
       { q: 'How much wireless capacity should be planned per listener?', o: ['8 kbps', '48 kbps', '1 Mbps', '5 Mbps'], a: 1, why: '48 kbps per listener is the minimum in KUDO\'s guide, so 500 listeners need about 24 Mbps.' },
@@ -510,12 +510,12 @@ export const MODULES = [
       ] },
       { title: 'Running it', points: [
         'Tap Meet Now, enter the details with speaker and translation languages, tap Start, then Share to show the participant QR.',
-        'Speaker and translation languages cannot be changed once the meeting has started.',
+        'Speaker and translation languages can\'t be changed once the meeting has started.',
         'Two-Way: everyone has the app and speaks. One-Way: scan the QR, listen or read, no app. Only Captions: text only, good for one-to-one or noisy rooms. Older names: Speaker mode is Two-Way, Viewer-Only is One-Way.',
       ] },
       { title: 'Tips and limits', points: [
         'Use a headset, speak clearly at a natural pace, one at a time, on a stable connection.',
-        'Cannot hear: check the listening language and volume. QR fails: check the meeting is active and update the app.',
+        'Can\'t hear: check the listening language and volume. QR fails: check the meeting is active and update the app.',
         'Meet Now has no documented recording or transcript export. If a client asks, take it to the product team.',
       ] },
     ],
@@ -523,9 +523,9 @@ export const MODULES = [
     practice: ['Start a Meet Now meeting with a colleague in Two-Way mode, then join a second one in One-Way mode by QR only.'],
     escalate: ['Recording or export requests: product team, through Technical Support.'],
     quiz: [
-      { q: 'A participant only wants to listen and does not want to install anything. Which mode?', o: ['Two-Way', 'One-Way', 'Only Captions', 'Speaker mode'], a: 1, why: 'One-Way: scan the QR and listen or read along. No app, no login.' },
-      { q: 'What cannot change once a Meet Now meeting starts?', o: ['Who can join the meeting', 'Speaker and translation languages', 'The listening volume on each phone', 'Whether the QR code is on screen'], a: 1, why: 'Set the languages before tapping Start.' },
-      { q: 'A client asks to download the Meet Now transcript. What do you say?', o: ['It is in the meeting\'s Content tab, like any other KUDO recording', 'There is no documented export: you take it to the product team', 'It is emailed to the organizer automatically after the meeting ends', 'Embed the Widget on a page and export the transcript from there'], a: 1, why: 'Meet Now has no documented recording or transcript export.' },
+      { q: 'A participant only wants to listen and doesn\'t want to install anything. Which mode?', o: ['Two-Way', 'One-Way', 'Only Captions', 'Speaker mode'], a: 1, why: 'One-Way: scan the QR and listen or read along. No app, no login.' },
+      { q: 'What can\'t change once a Meet Now meeting starts?', o: ['Who can join the meeting', 'Speaker and translation languages', 'The listening volume on each phone', 'Whether the QR code is on screen'], a: 1, why: 'Set the languages before tapping Start.' },
+      { q: 'A client asks to download the Meet Now transcript. What do you say?', o: ['It\'s in the meeting\'s Content tab, like any other KUDO recording', 'There is no documented export: you take it to the product team', 'It\'s emailed to the organizer automatically after the meeting ends', 'Embed the Widget on a page and export the transcript from there'], a: 1, why: 'Meet Now has no documented recording or transcript export.' },
     ],
   },
   {
@@ -540,18 +540,18 @@ export const MODULES = [
     ],
     sections: [
       { title: 'Two parts', points: [
-        'The Widget is the Mobile Link language selector embedded as an iFrame. It only delivers language access: KUDO does not tap into the platform audio like a bot.',
+        'The Widget is the Mobile Link language selector embedded as an iFrame. It only delivers language access: KUDO doesn\'t tap into the platform audio like a bot.',
         'Part one, AV ingest: an AV operator captures the platform audio and video with OBS Studio or VB-Cable and joins the KUDO session as a Participant. Needs a technical person, tested in advance.',
         'Part two, the embed: copy the Widget code from Language Access on the Overview page and give it to the web team. Place it beside the player (starting size 375 by 500 pixels), below it on mobile.',
       ] },
       { title: 'Rules', points: [
         'The code is specific to the session: every event needs a new one, and it deactivates when the session ends.',
-        'The player and the Widget are separate audio sources: mute the player to hear only the translation. The Auto-Floor API can automate this; the iFrame alone does not.',
+        'The player and the Widget are separate audio sources: mute the player to hear only the translation. The Auto-Floor API can automate this; the iFrame alone doesn\'t.',
         'Up to 32 languages per event, spoken and sign.',
         'One full test with the AV operator, the web team and KUDO active at the same time.',
       ] },
       { title: 'ON24', points: [
-        'ON24 is not an External meeting platform: no KUDO bot joins. KUDO is an ON24 ISV partner integration: ON24 builds a widget from the KUDO meeting\'s Mobile Link.',
+        'ON24 isn\'t an External meeting platform: no KUDO bot joins. KUDO is an ON24 ISV partner integration: ON24 builds a widget from the KUDO meeting\'s Mobile Link.',
         'The client needs a KUDO account and the KUDO meeting booked with its languages.',
         'The audio and video reach KUDO by manual capture and ingest: a technician joins the ON24 webcast as an attendee (the Preview session, the Media Player in full screen) and sends it into the KUDO meeting through the Participant link, with OBS Studio and VB-Audio Cable (see Capture and ingest).',
         'In ON24 Elite: Create a webcast, then Console Builder in the left menu. The Tools manager icon in the top menu, then the URL integration at the bottom: a new widget appears in the console.',
@@ -578,7 +578,7 @@ export const MODULES = [
     escalate: ['Every first Widget deployment and any ingest setup: Technical Support, with the platform name, who the AV operator is and the event date.'],
     quiz: [
       { q: 'The Widget shows on the page but nothing is translated. What is missing?', o: ['A glossary for the speaker names', 'The AV ingest into the KUDO session', 'A KUDO bot admitted to the platform meeting', 'Captions-Only on the session'], a: 1, why: 'Without someone capturing the platform audio and sending it into KUDO, there is nothing to translate.' },
-      { q: 'Can the same Widget code be reused for next month\'s event?', o: ['Yes, the code stays valid for the account', 'No, the code is session-specific', 'Only if the event uses the same platform', 'Only if Auto Floor is switched on'], a: 1, why: 'Each session has its own code. Updating it is a fixed step every time.' },
+      { q: 'Can the same Widget code be reused for next month\'s event?', o: ['Yes, the code stays valid for the account', 'No, the code is session-specific', 'Only if the event uses the same platform', 'Only if Auto Floor is switched on'], a: 1, why: 'Each session has its own code. Updating it\'s a fixed step every time.' },
       { q: 'Which tools are typically used for AV ingest?', o: ['Dante and DVS on the venue network', 'OBS Studio or VB-Cable', 'YouTube Studio', 'The KUDO Live app on a phone'], a: 1, why: 'OBS Studio or VB-Cable capture the platform audio and send it into KUDO as a Participant.' },
     ],
   },
@@ -616,7 +616,7 @@ export const MODULES = [
         'The Audio Manager is a technical person, usually the AV engineer, running Dante Virtual Soundcard on Windows (WDM, 16 by 16 channels) on a wired connection. The browser tab stays open all meeting.',
       ] },
       { title: 'Votes in a hybrid meeting', points: [
-        'Why it matters: with two voting systems, one in the hall and one online, the client gets two sets of results to add together by hand. That is heavy work, and it is not live: the meeting pauses while the votes are counted.',
+        'Why it matters: with two voting systems, one in the hall and one online, the client gets two sets of results to add together by hand. That is heavy work, and it isn\'t live: the meeting pauses while the votes are counted.',
         'One vote for everyone: KUDO gives both groups one voting solution, with one set of results, live. remote attendees vote in the KUDO Live interface, onsite attendees vote in the KUDO app on their phone.',
         'Onsite voters join as voting-only participants: the same features as a participant, but no microphone and no speaker. They use the room\'s conference system to speak and listen, so there is no echo or feedback if both microphones were opened.',
       ] },
@@ -633,7 +633,7 @@ export const MODULES = [
       { q: 'A client wants onsite interpreter booth audio sent into KUDO for an AI meeting. Is that possible?', o: ['Yes: Venue Audio IN works for AI and Human Interpretation meetings', 'No: Venue Audio IN is for Human Interpretation only', 'Yes, if the AV ingest sends it through the Widget', 'Yes, by running it as a Meet Now session'], a: 1, why: 'Venue Audio IN works only for Human Interpretation. Venue Audio OUT works for both.' },
       { q: 'In a hybrid meeting, what carries the floor audio and the room video into KUDO?', o: ['A PC joined as a participant, with an audio and video to USB converter', 'The Audio Manager, through Venue Audio IN', 'The interpreters\' consoles in the booths', 'The KUDO Mobile Link on a phone in the room'], a: 0, why: 'PC 1 joins as a participant: the converter makes the floor audio and room camera its microphone and camera. The Audio Manager only handles the languages.' },
       { q: 'Who usually acts as Audio Manager?', o: ['The keynote speaker', 'The client\'s AV engineer', 'An interpreter in the booth', 'Any attendee with a laptop'], a: 1, why: 'A technical person, usually the AV engineer or conference system operator.' },
-      { q: 'What is your role on a first Hybrid deployment?', o: ['Configure the Dante routing yourself with the AV team', 'Spot it, brief Technical Support, stay in the loop', 'Decline it: KUDO does not support hybrid events', 'Send the Mobile Link and let the venue handle the rest'], a: 1, why: 'Hybrid is a hand-over scenario: the first routing is a technical project for Technical Support.' },
+      { q: 'What is your role on a first Hybrid deployment?', o: ['Configure the Dante routing yourself with the AV team', 'Spot it, brief Technical Support, stay in the loop', 'Decline it: KUDO doesn\'t support hybrid events', 'Send the Mobile Link and let the venue handle the rest'], a: 1, why: 'Hybrid is a hand-over scenario: the first routing is a technical project for Technical Support.' },
     ],
   },
   {
@@ -647,7 +647,7 @@ export const MODULES = [
     ],
     sections: [
       { title: 'Prerequisites and limits', points: [
-        'The meeting must be a Large Meeting and RTMP must be enabled on the account. No Broadcast tab means it is not enabled: customer service.',
+        'The meeting must be a Large Meeting and RTMP must be enabled on the account. No Broadcast tab means it isn\'t enabled: customer service.',
         'Rule of thumb: every broadcast runs as a Large Meeting, the meeting type optimized for one-to-many.',
         'YouTube and Facebook: one language per stream, three streams maximum each.',
         'Up to 15 stream and language combinations per meeting, at most three of them sign language.',
@@ -668,7 +668,7 @@ export const MODULES = [
     escalate: ['First RTMP setup for a client, and sign language combinations: Technical Support.'],
     quiz: [
       { q: 'A client wants English, French and Spanish on YouTube. How many stream keys?', o: ['One', 'Two', 'Three', 'None'], a: 2, why: 'One language, one destination, one key. Reusing a key interrupts the stream.' },
-      { q: 'The Broadcast tab is missing in the meeting. Most likely reason?', o: ['The Host joined from Safari, which hides the Broadcast tab', 'RTMP is off for the account, or it is not a Large Meeting', 'The meeting has more languages than the Broadcast tab allows', 'The glossary has not been published for the meeting'], a: 1, why: 'RTMP must be enabled on the account and the meeting set to Large Meeting.' },
+      { q: 'The Broadcast tab is missing in the meeting. Most likely reason?', o: ['The Host joined from Safari, which hides the Broadcast tab', 'RTMP is off for the account, or it isn\'t a Large Meeting', 'The meeting has more languages than the Broadcast tab allows', 'The glossary hasn\'t been published for the meeting'], a: 1, why: 'RTMP must be enabled on the account and the meeting set to Large Meeting.' },
       { q: 'In which order do you start things?', o: ['Broadcast first, then the meeting', 'Meeting first, then the broadcast', 'Either order works', 'YouTube starts both together'], a: 1, why: 'The RTMP stream needs a live session to connect.' },
     ],
   },
@@ -682,7 +682,7 @@ export const MODULES = [
     ],
     sections: [
       { title: 'When', points: [
-        'For large or unlimited audiences on the client\'s own page, or a platform that cannot take RTMP.',
+        'For large or unlimited audiences on the client\'s own page, or a platform that can\'t take RTMP.',
         'Three viewer options for Large Meetings: Real Time Widget (normal capacity, registration), Broadcasting HLS widget (unlimited viewers, about 15 to 20 seconds delay, no registration) and SmartLink.',
       ] },
       { title: 'Setup', points: [
@@ -704,7 +704,7 @@ export const MODULES = [
     quiz: [
       { q: 'What delay should a client expect on the HLS widget?', o: ['None', 'About 1 second', 'About 15 to 20 seconds', 'About 2 minutes'], a: 2, why: 'Fifteen to twenty seconds behind the live session is normal.' },
       { q: 'Which meeting setting is required for HLS?', o: ['Captions-Only', 'Large Meeting', 'Recurring', 'Meet Now'], a: 1, why: 'HLS only works on meetings set to Large Meeting.' },
-      { q: 'Interpreters must start publishing within what time of the broadcast start?', o: ['1 minute', '15 minutes', '1 hour', 'Any time'], a: 1, why: 'Within 15 minutes, or their channel will not be available to viewers.' },
+      { q: 'Interpreters must start publishing within what time of the broadcast start?', o: ['1 minute', '15 minutes', '1 hour', 'Any time'], a: 1, why: 'Within 15 minutes, or their channel won\'t be available to viewers.' },
     ],
   },
   {
@@ -721,7 +721,7 @@ export const MODULES = [
         'Recognize: a term that is often misheard is recognized correctly ("KUDO", not "kudos"). Replace: corrects a spelling or enforces a preferred one ("mobilink" becomes "Mobile Link"). Block: keeps a term out of the output (a product not announced yet).',
         'Do-not-translate: keeps a name in its original language ("Live Insights" stays in English in a French meeting). Translate as: uses an approved translation for each language (the client\'s approved French title for "Client Manager"), up to 32 languages in one entry.',
         'Do-not-translate and Translate as work only with Audio + Captions. Human Interpretation and Captions-Only meetings support Recognize, Replace and Block.',
-        'A Do-not-translate or Translate as term does not need Recognize to work. If it is not recognized correctly in a meeting, add it with Recognize too.',
+        'A Do-not-translate or Translate as term doesn\'t need Recognize to work. If it isn\'t recognized correctly in a meeting, add it with Recognize too.',
         'Minimum for every event: the client\'s company, product and presenter names.',
       ] },
       { title: 'Where the terms come from', points: [
@@ -734,21 +734,21 @@ export const MODULES = [
         'Unlimited glossaries per account, one per meeting. Only the Client role creates and edits them.',
         'Per glossary: Recognize 1,000, Replace 500, Block 500, Do-not-translate 1,000, Translate as 2,000 entries (one row = one entry, whatever the number of languages). Translate as covers 32 target languages; the other actions work in every supported language. Older screenshots and the October cheat sheet show Recognize 500: the limit is 1,000.',
         'Generate terms with AI: 10 to 100 terms per request, 1,000 per day for the whole account, reset at 00:00 UTC.',
-        'Only terms in the meeting\'s languages apply and count: a term with English as speaking language does not apply in a meeting with another source language.',
+        'Only terms in the meeting\'s languages apply and count: a term with English as speaking language doesn\'t apply in a meeting with another source language.',
       ] },
       { title: 'Build it in the KUDO platform', points: [
         'Sign in to the KUDO platform with a Client account. In the left menu, My glossaries. Two tabs: Terms (every term, with its action, glossary and language) and Glossaries (the account\'s glossaries; the default one is labeled Default glossary).',
         'Glossaries tab, Create glossary: Glossary name (required, for example the event), Glossary description (optional, shown under the name), Save. Select the name to open it: the filters at the top show each action with its count and limit, for example Recognize 1/1,000.',
-        'New terms, Add term: choose the Glossary action, then the Term and Speaking language (All languages by default). Replace also needs Replace with. Translate as: one row per language under Translations, Add translation for more. Pick the glossary in Add to glossary, Save. The same term for the same language cannot be added twice.',
+        'New terms, Add term: choose the Glossary action, then the Term and Speaking language (All languages by default). Replace also needs Replace with. Translate as: one row per language under Translations, Add translation for more. Pick the glossary in Add to glossary, Save. The same term for the same language can\'t be added twice.',
         'New terms, Import terms: one action per import. Download template (XLSX), fill it, then Click to upload or Or paste data directly, Add to glossary, Import. No commas, one translation per term per language, up to 12 words or 100 characters per term. Duplicates are refused row by row.',
-        'New terms, Generate terms: Recognize, Translate as or Do-not-translate only. Speaking language (or Glossary language(s) for Translate as), Topic or industry (required), Number of terms, and optionally Add text with the agenda or script (files and URLs are not supported yet). Review, edit or deselect each suggestion, then add them: terms already in the glossary are skipped. AI suggestions can contain errors.',
+        'New terms, Generate terms: Recognize, Translate as or Do-not-translate only. Speaking language (or Glossary language(s) for Translate as), Topic or industry (required), Number of terms, and optionally Add text with the agenda or script (files and URLs aren\'t supported yet). Review, edit or deselect each suggestion, then add them: terms already in the glossary are skipped. AI suggestions can contain errors.',
       ] },
       { title: 'Using it in a meeting', points: [
         'My meetings, open the meeting, the My glossaries tab, the menu next to the glossary, Use for this meeting. The glossary is then labeled Use for this meeting, and Terms in this meeting shows the count per action against the limit. Without a choice, the account\'s Default glossary applies.',
         'Set the glossary at least 24 hours before an important event: time to test it in a rehearsal and fix what the AI still gets wrong.',
         'One glossary per meeting: put all the meeting\'s terms in the same glossary. Set as default for all meetings changes the account default, not only this meeting.',
         'Zoom, Webex, Google Meet and ON24: the glossary chosen for the meeting on the KUDO platform applies automatically, nothing to set up again there.',
-        'KUDO app in Microsoft Teams: choose the glossary in My glossaries in the KUDO meeting interface (Use for this meeting, or a default). Terms are managed in the KUDO platform, not in Teams, and live changes do not apply in Teams: finish the glossary before the meeting.',
+        'KUDO app in Microsoft Teams: choose the glossary in My glossaries in the KUDO meeting interface (Use for this meeting, or a default). Terms are managed in the KUDO platform, not in Teams, and live changes don\'t apply in Teams: finish the glossary before the meeting.',
         'On the other platforms, a Client can add terms during the meeting and restart translation: captions pause about five seconds.',
       ] },
     ],
@@ -769,13 +769,13 @@ export const MODULES = [
     sections: [
       { title: 'What IT allows', points: [
         'Domains by region: *.kudoway.com (USA, live.kudoway.com, and Asia, asia.kudoway.com), *.kudoway.eu (Europe), *.kudoway.ca (Canada), plus *.tokbox.com and *.opentok.com.',
-        'Ports: TCP 443 required; UDP 3478 recommended for better quality. Do not block or throttle UDP; without it media falls back to TCP 443 at lower quality.',
-        'Proxies must be transparent or set in the browser. Proxies that need authentication are not supported.',
+        'Ports: TCP 443 required; UDP 3478 recommended for better quality. Don\'t block or throttle UDP; without it media falls back to TCP 443 at lower quality.',
+        'Proxies must be transparent or set in the browser. Proxies that need authentication aren\'t supported.',
         'SSO is available for client accounts.',
         'KUDO for Teams also needs teams-bot.kudoway.com and teams-web.kudoway.com, and TCP 8445 (bot) and TCP 9444 (web).',
         'Whitelist by domain, not IP: KUDO uses dynamic IPs. If a policy requires IPs, the account team adds the client to the IP change mailing list: changes are announced at least three weeks ahead.',
         'Every connection is outbound from the attendee\'s device: KUDO needs no inbound connection to the client network.',
-        'To test a network: open https://live.kudoway.com/test (or the regional equivalent) in Chrome, from the same machine and network as the event. The page does not load: check TCP 443 and the domains. It loads but no audio or video: check UDP 3478.',
+        'To test a network: open https://live.kudoway.com/test (or the regional equivalent) in Chrome, from the same machine and network as the event. The page doesn\'t load: check TCP 443 and the domains. It loads but no audio or video: check UDP 3478.',
       ] },
       { title: 'On the attendee\'s computer', points: [
         'Join in Chrome, Firefox or Edge and allow the camera and microphone when the browser asks.',
@@ -790,19 +790,19 @@ export const MODULES = [
       ] },
       { title: 'Countries with restricted access', points: [
         'Some countries restrict international services: China (the Great Firewall: packet inspection, packet loss, little international bandwidth), Iran, Russia, Belarus, North Korea, and some networks in the UAE and Saudi Arabia that block VoIP and so WebRTC.',
-        'China: the KUDO China Relay, infrastructure in Chinese data centers between participants in China and KUDO\'s servers. It is not on by default: the account team enables it, and the minutes through it cost extra. Results still vary by provider.',
+        'China: the KUDO China Relay, infrastructure in Chinese data centers between participants in China and KUDO\'s servers. It isn\'t on by default: the account team enables it, and the minutes through it cost extra. Results still vary by provider.',
         'An event with participants in China: enable the Relay before the event, test with them at least 48 hours ahead (audio both ways, translation active), ask speakers to use wired Ethernet, and keep the Mobile Link ready as a backup.',
-        'Elsewhere, mobile data (4G or 5G) or the Mobile Link can work better than a filtered network. VPNs are subject to local law: KUDO does not recommend one or advise on its legality.',
+        'Elsewhere, mobile data (4G or 5G) or the Mobile Link can work better than a filtered network. VPNs are subject to local law: KUDO doesn\'t recommend one or advise on its legality.',
       ] },
     ],
     learn: [hc('360023782574', 'Firewall & Network Requirements'), hc('360062473013', 'How using VPNs affect KUDO meetings'), hc('40387422089239', 'KUDO Single Sign-On (SSO) Implementation'), hc('360050873954', 'Network Access & Regional Restrictions')],
     practice: ['Write the short email you would send a client IT team before their first KUDO event.'],
     escalate: ['Firewall inspection, regional restrictions or SSO setup: Technical Support with the client IT contact.'],
     quiz: [
-      { q: 'A speaker\'s camera is not found in KUDO, yet it worked in Teams a minute ago. Most likely cause?', o: ['KUDO does not support external cameras', 'Teams is still open and holding the camera', 'UDP is blocked', 'The meeting is AI only'], a: 1, why: 'Another app holding the camera or microphone is the usual cause: close it, then check the site permission in the browser.' },
+      { q: 'A speaker\'s camera isn\'t found in KUDO, yet it worked in Teams a minute ago. Most likely cause?', o: ['KUDO doesn\'t support external cameras', 'Teams is still open and holding the camera', 'UDP is blocked', 'The meeting is AI only'], a: 1, why: 'Another app holding the camera or microphone is the usual cause: close it, then check the site permission in the browser.' },
       { q: 'Which port is required for KUDO?', o: ['TCP 21', 'TCP 443', 'UDP 53', 'TCP 8080'], a: 1, why: 'TCP 443 is required. UDP 3478 is recommended for quality.' },
       { q: 'The page and captions load but there is no audio on a corporate network. First thing to check?', o: ['Whether the glossary loaded', 'Whether UDP is blocked', 'Whether the meeting name is valid', 'The browser zoom level'], a: 1, why: 'Blocked or filtered UDP is the first suspect.' },
-      { q: 'Which proxies does KUDO not support?', o: ['Transparent proxies', 'Proxies set in the browser', 'Proxies that require authentication', 'None: every proxy is supported'], a: 2, why: 'Proxies that need authentication are not supported.' },
+      { q: 'Which proxies does KUDO not support?', o: ['Transparent proxies', 'Proxies set in the browser', 'Proxies that require authentication', 'None: every proxy is supported'], a: 2, why: 'Proxies that need authentication aren\'t supported.' },
     ],
   },
   {
@@ -812,7 +812,7 @@ export const MODULES = [
     sections: [
       { title: 'What it is', points: [
         'KUDO Marketplace books professional simultaneous interpreters: KUDO Pro interpreters, vetted and KUDO Certified.',
-        'It matches interpreters by language, expertise and availability. If an interpreter does not show, another is engaged automatically.',
+        'It matches interpreters by language, expertise and availability. If an interpreter doesn\'t show, another is engaged automatically.',
       ] },
       { title: 'How clients reach it', points: [
         'Schedule the meeting with its languages, then Book Interpreters from the meeting. Book only part of a meeting if needed; add subject matter and tags.',
@@ -828,7 +828,7 @@ export const MODULES = [
     quiz: [
       { q: 'What helps KUDO match the right interpreters when a client books?', o: ['Nothing: matching is by language only', 'The subject matter and tags added to the booking', 'The number of attendees', 'The meeting title'], a: 1, why: 'Subject matter and tags tell Language Services which expertise the meeting needs.' },
       { q: 'What lead time do you give a client for interpreters?', o: ['12 hours is enough for any language pair', '48 hours usually, 24 for common pairs', 'One month minimum for any human interpretation', 'Same day is always possible for common pairs'], a: 1, why: 'Language Services can usually do 48 hours, down to 24 hours for common pairs like French-English.' },
-      { q: 'A client needs Tigrinya and Lao interpreters for a meeting next month. What do you advise?', o: ['Book now: rarer languages are harder to staff, so the earlier the better', 'Wait until 48 hours before, like any pair', 'Book 24 hours before: that works for every language', 'Rare languages cannot be booked through KUDO'], a: 0, why: 'The sooner the better for every booking, and even more for rarer languages such as Tigrinya, Lao or Somali: common languages are easier to staff.' },
+      { q: 'A client needs Tigrinya and Lao interpreters for a meeting next month. What do you advise?', o: ['Book now: rarer languages are harder to staff, so the earlier the better', 'Wait until 48 hours before, like any pair', 'Book 24 hours before: that works for every language', 'Rare languages can\'t be booked through KUDO'], a: 0, why: 'The sooner the better for every booking, and even more for rarer languages such as Tigrinya, Lao or Somali: common languages are easier to staff.' },
       { q: 'A client cancels 50 hours before the meeting. What applies?', o: ['No charge', '50%', '100%', 'It depends on the interpreter'], a: 1, why: 'Between 72 and 24 hours: 50%. More than 72 hours: free. Under 24 hours: 100%.' },
     ],
   },
@@ -839,7 +839,7 @@ export const MODULES = [
     sections: [
       { title: 'How it works', points: [
         'Not a bot: KUDO is an app in the right-side activity panel of a Stage, a Session or an Expo Booth, as a tab next to Chat, Polls and Q&A. AI or Human Interpretation. Attendees pick a language under Select Language and hear the translation live.',
-        'Desktop only: the KUDO tab is not in the RingCentral attendee app or in a mobile browser. Tell attendees to join from a computer.',
+        'Desktop only: the KUDO tab isn\'t in the RingCentral attendee app or in a mobile browser. Tell attendees to join from a computer.',
         'Attendees mute the stage audio, otherwise they hear the original and the translation on top of each other (the tab reminds them: "Please mute the original audio").',
         'RingCentral\'s own AI caption translation (Enterprise plan) gives captions only, from English only. KUDO adds a translated voice, several speaker languages and human interpreters.',
         'Two parts: the event audio and video must reach KUDO (an AV operator joins with the Participant link, virtual audio cable as mic, OBS virtual camera for video), and the KUDO tab must be enabled in RingCentral.',
@@ -849,7 +849,7 @@ export const MODULES = [
         'Copy the Mobile Link: the 11 or 12 digit Meeting ID at the end (https://audio-widget.kudoway.com/[Widget ID]) is the Widget ID. Paste the ID only, never the whole link.',
         'Virtual and Hybrid events: Event Dashboard, Venue, Stages, Sessions or Expo, edit the area, Apps, KUDO: Tab name (for example "Translation"), Widget ID, Enabled, Save. Each Stage, Session and Expo Booth is set on its own. Webinar events have one activity panel: Event Dashboard, Setup, Basics, Apps.',
         'Leave "Enabled in breakout rooms" off: every breakout room would get the main room\'s KUDO configuration. Clear RingCentral\'s live closed captioning (English only): KUDO brings the captions.',
-        'Check with Preview Event: the tab shows, a language plays. No tab: not enabled or not saved. No access: wrong Meeting ID. No audio: the KUDO meeting has not started. Changes not applied: save again and refresh. To remove KUDO, clear Enabled on the area, or uninstall it from the Organization Apps tab.',
+        'Check with Preview Event: the tab shows, a language plays. No tab: not enabled or not saved. No access: wrong Meeting ID. No audio: the KUDO meeting hasn\'t started. Changes not applied: save again and refresh. To remove KUDO, clear Enabled on the area, or uninstall it from the Organization Apps tab.',
       ] },
     ],
     learn: [video('RingCentral'), hc('40788487466391', 'Integrating with RingCentral')],
@@ -857,7 +857,7 @@ export const MODULES = [
     escalate: ['Every first RingCentral event and the AV ingest: Technical Support.'],
     quiz: [
       { q: 'What does RingCentral need from KUDO to show the KUDO tab?', o: ['The Zoom link of the event', 'The KUDO Meeting ID from the Mobile Link', 'The Webinar ID that RingCentral shows on the event page', 'The glossary file for the event'], a: 1, why: 'The 11 or 12 digit Meeting ID inside the Mobile Link goes into Widget ID.' },
-      { q: 'The KUDO tab shows but there is no audio. Likely cause?', o: ['The KUDO meeting has not started', 'The tab name is wrong', 'RingCentral captions are switched on for the event', 'Too many attendees in the event'], a: 0, why: 'No audio usually means the KUDO meeting is not running.' },
+      { q: 'The KUDO tab shows but there is no audio. Likely cause?', o: ['The KUDO meeting hasn\'t started', 'The tab name is wrong', 'RingCentral captions are switched on for the event', 'Too many attendees in the event'], a: 0, why: 'No audio usually means the KUDO meeting isn\'t running.' },
     ],
   },
 ];
@@ -882,7 +882,7 @@ export const MERGED_INTO = { foundations: 'platform', network: 'platform', gloss
   pf.sections = [
     { ...take('foundations', 'Two ways to deliver languages'), recap: 'essentials' },
     ...pf.sections,
-    take('foundations', 'Lifecycle and habits', 'Habits for every event', not('Recording is not automatic')),
+    take('foundations', 'Lifecycle and habits', 'Habits for every event', not('Recording isn\'t automatic')),
     take('network', 'What IT allows', 'What the client\'s IT must allow'),
     { title: 'Signs of a blocked network', points: sec('network', 'Signs and habits').points.filter(not('At onsite events')) },
     take('network', 'On the attendee\'s computer'),
@@ -951,13 +951,13 @@ export const MODULE_FOR_SCENARIO = Object.fromEntries(MODULES.filter((m) => m.sc
 export const SOURCE_DECISIONS = [
   { topic: 'Bot join time in AI meetings (all platforms)', decision: 'Confirmed by the Academy owner in November 2026: the bot joins 1 minute before the start of an AI meeting. The KUDO 69.4 release note says "a couple of minutes"; the confirmed rule is the one taught.' },
   { topic: 'External meeting switch and platforms', decision: 'Confirmed by the Academy owner in November 2026 (screenshot of the scheduling page): the switch reads "External meeting: Using KUDO on another platform?" and the Meeting platform list is Microsoft Teams, Google Meet, Zoom and Webex. The KUDO 69.1 release note calls it "Meeting Integration"; the page label is the one taught. On 2 Dec 2026 the Academy owner confirmed External meeting is for Google Meet, Zoom and Webex, and that ON24 is a different solution: ON24 builds a widget from the KUDO Mobile Link (KUDO <> ON24 integration guide).' },
-  { topic: 'Google Meet walkthrough', decision: 'From the Academy owner\'s screen recording of a Google Meet session (30 November 2026): link created from meet.google.com (Create a meeting for later), AI speech translation meeting with External meeting, platform Google Meet and the Meet link; speaker languages are added to the translation languages automatically; the Host field is hidden with External meeting; the bot asks to join as "1 unverified user, KUDO AI Translator bot" and is admitted by the host; it shows a KUDO QR code as its video and posts the Mobile Link in the chat; the Mobile Link page offers Original audio and each translation language, then voice and captions. The recording itself is not published (it shows a personal account).' },
+  { topic: 'Google Meet walkthrough', decision: 'From the Academy owner\'s screen recording of a Google Meet session (30 November 2026): link created from meet.google.com (Create a meeting for later), AI speech translation meeting with External meeting, platform Google Meet and the Meet link; speaker languages are added to the translation languages automatically; the Host field is hidden with External meeting; the bot asks to join as "1 unverified user, KUDO AI Translator bot" and is admitted by the host; it shows a KUDO QR code as its video and posts the Mobile Link in the chat; the Mobile Link page offers Original audio and each translation language, then voice and captions. The recording itself isn\'t published (it shows a personal account).' },
   { topic: 'Human Interpretation on bot platforms', decision: 'From the KUDO release notes, confirmed by the Academy owner: Human Interpretation works through the bot on Zoom and Microsoft Teams since KUDO 67.6 (May 2026, account by account), on Webex for all clients since KUDO 69.5 (26 November 2026). Google Meet: AI Translation. ON24 is taught as the widget model with manual capture and ingest (Academy owner, 2 Dec 2026).' },
   { topic: 'Bot join time', decision: 'AI meetings: 1 minute before the start. Human Interpretation meetings: 15 minutes before. The Guide says 15 minutes for Zoom and external platforms, which are AI meetings.' },
-  { topic: 'Webex: recording and chat', decision: 'Academy owner, 2 Dec 2026: Webex recording rights are needed for the KUDO bot; the bot\'s email domain is not taught. The bot cannot post in the Webex chat and Webex webinars are not supported (the bot provider\'s Webex documentation, which is not named in the courses). Taught: recording allowed for the host, the host pastes the Mobile Link, a scheduled Webex Meeting.' },
+  { topic: 'Webex: recording and chat', decision: 'Academy owner, 2 Dec 2026: Webex recording rights are needed for the KUDO bot; the bot\'s email domain isn\'t taught. The bot can\'t post in the Webex chat and Webex webinars aren\'t supported (the bot provider\'s Webex documentation, which isn\'t named in the courses). Taught: recording allowed for the host, the host pastes the Mobile Link, a scheduled Webex Meeting.' },
   { topic: 'External course scope', decision: 'Academy owner, 2 Dec 2026 (editorial audit): the External course becomes "KUDO bot for Google Meet and Webex". It recalls the bot model from KUDO for Zoom and teaches only what differs; ON24 stays in the Widget course. The scenario key stays external so assessment history holds.' },
   { topic: 'Press releases', decision: 'KUDO newsroom, read 2 Dec 2026: Webex (26 Nov 2026), in-house segmentation (6 Nov 2026), glossary (9 Oct 2026), Google Meet (14 Aug 2026), speaker attribution for Zoom and Teams (July 2026). Taught: the any-platform promise, 12,000 interpreters, speaker names, ten segmenter languages, Translate as in 32 languages. Not taught: AI language counts (60+ and 80+ in different releases) and the Webex voice switching per speaker, which appears only in the page metadata.' },
-  { topic: 'Glossary tools', decision: 'Academy owner, 2 Dec 2026: "Sounds Like" no longer exists (replaced by the newer glossary actions); the "Voice Pronunciation Tool" does not exist yet and is not taught or advertised. Trainees learn to set the glossary at least 24 hours before an important event.' },
+  { topic: 'Glossary tools', decision: 'Academy owner, 2 Dec 2026: "Sounds Like" no longer exists (replaced by the newer glossary actions); the "Voice Pronunciation Tool" doesn\'t exist yet and isn\'t taught or advertised. Trainees learn to set the glossary at least 24 hours before an important event.' },
   { topic: 'Glossary limits', decision: 'Help Center (limits article, November 2026): unlimited glossaries, one per meeting; Replace and Block 500, Do-not-translate 1,000, Translate as 2,000 entries, Generate 100 per request and 1,000 per day (00:00 UTC). Recognize: 1,000, confirmed by the Academy owner on 2 Dec 2026 (the limits article); older screenshots and the October 2026 cheat sheet show 500. The Guide figures (5 glossaries, 500 terms) are outdated.' },
   { topic: 'Venue Audio IN', decision: 'Human Interpretation only (confirmed by Nils). Venue Audio OUT works for both.' },
   { topic: 'Interpreter lead time', decision: 'The sooner the better; Language Services can usually do 48 hours, down to 24 hours for common pairs. Rarer languages (Tigrinya, Lao, Somali) need more notice than common ones (English, French, German, Spanish); the cancellation terms also shape it (confirmed 2 Dec 2026). The Marketplace video says 12 hours, which is outdated.' },

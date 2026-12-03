@@ -34,7 +34,7 @@ export async function launchView(me) {
   const body = h('div', { class: 'lc-groups' });
   const reload = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
   const act = async (it, action, note) => {
-    try { await api('POST', `/api/admin/launch/${encodeURIComponent(it.key)}`, { action, note }); toast({ take: 'Taken: it is yours.', release: 'Released: free for anyone.', done: 'Marked done. Thank you!', reopen: 'Reopened.', note: 'Note saved.', remove: 'Removed.' }[action]); reload(); } catch (e) { toast(e.message, true); }
+    try { await api('POST', `/api/admin/launch/${encodeURIComponent(it.key)}`, { action, note }); toast({ take: 'Taken: it\'s yours.', release: 'Released: free for anyone.', done: 'Marked done. Thank you.', reopen: 'Reopened.', note: 'Note saved.', remove: 'Removed.' }[action]); reload(); } catch (e) { toast(e.message, true); }
   };
   // The note is how the work is handed over: a link, a fact, a decision.
   const noteBox = (it, { finishing = false } = {}) => {

@@ -4,21 +4,21 @@
 
 export const EXTRA_ITEMS = {
   foundations: [
-    { t: 'multi', q: 'An AI meeting is live. Which of these are still true?', o: ['Translation languages can still be added', 'Speaker languages can be changed', 'A stopped meeting can be restarted', 'The Host can start or stop recording'], a: [0, 3], why: 'Translation languages can be updated live and the Host controls recording. Speaker languages are locked, and a stopped AI meeting cannot be restarted.' },
+    { t: 'multi', q: 'An AI meeting is live. Which of these are still true?', o: ['Translation languages can still be added', 'Speaker languages can be changed', 'A stopped meeting can be restarted', 'The Host can start or stop recording'], a: [0, 3], why: 'Translation languages can be updated live and the Host controls recording. Speaker languages are locked, and a stopped AI meeting can\'t be restarted.' },
     { t: 'match', q: 'Match each person to the link they get.', pairs: [['A keynote speaker', 'Participant link'], ['A livestream viewer who never speaks', 'Viewer Only link'], ['An attendee in the room with a phone', 'Mobile Link and QR'], ['The web team embedding access on the event site', 'Widget embed code']], why: 'Participants speak; Viewer Only is browser only with no mic; the Mobile Link is for phones with no login; the Widget code goes on a web page.' },
-    { t: 'order', q: 'Put the meeting lifecycle in order.', steps: ['Plan the scenario and delivery type', 'Create the meeting and set the languages', 'Rehearse with real speakers and devices', 'Run the event', 'Download the recordings on the day'], why: 'Plan first (speaker languages cannot change later), rehearse before the event, and download on the day because files go after 30 days.' },
+    { t: 'order', q: 'Put the meeting lifecycle in order.', steps: ['Plan the scenario and delivery type', 'Create the meeting and set the languages', 'Rehearse with real speakers and devices', 'Run the event', 'Download the recordings on the day'], why: 'Plan first (speaker languages can\'t change later), rehearse before the event, and download on the day because files go after 30 days.' },
     { q: 'A roundtable where everyone answers each other quickly. Which AI type?', o: ['Audio + Captions', 'Captions-Only', 'Human Interpretation only', 'Meet Now'], a: 1, why: 'Speed matters more than voice in a discussion: Captions-Only has lower latency.' },
   ],
   platform: [
     { t: 'multi', q: 'Which of these should be set before the event?', o: ['Automatic recording, ticked on the meeting form', 'A Host added from Users, Participants', 'The speaker languages', 'The Speedometer', 'The order in which attendees will speak'], a: [0, 1, 2], why: 'The Speedometer is a live coaching tool, not a setting.' },
-    { t: 'order', q: 'Adding a translation language during a live meeting: put the steps in order.', steps: ['Open Edit meeting', 'Add the language and click Update', 'Restart the translation service', 'Tell attendees to refresh if they do not see it'], why: 'Add, restart the translation service (about 30 seconds), then attendees may need to refresh.' },
-    { q: 'The client cannot see the recordings right after the meeting. What do you say?', o: ['They are lost', 'Wait 15 to 20 minutes and refresh the Content tab', 'The Host will receive them by email', 'Restart the meeting'], a: 1, why: 'Processing takes 15 to 20 minutes after the end.' },
+    { t: 'order', q: 'Adding a translation language during a live meeting: put the steps in order.', steps: ['Open Edit meeting', 'Add the language and click Update', 'Restart the translation service', 'Tell attendees to refresh if they don\'t see it'], why: 'Add, restart the translation service (about 30 seconds), then attendees may need to refresh.' },
+    { q: 'The client can\'t see the recordings right after the meeting. What do you say?', o: ['They\'re lost', 'Wait 15 to 20 minutes and refresh the Content tab', 'The Host will receive them by email', 'Restart the meeting'], a: 1, why: 'Processing takes 15 to 20 minutes after the end.' },
     { q: 'The Speedometer needle is in the red. What does it mean?', o: ['The network is down', 'The speaker is going too fast for the AI', 'Recording has stopped', 'Too many attendees'], a: 1, why: 'Red means the AI is struggling to keep up with the pace: coach the speaker to slow down.' },
   ],
   ai: [
     { t: 'multi', q: 'Which of these improve AI translation quality?', o: ['A good microphone or headset', 'Speakers taking turns', 'Configuring more speaker languages than needed', 'A natural, steady pace', 'Switching language mid-sentence'], a: [0, 1, 3], why: 'Clean audio, turn-taking and a natural pace help. Extra languages slow detection; switching mid-sentence confuses it.' },
     { t: 'match', q: 'Match each client need to the right delivery.', pairs: [['Attendees want to hear a translated voice', 'Audio + Captions'], ['Fast back-and-forth where speed matters most', 'Captions-Only'], ['A legal hearing that needs professional interpreters', 'Human Interpretation']], why: 'Voice: Audio + Captions. Speed: Captions-Only. Professional interpreters: Human Interpretation.' },
-    { q: 'Captions lag for a few seconds right after a speaker switches from English to Spanish. Why?', o: ['A fault: restart the meeting', 'Detection needs a few phrases of the new language', 'Spanish is not supported', 'The glossary is missing'], a: 1, why: 'Automatic Language Detection needs several seconds and a few phrases to settle.' },
+    { q: 'Captions lag for a few seconds right after a speaker switches from English to Spanish. Why?', o: ['A fault: restart the meeting', 'Detection needs a few phrases of the new language', 'Spanish isn\'t supported', 'The glossary is missing'], a: 1, why: 'Automatic Language Detection needs several seconds and a few phrases to settle.' },
   ],
   hi: [
     { t: 'multi', q: 'What should a client upload for their interpreters?', o: ['Slides', 'Speaker list', 'Agenda', 'Glossary', 'Their KUDO password', 'The attendee email list'], a: [0, 1, 2, 3], why: 'Preparation materials, drafts welcome. Never credentials.' },
@@ -31,13 +31,13 @@ export const EXTRA_ITEMS = {
     { t: 'match', q: 'Match each problem to the fix.', pairs: [['The bot left after waiting too long in the lobby', 'Add bot, then admit it again'], ['The Teams meeting moved to Thursday', 'Sync meeting'], ['An attendee hears nothing in the KUDO tab', 'Match the audio device in Teams and on the computer'], ['1,500 attendees expected', 'Share the Mobile Link for the overflow']], why: 'Each has a standard fix; the in-app limit is 1,000 attendees.' },
   ],
   zoom: [
-    { t: 'multi', q: 'Which Zoom settings can stop the KUDO bot?', o: ['"Only authenticated users can join"', 'A waiting room where nobody admits it', 'End-to-end encryption', 'Gallery view', 'A recording request the host did not approve', 'Speaker view', 'Meeting chat turned off'], a: [0, 1, 2, 4], why: 'Authentication, the waiting room, end-to-end encryption and recording approval all block or silence the bot.' },
+    { t: 'multi', q: 'Which Zoom settings can stop the KUDO bot?', o: ['"Only authenticated users can join"', 'A waiting room where nobody admits it', 'End-to-end encryption', 'Gallery view', 'A recording request the host didn\'t approve', 'Speaker view', 'Meeting chat turned off'], a: [0, 1, 2, 4], why: 'Authentication, the waiting room, end-to-end encryption and recording approval all block or silence the bot.' },
     { t: 'order', q: 'Linking a Zoom meeting to KUDO: put the steps in order.', steps: ['Create a standard, new, non-recurring Zoom meeting', 'Set encryption to Enhanced', 'Create the KUDO AI meeting with the same title, date and time', 'Turn on External meeting, choose Zoom and paste the full join link'], why: 'Zoom first, by the rules, then KUDO with the full link.' },
     { q: 'The bot was in the meeting and disconnected. What do you use?', o: ['Add bot', 'Restart bot service', 'A new Zoom meeting', 'Nothing'], a: 1, why: 'Add bot brings a missing bot; Restart bot service reconnects one that dropped.' },
   ],
   external: [
     { t: 'multi', q: 'Which Webex settings can keep the KUDO bot out?', o: ['Blocked email domains, or external users blocked', '"They can\'t join the meeting" for unlocked meetings', 'A locked meeting where no one can join', '"Require login before site access"', 'Virtual backgrounds', 'Screen sharing limited to the host', 'Meeting chat turned off'], a: [0, 1, 2, 3], why: 'All four keep guests out, and the bot joins as a guest. They belong to the client\'s Webex admin.' },
-    { t: 'order', q: 'Linking a partner\'s Webex meeting to KUDO: put it in order.', steps: ['The partner schedules a standard Webex meeting, automatic lock off', 'Their admin allows guests and recording for that host', 'A KUDO meeting at the same time, External meeting on, Webex, the link only', 'On the day: let the bot in from the lobby, then paste the Mobile Link in the chat'], why: 'Same KUDO setup as Zoom. On Webex the admin opens the door, and the host shares the Mobile Link because the bot cannot post in the chat.' },
+    { t: 'order', q: 'Linking a partner\'s Webex meeting to KUDO: put it in order.', steps: ['The partner schedules a standard Webex meeting, automatic lock off', 'Their admin allows guests and recording for that host', 'A KUDO meeting at the same time, External meeting on, Webex, the link only', 'On the day: let the bot in from the lobby, then paste the Mobile Link in the chat'], why: 'Same KUDO setup as Zoom. On Webex the admin opens the door, and the host shares the Mobile Link because the bot can\'t post in the chat.' },
     { q: 'The bot dropped out of the Google Meet call halfway through. What brings it back?', o: ['Restart bot service, on the KUDO Overview', 'Restart the Google Meet call', 'A new KUDO meeting', 'Nothing: it rejoins by itself'], a: 0, why: 'The KUDO Overview has Add bot (missing) and Restart bot service (disconnected). On Webex, turn off the automatic lock so it can rejoin.' },
   ],
   onsite: [
@@ -51,7 +51,7 @@ export const EXTRA_ITEMS = {
   ],
   widget: [
     { t: 'order', q: 'The full Widget test before an event: put it in order.', steps: ['The AV operator sends the platform audio into KUDO', 'Confirm translation is running', 'Open the event page and check the language list loads', 'Check captions and audio play where expected'], why: 'Ingest first, then translation, then the page.' },
-    { t: 'multi', q: 'Which are true about the Widget?', o: ['It is the Mobile Link selector embedded as an iFrame', 'It captures the platform audio automatically', 'The code changes for every session', 'Attendees should mute the player to hear only the translation', 'Viewers need a KUDO account to use it'], a: [0, 2, 3], why: 'There is no automatic capture: someone must ingest the audio.' },
+    { t: 'multi', q: 'Which are true about the Widget?', o: ['It\'s the Mobile Link selector embedded as an iFrame', 'It captures the platform audio automatically', 'The code changes for every session', 'Attendees should mute the player to hear only the translation', 'Viewers need a KUDO account to use it'], a: [0, 2, 3], why: 'There is no automatic capture: someone must ingest the audio.' },
   ],
   hybrid: [
     { t: 'match', q: 'Match each need to the right piece.', pairs: [['Send KUDO translations to the room\'s receivers', 'Venue Audio OUT'], ['Bring onsite booth interpreters into KUDO for remote attendees', 'Venue Audio IN'], ['Software that creates Dante devices on Windows', 'Dante Virtual Soundcard']], why: 'OUT goes to the venue (AI and HI), IN comes from the venue (HI only), DVS bridges Dante.' },
@@ -59,7 +59,7 @@ export const EXTRA_ITEMS = {
   ],
   rtmp: [
     { t: 'order', q: 'Streaming three languages to YouTube: put it in order.', steps: ['Create one YouTube Live destination per language', 'In KUDO, add one RTMP stream per language with its URL and key', 'Start the KUDO meeting', 'Start the RTMP broadcast'], why: 'One destination and key per language; meeting first, then broadcast.' },
-    { t: 'multi', q: 'A stream will not start. What do you check?', o: ['The Stream URL and key', 'That the destination stream is active', 'That the language channel is available', 'That the broadcast was started in KUDO', 'The glossary', 'The attendees\' browsers', 'The meeting\'s caption font'], a: [0, 1, 2, 3], why: 'The four standard checks. The glossary has nothing to do with it.' },
+    { t: 'multi', q: 'A stream won\'t start. What do you check?', o: ['The Stream URL and key', 'That the destination stream is active', 'That the language channel is available', 'That the broadcast was started in KUDO', 'The glossary', 'The attendees\' browsers', 'The meeting\'s caption font'], a: [0, 1, 2, 3], why: 'The four standard checks. The glossary has nothing to do with it.' },
   ],
   hls: [
     { t: 'match', q: 'Match each need to the right option.', pairs: [['Unlimited viewers on the client\'s page, delay is fine', 'Broadcasting (HLS) widget'], ['Push each language to YouTube', 'RTMP'], ['A normal-sized audience who register with name and email', 'Real Time Widget']], why: 'HLS for unlimited viewers with delay, RTMP for social platforms, Real Time Widget for normal capacity.' },
@@ -75,11 +75,11 @@ export const EXTRA_ITEMS = {
   ],
   marketplace: [
     { t: 'match', q: 'Match each cancellation to the charge.', pairs: [['5 days before', 'No charge'], ['2 days before', '50%'], ['12 hours before', '100%']], why: 'More than 72 hours: free. 72 to 24 hours: 50%. Under 24 hours: 100%.' },
-    { q: 'The client moved the meeting date after booking. Who do they tell?', o: ['Nobody, it updates itself', 'Language Services', 'The interpreter directly', 'The Host'], a: 1, why: 'Changes are not passed on to interpreters automatically.' },
+    { q: 'The client moved the meeting date after booking. Who do they tell?', o: ['Nobody, it updates itself', 'Language Services', 'The interpreter directly', 'The Host'], a: 1, why: 'Changes aren\'t passed on to interpreters automatically.' },
   ],
   ringcentral: [
     { t: 'order', q: 'Setting up KUDO for a RingCentral event: put it in order.', steps: ['Schedule the KUDO meeting and set the languages', 'Copy the Meeting ID from the Mobile Link', 'Enable the KUDO app in RingCentral with that Meeting ID', 'The AV operator sends the event audio to KUDO', 'Test end to end'], why: 'Both parts must run together, then test.' },
-    { q: 'Why clear the RingCentral captions option?', o: ['They are English only and KUDO has its own captions', 'They cost extra', 'They block audio', 'It is required by law'], a: 0, why: 'KUDO provides captions in its own tab.' },
+    { q: 'Why clear the RingCentral captions option?', o: ['They\'re English only and KUDO has its own captions', 'They cost extra', 'They block audio', 'It\'s required by law'], a: 0, why: 'KUDO provides captions in its own tab.' },
   ],
 };
 
@@ -92,11 +92,11 @@ export const WALKTHROUGHS = {
     steps: [
       { text: 'The first call. One word worries you: "all-hands". What do you ask?', choices: [
         { t: 'Is it set up as a Teams meeting, or as a town hall, webinar or Live event?', q: 2, fb: 'Right. The KUDO app works in scheduled meetings, recurring ones included, not in town halls, webinars or Live events.' },
-        { t: 'How many languages do you need?', q: 1, fb: 'Useful, but if it is a town hall the app will not work at all. The format comes first.' },
-        { t: 'Great, KUDO works in Teams: add the app to the invitation.', q: 0, fb: 'Too fast. Check the format, and IT has not approved the app yet.' }] },
+        { t: 'How many languages do you need?', q: 1, fb: 'Useful, but if it\'s a town hall the app won\'t work at all. The format comes first.' },
+        { t: 'Great, KUDO works in Teams: add the app to the invitation.', q: 0, fb: 'Too fast. Check the format, and IT hasn\'t approved the app yet.' }] },
       { text: 'Two days later, Daniel, her Microsoft 365 administrator: "We keep Microsoft\'s default bot policy."', choices: [
         { t: 'Then the host admits the bot from the lobby before each meeting: whoever runs KUDO meetings must be able to admit people.', q: 2, fb: 'That is what the default means, said before the day.' },
-        { t: 'Then the bot cannot join your meetings.', q: 0, fb: 'It can: it waits in the lobby until someone admits it.' },
+        { t: 'Then the bot can\'t join your meetings.', q: 0, fb: 'It can: it waits in the lobby until someone admits it.' },
         { t: 'You must switch to "Do not detect bots" for KUDO to work.', q: 1, fb: 'An option, not a requirement. The default works with the host admitting the bot.' }] },
       { text: 'Next week, Maya and her colleague Sam set it up. Maya says: "I will add KUDO to the meeting, and Sam runs it on the day."', choices: [
         { t: 'Let Sam add KUDO: only the person who adds it sees Sync, Cancel and End Meeting.', q: 2, fb: 'One owner per meeting: the person who runs it adds it.' },
@@ -105,10 +105,10 @@ export const WALKTHROUGHS = {
       { text: 'The day. One minute before the start, Sam: "The KUDO bot is stuck in the lobby, even though our lobby is open to everyone."', choices: [
         { t: 'That is expected: open People, admit "KUDO AI Translator bot", and run a quick sound check.', q: 2, fb: 'Teams holds detected bots in the lobby even when it is open.' },
         { t: 'Recreate the meeting and add KUDO again.', q: 0, fb: 'Nothing is broken. Recreating it loses the set-up.' },
-        { t: 'Wait: it comes in by itself once the meeting starts.', q: 0, fb: 'It will not. After 10 minutes in the lobby it leaves; then + Add Bot.' }] },
+        { t: 'Wait: it comes in by itself once the meeting starts.', q: 0, fb: 'It won\'t. After 10 minutes in the lobby it leaves; then + Add Bot.' }] },
       { text: 'After the meeting, Maya: "The CEO wants the German recording on the intranet next month. We will grab it then."', choices: [
         { t: 'Download it today: the recordings are in KUDO, one per language, and deleted after 30 days.', q: 2, fb: 'Next month the file is gone.' },
-        { t: 'Fine, it is in the Teams recording.', q: 0, fb: 'The translated recordings are in KUDO, not in Teams.' },
+        { t: 'Fine, it\'s in the Teams recording.', q: 0, fb: 'The translated recordings are in KUDO, not in Teams.' },
         { t: 'KUDO Support can send it next month.', q: 0, fb: 'After 30 days the files are deleted.' }] },
     ],
   },
@@ -119,22 +119,22 @@ export const WALKTHROUGHS = {
       { text: 'The first call. What do you tell Lucas first?', choices: [
         { t: 'KUDO works with Zoom, with three changes: a standard Meeting, a new meeting each time instead of the Personal Meeting Room, and not recurring.', q: 2, fb: 'The good news, then the three rules, before anything is built.' },
         { t: 'Fine: paste the webinar link into KUDO and the bot will join it.', q: 0, fb: 'A Zoom Webinar, the Personal Meeting Room and a recurring meeting all stop the bot.' },
-        { t: 'Zoom does not work with KUDO: move to Teams.', q: 0, fb: 'It does, with a standard Meeting.' }] },
+        { t: 'Zoom doesn\'t work with KUDO: move to Teams.', q: 0, fb: 'It does, with a standard Meeting.' }] },
       { text: 'Two days later, Aiko, his Zoom admin: "We will not allow external participants to record across the account."', choices: [
         { t: 'The bot still works: on the day, the host approves its recording request by hand.', q: 2, fb: 'Auto-approval is a convenience, not a requirement.' },
-        { t: 'Then KUDO cannot work on your Zoom.', q: 0, fb: 'It can. The host approves the request each time.' },
+        { t: 'Then KUDO can\'t work on your Zoom.', q: 0, fb: 'It can. The host approves the request each time.' },
         { t: 'Turn on end-to-end encryption instead.', q: 0, fb: 'That stops the bot from capturing audio. Enhanced encryption is the right one.' }] },
       { text: 'Setting it up, Lucas: "I copied the meeting ID from Zoom into KUDO. Done?"', choices: [
-        { t: 'Paste the full Zoom join link instead: it carries the passcode. And keep the same date and time as in Zoom.', q: 2, fb: 'A wrong link and mismatched schedules are the first reasons the bot does not join.' },
+        { t: 'Paste the full Zoom join link instead: it carries the passcode. And keep the same date and time as in Zoom.', q: 2, fb: 'A wrong link and mismatched schedules are the first reasons the bot doesn\'t join.' },
         { t: 'That is fine, KUDO finds the meeting.', q: 0, fb: 'The bot needs the full join link.' },
-        { t: 'Also tick External meeting later, once it is created.', q: 1, fb: 'External meeting is set when creating, and locked after. And the link must be the full one.' }] },
+        { t: 'Also tick External meeting later, once it\'s created.', q: 1, fb: 'External meeting is set when creating, and locked after. And the link must be the full one.' }] },
       { text: 'The day. Two minutes in: "The bot is in our meeting, but nobody gets any translation."', choices: [
         { t: 'Has the host approved the bot\'s recording request?', q: 2, fb: 'Zoom treats the bot as a recorder: without approval it hears nothing.' },
         { t: 'Use Add bot.', q: 0, fb: 'Add bot is for a missing bot. This one is in.' },
         { t: 'Restart Bot Service.', q: 1, fb: 'The right tool if it disconnected, but a bot that is in and hears nothing usually lacks approval.' }] },
       { text: 'Five weeks later, Lucas: "Can you send me the Japanese recording?"', choices: [
-        { t: 'After 30 days the files are deleted. Next time, download them on the day from KUDO.', q: 2, fb: 'Honest, and he will not lose the next one.' },
-        { t: 'It is in your Zoom cloud recordings.', q: 0, fb: 'The translated recordings are in KUDO, not Zoom.' },
+        { t: 'After 30 days the files are deleted. Next time, download them on the day from KUDO.', q: 2, fb: 'Honest, and he won\'t lose the next one.' },
+        { t: 'It\'s in your Zoom cloud recordings.', q: 0, fb: 'The translated recordings are in KUDO, not Zoom.' },
         { t: 'KUDO Support can restore it.', q: 0, fb: 'Deleted after 30 days.' }] },
     ],
   },
@@ -144,12 +144,12 @@ export const WALKTHROUGHS = {
     steps: [
       { text: 'The first call. What do you raise first?', choices: [
         { t: 'The venue Wi-Fi: every listener streams audio at the same time, so the venue IT must plan it with us, starting now.', q: 2, fb: 'The network makes or breaks an onsite event.' },
-        { t: 'Printing the QR codes for every seat.', q: 1, fb: 'Needed, but it is not what fails on the day.' },
+        { t: 'Printing the QR codes for every seat.', q: 1, fb: 'Needed, but it isn\'t what fails on the day.' },
         { t: 'Nothing special: the phones use the venue guest Wi-Fi.', q: 0, fb: '800 phones streaming at once need a planned network.' }] },
       { text: 'Two weeks later, Raj, the venue IT manager: "We have a 1 Gbps line, so we are fine."', choices: [
-        { t: 'Internet speed is not the limit: listeners per access point is. 48 kbps per listener, 35 listeners or fewer per Wi-Fi 6 access point with OFDMA, a written channel plan, a test with the hall full.', q: 2, fb: 'Airtime per access point is the real constraint.' },
+        { t: 'Internet speed isn\'t the limit: listeners per access point is. 48 kbps per listener, 35 listeners or fewer per Wi-Fi 6 access point with OFDMA, a written channel plan, a test with the hall full.', q: 2, fb: 'Airtime per access point is the real constraint.' },
         { t: '1 Gbps is plenty: 800 × 48 kbps is only about 38 Mbps.', q: 0, fb: 'The arithmetic is right, but the access points are what saturate.' },
-        { t: 'Ask them to double the line.', q: 0, fb: 'More internet speed does not fix airtime on the access points.' }] },
+        { t: 'Ask them to double the line.', q: 0, fb: 'More internet speed doesn\'t fix airtime on the access points.' }] },
       { text: 'Setting up the rooms, the AV team asks how the audio gets to KUDO.', choices: [
         { t: 'A direct feed from the mixing desk into a USB audio interface, on a dedicated laptop on wired internet, joined as a Participant: one per room.', q: 2, fb: 'The standard chain, one session and one laptop per room.' },
         { t: 'A laptop near the stage speakers, with its built-in microphone.', q: 0, fb: 'Room sound through a laptop microphone gives poor translation.' },
@@ -159,9 +159,9 @@ export const WALKTHROUGHS = {
         { t: 'Trust yesterday\'s test.', q: 0, fb: 'Test every time.' },
         { t: 'Ask attendees to report problems at the help desk.', q: 0, fb: 'By then the audience has noticed.' }] },
       { text: 'After the conference, Noor: "The Spanish count in the report looks low compared to the hall."', choices: [
-        { t: 'The report counts unique viewers per language on the Mobile Link: people reading the big-screen captions are not in it.', q: 2, fb: 'A big screen serves many people with no phone in hand.' },
+        { t: 'The report counts unique viewers per language on the Mobile Link: people reading the big-screen captions aren\'t in it.', q: 2, fb: 'A big screen serves many people with no phone in hand.' },
         { t: 'The report must be wrong.', q: 0, fb: 'It counts what it says.' },
-        { t: 'Add the Floor count to the Spanish count.', q: 0, fb: 'The Floor counts everyone who opened the selector: it is not a language.' }] },
+        { t: 'Add the Floor count to the Spanish count.', q: 0, fb: 'The Floor counts everyone who opened the selector: it isn\'t a language.' }] },
     ],
   },
   external: {
@@ -170,7 +170,7 @@ export const WALKTHROUGHS = {
     steps: [
       { text: 'The first call. Hannah: "Last time we used Zoom. Is it the same thing on Meet and Webex?"', choices: [
         { t: 'The same bot and the same KUDO setup. What changes is each platform\'s settings, and interpreters work on Webex but not on Meet.', q: 2, fb: 'Start from what she knows, then name what differs.' },
-        { t: 'Completely different: each platform has its own KUDO product.', q: 0, fb: 'It is the same bot and the same External meeting setup.' },
+        { t: 'Completely different: each platform has its own KUDO product.', q: 0, fb: 'It\'s the same bot and the same External meeting setup.' },
         { t: 'Exactly the same, interpreters included.', q: 1, fb: 'Not on Google Meet: it takes AI Translation only.' }] },
       { text: 'The partner\'s Webex admin: "Recording is off for our hosts. The bot can join as a guest, isn\'t that enough?"', choices: [
         { t: 'The bot records the meeting to translate it: please allow recording for the host who runs the Q&A.', q: 2, fb: 'She can allow it for one host instead of the whole site.' },
@@ -178,16 +178,16 @@ export const WALKTHROUGHS = {
         { t: 'Send us an admin login and we will do it.', q: 0, fb: 'Never ask for a client\'s admin login.' }] },
       { text: 'Setting it up. The partner wants to use their host\'s Personal Room, "so the link never changes".', choices: [
         { t: 'Schedule a new meeting instead: Personal Rooms have fewer security options and can show guests a CAPTCHA.', q: 2, fb: 'A scheduled, standard, non-recurring meeting, as on Zoom.' },
-        { t: 'Fine, a Personal Room works the same.', q: 0, fb: 'The bot can be stopped by a CAPTCHA or a room rule.' },
-        { t: 'Fine, as long as it is recurring.', q: 0, fb: 'Recurring meetings are not supported either.' }] },
+        { t: 'Fine, a Personal Room works the same.', q: 0, fb: 'A CAPTCHA or a room rule can stop the bot.' },
+        { t: 'Fine, as long as it is recurring.', q: 0, fb: 'Recurring meetings aren\'t supported either.' }] },
       { text: 'The day, Webex. An analyst asks in the chat where the translation link is. The bot posted nothing.', choices: [
-        { t: 'The host pastes the Mobile Link from the KUDO Overview in the chat, and points to the QR code on the bot\'s video.', q: 2, fb: 'On Webex the bot cannot post in the chat.' },
+        { t: 'The host pastes the Mobile Link from the KUDO Overview in the chat, and points to the QR code on the bot\'s video.', q: 2, fb: 'On Webex the bot can\'t post in the chat.' },
         { t: 'Restart bot service until it posts the link.', q: 0, fb: 'It never posts in the Webex chat: nothing is broken.' },
-        { t: 'Tell the analyst to switch on Webex captions.', q: 1, fb: 'Webex captions are not the KUDO translation.' }] },
+        { t: 'Tell the analyst to switch on Webex captions.', q: 1, fb: 'Webex captions aren\'t the KUDO translation.' }] },
       { text: 'Afterwards. Hannah: "The Webex recording only has English. Where are the other languages?"', choices: [
         { t: 'In KUDO: the client account that scheduled it, Content, one recording per language.', q: 2, fb: 'For Meet and Webex alike.' },
         { t: 'Ask the partner to export the Webex recording again.', q: 0, fb: 'The platform only has the original audio.' },
-        { t: 'They were not recorded.', q: 0, fb: 'They are in KUDO when automatic recording was on.' }] },
+        { t: 'They weren\'t recorded.', q: 0, fb: 'They\'re in KUDO when automatic recording was on.' }] },
     ],
   },
   hybrid: {
@@ -209,7 +209,7 @@ export const WALKTHROUGHS = {
       { text: 'The day, during a vote: "The French channel just dropped for the online delegates."', choices: [
         { t: 'The Audio Manager reopens Audio Manager, restarts Dante Virtual Soundcard and checks the subscriptions.', q: 2, fb: 'The documented steps for unstable routing.' },
         { t: 'Stop the meeting and start again.', q: 0, fb: 'That stops every language for everyone.' },
-        { t: 'Ask the French interpreters to speak louder.', q: 0, fb: 'It is a routing problem.' }] },
+        { t: 'Ask the French interpreters to speak louder.', q: 0, fb: 'It\'s a routing problem.' }] },
       { text: 'After the assembly, Clara: "Next year, can our AV team do it without you?"', choices: [
         { t: 'Yes: the same computers and routing, the readiness list, and a test in the hall. We stay one call away.', q: 2, fb: 'The first routing is the project; the next ones are a checklist.' },
         { t: 'No, KUDO must always set it up.', q: 0, fb: 'Once routed and tested, the client\'s AV team runs it.' },
@@ -223,17 +223,17 @@ export const WALKTHROUGHS = {
       { text: 'The first call. "Can the AI handle the panel if everyone speaks at once?"', choices: [
         { t: 'Overlapping speech lowers quality: panelists take turns, and switch language between sentences, never in the middle.', q: 2, fb: 'Honest, with a plan for her moderator.' },
         { t: 'Yes, it handles any number of people at once.', q: 0, fb: 'Overlapping speech is a main cause of poor quality.' },
-        { t: 'No, AI cannot do panels.', q: 0, fb: 'It can, with turns. Captions-Only also suits fast discussions.' }] },
+        { t: 'No, AI can\'t do panels.', q: 0, fb: 'It can, with turns. Captions-Only also suits fast discussions.' }] },
       { text: 'A week later, Pablo, product marketing: "Our product name keeps coming out translated in French."', choices: [
-        { t: 'Do-not-translate, and Recognize too if it is misheard.', q: 2, fb: 'Do-not-translate keeps the name; Recognize helps the AI hear it.' },
+        { t: 'Do-not-translate, and Recognize too if it\'s misheard.', q: 2, fb: 'Do-not-translate keeps the name; Recognize helps the AI hear it.' },
         { t: 'Block.', q: 0, fb: 'Block removes it from the output.' },
-        { t: 'Replace.', q: 1, fb: 'Replace corrects a spelling; it does not stop a translation.' }] },
+        { t: 'Replace.', q: 1, fb: 'Replace corrects a spelling; it doesn\'t stop a translation.' }] },
       { text: 'Setting it up, three weeks before: "Automatic Language Detection is not there. We forgot to tick it."', choices: [
         { t: 'It can only be enabled when scheduling: create a new session with detection on.', q: 2, fb: 'Three weeks before, a quick fix.' },
-        { t: 'Turn it on in the live meeting.', q: 0, fb: 'It cannot be switched on later.' },
+        { t: 'Turn it on in the live meeting.', q: 0, fb: 'It can\'t be switched on later.' },
         { t: 'Leave it, the AI guesses the language.', q: 0, fb: 'Without detection, the speaking language is whatever is selected.' }] },
       { text: 'The day, 30 minutes in: "Our Italian partners just arrived. Can we add Italian now?"', choices: [
-        { t: 'Yes: Edit Meeting, add Italian to the translation languages, Update, then restart the translation service.', q: 2, fb: 'Translation languages can change live; speaker languages cannot.' },
+        { t: 'Yes: Edit Meeting, add Italian to the translation languages, Update, then restart the translation service.', q: 2, fb: 'Translation languages can change live; speaker languages can\'t.' },
         { t: 'No, nothing changes once live.', q: 0, fb: 'Translation languages can be added live.' },
         { t: 'Add Italian as a speaker language.', q: 0, fb: 'Speaker languages are locked once the meeting begins.' }] },
       { text: 'After the launch, Pablo: "How do we make next quarter\'s glossary better?"', choices: [
@@ -253,7 +253,7 @@ export const EXPLAIN = {
     points: ['Two ways to deliver languages: professional interpreters on language channels, or AI translation', 'Audio + Captions gives a translated voice, suited to one speaker addressing many', 'Captions-Only is faster, suited to a lively discussion', 'The choice is made when the meeting is created, with the speaker languages', 'A rehearsal shows her what attendees will experience'],
     kw: [['interpret', 'channel', 'human', 'ai translation'], ['audio + captions', 'audio and captions', 'speech and captions', 'speech & captions', 'voice', 'one speaker', 'presentation'], ['captions-only', 'captions only', 'discussion', 'faster', 'latency', 'back and forth'], ['speaker language', 'when the meeting is created', 'set up front', 'in advance', 'before'], ['rehears', 'test', 'try it']] },
   platform: { prompt: 'Jonas will host Sarah\'s quarterly review on the KUDO platform. He asks: "What does KUDO actually do in my meeting, and what is my job as Host?" Explain the idea, not the clicks.',
-    points: ['KUDO is the meeting itself: speakers, languages and listeners in one place', 'Each person joins with a role; the Host runs the meeting', 'Translation can only be as good as the audio that reaches KUDO', 'If translation quality drops, restarting the translation service is the first fix', 'End Meeting closes it for good and drops everyone, so it is the very last action'],
+    points: ['KUDO is the meeting itself: speakers, languages and listeners in one place', 'Each person joins with a role; the Host runs the meeting', 'Translation can only be as good as the audio that reaches KUDO', 'If translation quality drops, restarting the translation service is the first fix', 'End Meeting closes it for good and drops everyone, so it\'s the very last action'],
     kw: [['meeting itself', 'one place', 'platform', 'everyone joins'], ['role', 'host', 'runs the meeting', 'in charge'], ['audio', 'microphone', 'mic', 'source', 'sound'], ['restart', 'translation service'], ['end meeting', 'for good', 'final', 'last', 'cannot rejoin', 'closed']] },
   ai: { prompt: 'Sofia, events director, asks: "How good will AI translation be for my keynote and the panel after it?" Explain what the quality depends on, so she knows what to expect.',
     points: ['AI translation follows the speaker with a short delay: that is normal', 'Quality depends first on the audio: good microphones, one speaker at a time', 'The AI must know each speaker language in advance', 'A glossary teaches it names and terms', 'For a fast panel, captions keep up better'],
@@ -273,11 +273,11 @@ export const EXPLAIN = {
   onsite: { prompt: 'Raj, the venue IT manager, asks: "Why would 800 phones listening to audio stress my Wi-Fi?" Explain the idea.',
     points: ['Every listener streams audio at the same time', 'About 48 kbps per listener', 'The limit is listeners per access point, not internet speed', 'UDP allowed, no captive portal, no per-device limits', 'A channel plan and a test with the hall full'],
     kw: [['same time', 'every listener', 'each listener', 'all at once', 'stream'], ['48', 'kilobit', 'kbps'], ['access point', 'airtime', 'not internet speed', 'not bandwidth'], ['udp', 'captive portal', 'per-device', 'per device'], ['channel plan', 'test', 'hall full', 'full room']] },
-  meetnow: { prompt: 'Tomás asks: "Is Meet Now the right tool for my inspectors\' site visits?" Explain what it is for, and what it is not for.',
-    points: ['Meet Now is for small, spontaneous conversations', 'For large audiences, the Mobile Link fits instead', 'Three modes, depending on who speaks and who listens', 'Languages are set before starting and cannot change after', 'No documented recording: when a record is needed, a scheduled meeting'],
+  meetnow: { prompt: 'Tomás asks: "Is Meet Now the right tool for my inspectors\' site visits?" Explain what it is for, and what it isn\'t for.',
+    points: ['Meet Now is for small, spontaneous conversations', 'For large audiences, the Mobile Link fits instead', 'Three modes, depending on who speaks and who listens', 'Languages are set before starting and can\'t change after', 'No documented recording: when a record is needed, a scheduled meeting'],
     kw: [['small', 'spontaneous', 'on the spot', 'instant', 'site'], ['mobile link', 'large audience', 'large'], ['two-way', 'two way', 'one-way', 'one way', 'captions', 'mode'], ['cannot change', "can't change", 'before starting', 'before you start', 'set first'], ['record', 'scheduled meeting', 'no recording']] },
   widget: { prompt: 'Leila asks: "Why do my studio and my web team both need to be there on the day of my translated livestream?" Explain the idea.',
-    points: ['The Widget only gives attendees access to the languages', 'The languages come from the program audio, which the studio sends into KUDO', 'The web team places a new code for each session', 'Both meet in one joint test before the event', 'When something does not fit, Technical Support comes in'],
+    points: ['The Widget only gives attendees access to the languages', 'The languages come from the program audio, which the studio sends into KUDO', 'The web team places a new code for each session', 'Both meet in one joint test before the event', 'When something doesn\'t fit, Technical Support comes in'],
     kw: [['language access', 'only gives', 'only delivers', 'selector', 'choose their language'], ['studio', 'program audio', 'sends the audio', 'audio into kudo', 'obs'], ['web team', 'code', 'embed', 'each session', 'new code'], ['test', 'rehearsal', 'together', 'joint'], ['technical support', 'support']] },
   hybrid: { prompt: 'Clara asks: "How can my hall and my online delegates follow the same assembly?" Explain the idea, then how you hand the request over.',
     points: ['KUDO and the venue sound system are bridged, so both sides follow the same assembly', 'The floor reaches online delegates through KUDO, and the languages reach the room', 'Venue Audio IN (Human Interpretation only) and OUT link the two systems', 'The venue\'s AV engineer runs the connection, over Dante', 'Technical Support prepares it: hand over early with the system, the AV contact and the date'],
@@ -289,7 +289,7 @@ export const EXPLAIN = {
     points: ['HLS plays on her own page for an unlimited audience', 'It runs 15 to 20 seconds behind live', 'It needs a Large Meeting with HLS enabled', 'Limits: servers, sign language, interpreters within 15 minutes'],
     kw: [['unlimited', 'own page', 'web page', 'webpage', 'any number'], ['15', '20 seconds', 'delay', 'behind'], ['large meeting', 'enabled'], ['sign language', 'server', '15 minutes', 'limit']] },
   glossary: { prompt: 'Pablo asks: "Why do I need a glossary if the AI already translates?" Explain the idea.',
-    points: ['A glossary tells the AI how to treat specific words', 'Each term gets an action: recognize it, keep it untranslated, translate it a set way, or block it', 'At minimum: company, product and presenter names', 'It is applied to the meeting before it starts', 'Live changes pause captions, and are not possible in Teams'],
+    points: ['A glossary tells the AI how to treat specific words', 'Each term gets an action: recognize it, keep it untranslated, translate it a set way, or block it', 'At minimum: company, product and presenter names', 'It\'s applied to the meeting before it starts', 'Live changes pause captions, and aren\'t possible in Teams'],
     kw: [['specific words', 'terms', 'how to treat', 'teach'], ['recognize', 'do-not-translate', 'do not translate', 'translate as', 'block', 'action'], ['company name', 'product name', 'presenter', 'names'], ['before the meeting', 'before it starts', 'apply', 'applied'], ['pause', 'live change', 'teams']] },
 };
 
@@ -305,7 +305,7 @@ export const SURVEY = [
   { key: 'readiness', type: 'scale5', q: 'How ready do you feel to handle KUDO scenarios with clients now?' },
   { key: 'understand', type: 'scale5', q: 'How well do you understand the scenarios your role covers?' },
   { key: 'confident', type: 'scale5', q: 'How confident are you applying them with a client?' },
-  { key: 'applied', type: 'choice', q: 'Have you used what you learned with a client yet?', o: ['Yes, several times', 'Yes, once', 'Not yet, but I will in the next month', 'Not yet, no opportunity'] },
+  { key: 'applied', type: 'choice', q: 'Have you used what you learned with a client yet?', o: ['Yes, several times', 'Yes, once', 'Not yet, but I\'ll in the next month', 'Not yet, no opportunity'] },
   { key: 'impact', type: 'scale5', q: 'How much has the program improved how you work with clients?' },
   { key: 'jack', type: 'scale5', q: 'How useful were your KUDO Trainer sessions?' },
   { key: 'barrier', type: 'text', q: 'What gets in the way of applying what you learned?' },
@@ -365,7 +365,7 @@ export const PRACTICE = {
     points: ['Recognize for terms the AI mishears', 'Do-not-translate for company, product or people names', 'Block for something that must not appear', 'Translate as for approved translations', 'Applied to the meeting before it starts'],
     kw: [['recognize', 'recognise'], ['do-not-translate', 'do not translate', 'dnt'], ['block'], ['translate as'], ['before the meeting', 'before it starts', 'apply', 'use for this meeting', 'default']] },
   network: { type: 'recall', stage: 'Before the first event: the client\'s IT', secs: 90, prompt: 'A client\'s IT team prepares its network for KUDO. What matters for them to know?',
-    points: ['TCP 443 (required)', 'UDP 3478 (recommended), do not throttle UDP', 'The kudoway domain for their region', '*.tokbox.com and *.opentok.com', 'No proxy that requires authentication'],
+    points: ['TCP 443 (required)', 'UDP 3478 (recommended), don\'t throttle UDP', 'The kudoway domain for their region', '*.tokbox.com and *.opentok.com', 'No proxy that requires authentication'],
     kw: [['443'], ['3478', 'udp'], ['kudoway'], ['tokbox', 'opentok'], ['proxy', 'authentication']] },
   marketplace: { type: 'speak', prompt: 'Explain KUDO Marketplace to a new client in about a minute.',
     points: ['Vetted, KUDO Certified professional interpreters', 'Booked from the meeting with Book Interpreters', 'The sooner the better: usually 48 hours, 24 for common pairs', 'Preparation materials under Users, Interpreters', 'Changes and questions go to Language Services'],

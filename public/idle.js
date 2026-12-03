@@ -34,7 +34,7 @@ function check() {
 function warn() {
   const stay = h('button', { type: 'button', class: 'btn primary sm', on: { click: () => { lastAct = Date.now(); lastPing = lastAct; api('POST', '/api/auth/alive').catch(() => {}); warnEl?.remove(); warnEl = null; } } }, 'I\'m still here');
   warnEl = h('div', { class: 'io-warn', role: 'status' }, h('img', { src: '/kudog-face.webp', alt: '' }),
-    h('p', null, h('b', null, 'Still there?'), ' I will sign you out in 2 minutes to keep your account safe. Anything you are writing is kept.'), stay);
+    h('p', null, h('b', null, 'Still there?'), ' I\'ll sign you out in 2 minutes to keep your account safe. Anything you\'re writing is kept.'), stay);
   document.body.append(warnEl);
 }
 
@@ -55,7 +55,7 @@ export function restoreDrafts() {
     const tas = [...document.querySelectorAll('main textarea')];
     let put = 0;
     for (const x of d.list) { const t = tas[x.i]; if (t && !t.value.trim()) { t.value = x.v; t.dispatchEvent(new Event('input', { bubbles: true })); put++; } }
-    if (put) { try { localStorage.removeItem(DRAFTS); } catch { /* ignore */ } toast('KUDOG kept what you were writing. It is back in place.'); }
+    if (put) { try { localStorage.removeItem(DRAFTS); } catch { /* ignore */ } toast('KUDOG kept what you were writing. It\'s back in place.'); }
   }, 700);
 }
 

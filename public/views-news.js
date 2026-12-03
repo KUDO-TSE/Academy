@@ -41,6 +41,6 @@ export function newsView() {
       h('summary', null, h('b', null, r.version ? `KUDO ${r.version}` : r.title), h('span', { class: 'nr-d' }, short(r.released_on)), h('span', { class: 'nr-c' }, countLine(r))),
       h('div', { class: 'nr-row-body' }, sum(r), changes(r, false))));
     body.replaceChildren(h('div', { class: 'news-main news-solo' }, hero, rows.length ? h('h2', { class: 'sec-h' }, 'Earlier releases') : null, rows.length ? h('div', { class: 'card news-rows' }, rows) : null));
-  }).catch((e) => body.replaceChildren(empty('The news did not load', e.message)));
+  }).catch((e) => body.replaceChildren(empty('The news didn\'t load', e.message)));
   return page;
 }

@@ -29,7 +29,7 @@ export async function boardView() {
   const groupHeld = (t) => {
     const names = t.detail.split(': ')[1].split('. Mark')[0].split(', ');
     const boxes = t.userIds.map((id, i) => h('label', { class: 'opt' }, h('input', { type: 'checkbox', checked: true, value: id }), h('span', null, names[i])));
-    const body = h('div', null, h('p', { class: 'muted' }, 'Untick anyone who did not attend. Their own session stays in their plan.'), ...boxes);
+    const body = h('div', null, h('p', { class: 'muted' }, 'Untick anyone who didn\'t attend. Their own session stays in their plan.'), ...boxes);
     modal(t.title, body, { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => {
       const ids = boxes.map((b) => b.querySelector('input')).filter((x) => x.checked).map((x) => Number(x.value));
       try { const r = await api('POST', '/api/admin/board/group-done', { itemKey: t.itemKey, userIds: ids }); close(); toast(`Logged for ${r.logged} trainees`); window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); }
@@ -48,7 +48,7 @@ export async function boardView() {
       h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('span', { class: 'task-kind' }, TYPE[t.type][1]), t.person ? h('b', null, t.person) : null, t.demo ? h('span', { class: 'muted small' }, '(test trainee)') : null, h('span', { class: 'muted small' }, `${t.minutes} min`), t.type === 'session' || t.type === 'milestone' ? h('span', { class: 'muted small' }, `due ${fmtDate(t.due)}`) : null),
       h('div', { class: 'task-t' }, t.title), t.detail ? h('div', { class: 'muted small' }, t.detail) : null),
     h('div', { class: 'task-act' }, t.type === 'message' ? h('button', { class: 'btn sm primary', on: { click: () => replyTo(t) } }, 'Reply') : t.group ? h('button', { class: 'btn sm primary', on: { click: () => groupHeld(t) } }, 'Mark held') : openBtn(t),
-      t.message ? h('button', { class: 'btn sm', on: { click: async () => { try { await navigator.clipboard.writeText(t.message); toast('Message copied: paste it in Teams'); } catch { toast('Could not copy', true); } } } }, 'Copy message') : null,
+      t.message ? h('button', { class: 'btn sm', on: { click: async () => { try { await navigator.clipboard.writeText(t.message); toast('Message copied: paste it in Teams'); } catch { toast('Couldn\'t copy', true); } } } }, 'Copy message') : null,
       t.canHandle ? h('button', { class: 'btn sm', on: { click: () => act(t.key, 'handled') } }, 'Done') : null,
       h('button', { class: 'btn sm', title: 'Hide for a week', on: { click: () => act(t.key, 'snooze') } }, 'Snooze')));
 
@@ -74,12 +74,12 @@ export async function boardView() {
     h('div', { class: 'card', style: 'margin-top:16px' },
       h('div', { class: 'row spread', style: 'flex-wrap:wrap;gap:12px' }, h('div', null, h('h2', null, 'Your suggested week'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, `Needs ${hrs(b.week.needMinutes)}, you have ${hrs(b.week.capacityMinutes)}. Sessions are spread out, small tasks are batched.`)),
         h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('label', { class: 'muted small', for: 'wk-hours' }, 'Hours a week for the Academy'), hours, ...dayBoxes, h('button', { class: 'btn sm', on: { click: saveSettings } }, 'Save'))),
-      over ? h('div', { class: 'warn-line' }, `This week needs more time than you have. ${b.week.overflow.length} task${b.week.overflow.length > 1 ? 's' : ''} do not fit: snooze them, or raise your hours.`) : null,
+      over ? h('div', { class: 'warn-line' }, `This week needs more time than you have. ${b.week.overflow.length} task${b.week.overflow.length > 1 ? 's' : ''} don't fit: snooze them, or raise your hours.`) : null,
       h('div', { class: 'weekgrid' }, b.week.days.map((d) => h('div', { class: `wday ${d.date === b.today ? 'today' : ''}` },
         h('div', { class: 'wday-h' }, h('b', null, d.label), h('span', null, fmtDate(d.date)), h('span', { class: 'muted small' }, hrs(d.minutes))),
         h('span', { class: 'wday-load', title: `${hrs(d.minutes)} planned` }, h('i', { style: `width:${Math.min(100, Math.round((d.minutes / perDay) * 100))}%` })),
         d.tasks.length ? d.tasks.map((t) => h('div', { class: `wtask tt-${t.type}` }, h('span', { class: 'task-ic sm' }, ticon(t.type)), h('b', null, t.person || 'Content'), h('div', null, t.title), h('span', { class: 'muted small' }, `${TYPE[t.type]?.[1] || 'Task'}, ${t.minutes} min`))) : h('div', { class: 'muted small' }, 'Free')))),
-      b.week.overflow.length ? h('div', { class: 'wk-over' }, h('b', null, `Does not fit this week (${b.week.overflow.length})`), h('ul', null, b.week.overflow.map((t) => h('li', { class: `wtask ${t.type}` }, h('span', null, t.title), t.person ? h('span', { class: 'muted small' }, t.person) : null)))) : null),
+      b.week.overflow.length ? h('div', { class: 'wk-over' }, h('b', null, `Doesn't fit this week (${b.week.overflow.length})`), h('ul', null, b.week.overflow.map((t) => h('li', { class: `wtask ${t.type}` }, h('span', null, t.title), t.person ? h('span', { class: 'muted small' }, t.person) : null)))) : null),
 
     ...GROUPS.map(([k, label, sub]) => {
       const list = b.tasks.filter((t) => t.urgency === k);

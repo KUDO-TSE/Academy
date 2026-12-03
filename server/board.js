@@ -71,7 +71,7 @@ export async function buildBoard() {
     const planAge = Math.floor((today - start) / DAY);
     // Give every trainee a week before nudging; after that, nudge when behind pace or quiet for 10 days.
     if (planAge >= 7 && (live.progress.pace === 'behind' || idle == null || idle >= 10)) {
-      const why = idle == null ? `Has not started, ${planAge} days in` : idle >= 10 ? `No activity for ${idle} days` : 'Behind the suggested pace';
+      const why = idle == null ? `Hasn't started, ${planAge} days in` : idle >= 10 ? `No activity for ${idle} days` : 'Behind the suggested pace';
       add({ key: `nudge:${u.id}:${iso(thisMon)}`, type: 'nudge', person: u.name, userId: u.id, demo: u.is_demo, title: 'Check in with a short message', detail: `${why}. Week ${live.week}, ${live.progress.pct}% done. Next step: ${live.next[0]?.title || 'none'}`, minutes: MIN.nudge, due: iso(today), urgency: idle == null || idle >= 14 ? 'now' : 'this_week', link: `#person-${u.id}`, tab: 'programme', canHandle: true, message: `Hi ${firstName(u.name)}, quick check-in on your KUDO Academy program: your next step is "${live.next[0]?.title || 'in your plan'}". It takes about ${live.next[0]?.minutes || 15} minutes. Anything blocking you?` });
     }
   }
@@ -101,7 +101,7 @@ export async function buildBoard() {
       const [a1, b1] = [pool[i].u, pool[i + 1].u]; paired.add(a1.id); paired.add(b1.id);
       const label = SCENARIO_LABEL[s] || s;
       add({ key: `pair:${s}:${a1.id}:${b1.id}`, type: 'pairing', person: `${a1.name} and ${b1.name}`, title: `Pair them for a teach-back on ${label}`, detail: `Both have ${label} as a focus and are in the Broaden phase. Introduce them: each explains one part to the other for 20 minutes, then tells you what they would still hand over.`, minutes: 5, due: iso(today), urgency: 'this_week', link: '#board', canHandle: true,
-        message: `Hi ${firstName(a1.name)} and ${firstName(b1.name)}, you are both working on ${label} in the Academy. Could you book 20 minutes this week to teach each other one part of it? Tell me afterwards what you would still hand over.` });
+        message: `Hi ${firstName(a1.name)} and ${firstName(b1.name)}, you're both working on ${label} in the Academy. Could you book 20 minutes this week to teach each other one part of it? Tell me afterwards what you would still hand over.` });
     }
   }
 
@@ -118,7 +118,7 @@ export async function buildBoard() {
   for (const s of subs.rows) {
     const u = users.get(s.user_id); if (!u) continue;
     const age = Math.floor((Date.now() - new Date(s.created_at).getTime()) / DAY);
-    const why = s.human_requested ? 'The trainee asked for your view' : s.status === 'submitted' ? 'The automatic review could not run' : s.auto?.flags?.length ? `Flagged: ${s.auto.flags.join('; ')}` : s.auto?.rating === 'gap' ? 'Scored as a gap: confirm before it counts' : 'Random spot-check';
+    const why = s.human_requested ? 'The trainee asked for your view' : s.status === 'submitted' ? 'The automatic review couldn\'t run' : s.auto?.flags?.length ? `Flagged: ${s.auto.flags.join('; ')}` : s.auto?.rating === 'gap' ? 'Scored as a gap: confirm before it counts' : 'Random spot-check';
     add({ key: `review:${s.id}`, type: 'review', sub: s.kind === 'practice' ? 'practice' : 'recording', person: u.name, userId: u.id, demo: u.is_demo, title: `${s.status === 'auto' ? 'Spot-check' : 'Review'} the ${s.kind === 'practice' ? 'practice' : 'recording'}: ${MODULE_BY_KEY[s.module_key]?.title || s.module_key}`, detail: `${why}. Sent ${age === 0 ? 'today' : `${age} day${age > 1 ? 's' : ''} ago`}`, minutes: MIN.review, due: iso(today), urgency: age >= 3 ? 'now' : 'this_week', link: '#reviews' });
   }
 

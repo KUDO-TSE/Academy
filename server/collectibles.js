@@ -67,11 +67,11 @@ export const CATALOG = [
   { key: 'wk-winrow', set: 'Challenge', tier: 'gold', title: 'Back to back', earn: 'Win 2 weekly challenges in a row.', glyph: 'flame' },
   { key: 'wk-win3', set: 'Challenge', tier: 'gold', title: 'Triple crown', earn: 'Win 3 weekly challenges during your Program.', glyph: 'crown' },
   // Habit
-  { key: 'regular-3', set: 'Habit', tier: 'bronze', title: 'Regular', earn: 'Be active 3 weeks (weekly challenge). Weeks do not need to be in a row.', glyph: 'cal3' },
-  { key: 'regular-6', set: 'Habit', tier: 'silver', title: 'Steady', earn: 'Be active 6 weeks. Weeks do not need to be in a row.', glyph: 'cal6' },
+  { key: 'regular-3', set: 'Habit', tier: 'bronze', title: 'Regular', earn: 'Be active 3 weeks (weekly challenge). Weeks don\'t need to be in a row.', glyph: 'cal3' },
+  { key: 'regular-6', set: 'Habit', tier: 'silver', title: 'Steady', earn: 'Be active 6 weeks. Weeks don\'t need to be in a row.', glyph: 'cal6' },
   { key: 'streak-4', set: 'Habit', tier: 'silver', title: 'On a roll', earn: 'Play the weekly challenge 4 weeks in a row.', glyph: 'flame' },
   { key: 'streak-8', set: 'Habit', tier: 'gold', title: 'Unstoppable', earn: 'Play the weekly challenge 8 weeks in a row.', glyph: 'flame' },
-  { key: 'regular-10', set: 'Habit', tier: 'gold', title: 'Committed', earn: 'Be active 10 weeks. Weeks do not need to be in a row.', glyph: 'cal10' },
+  { key: 'regular-10', set: 'Habit', tier: 'gold', title: 'Committed', earn: 'Be active 10 weeks. Weeks don\'t need to be in a row.', glyph: 'cal10' },
 ];
 const BY_KEY = new Map(CATALOG.map((c) => [c.key, c]));
 const RULES_VERSION = '_rules-v2';
@@ -266,16 +266,16 @@ collectiblesRouter.post('/collectibles/seen', async (req, res, next) => {
 export const BRAG_LINES = [
   // Any card
   { id: 1, t: '{n} just earned {c}. I wagged so hard I knocked over my water bowl.' },
-  { id: 2, t: 'Attention, humans: {n} has {c}. I have been told to stay calm. I am not calm.' },
+  { id: 2, t: 'Attention, humans: {n} has {c}. I have been told to stay calm. I\'m not calm.' },
   { id: 3, t: '{n} got {c}. I wanted to bring a stick to celebrate, but I was told no more sticks in the office.' },
-  { id: 4, t: 'Paws up for {n}! {c} is in the binder, and I am doing my happy spin.' },
+  { id: 4, t: 'Paws up for {n}! {c} is in the binder, and I\'m doing my happy spin.' },
   { id: 5, t: '{n} earned {c}. Everyone act normal. Nobody is acting normal. Especially me.' },
   { id: 6, t: 'Good human alert: {n} just unlocked {c}. Treats are on {n}. I decided that myself.' },
   { id: 7, t: '{n} collected {c}. I rolled over twice. That is the highest honor a dog can give.' },
   { id: 8, t: 'Breaking news from my dog bed: {n} has {c}. More at eleven, after my nap.' },
   { id: 9, t: '{n} unlocked {c}. I howled. The neighbors complained. Worth it.' },
   { id: 10, t: 'Who is a good trainee? {n} is a good trainee! {c} proves it.' },
-  { id: 11, t: '{n} earned {c}. I am putting it on the fridge, next to my favorite squeaky toy.' },
+  { id: 11, t: '{n} earned {c}. I\'m putting it on the fridge, next to my favorite squeaky toy.' },
   { id: 12, t: 'Somebody give {n} a belly rub. Not literally. Well done on {c}!' },
   { id: 13, t: '{n} added {c} to the binder. I chased my tail in their honor. I almost caught it.' },
   { id: 14, t: 'Fetch this: {n} just earned {c}. Fine, I fetched it for you. Here it is.' },
@@ -283,25 +283,25 @@ export const BRAG_LINES = [
   // Common and Uncommon cards
   { id: 16, r: ['Common', 'Uncommon'], t: 'Small step for {n}, big wag for KUDOG. {c} is in!' },
   { id: 17, r: ['Common', 'Uncommon'], t: '{c} for {n}. Every great binder starts with one card. Woof.' },
-  { id: 18, r: ['Common', 'Uncommon'], t: '{n} earned {c}. Not the rarest card in the deck, and I am still wagging at full speed.' },
+  { id: 18, r: ['Common', 'Uncommon'], t: '{n} earned {c}. Not the rarest card in the deck, and I\'m still wagging at full speed.' },
   // Rare cards
-  { id: 19, r: ['Rare'], t: '{n} found a Rare one: {c}. I got so excited I buried my bone, and now I cannot find it.' },
-  { id: 20, r: ['Rare'], t: 'Rare card spotted! {n} has {c}. I sniffed it to make sure it is real. It is real.' },
+  { id: 19, r: ['Rare'], t: '{n} found a Rare one: {c}. I got so excited I buried my bone, and now I can\'t find it.' },
+  { id: 20, r: ['Rare'], t: 'Rare card spotted! {n} has {c}. I sniffed it to make sure it\'s real. It\'s real.' },
   { id: 21, r: ['Rare'], t: '{n} pulled {c}, a Rare. My ears went straight up. They never do that.' },
   // Epic and Legendary cards
   { id: 22, r: ['Epic', 'Legendary'], t: 'STOP EVERYTHING. {n} just pulled {c}, {r} card. I have run three laps around the office.' },
-  { id: 23, r: ['Epic', 'Legendary'], t: '{n} earned {c}, {r} card. I am howling at the moon, and it is the middle of the afternoon.' },
+  { id: 23, r: ['Epic', 'Legendary'], t: '{n} earned {c}, {r} card. I\'m howling at the moon, and it\'s the middle of the afternoon.' },
   { id: 24, r: ['Epic', 'Legendary'], t: 'In all my dog years, I have rarely seen this: {n} earned {c}, {r} card.' },
-  { id: 25, r: ['Epic', 'Legendary'], t: '{n} did the hard thing and got {c}, {r} card. I am too proud to bark. I will bark anyway.' },
+  { id: 25, r: ['Epic', 'Legendary'], t: '{n} did the hard thing and got {c}, {r} card. I\'m too proud to bark. I\'ll bark anyway.' },
   // The Shiny card of a set
-  { id: 26, shiny: true, t: '{n} holds the Shiny card of the set: {c}. I need sunglasses. Dogs do not usually need sunglasses.' },
+  { id: 26, shiny: true, t: '{n} holds the Shiny card of the set: {c}. I need sunglasses. Dogs don\'t usually need sunglasses.' },
   { id: 27, shiny: true, t: 'Shiny alert! {n} has {c}, the hardest card of its set. My tail is now officially a propeller.' },
   // By set
   { id: 28, set: 'Journey', t: '{n} reached {c}. Another milestone, and I walked every step with them. Mostly sniffing.' },
   { id: 29, set: 'Journey', t: '{c} for {n}! The journey goes on, and I packed snacks.' },
   { id: 30, set: 'Journey', t: '{n} hit {c}. I marked it on the map. With a paw print.' },
-  { id: 31, set: 'Scenarios', t: '{n} reached their target on {c}. Clients, you are in good hands. And good paws.' },
-  { id: 32, set: 'Scenarios', t: '{n} now knows {c} inside out. I asked a tricky question. They did not even blink.' },
+  { id: 31, set: 'Scenarios', t: '{n} reached their target on {c}. Clients, you\'re in good hands. And good paws.' },
+  { id: 32, set: 'Scenarios', t: '{n} now knows {c} inside out. I asked a tricky question. They didn\'t even blink.' },
   { id: 33, set: 'Scenarios', t: '{c} mastered by {n}. Next client call on this one? Send {n}. And me, for moral support.' },
   { id: 34, set: 'Topics', t: '{n} earned {c}. A whole topic in the bag. I checked the bag. It smells like success.' },
   { id: 35, set: 'Topics', t: '{c} for {n}. Smart human. Smarter than me, and I can find a treat in any pocket.' },
@@ -310,13 +310,13 @@ export const BRAG_LINES = [
   { id: 38, set: 'Hands-on', t: '{n} got {c}. The sandbox has been tamed. Good human.' },
   { id: 39, set: 'Craft', t: '{n} earned {c}. That is craft, not luck. I can tell. I have a very good nose.' },
   { id: 40, set: 'Craft', t: '{c} for {n}. Clean work. It gets my official sniff of approval.' },
-  { id: 41, set: 'Craft', t: '{n} showed real craft with {c}. I am taking notes. With my paw. It is messy.' },
-  { id: 42, set: 'Challenge', t: '{n} earned {c} in the weekly challenge. I timed it myself. I cannot read a clock, but it felt fast.' },
+  { id: 41, set: 'Craft', t: '{n} showed real craft with {c}. I\'m taking notes. With my paw. It\'s messy.' },
+  { id: 42, set: 'Challenge', t: '{n} earned {c} in the weekly challenge. I timed it myself. I can\'t read a clock, but it felt fast.' },
   { id: 43, set: 'Challenge', t: '{c}! {n} brought their A game this week. I brought my B game: barking.' },
-  { id: 44, set: 'Challenge', t: '{n} took {c}. Rematch next week? I will hold everyone\'s coats.' },
+  { id: 44, set: 'Challenge', t: '{n} took {c}. Rematch next week? I\'ll hold everyone\'s coats.' },
   { id: 45, set: 'Habit', t: '{n} earned {c}. Showing up week after week: that is how dogs get walks and humans get good.' },
   { id: 46, set: 'Habit', t: '{c} for {n}. Consistency! I also do the same thing every day. Mine is napping.' },
-  { id: 47, set: 'Habit', t: '{n} kept the habit and got {c}. Same time next week? I will be waiting by the door.' },
+  { id: 47, set: 'Habit', t: '{n} kept the habit and got {c}. Same time next week? I\'ll be waiting by the door.' },
 ];
 const LINE_BY_ID = new Map(BRAG_LINES.map((l) => [l.id, l]));
 /** KUDOG's lines that fit a card: the ones for any card, its rarity, its set, and the Shiny ones for a Shiny card. */
@@ -341,7 +341,7 @@ const WALL_SEEN = (req) => (req.user.is_demo ? 'TRUE' : 'NOT au.is_demo');
 async function myBragCard(req) {
   const cards = await syncCollection(req.user.id);
   const card = cards.find((c) => c.key === req.params.key);
-  if (!card || !card.earned) return { err: [404, 'You have not earned that card yet.'] };
+  if (!card || !card.earned) return { err: [404, 'You haven\'t earned that card yet.'] };
   if (card.bragged) return { err: [409, 'You already bragged about this card. Once is classy.'] };
   return { card };
 }

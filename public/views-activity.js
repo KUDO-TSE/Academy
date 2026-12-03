@@ -58,7 +58,7 @@ export function activityPanel(load, { admin = false } = {}) {
     draw();
     const log = h('section', { class: 'card' }, h('div', { class: 'row spread ac-head' }, h('div', null, h('h2', null, 'Activity log'), h('p', { class: 'sub keep', style: 'margin:2px 0 0' }, 'Newest first, day by day, with the time and the score where there is one.')), seg), list);
     box.replaceChildren(head, chart, log);
-  }).catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'The activity could not load'), e.message)));
+  }).catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'The activity couldn\'t load'), e.message)));
   return box;
 }
 
@@ -83,7 +83,7 @@ function weekRow(weeks) {
 }
 function activityTrainee(d) {
   const t = d.totals, since = t.first ? new Date(t.first).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : null;
-  const cheer = t.thisWeek >= 120 ? 'What a week, keep that rhythm!' : t.thisWeek > 0 ? 'Every little session counts. Paw-some!' : 'A few minutes this week will keep things fresh. I am here when you are!';
+  const cheer = t.thisWeek >= 120 ? 'What a week, keep that rhythm!' : t.thisWeek > 0 ? 'Every little session counts. Paw-some!' : 'A few minutes this week will keep things fresh. I\'m here when you are!';
   const summary = h('section', { class: 'card acs' },
     h('div', { class: 'acs-t' },
       h('h2', null, 'Time in the Academy'),
@@ -132,6 +132,6 @@ export function activityView() {
 
 function activityTraineeBox() {
   const box = h('div', { class: 'stack' }, h('div', { class: 'card muted' }, 'Loading your activity…'));
-  api('GET', '/api/me/activity').then((d) => box.replaceChildren(...activityTrainee(d))).catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Your activity could not load'), e.message)));
+  api('GET', '/api/me/activity').then((d) => box.replaceChildren(...activityTrainee(d))).catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Your activity couldn\'t load'), e.message)));
   return box;
 }

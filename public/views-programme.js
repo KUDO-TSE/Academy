@@ -148,8 +148,8 @@ export function statusBar(data, { route = '' } = {}) {
   // A different line each day (the same all day, so it does not jump between pages), and his face to match:
   // happy on pace, kind and encouraging when behind, proud when everything is done.
   const LINES = { on: ['Right on pace. Keep it up!', 'Look at you go! Right on pace.', 'On pace and on fire. Woof!', 'Steady paws, right on pace.'],
-    close: ['One step today and you are back on pace.', 'Almost on pace. Fetch one step today?', 'A little push and we are right on track.'],
-    behind: ["Let's catch up together, one step at a time.", 'No stress. One step today, I will cheer you on.', 'Every step counts. Shall we do one now?'],
+    close: ['One step today and you\'re back on pace.', 'Almost on pace. Fetch one step today?', 'A little push and we are right on track.'],
+    behind: ["Let's catch up together, one step at a time.", 'No stress. One step today, I\'ll cheer you on.', 'Every step counts. Shall we do one now?'],
     done: ['All done for now. Good job!', 'Everything done. Time for a treat!'] };
   const pick = (a) => a[Math.floor(Date.now() / 864e5) % a.length];
   const coachLine = pick(!next ? LINES.done : LINES[st.progress?.pace] || ['Here is your next step.']);
@@ -206,7 +206,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
             return h('li', { class: go ? 'is-link' : '', on: go ? { click: (e) => { if (!e.target.closest('button')) go(); } } : null }, h('span', { class: 'fc-n', 'aria-hidden': 'true' }, String(k + 1)),
               h('div', { class: 'fc-t' }, h('b', null, l.short || l.label), h('span', null, whyShort(plan.focusReasons?.[s2]))),
               mod ? (go ? h('button', { type: 'button', class: 'fc-wk', on: { click: go }, 'aria-label': `${l.short || l.label}: week ${mod.week}, open the course` }, `Week ${mod.week}`, CHEV()) : h('span', { class: 'fc-wk' }, `Week ${mod.week}`)) : null);
-          })) : h('div', { class: 'muted' }, 'You are already at target on every course: your Program keeps it sharp and proves it.'),
+          })) : h('div', { class: 'muted' }, 'You\'re already at target on every course: your Program keeps it sharp and proves it.'),
           ),
       ),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
@@ -437,7 +437,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
             : explainCard(m.key, m.practiceTask, m.practiceSubmissions || [], m.rubric || [], { onDone: practiceDone, kind: 'practice', type: m.practiceTask.type }),
           nextBar('practice')) : null;
   const checkCard = stepCard('check', 'check-card', baseline ? h('div', { class: 'step-head' }, h('h2', null, 'Baseline check: one question per course')) : stepHead('check', 'Prove it', null),
-      last && !baseline ? h('div', { class: 'ck-rec' }, scoreRing(Math.round((last.correct / last.total) * 100), { target: Math.round((m.pass || 0.8) * 100), pass: (last.correct / last.total) >= (m.pass || 0.8) }), h('div', null, h('b', null, 'Your first-attempt score'), h('p', null, `${fmtDate(last.created_at)}. Retakes are practice, with a new mix of questions each time: they do not change it.`))) : null,
+      last && !baseline ? h('div', { class: 'ck-rec' }, scoreRing(Math.round((last.correct / last.total) * 100), { target: Math.round((m.pass || 0.8) * 100), pass: (last.correct / last.total) >= (m.pass || 0.8) }), h('div', null, h('b', null, 'Your first-attempt score'), h('p', null, `${fmtDate(last.created_at)}. Retakes are practice, with a new mix of questions each time: they don't change it.`))) : null,
       last && !baseline ? null : kudogNote(baseline || m.noLesson ? 'No pass mark here: answer honestly and say how sure you are. It shows what you already know.' : `Your first attempt is the one that counts, so take your time. Aim for ${Math.round((m.pass || 0.8) * 100)}%.`), !last && !admin ? warmUp() : null, quizBox, nextBar('check'));
 
   // Not this course's week yet: Learn is open, the scored steps wait for the week the Program gives the course. Each
@@ -455,7 +455,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       h('h1', null, m.title), h('p', null, m.summary),
       h('div', { class: 'lesson-meta' }, metaRow([m.depth ? `${DEPTH_LABEL[m.depth]} depth` : null, m.minutes ? `about ${m.minutes} min` : null, m.delivery && m.delivery !== 'both' ? (m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation') : null]),
         m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this course: Set up (you do it yourself, live included), Set up with Support (you plan and configure it; Technical Support runs the live part), Know (you can explain it).')) : null),
-      why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Refresher: ' : 'Why it is in your Program: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
+      why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Refresher: ' : 'Why it\'s in your Program: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
     baseline ? null : h('div', { class: 'grid g-8-4' },
@@ -524,7 +524,7 @@ export async function missedView({ readOnly = false, rerender, planItems = [] })
   return h('div', { class: 'page lesson mq' }, h('a', { href: '#training', class: 'muted back-link' }, 'Back to My Courses'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, 'The questions you missed in your initial assessment'))),
     list.length ? h('section', { class: 'card q-review' }, h('div', { class: 'ql-head' }, kudogNote('Say your answer out loud first, then turn the card over. That is what makes it stick!'), count), h('ol', { class: 'ql-list' }, cards), doneBtn ? h('div', { style: 'margin-top:16px' }, doneBtn) : null)
-      : h('div', { class: 'empty-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('h2', null, 'Nothing to review here'), h('p', null, 'You did not miss any question in your initial assessment, or it is not on record yet.'), h('a', { class: 'btn primary', href: '#training' }, 'Back to My Courses')));
+      : h('div', { class: 'empty-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('h2', null, 'Nothing to review here'), h('p', null, 'You didn\'t miss any question in your initial assessment, or it isn\'t on record yet.'), h('a', { class: 'btn primary', href: '#training' }, 'Back to My Courses')));
 }
 
 // ------------------------------------------------------------------ product changes

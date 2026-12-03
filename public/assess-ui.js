@@ -95,12 +95,12 @@ export function checkForm(items, { url, itemKey, onResult, submitLabel = 'Check 
 
 export function resultView(r, items, { pass = 0.8, baseline = false, onRetry, footer } = {}) {
   const acc = pctOf(r.correct, r.total); const passed = baseline || r.passed; const tgt = Math.round(pass * 100);
-  const certMsg = r.cbm == null ? null : r.cbm >= 2 ? 'You knew what you knew: your certainty matched your answers.' : r.cbm >= 0.5 ? 'Look again at the answers you were unsure of.' : 'Your certainty did not match your answers: look at the ones you were sure of.';
+  const certMsg = r.cbm == null ? null : r.cbm >= 2 ? 'You knew what you knew: your certainty matched your answers.' : r.cbm >= 0.5 ? 'Look again at the answers you were unsure of.' : 'Your certainty didn\'t match your answers: look at the ones you were sure of.';
   const say = baseline ? (r.counts === false ? 'A practice round. Your baseline stays as it was.' : 'Thank you! Your Program now aims at the right gaps.')
     : passed ? (acc >= 95 ? 'Flawless! Right on the money.' : `Above the ${tgt}% mark. Paw-some!`)
       : `${tgt - acc} point${tgt - acc === 1 ? '' : 's'} short of ${tgt}%. Read the answers, then try a new set.`;
   const title = baseline ? (r.counts === false ? 'Practice round' : 'Baseline recorded') : passed ? 'Passed' : 'Not yet';
-  const sub = r.counts === false && r.record ? `Practice round: your first-attempt score stays ${pctOf(r.record.correct, r.record.total)}%.` : r.counts && !baseline ? 'Your first-attempt score, the one that counts. Retakes are practice and do not change it.' : null;
+  const sub = r.counts === false && r.record ? `Practice round: your first-attempt score stays ${pctOf(r.record.correct, r.record.total)}%.` : r.counts && !baseline ? 'Your first-attempt score, the one that counts. Retakes are practice and don\'t change it.' : null;
   const ansText = (res) => {
     if (res.t === 'mcq') return h('p', { class: 'qr-ans' }, h('span', null, 'Answer: '), h('b', null, res.correct.o[res.correct.a]));
     if (res.t === 'multi') return h('p', { class: 'qr-ans' }, h('span', null, 'All that fit: '), h('b', null, res.correct.a.map((i) => res.correct.o[i]).join(', ')));
@@ -204,7 +204,7 @@ function resultBox(s, rubric) {
     s.review_comment ? h('p', { class: 'ex-comment' }, s.review_comment) : null,
     auto.points && !reviewed ? h('ul', { class: 'ex-pts' }, auto.points.map((p) => h('li', { class: p.covered ? 'ok' : 'no' }, h('span', { class: 'qr-ic', 'aria-label': p.covered ? 'Covered' : 'Missed' }, svg(p.covered ? TICK : CROSS)), h('span', null, p.point)))) : null,
     s.rubric ? h('div', { class: 'ex-rub' }, rubric.filter((c) => s.rubric[c.key] != null && !(s.kind === 'practice' && c.key === 'clear')).map((c) => { const fbOnly = !reviewed && (auto.feedbackOnly || []).includes(c.key);
-      return h('div', { class: `ex-rub-row ${fbOnly ? 'tip' : ''}` }, h('span', null, c.label, fbOnly ? h('small', null, 'a tip, it does not count') : null), meter(s.rubric[c.key])); })) : null,
+      return h('div', { class: `ex-rub-row ${fbOnly ? 'tip' : ''}` }, h('span', null, c.label, fbOnly ? h('small', null, 'a tip, it doesn\'t count') : null), meter(s.rubric[c.key])); })) : null,
     s.counts === false ? h('p', { class: 'qr-sub' }, 'Practice attempt: your recorded result is your first submission.') : s.counts ? h('p', { class: 'qr-sub' }, s.kind === 'practice' ? 'Your first submission: this is your recorded result. Try again any time to practice.' : `Your first submission: this is your recorded result${reviewed ? ', with your KUDO Trainer\'s score' : '. If your KUDO Trainer reviews it, their score replaces this one'}. Try again any time to practice.`) : null,
     auto.missed?.length && !reviewed ? h('details', { class: 'ex-more' }, h('summary', null, 'Where the missed points are in the course'), auto.missed.map((x) => h('p', null, h('b', null, `${x.point}: `), x.lesson))) : null,
     s.transcript ? h('details', { class: 'ex-more' }, h('summary', null, 'What was heard'), h('div', { class: 'pre' }, s.transcript), h('p', { class: 'qr-why' }, 'Transcript wrong because of the microphone or noise? Ask your KUDO Trainer to listen.')) : null,
@@ -247,7 +247,7 @@ export function explainCard(moduleKey, ex, submissions, rubric, { onDone, kind =
   const stop = () => { if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(timer); };
   recBtn.addEventListener('click', async () => {
     if (rec && rec.state === 'recording') return stop();
-    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { status.textContent = 'Recording does not work in this browser: write it instead.'; return; }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) { status.textContent = 'Recording doesn\'t work in this browser: write it instead.'; return; }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mime = pickMime(); chunks = [];
@@ -443,7 +443,7 @@ function hallCard(hall = [], st = {}) {
     .map((w) => ({ ...w, label: w.name, when: monthWeek(w.week) }));
   const shown = winners.slice(0, HALL_HOOKS), earlier = winners.slice(shown.length);
   const mine = winners.filter((w) => w.you).length, free = Math.max(0, HALL_HOOKS - winners.length);
-  const say = mine ? `Your name is on my kennel${mine > 1 ? ` ${mine} times` : ''}, for good. I am so proud of you! Woof!`
+  const say = mine ? `Your name is on my kennel${mine > 1 ? ` ${mine} times` : ''}, for good. I'm so proud of you! Woof!`
     : !winners.length ? 'No champion yet. The very first name on my kennel could be yours.'
       : free > 0 ? `${free === 1 ? 'One free nail' : `${free} free nails`} on my kennel, waiting for a name. Will it be yours this Sunday?`
         : 'Every nail is taken… for now. Win this week and you take the place of honour!';
@@ -494,7 +494,7 @@ export async function challengeView() {
   const congrats = (info) => {
     const r = info.run, st = info.standing || {}, rank = st.place?.rank ?? 1, of = st.place?.of ?? Math.max(1, (st.rows || []).length);
     kudogSays({ title: 'Congratulations!', mood: rank <= 3 ? 'excited' : 'happy',
-      say: [rank === 1 ? 'Top of the board! Woof!' : rank <= 3 ? 'You are on the podium!' : 'Well played, good human!',
+      say: [rank === 1 ? 'Top of the board! Woof!' : rank <= 3 ? 'You\'re on the podium!' : 'Well played, good human!',
         `Your place can still change until ${closes}, when the results are final. Come back on ${next} for the next challenge.`],
       body: h('div', { class: 'wc-figs wc-congrats' }, fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig('Your place right now', `${ord(rank)} of ${of}`, 'hl')),
       actions: (close) => [h('button', { class: 'btn continue', on: { click: close } }, 'See the standing')] });
@@ -555,7 +555,7 @@ export function questionsToReview(data) {
   const draw = () => {
     box.replaceChildren();
     const all = data.questions.filter((q) => q.round_id === round), qs = all.filter((q) => !q.correct);
-    if (!all.length) { box.append(h('div', { class: 'muted' }, 'Question-by-question results are not available for your test.')); return; }
+    if (!all.length) { box.append(h('div', { class: 'muted' }, 'Question-by-question results aren\'t available for your test.')); return; }
     if (!qs.length) { box.append(h('div', { class: 'ok' }, 'You answered every question correctly. Well done.')); return; }
     // Retrieval first: each question is a card; answer it in your head, then turn it over. A small count keeps track.
     let seen = 0;

@@ -210,7 +210,7 @@ releasesRouter.post('/releases', async (req, res, next) => {
   try {
     const b = req.body || {};
     let text = String(b.text || '');
-    if (b.docx) { try { text = docxText(Buffer.from(String(b.docx), 'base64')); } catch { return bad(res, 'That Word file could not be read.'); } }
+    if (b.docx) { try { text = docxText(Buffer.from(String(b.docx), 'base64')); } catch { return bad(res, 'That Word file couldn\'t be read.'); } }
     if (text.length > MAX_TEXT) return bad(res, 'The release note is too long (200 KB max).');
     const title = String(b.title || '').trim().slice(0, 200) || 'Release';
     if (b.released_on && !/^\d{4}-\d{2}-\d{2}$/.test(b.released_on)) return bad(res, 'Date must be YYYY-MM-DD.');
@@ -431,7 +431,7 @@ export async function createRelease({ title, version = null, released_on = null,
 releasesRouter.post('/releases/bundle', async (req, res, next) => {
   try {
     let list;
-    try { list = releasesFromDocx(Buffer.from(String(req.body?.docx || ''), 'base64')); } catch { return bad(res, 'That Word file could not be read.'); }
+    try { list = releasesFromDocx(Buffer.from(String(req.body?.docx || ''), 'base64')); } catch { return bad(res, 'That Word file couldn\'t be read.'); }
     if (!list.length) return bad(res, 'No release e-mail found in that Word file. Drag the e-mails (.msg) into the document, then upload it again.');
     const have = new Set((await q('SELECT version,title FROM releases')).rows.map((r) => r.version || versionOf(r.title)).filter(Boolean));
     const made = [], skipped = [];

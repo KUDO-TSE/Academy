@@ -36,7 +36,7 @@ export function homeView(data, ctx = {}) {
     ),
     h('div', { class: 'grid g-8-4', style: 'margin-top:16px' },
       h('div', { class: 'card' }, h('h2', null, 'Self rating vs knowledge test'), h('p', { class: 'sub' }, 'How you rated yourself next to what you scored, course by course'),
-        legend(), self || live ? pairedBars(rows.filter((r) => r.self != null || r.live != null).map((r) => ({ ...r, label: r.short }))) : h('div', { class: 'empty' }, 'Your results will appear here once they are loaded.')),
+        legend(), self || live ? pairedBars(rows.filter((r) => r.self != null || r.live != null).map((r) => ({ ...r, label: r.short }))) : h('div', { class: 'empty' }, 'Your results will appear here once they\'re loaded.')),
       h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h2', null, 'Where to focus'), h('p', { class: 'sub' }, 'Your three lowest test areas'),
           withLive.length ? withLive.slice(0, 3).map((r) => h('div', { style: 'margin-bottom:12px' }, h('div', { class: 'row spread' }, h('b', null, r.short), h('span', { class: 'chip coral' }, pct(r.live))), h('div', { class: 'bar dark', style: 'margin-top:6px' }, h('i', { style: `width:${r.live}%` })))) : h('div', { class: 'muted' }, 'Shown once your test results are in.')),
@@ -149,7 +149,7 @@ void dateOnly;
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0');
 const loadLive = () => api('GET', '/api/me/progress-live');
 const loading = (what) => h('div', { class: 'card muted' }, `Loading ${what}…`);
-const failed = (e) => h('div', { class: 'card empty' }, h('b', null, 'This part could not load'), e.message);
+const failed = (e) => h('div', { class: 'card empty' }, h('b', null, 'This part couldn\'t load'), e.message);
 
 /** My results: the scores themselves, test by test. No level changes here: those are on My progress. */
 function academyResults(startingPoint = null) {
@@ -247,7 +247,7 @@ function academyResults(startingPoint = null) {
         ...Array.from({ length: p.weeks[1] - p.weeks[0] + 1 }, (_, k) => {
           const w = p.weeks[0] + k, wm = ms.filter((m) => weekOf(m) === w); if (!wm.length) return null;
           const dn = wm.filter(completed).length, state = w === week ? 'now' : w < week ? (dn === wm.length ? 'done' : 'late') : 'next';
-          const label = { now: 'You are here', done: 'Done', late: `${wm.length - dn} to finish`, next: w === week + 1 ? 'Next week' : `In ${w - week} weeks` }[state];
+          const label = { now: 'You\'re here', done: 'Done', late: `${wm.length - dn} to finish`, next: w === week + 1 ? 'Next week' : `In ${w - week} weeks` }[state];
           return h('section', { class: `mp-week is-${state}` },
             h('span', { class: 'mp-node', 'aria-hidden': 'true' }, state === 'now' ? 'Now' : state === 'done' ? svg('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') : String(w)),
             h('div', { class: 'mp-wh' }, h('div', null, h('h3', null, `Week ${w}`), h('span', { class: 'mp-wsub' }, `${dn} of ${wm.length} course${wm.length > 1 ? 's' : ''} complete`)), h('span', { class: `mp-status is-${state}` }, label)),

@@ -45,7 +45,7 @@ const QUESTIONS = [
       ['Practice', 'Do it in a test account; someone checks', 'Sandboxes score it: outcome, path and time (plus the client call where there is one)'],
       ['Explain it', 'You listen to every recording', 'Transcribed and reviewed automatically; you see spot-checks only'],
       ['Plans', 'Written by hand', 'Built from results and your inputs; nothing reaches a trainee before you approve it'],
-      ['Questions from trainees', 'Messages to you', 'KUDOG answers; what he cannot answer lands on your Today page'],
+      ['Questions from trainees', 'Messages to you', 'KUDOG answers; what he can\'t answer lands on your Today page'],
       ['Keeping lessons current', 'Rewrite them yourself', 'Import a release note: KUDO News for trainees, lesson updates drafted for you'],
       ['Scores', 'Any attempt', 'The first attempt counts; retakes are practice. Readiness moves only with first attempts'],
     ]),
@@ -115,10 +115,10 @@ const QUESTIONS = [
 
 // The questions for the handover call (2 Dec 2026). Each one is also a Launch item, so the answer is kept.
 const CALL_QUESTIONS = [
-  ['dec-clock', 'When does the 12-week clock start?', 'Today a plan starts the day it is approved, and plans are due for approval by 16 December: week 1 would fall in the holidays and the capstone in late February. The plan was 1 January.'],
+  ['dec-clock', 'When does the 12-week clock start?', 'Today a plan starts the day it\'s approved, and plans are due for approval by 16 December: week 1 would fall in the holidays and the capstone in late February. The plan was 1 January.'],
   ['dec-capstone-load', 'How do we fit the capstones into week 11?', 'About 30 minutes per client-facing trainee, all in the same week, on top of the Final knowledge test. Spread them over weeks 10 to 12, or keep week 11?'],
   ['dec-backup-trainer', 'Who covers the KUDO Trainer role when Jack is away?', 'Approvals, 1:1s, capstones and messages wait for him. Erick and Nils are admins: does one of them take over, and from when?'],
-  ['dec-recording-retention', 'How long do we keep trainees\' Explain it recordings?', 'They are kept until the person is deleted from the Academy. Infosec may want a limit, and trainees may ask.'],
+  ['dec-recording-retention', 'How long do we keep trainees\' Explain it recordings?', 'They\'re kept until the person is deleted from the Academy. Infosec may want a limit, and trainees may ask.'],
   ['dec-behind-pace', 'What happens when a trainee falls far behind?', 'Today suggests a friendly check-in after 10 quiet days. Is there a point where their manager hears about it, or a second plan?'],
   ['dec-certificate', 'Is the Certificate card enough?', 'It lives in My Collection. Some may want something to show outside the Academy: a PDF, or a line in their HR file.'],
   ['dec-handover-zip', 'Do you still want the handover ZIP?', 'This section now covers the briefing. A ZIP would only add the sandbox scenario notes, once the recordings are in.'],
@@ -148,7 +148,7 @@ export function catchUp(data) {
   paint();
   return h('section', { class: 'card cu-card', 'aria-label': 'Catching up' },
     h('div', { class: 'row spread cu-head' },
-      h('div', null, h('h2', null, 'Catching up, Jack?'), h('p', { class: 'sub keep' }, 'Everything that changed since the build of 25 November, in nine questions. About ten minutes; each answer points to the page it is about, and the last one lists what we still need to settle.')),
+      h('div', null, h('h2', null, 'Catching up, Jack?'), h('p', { class: 'sub keep' }, 'Everything that changed since the build of 25 November, in nine questions. About ten minutes; each answer points to the page it\'s about, and the last one lists what we still need to settle.')),
       toggle),
     body);
 }

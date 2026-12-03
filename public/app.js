@@ -104,7 +104,7 @@ function passwordFields() {
 }
 async function submitPassword(f, err, done) {
   err.replaceChildren();
-  if (f.n1.value !== f.n2.value) return err.append(h('div', { class: 'err', role: 'alert' }, 'The two new passwords do not match.'));
+  if (f.n1.value !== f.n2.value) return err.append(h('div', { class: 'err', role: 'alert' }, 'The two new passwords don\'t match.'));
   try { await api('POST', '/api/auth/change-password', { current: f.cur.value, next: f.n1.value }); done(); }
   catch (e) { err.append(h('div', { class: 'err', role: 'alert' }, e.message)); }
 }
@@ -239,7 +239,7 @@ async function route() {
   } catch (e) {
     if (e.status === 401) { me = null; return render(); }
     if (e.code === 'MUST_CHANGE') { me.mustChange = true; return render(); }
-    main.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'empty-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('h2', null, 'This page did not load'), h('p', null, e.message || 'Something went wrong on our side.'), h('div', { class: 'row', style: 'justify-content:center;gap:10px' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => route() } }, 'Try again'), h('a', { class: 'btn', href: '#programme' }, 'Go to Home')))));
+    main.replaceChildren(h('div', { class: 'page' }, h('div', { class: 'empty-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('h2', null, 'This page didn\'t load'), h('p', null, e.message || 'Something went wrong on our side.'), h('div', { class: 'row', style: 'justify-content:center;gap:10px' }, h('button', { class: 'btn primary', type: 'button', on: { click: () => route() } }, 'Try again'), h('a', { class: 'btn', href: '#programme' }, 'Go to Home')))));
   }
 }
 window.addEventListener('hashchange', route);

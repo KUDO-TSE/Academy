@@ -45,7 +45,7 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
     const parts = [];
     if (r.overall < r.pass) parts.push(`under the ${r.pass}% mark`);
     if (r.initial != null && r.overall < r.initial) parts.push(`a little under the ${r.initial}% you started with on ${r.scenario}`);
-    say = [`You completed ${r.title}, and that deserves a tail wag.`, `Your course score is ${r.overall}%, ${parts.join(', and ')}. That happens to everyone: now we know exactly where to train, and I will be right here with you.`];
+    say = [`You completed ${r.title}, and that deserves a tail wag.`, `Your course score is ${r.overall}%, ${parts.join(', and ')}. That happens to everyone: now we know exactly where to train, and I'll be right here with you.`];
     actions = (close) => [h('button', { type: 'button', class: 'btn', on: { click: close } }, 'Later'), h('a', { class: 'btn primary', href: `#${href(`module-${r.key}`)}`, on: { click: close } }, 'Train on it now')];
   } else {
     mood = 'happy';

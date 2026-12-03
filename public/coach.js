@@ -170,11 +170,11 @@ export function coachWidget({ name = '' } = {}) {
   let unread = 0, kindSel = 'question';
   const KLABEL = { question: 'Question', remark: 'Remark', observation: 'Observation' };
   const thread = h('div', { class: 'kg-thread' });
-  const KPH = { question: 'Ask your KUDO Trainer anything KUDOG could not answer…', remark: 'Share a remark about a course, a lesson or the Academy…', observation: 'Tell your KUDO Trainer what you noticed with a client…' };
+  const KPH = { question: 'Ask your KUDO Trainer anything KUDOG couldn\'t answer…', remark: 'Share a remark about a course, a lesson or the Academy…', observation: 'Tell your KUDO Trainer what you noticed with a client…' };
   const KICON = { question: 'msg', remark: 'star', observation: 'user' };
   const setKind = (k) => { kindSel = k; kinds.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.k === k))); msg.placeholder = KPH[k]; };
   const kinds = h('div', { class: 'kg-kinds', role: 'radiogroup', 'aria-label': 'Type of message' }, Object.entries(KLABEL).map(([k, l]) => h('button', { type: 'button', role: 'radio', 'data-k': k, 'aria-checked': String(k === kindSel), on: { click: () => { setKind(k); msg.focus(); } } }, icon(KICON[k]), l)));
-  const msg = h('textarea', { rows: 2, maxlength: 2000, placeholder: 'Ask your KUDO Trainer anything KUDOG could not answer…', 'aria-label': 'Your message to your KUDO Trainer', on: { input: () => { grow(msg); msgBtn.disabled = !msg.value.trim(); } } });
+  const msg = h('textarea', { rows: 2, maxlength: 2000, placeholder: 'Ask your KUDO Trainer anything KUDOG couldn\'t answer…', 'aria-label': 'Your message to your KUDO Trainer', on: { input: () => { grow(msg); msgBtn.disabled = !msg.value.trim(); } } });
   const msgBtn = h('button', { type: 'submit', class: 'kg-send', disabled: true, 'aria-label': 'Send to your KUDO Trainer' }, ic('send'));
   const note = h('div', { class: 'kg-note', role: 'status' });
   const loadMsgs = async () => {
@@ -184,7 +184,7 @@ export function coachWidget({ name = '' } = {}) {
         h('div', { class: 'kg-tools' }, h('time', null, new Date(m.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })), h('span', { class: `kg-st ${m.status}` }, m.status === 'open' ? 'Waiting for a reply' : m.status === 'answered' ? 'Answered' : 'Seen')))),
       m.reply ? h('div', { class: 'kg-row trainer' }, h('span', { class: 'kg-av t kg-t-kt sm', 'aria-hidden': 'true' }, 'KT'), h('div', { class: 'kg-col' }, h('div', { class: 'kg-bubble' }, h('span', { class: 'kg-kind' }, 'Your KUDO Trainer'), h('p', null, m.reply)))) : null,
     ].filter(Boolean)) : [h('div', { class: 'kg-starts' }, [
-      ['question', 'Ask a question', 'Something KUDOG could not answer', 'I am not sure how to '],
+      ['question', 'Ask a question', 'Something KUDOG couldn\'t answer', 'I\'m not sure how to '],
       ['remark', 'Share a remark', 'About a course, a lesson or the Academy', 'In the course '],
       ['observation', 'Report an observation', 'Something you noticed with a client', 'With a client, I noticed that '],
     ].map(([k, t, d, start]) => h('button', { type: 'button', class: 'kg-start', on: { click: () => { setKind(k); msg.value = start; grow(msg); msgBtn.disabled = false; msg.focus(); msg.setSelectionRange(start.length, start.length); } } },
@@ -193,7 +193,7 @@ export function coachWidget({ name = '' } = {}) {
   };
   const sendMsg = async () => {
     if (!msg.value.trim()) return;
-    try { await api('POST', '/api/me/trainer-messages', { kind: kindSel, text: msg.value, page: location.hash.slice(1) }); msg.value = ''; grow(msg); msgBtn.disabled = true; flash('Sent! Your KUDO Trainer will reply right here.'); loadMsgs(); } catch (e) { flash(e.message || 'Could not send'); }
+    try { await api('POST', '/api/me/trainer-messages', { kind: kindSel, text: msg.value, page: location.hash.slice(1) }); msg.value = ''; grow(msg); msgBtn.disabled = true; flash('Sent! Your KUDO Trainer will reply right here.'); loadMsgs(); } catch (e) { flash(e.message || 'Couldn\'t send'); }
   };
   const flash = (t) => { note.textContent = t; note.classList.add('on'); setTimeout(() => note.classList.remove('on'), 4000); };
   const tScroll = h('div', { class: 'kg-scroll' }, h('div', { class: 'kg-t-hero' },

@@ -30,7 +30,7 @@ export function showIntro({ replay = false } = {}) {
       p: plain() ? 'One course at a time: Learn, then Prove it with a short test. Home always shows your next step, with a button to take you there.'
         : 'One course at a time, and every course has the same steps: Learn, Practice, Decide, Explain it, Prove it. Home always shows your next step, with a button to take you there.' },
     { mood: 'tilt', t: 'You lead, I follow',
-      p: 'I will not walk you around. When you get somewhere new, I point out the one thing worth knowing, once. Skip any tip, or explore on your own and I stay quiet.' },
+      p: 'I won\'t walk you around. When you get somewhere new, I point out the one thing worth knowing, once. Skip any tip, or explore on your own and I stay quiet.' },
   ];
   let i = 0;
   const dog = kudogPuppet({ size: 120, label: 'Pet KUDOG', onPet: () => { dog.mood('excited'); petLine.textContent = ['Hehe, that tickles!', 'Again! Again!', 'Best trainee ever.'][pets++ % 3]; } });
@@ -113,7 +113,7 @@ export function showTip(key, target, text, { action = null, seq = null } = {}) {
 const visible = (sel) => { for (const one of sel.split(',')) { const el = [...document.querySelectorAll(one.trim())].find((x) => x.getClientRects().length && x.offsetParent !== null); if (el) return el; } return null; };
 const TIPS = [
   { key: 'home-next', on: 'programme', sel: '.status-bar .sb-go, .status-bar',
-    text: () => (plain() ? 'Your next step is right here. Open it whenever you are ready: this button always takes you to what comes next.' : 'Your next step is right here. Open it whenever you are ready: this button always takes you to what comes next, week after week.') },
+    text: () => (plain() ? 'Your next step is right here. Open it whenever you\'re ready: this button always takes you to what comes next.' : 'Your next step is right here. Open it whenever you\'re ready: this button always takes you to what comes next, week after week.') },
   { key: 'course-steps', on: /^module-/, sel: '.mtrack-steps', text: () => 'The steps of this course, in order. Take them at your pace: each one gets a tick when it is done, and I keep your place if you stop.' },
   // The three pages at the heart of the training: KUDOG walks through each part, the first time, one bubble at a time.
   { key: 'page-training', on: 'training', steps: [
@@ -131,7 +131,7 @@ const TIPS = [
   { key: 'page-progress', on: 'progress', steps: [
     { sel: '.ps4-p', text: () => 'Your readiness: where you stand across the 12 courses, from your starting point to now. This is the figure your Program is built to raise.' },
     { sel: '.mm-card .mm-row, .mm-card li, .mm-card', text: () => `One line per course. The empty dot is where you started, the full one is where you are now, and the flag is your target. ${touch() ? 'Tap' : 'Point at'} any dot and I tell you more.` },
-    { sel: '.mm-card h2, .mm-card', text: () => 'What moves it: your first attempts only. The first sandbox run, the first Decide, the first Explain it and the first course test. Lessons and retakes do not, so give the first try your best.' },
+    { sel: '.mm-card h2, .mm-card', text: () => 'What moves it: your first attempts only. The first sandbox run, the first Decide, the first Explain it and the first course test. Lessons and retakes don\'t, so give the first try your best.' },
     { sel: '.ps4-dots, .ps4-p', text: () => 'Your targets depend on what your role needs on each course: 80% where you set it up yourself, 70% where you set it up with Support, 60% where you need to know it. A green dot is a course at target.' },
   ] },
   { key: 'page-challenge', on: 'challenge', sel: '.page-head h1', text: () => 'A weekly competition open to all trainees: test your knowledge against the others. The top three of the week earn a card.' },

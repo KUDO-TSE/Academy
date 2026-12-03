@@ -77,7 +77,7 @@ export async function sessionsView() {
         h('label', { class: 'f' }, h('span', { class: 'l' }, 'Date'), date),
         h('label', { class: 'f' }, h('span', { class: 'l' }, 'Who took part (Ctrl or Cmd to pick several)'), who),
         h('label', { class: 'f' }, h('span', { class: 'l' }, 'Transcript or recording'), file),
-        h('p', { class: 'muted small' }, 'Best: the Teams transcript (.vtt or .docx). It is instant and knows who spoke. A recording (.mp4, .m4a, .mp3) also works: it is transcribed here, which takes a while for long sessions, and the file is deleted once transcribed.'),
+        h('p', { class: 'muted small' }, 'Best: the Teams transcript (.vtt or .docx). It\'s instant and knows who spoke. A recording (.mp4, .m4a, .mp3) also works: it\'s transcribed here, which takes a while for long sessions, and the file is deleted once transcribed.'),
         bar, go)),
     publishedCard(),
     ins.recurring.length ? h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Questions that keep coming back'),
@@ -112,7 +112,7 @@ function itemForm(f, s, done) {
   const radios = opts.map((_, i) => h('input', { type: 'radio', name: 'correct', checked: i === 0, 'aria-label': `Option ${i + 1} is correct` }));
   const why = h('textarea', { rows: 3 }, f.answer || '');
   modal('Make it a check question', h('div', null,
-    h('p', { class: 'muted small' }, 'It joins the module\'s checks straight away. Write wrong answers that a trainee could really believe, about as long as the right one, so the answer is not given away.'),
+    h('p', { class: 'muted small' }, 'It joins the module\'s checks straight away. Write wrong answers that a trainee could really believe, about as long as the right one, so the answer isn\'t given away.'),
     h('label', { class: 'f' }, h('span', { class: 'l' }, 'Module'), mod), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Objective it tests'), obj),
     h('label', { class: 'f' }, h('span', { class: 'l' }, 'Question'), qn),
     h('div', { class: 'f' }, h('span', { class: 'l' }, 'Options (tick the right one)'), ...opts.map((o, i) => h('div', { class: 'row', style: 'gap:8px;margin-bottom:6px' }, radios[i], o))),
@@ -169,7 +169,7 @@ export async function sessionView(id) {
       h('div', { class: 'card kpi' }, h('div', { class: 'label' }, 'Added'), h('div', { class: 'value' }, findings.filter((f) => f.status === 'faq' || f.status === 'item').length), h('div', { class: 'note' }, 'FAQ entries and questions'))) : null,
     signalsBox,
     s.status === 'ready' ? (findings.length ? byMod.map((k) => h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, modTitle[k] || k), findings.filter((f) => f.module === k).map(card)))
-      : h('div', { class: 'card empty', style: 'margin-top:16px' }, h('b', null, 'No product question found'), 'The transcript did not contain questions about KUDO scenarios.')) : null,
+      : h('div', { class: 'card empty', style: 'margin-top:16px' }, h('b', null, 'No product question found'), 'The transcript didn\'t contain questions about KUDO scenarios.')) : null,
     s.transcript ? h('details', { class: 'card', style: 'margin-top:16px' }, h('summary', null, 'Transcript'), h('div', { class: 'pre', style: 'max-height:420px;overflow:auto' }, s.transcript)) : null].flat().filter(Boolean));
   return box;
 }

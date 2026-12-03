@@ -288,7 +288,7 @@ export function buildPlan(u, ctx, { keepFocus = null } = {}) {
     // the walkthrough when the module has one, the explain-it when the module has one, and the course test. Every step is mandatory.
     if (practiceFirst) add(practice), add(lesson); else add(lesson), add(practice);
     if (WALKTHROUGHS[mkey]) add({ key: `${mkey}.scenario`, kind: 'scenario', module: mkey, scenario: s, phase, week, title: `Decide: ${WALKTHROUGHS[mkey].title}`, why: 'A realistic client situation. Your choices get feedback straight away.', minutes: 10, mandatory: true });
-    if (EXPLAIN[mkey]) add({ key: `${mkey}.explain`, kind: 'explain', module: mkey, scenario: s, phase, week, title: `Explain it: ${m.title}`, why: 'Record yourself (or write it) explaining this to a client. It is reviewed automatically and your KUDO Trainer spot-checks it.', minutes: 15, mandatory: true });
+    if (EXPLAIN[mkey]) add({ key: `${mkey}.explain`, kind: 'explain', module: mkey, scenario: s, phase, week, title: `Explain it: ${m.title}`, why: 'Record yourself (or write it) explaining this to a client. It\'s reviewed automatically and your KUDO Trainer spot-checks it.', minutes: 15, mandatory: true });
     add({ key: `${mkey}.check`, kind: 'check', module: mkey, scenario: s, phase, week, title: `Prove it: ${m.title}`, why: `Your first-attempt score is the one that counts (aim for ${Math.round(PASS * 100)}%). Retake it afterwards as often as you like to practice.`, minutes: 10, mandatory: true });
   };
 

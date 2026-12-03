@@ -180,7 +180,7 @@ export function levelsCard(levels) {
       h('div', { class: 'lv-hand-wrap' },
         svg('<svg class="lv-arrow" viewBox="0 0 60 96" preserveAspectRatio="none" aria-hidden="true"><path d="M11 71c1.6-3.4 4.1-7.6 5.3-12.9 1.5-6.4.2-11.8 1.9-18.1 1.3-5 3.4-10.3 7.7-14.3 4.6-4.2 10.7-6.3 16.6-7.3 3.7-.6 7.2-.6 10.4-.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path d="M46.2 11.6c2.4 1 4.6 2.6 7.2 4.4M53.4 16.1c-2.9.9-5.1 2.6-7.7 4.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>'),
         h('h2', { class: 'lv-hand', 'aria-label': `My readiness in detail: the average of my ${levels.length} courses` }, `the average of my ${levels.length} courses, in detail`),
-        h('p', { class: 'sub' }, 'Your readiness now, course by course: it is the average of these courses. On each bar, the circle is where you started, the bar is where you are now and the flag is your target. Focus courses come first.'))),
+        h('p', { class: 'sub' }, 'Your readiness now, course by course: it\'s the average of these courses. On each bar, the circle is where you started, the bar is where you are now and the flag is your target. Focus courses come first.'))),
     // No colour legend: the bar's colour follows how close the module is to its target (lime reached, blue close, tan on the way, rose far).
     h('div', { class: 'lvl-grid' }, rows.map((l) => {
       const b = l.band?.key || 'none', dv = l.baseline != null ? l.now - l.baseline : 0;
@@ -244,7 +244,7 @@ export function monthsCard({ items, week, phases, levels = [], modules = [], tit
       const its = items.filter((i) => i.week >= p.weeks[0] && i.week <= p.weeks[1]), mi = its.filter(mine), d = mi.filter((i) => i.done).length;
       const pct = mi.length ? Math.round((d / mi.length) * 100) : 0;
       const state = p.n === cur.n ? 'now' : week > p.weeks[1] ? 'past' : 'next';
-      const status = state === 'now' ? `You are here: week ${week}` : state === 'past' ? (d === mi.length ? 'Done' : `${mi.length - d} step${mi.length - d > 1 ? 's' : ''} to catch up`) : `Starts week ${p.weeks[0]}`;
+      const status = state === 'now' ? `You're here: week ${week}` : state === 'past' ? (d === mi.length ? 'Done' : `${mi.length - d} step${mi.length - d > 1 ? 's' : ''} to catch up`) : `Starts week ${p.weeks[0]}`;
       const open = () => { try { sessionStorage.setItem('academy.month', String(p.n)); } catch { /* storage off */ } if (onOpen) onOpen(p.n); else location.hash = '#training'; };
       return h('button', { type: 'button', class: `mo-card m${p.n} is-${state}`, on: { click: open }, 'aria-label': `${p.name}, weeks ${p.weeks[0]} to ${p.weeks[1]}. ${status}. Open in My Courses` },
         // Like the status bar above: a small label, then the figure in bold.
@@ -391,7 +391,7 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
         const chip = { now: ['amber', 'This week'], done: ['green', 'Done'], late: ['coral', `${mi.length - d} to catch up`], next: ['grey', w === week + 1 ? 'Next week' : `In ${w - week} weeks`] }[state];
         return h('section', { class: `mp-week is-${state}`, 'aria-current': state === 'now' ? 'step' : null },
           h('span', { class: 'mp-node', 'aria-hidden': 'true' }, state === 'now' ? 'Now' : state === 'done' ? svg('<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>') : String(w)),
-          h('div', { class: 'mp-wh' }, h('div', null, h('h3', null, `Week ${w}`), h('span', { class: 'mp-wsub' }, mi.length ? `${d} of ${mi.length} steps done${d < mi.length ? `, about ${mins(mi.filter((i) => !i.done).reduce((t, i) => t + (i.minutes || 0), 0))} left` : ''}` : 'No steps of yours: catch up or get ahead')), h('span', { class: `mp-status is-${state}` }, state === 'now' ? 'You are here' : chip[1])),
+          h('div', { class: 'mp-wh' }, h('div', null, h('h3', null, `Week ${w}`), h('span', { class: 'mp-wsub' }, mi.length ? `${d} of ${mi.length} steps done${d < mi.length ? `, about ${mins(mi.filter((i) => !i.done).reduce((t, i) => t + (i.minutes || 0), 0))} left` : ''}` : 'No steps of yours: catch up or get ahead')), h('span', { class: `mp-status is-${state}` }, state === 'now' ? 'You\'re here' : chip[1])),
           // Sessions with the KUDO Trainer: the same rows as the courses, the figure replaced by their icon.
           jk.length ? h('ul', { class: 'lg-rows pl-rows wk-trainer-rows' }, jk.map((it) => { const e = event(it, shortOf); return h('li', { class: `lg-row trainer is-${it.done ? 'done' : 'todo'}` },
             h('div', { class: 'lg-score lg-ic' }, h('span', { class: 'wk-ti' }, icon(e.ic)), h('span', null, 'Session')),
@@ -408,7 +408,7 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, 'My Program'), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practice, decide, explain and prove.')), tabs, body);
 }
 
-/** Home: this week only. The week's steps (and anything left from earlier weeks), the KUDO Trainer's session if one is
+/** Home: this week only. The week's steps (and anything left from earlier weeks), the KUDO Trainer\'s session if one is
  *  planned, and a way to the whole Program. */
 export function thisWeekCard({ items, week, weeks = 12, hrefFor = () => null, onStep = () => {} }) {
   const late = items.filter((i) => mine(i) && !i.done && i.week && i.week < week);
@@ -419,7 +419,7 @@ export function thisWeekCard({ items, week, weeks = 12, hrefFor = () => null, on
   const note = !now.length && !late.length ? 'A lighter week: nothing planned. Catch your breath or get ahead in My Courses.'
     : !left.length && !late.length ? 'Everything for this week is done. Good dog! I mean, good job.'
       : late.length ? "Let's start with what is left from earlier, then this week's courses."
-        : 'At your own pace, one course at a time. I am right here.';
+        : 'At your own pace, one course at a time. I\'m right here.';
   const total = minsLeft + late.reduce((t, i) => t + (i.minutes || 0), 0);
   return h('section', { class: 'card tw-card' },
     h('div', { class: 'tw-head' }, h('div', { class: 'tw-tt' }, h('h2', null, 'This week\'s courses'), h('span', { class: 'tw-wk' }, `Week ${week} of ${weeks}${total ? `, about ${mins(total)} of work` : ''}`)),
@@ -461,7 +461,7 @@ export function weekRecapCard(api) {
     const minutes = (d.visits || []).filter((v) => { const t = new Date(v.start); return t >= lastMon && t < thisMon; }).reduce((t, v) => t + (v.minutes || 0), 0);
     if (!steps && !tests.length && !cards && !runs) return; // nothing to recap: no card, no guilt
     const avg = tests.length ? Math.round(tests.reduce((t, e) => t + Number(e.score), 0) / tests.length) : null;
-    const line = cards ? 'A new card in your collection, too. Proud of you!' : tests.length ? 'Tests done and dusted. Here is your week in a nutshell.' : 'Steady work last week. Here is what you did.';
+    const line = cards ? 'A new card in your collection, too. Proud of you!' : tests.length ? 'Tests done and dusted. Here is your week, in short.' : 'Steady work last week. Here is what you did.';
     const fig = (n, l) => h('div', { class: 'wr-fig' }, h('b', null, n), h('span', null, l));
     const close = h('button', { type: 'button', class: 'wr-x', 'aria-label': 'Put last week\'s recap away', on: { click: () => { try { localStorage.setItem(key, '1'); } catch { /* ignore */ } card.remove(); } } }, '×');
     const card = h('section', { class: 'card wr-card', 'aria-label': 'Last week, with KUDOG' },
@@ -491,7 +491,7 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
   const hello = `${firstVisit ? 'Welcome' : 'Welcome back'}${name ? `, ${name}` : ''}!`;
   // His welcome invites you to the cards: hover (or tab) on devices with a pointer, tap on touch screens.
   const canHover = typeof matchMedia === 'function' && matchMedia('(any-hover: hover), (min-width: 900px)').matches;
-  const idle = canHover ? `${firstVisit ? 'I am KUDOG, your coach. ' : ''}Hover over a card below and I will tell you what you will find inside.`
+  const idle = canHover ? `${firstVisit ? 'I am KUDOG, your coach. ' : ''}Hover over a card below and I'll tell you what you will find inside.`
     : `${firstVisit ? 'I am KUDOG, your coach. ' : ''}Tap a card below to open it. Each one is a part of your Academy.`;
   // Pet him and he waves; five pets in a row and he celebrates (as in the chat panel).
   let pets = [];

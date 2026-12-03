@@ -143,7 +143,7 @@ export function tabProgramme(personId, reload) {
               it.kind === 'milestone' && !it.done ? h('button', { class: 'btn sm', on: { click: async () => { await api('POST', `/api/admin/trainees/${personId}/items/${it.key}/done`, {}); toast('Marked done'); reload(); } } }, 'Mark done') : null))))))) : null,
       d.attempts.length ? h('div', { class: 'card' }, h('h2', null, 'Checks taken'), d.attempts.slice(0, 20).map((a) => h('div', { class: 'row spread', style: 'padding:6px 0;border-top:1px solid var(--border-soft)' }, h('span', null, a.module_key === 'baseline' ? 'Baseline check' : d.modules.find((m) => m.key === a.module_key)?.title || a.module_key, a.item_key?.startsWith('review') ? ' (review)' : '', a.kind === 'scenario' ? ' (walkthrough)' : '', a.counts === false ? h('span', { class: 'chip grey', style: 'margin-left:6px' }, 'Practice') : h('span', { class: 'chip blue', style: 'margin-left:6px' }, 'Recorded')), h('span', null, h('b', null, `${a.correct}/${a.total}`), h('span', { class: 'muted small sep-l' }, `${fmtDate(a.created_at)}`))))) : null,
     ].filter(Boolean));
-  })().catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Could not load the program'), e.message)));
+  })().catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Couldn\'t load the program'), e.message)));
   return box;
 }
 
@@ -192,7 +192,7 @@ export function tabInputs(personId, reload) {
       } catch (e) { toast(e.message, true); }
     };
     box.replaceChildren(...[
-      h('div', { class: 'card' }, h('h2', null, 'Add an input'), h('p', { class: 'sub' }, 'A 1:1, a reviewed call or video, or something you observed. Ratings shape this person\'s plan (it is rebuilt as a draft if it needs to change). Their levels move only with their test results.'),
+      h('div', { class: 'card' }, h('h2', null, 'Add an input'), h('p', { class: 'sub' }, 'A 1:1, a reviewed call or video, or something you observed. Ratings shape this person\'s plan (it\'s rebuilt as a draft if it needs to change). Their levels move only with their test results.'),
         h('div', { class: 'grid g3' }, h('label', { class: 'f' }, h('span', { class: 'l' }, 'Type'), kind), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Date'), date), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Plan item'), item)),
         h('div', { class: 'grid g2' }, h('label', { class: 'f' }, h('span', { class: 'l' }, 'Title'), title), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Recording link'), link)),
         capBox,
@@ -208,7 +208,7 @@ export function tabInputs(personId, reload) {
         i.shared_summary ? h('div', { style: 'margin-top:6px' }, h('b', null, 'Shared: '), i.shared_summary) : null,
         i.link ? h('div', null, h('a', { href: i.link, target: '_blank', rel: 'noopener noreferrer' }, 'Recording')) : null,
         i.body ? h('details', { style: 'margin-top:6px' }, h('summary', null, 'Transcript or notes'), h('div', { class: 'pre' }, i.body)) : null)) : h('div', { class: 'muted' }, 'No inputs yet.'))].filter(Boolean));
-  })().catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Could not load'), e.message)));
+  })().catch((e) => box.replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Couldn\'t load'), e.message)));
   return box;
 }
 
@@ -247,7 +247,7 @@ void dateOnly; void modal;
 // Why a recording or practice is on this page, in one line the trainer can act on.
 function whyHere(x) {
   if (x.human_requested) return ['The trainee asked for your view', 'bad', 'chat'];
-  if (x.status === 'submitted') return ['The automatic review could not run: score it yourself', 'bad', 'alert'];
+  if (x.status === 'submitted') return ['The automatic review couldn\'t run: score it yourself', 'bad', 'alert'];
   if (x.auto?.flags?.length) return [`Flagged: ${x.auto.flags.join('; ')}`, 'wait', 'flag'];
   if (x.auto?.rating === 'gap') return ['Scored as a gap: confirm before it counts', 'wait', 'alert'];
   return ['Random spot-check of an automatic review', 'info', 'sparkle'];
@@ -268,7 +268,7 @@ function confirmReview(x, pv) {
     else {
       if (pv.course) rows.push(row(pv.course.label, `${pv.course.before}% → ${pv.course.after}%${delta(pv.course.before, pv.course.after)}`, `course target ${pv.course.target}%`));
       if (pv.readiness) rows.push(row('Readiness', `${pv.readiness.before}% → ${pv.readiness.after}%${delta(pv.readiness.before, pv.readiness.after)}`, 'the average of the 12 courses'));
-      if (x.kind === 'practice') rows.push(row('Practice task', pv.signOff ? 'Signed off' : 'Stays open', pv.signOff ? 'ticked on their plan' : 'a Gap does not sign it off'));
+      if (x.kind === 'practice') rows.push(row('Practice task', pv.signOff ? 'Signed off' : 'Stays open', pv.signOff ? 'ticked on their plan' : 'a Gap doesn\'t sign it off'));
       rows.push(row('Their plan', pv.planChange ? 'Changes' : 'Unchanged', pv.planChange ? 'a new version waits for your approval in Plans' : null));
     }
     modal(`Confirm your review of ${x.name}`, h('div', { class: 'rr' }, h('p', { class: 'muted' }, `${x.module}, ${x.kind === 'practice' ? 'practice task' : 'Explain it'}. Here is what saving changes for the trainee:`), ...rows,
@@ -362,7 +362,7 @@ function qualityCard(stats) {
 function agreementCard(a) {
   if (!a) return null;
   return h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Automatic review compared with the KUDO Trainer'),
-    h('p', { class: 'sub' }, `Every recording or practice that the KUDO Trainer also reviewed (${a.n} so far). ${a.enough ? 'Enough to judge: tune the automatic review where agreement is low.' : 'About 30 are needed before tuning anything.'} Clarity is a tip only and does not count towards levels until it agrees well.`),
+    h('p', { class: 'sub' }, `Every recording or practice that the KUDO Trainer also reviewed (${a.n} so far). ${a.enough ? 'Enough to judge: tune the automatic review where agreement is low.' : 'About 30 are needed before tuning anything.'} Clarity is a tip only and doesn't count towards levels until it agrees well.`),
     a.n ? h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Rubric line', 'Compared', 'Same score', 'Within 1 point'].map((x, i) => h('th', { class: i ? 'num' : '' }, x)))),
       h('tbody', null, a.lines.map((l) => h('tr', null, h('td', null, l.label), h('td', { class: 'num' }, l.n), h('td', { class: 'num' }, l.exactPct == null ? 'None' : `${l.exactPct}%`), h('td', { class: 'num' }, l.within1Pct == null ? 'None' : `${l.within1Pct}%`))),
         h('tr', null, h('td', null, h('b', null, 'Overall rating (Gap / Developing / Solid)')), h('td', { class: 'num' }, a.rating.n), h('td', { class: 'num' }, a.rating.samePct == null ? 'None' : `${a.rating.samePct}%`), h('td', null, ''))))) : h('div', { class: 'muted' }, 'Appears once the KUDO Trainer has spot-checked a submission.'));
