@@ -14,7 +14,8 @@
     "seed:demo": "node scripts/seed-demo.js",
     "import:private": "node scripts/import-private.js",
     "test": "node --test test/api.test.js",
-    "build:kudog": "esbuild client-src/kudog3d.js --bundle --format=esm --minify --target=es2020 --outfile=public/kudog3d.bundle.js"
+    "build:kudog": "esbuild client-src/kudog3d.js --bundle --format=esm --minify --target=es2020 --outfile=public/kudog3d.bundle.js",
+    "pending": "node scripts/pending.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",

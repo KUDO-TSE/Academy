@@ -13,7 +13,7 @@ to-do list is the **Launch** page in the Academy (admins); "Copy the updates for
   service `academy-tracker` (deploys on push) and `Postgres`.
 
 ## Stack and commands
-- Node 22, Express, PostgreSQL, plain JS front end (`h()` in `public/ui.js`, no framework). Styles in
+- Node 20+ (Railway runs Node 20), Express, PostgreSQL, plain JS front end (`h()` in `public/ui.js`, no framework). Styles in
   `public/warm.css` (admin side under `body.warm.adm`). Schema in `server/schema.sql` (idempotent, runs at start).
 - Tests: `DATABASE_URL=postgres://…/academy_test INITIAL_PASSWORD=<any throwaway> AUTO_REVIEW=off LOGIN_RATE_LIMIT=200 npm test`
   (a throwaway database: the tests drop the schema). All tests must pass before a push.
@@ -43,7 +43,7 @@ to-do list is the **Launch** page in the Academy (admins); "Copy the updates for
 ## After every change, check what depends on it
 Admin guided tour (`public/tour.js`), trainee soft onboarding (`public/onboard.js`), cards (`server/collectibles.js`),
 lessons and stories, KUDOG's knowledge (`server/coach.js`), `README.md`, Jack's catch-up (`public/launch-catchup.js`),
-the Launch items (`server/launch.js`, `server/launch-q1.js`) and `PENDING.md`, which mirrors the open Launch items.
+the Launch items (`server/launch.js`, `server/launch-q1.js`) and `PENDING.md`: after changing a Launch item, run `npm run pending` (it writes PENDING.md from the code; never edit it by hand).
 
 ## Git
 - Commit and push to `initial-tracker` only. One clear message per change.

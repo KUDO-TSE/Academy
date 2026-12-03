@@ -5,7 +5,18 @@ Training tracker for KUDO's client-facing team. Two sides in one app:
 - **Admin** (the KUDO Trainer + backup owners): everyone's results, priorities, plans, targets, imports, users, audit log.
 - **Trainee**: each person logs in and sees only their own test results, progress over time and 3-month training plan.
 
-Node 22 + Express, PostgreSQL, vanilla JS front end. No data or password is stored in this repository.
+Node 20 or later (Railway runs Node 20) + Express, PostgreSQL, vanilla JS front end. No data or password is stored in this repository.
+
+## Read this first: what's current
+
+This README grew section by section from 25 Nov 2026; older sections keep their history. When an older section disagrees with this block or with a later section, **this block and the later section win**:
+
+- **Admin page names:** Today (was My board), Launch, Team, Plans (was Programme), Targets, Weekly Challenge, Reviews, Courses (was Curriculum), KUDO News, Session recordings, Users & access, View as a trainee (was Try as a trainee), Practice mode (was Try as an Admin), Activity log. CSV imports sit on Users & access (Import from CSV; the old Imports screen).
+- **Practice** is the sandbox (replicas of KUDO and the client's tools) and, outside the Platform course, a quick recall too. The "step-by-step account in a test account" of the first version no longer exists.
+- **Client call before the build:** seven exercises open on a client call (`brief` in `public/sandbox.js`): RTMP, HLS, Widget, Teams, Google Meet, Webex and Zoom. The sentence that names only three is from 2 Dec morning.
+- **Explain it** is scored on four criteria (accurate, complete, clear, hand-over) for a recording; a written answer is scored on three (no "clear", since there's no voice to judge).
+- **"What moved my level"** was removed from My progress (29 Nov); readiness still moves only with test results.
+- **Pending work:** `PENDING.md` is generated from the Launch items in the code (`npm run pending`); the Launch page in the app is the live list.
 
 ## Deploy on Railway
 
@@ -101,7 +112,7 @@ Other formats in the plan:
 
 ## Action board (admins)
 
-**My board** is the admin landing page. It lists everything waiting on the Academy owner, derived from live data so that doing the action clears the task:
+**Today** (first called My board) is the admin landing page. It lists everything waiting on the Academy owner, derived from live data so that doing the action clears the task:
 approvals, sessions due (dated from each plan's start: overdue, this week, next week), explain-it recordings to review, focus practice to sign off,
 trainees to nudge (after their first week, when behind pace or inactive for 10 days, with a ready-to-paste message), and content to fix (low module ratings, questions most people miss).
 When four or more kick-offs or mid-point check-ins fall due together, they become one group session; "Mark held" logs it for everyone who attended.
@@ -131,7 +142,7 @@ Test trainees are excluded from team results, priorities, the team list, module 
 ## Practice reviewed automatically
 
 Every module has one practice task the system reviews on its own (`PRACTICE` in `server/curriculum-extra.js`): written (an email, a runsheet, a briefing),
-spoken (a recording), or a step-by-step account of what the trainee did in a test account. The same reviewer as explain-it checks the key points,
+spoken (a recording), or (first version, replaced by the sandboxes) a step-by-step account of what the trainee did in a test account. The same reviewer as explain-it checks the key points,
 clarity and hand-over. A result that is not a Gap signs the practice off automatically; a Gap asks the trainee to try again.
 Trainees can no longer tick practice by hand. The KUDO Trainer only spot-checks (flagged, gaps, requests, random share) on the Reviews page and board.
 
@@ -211,7 +222,7 @@ Pending items and open decisions: `PENDING.md`.
 
 **Step 1 · Learn as a story on slides** (`server/stories.js`, `public/story.js`; every module has one, 9 to 14 slides; the Platform module was the pilot). Modules with a sandbox follow the same fictional event as their exercise, so Step 1 and Step 2 tell one story. Decision options show in a fixed mixed order, so the right answer has no predictable place. Built with two open-source skills used as checklists (90n's Scenario-Based Learning and E-Learning Storyboard; nothing installed or run): one fictional client case carries the lesson in a fixed order (the situation, what is at stake, the expert's steps with a mock of the screen and why each matters, a decision with the consequence of each option, the traps, a four-point recap that leads to Step 2). One idea per slide; the slide's explanation never repeats the mock word for word; decisions are practice and are not scored or sent anywhere. Back / Next, arrow keys, a progress bar, and the last slide is remembered per module in the browser. "One page" shows the original sections, worked example and common mistakes, so nothing is lost; the choice is remembered. Modules without a story keep the one-page view. Every fact in a story comes from the module's own lesson, CASES and the expert recording.
 
-**Client call before the build** (`brief` in a scenario; Scenarios 10 Widget, 11 RTMP and 12 HLS). Each has seven deciding questions, two that are not, four solutions with one right fit, and an in-call hint that suggests the next deciding question (it costs like any hint). The run opens on a call with the client, whose request is incomplete. The trainee picks questions: seven decide the set-up (audience and registration, languages, interaction, video platform, length, access to the page, AI or interpreters) and two do not. A client-confidence meter moves with each one. Then the trainee chooses one of four solutions and builds from their own notes, which hold only the answers they asked for. Score = outcome 45%, client call 20% (share of the deciding questions asked, minus 10 per question that does not change the set-up), solution 15%, path 10%, time 10% (full marks up to 7 minutes). The report lists the questions missed with why they mattered, and the best-fit solution with why.
+**Client call before the build** (`brief` in a scenario; first on Widget, RTMP and HLS, then Teams, Google Meet, Webex and Zoom: seven in all). Each has seven deciding questions, two that are not, four solutions with one right fit, and an in-call hint that suggests the next deciding question (it costs like any hint). The run opens on a call with the client, whose request is incomplete. The trainee picks questions: seven decide the set-up (audience and registration, languages, interaction, video platform, length, access to the page, AI or interpreters) and two do not. A client-confidence meter moves with each one. Then the trainee chooses one of four solutions and builds from their own notes, which hold only the answers they asked for. Score = outcome 45%, client call 20% (share of the deciding questions asked, minus 10 per question that does not change the set-up), solution 15%, path 10%, time 10% (full marks up to 7 minutes). The report lists the questions missed with why they mattered, and the best-fit solution with why.
 
 ## Phones and laptops
 
