@@ -68,6 +68,7 @@ const QUESTIONS = [
       ['Today', 'Messages, plans to approve, sessions due, spot-checks, trainees to nudge (with a message ready to copy)'],
       ['Team', 'The team at a glance, then each person: notes, targets, inputs, the capstone score'],
       ['Plans and Targets', 'Approve plans; set what each team should reach, per course'],
+      ['Weekly Challenge', 'Each week\'s standing with full names, who hasn\'t played, and the questions the team got wrong most'],
       ['Reviews', 'Spot-checks only'],
       ['Courses', 'Every course as trainees see it, plus their ratings, comments and most-missed questions'],
       ['KUDO News and Session recordings', 'Release notes in, lesson updates out; sessions in, questions found'],

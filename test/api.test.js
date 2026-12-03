@@ -277,6 +277,16 @@ test('programme: built automatically, approved by an admin, graded on the server
   assert.ok(chDone.json.standing.rows.some((r) => r.you && r.rank >= 1 && !/@/.test(r.name)), 'in the standing, by first name and initial');
   assert.equal((await ann('POST', '/api/me/challenge/start')).status, 400, 'one run a week');
   assert.equal((await ann('POST', '/api/me/challenge', { answers: chs.json.items.map(shownRight) })).status, 400, 'no second run');
+  // Admins track the week: full names, who hasn't played, each question's score. Trainees can't open it.
+  assert.equal((await ann('GET', '/api/admin/challenge')).status, 403);
+  const ca = await adm('GET', '/api/admin/challenge?league=client');
+  assert.equal(ca.status, 200); assert.ok(ca.json.weeks.includes(ca.json.week));
+  const annRow = ca.json.standings.find((r) => r.userId === annId);
+  assert.ok(annRow && annRow.name === 'Ann One' && annRow.correct === 12, 'full name and score');
+  assert.ok(!ca.json.notPlayed.some((u) => u.userId === annId), 'not in the not-played list');
+  assert.equal(ca.json.questions.length, 12); assert.ok(ca.json.questions.every((x) => x.answered >= 1 && x.answer));
+  assert.ok(ca.json.summary.played >= 1 && ca.json.summary.eligible >= ca.json.summary.played);
+  assert.ok(ca.json.trend.some((t) => t.week === ca.json.week));
   // Trainees can tick lessons but not sessions with Jack.
   assert.equal((await ann('POST', '/api/me/items/kickoff/done', {})).status, 400);
   const lesson = p.json.state.items.find((i) => i.kind === 'lesson');

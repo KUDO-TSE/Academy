@@ -1,5 +1,6 @@
 import { coachRouter, groupAdminRouter, checkCoachAI } from './coach.js';
 import { targetsRouter } from './group-targets.js';
+import { challengeAdminRouter } from './challenge-admin.js';
 import { scopeMiddleware, practiceGuard } from './scope.js';
 import { ensurePracticeTeam } from './practice-team.js';
 import express from 'express';
@@ -208,6 +209,7 @@ export async function createApp() {
   app.use('/api/admin', requireAdmin, releasesRouter);
   app.use('/api/admin', requireAdmin, groupAdminRouter);
   app.use('/api/admin', requireAdmin, targetsRouter);
+  app.use('/api/admin', requireAdmin, challengeAdminRouter);
   app.use('/api/admin', requireAdmin, adminActivity);
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found.' }));
 

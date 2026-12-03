@@ -4043,3 +4043,21 @@ body.warm .cu-tbl tbody th{font-weight:700;width:24%}
 body.warm .cu-sub{margin:14px 0 4px}
 body.warm .cu-ask{padding-left:20px}
 body.warm .cu-ask li{margin-bottom:10px;line-height:1.5}
+
+/* Weekly Challenge (admins) */
+body.warm.adm{
+  & .ch-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}
+  & .ch-ctrl select{width:auto;min-width:220px;flex:0 0 auto}
+  & .ch-tbl tr.ch-top td:first-child b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--n-50)}
+  & .ch-tbl tr.ch-1 td:first-child b{background:#F6E3A1}
+  & .ch-tbl tr.ch-2 td:first-child b{background:#E3E6EA}
+  & .ch-tbl tr.ch-3 td:first-child b{background:#EFD3BC}
+  & .ch-q td small{display:block;margin-top:3px}
+  & .ch-q .ch-wrong{color:var(--ink-2)}
+  & .ch-pct{font-weight:800}
+  & .ch-pct.low{color:#B4432F} & .ch-pct.mid{color:#9A6A12} & .ch-pct.ok{color:#2F7A4B}
+  & .ch-trend tr.ch-here td{background:var(--n-50)}
+  & .ch-bar{display:inline-block;width:80px;height:8px;border-radius:4px;background:var(--n-50);vertical-align:middle;overflow:hidden}
+  & .ch-bar i{display:block;height:100%;background:var(--primary-600,#2B6CB0)}
+  & .card + .card{margin-top:16px}
+}
