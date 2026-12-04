@@ -4096,3 +4096,24 @@ body.warm.adm{
   & .lc-qs{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--n-50)}
   & .lc-qs ol{margin:8px 0 10px;padding-left:20px;display:grid;gap:4px;line-height:1.45}
 }
+/* Program being finalized: KUDOG keeps it warm while the KUDO Trainer reviews it */
+body.warm .pf-card{display:grid;grid-template-columns:150px 1fr;gap:24px;align-items:start;max-width:760px;margin:8px 0 24px;padding:28px 30px;border-radius:28px;background:#fff;box-shadow:0 1px 0 #F1E6D8,0 10px 30px rgba(138,74,18,.08)}
+body.warm .pf-dog{width:150px;height:auto;align-self:end;animation:pf-breathe 4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes pf-breathe{50%{transform:scale(1.02)}}
+body.warm .pf-body h2{margin:0;font-family:var(--round);font-size:24px;font-weight:900;color:var(--ink-900)}
+body.warm .pf-say{margin:6px 0 16px;font-family:'Caveat',cursive;font-size:24px;line-height:1.2;color:var(--coat-ink)}
+body.warm .pf-steps{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:0}
+body.warm .pf-steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;position:relative;padding-bottom:14px}
+body.warm .pf-steps li:not(:last-child)::before{content:'';position:absolute;left:13px;top:26px;bottom:0;width:2px;background:#F1E6D8}
+body.warm .pf-steps li.pf-done:not(:last-child)::before{background:var(--coat,#E8913A)}
+body.warm .pf-dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;border:2px solid #E9DCCB;background:#fff;color:#fff}
+body.warm .pf-done .pf-dot{background:var(--coat,#E8913A);border-color:var(--coat,#E8913A)}
+body.warm .pf-now .pf-dot{border-color:var(--coat,#E8913A);box-shadow:0 0 0 5px rgba(232,145,58,.18);animation:pf-pulse 2.4s ease-in-out infinite}
+@keyframes pf-pulse{50%{box-shadow:0 0 0 9px rgba(232,145,58,.06)}}
+body.warm .pf-steps b{font-size:15px;color:var(--ink-900)}
+body.warm .pf-steps small{display:block;color:var(--ink-600,#6b5e52);margin-top:2px;line-height:1.4}
+body.warm .pf-later b{color:var(--ink-600,#6b5e52)}
+body.warm .pf-tag{color:var(--coat-ink);font-weight:700}
+body.warm .pf-acts{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:640px){body.warm .pf-card{grid-template-columns:1fr;padding:22px 20px;text-align:left}body.warm .pf-dog{width:110px;justify-self:center}}
+@media (prefers-reduced-motion:reduce){body.warm .pf-dog,body.warm .pf-now .pf-dot{animation:none}}

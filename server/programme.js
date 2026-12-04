@@ -70,7 +70,8 @@ export async function programmeFor(userId, { useDraft = false } = {}) {
   // First visit: one visit (the current one) or none yet, so Home says "Welcome" instead of "Welcome back".
   const visits = Number((await q('SELECT count(*)::int AS n FROM user_visits WHERE user_id=$1', [userId]).catch(() => ({ rows: [{ n: 2 }] }))).rows[0]?.n ?? 2);
   const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: ctx.settings, phases: PHASES, modules: moduleMeta(), depth: DEPTH, courseMap: COURSE_MAP, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
-  if (!row) return { ...base, status: 'pending' };
+  // No approved plan yet: say whether the Program is built (a draft waits for the KUDO Trainer) and whether results are in.
+  if (!row) return { ...base, status: 'pending', drafted: !!draft, hasResults: !!draft || !!ctx.latestRound(userId, 'live') || !!ctx.latestRound(userId, 'self') };
   // Month 0 and the other tracks carry their own single phase: the pages show it instead of the three months.
   const own = (row.data.selfServe || row.data.stage) && row.data.phases?.length ? { phases: row.data.phases } : {};
   return { ...base, ...own, status: row.status, version: row.version, ...reword({ plan: row.data, state: liveState(u, row, ctx) }) };

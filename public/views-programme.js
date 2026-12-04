@@ -168,12 +168,35 @@ export function statusBar(data, { route = '' } = {}) {
   return bar;
 }
 
+// ------------------------------------------------------------------ Program being finalized
+// Before the KUDO Trainer approves the plan: KUDOG keeps the Program warm, four steps show how far along it is (results
+// in, Program built, the Trainer's review, the 12 weeks), and two things to do meanwhile. Nothing to decode: words only.
+function finalizingCard(data) {
+  const built = !!data.drafted, results = data.hasResults !== false;
+  const steps = [
+    ['Your starting point', results ? 'Your initial assessment is in.' : 'Your initial assessment results are on their way.', results ? 'done' : 'now'],
+    ['Your Program', built ? '12 courses, put in order for you from your results.' : 'Built from your results as soon as they\'re in.', built ? 'done' : results ? 'now' : 'later'],
+    ['Your KUDO Trainer\'s review', 'They check every week of it and approve it.', built ? 'now' : 'later'],
+    ['Your 12 weeks start', 'Your Program appears right here, with your first course.', 'later'],
+  ];
+  const say = built ? 'Your Program is built! Your KUDO Trainer is giving it a last look. I\'m keeping it warm for you!' : 'I\'m sniffing out your starting point! Your Program comes right after.';
+  return h('section', { class: 'pf-card', 'aria-labelledby': 'pf-h' },
+    h('img', { class: 'pf-dog', src: '/kudog-sit.webp', alt: '' }),
+    h('div', { class: 'pf-body' },
+      h('h2', { id: 'pf-h' }, 'Your Program is being finalized'),
+      h('p', { class: 'pf-say' }, say),
+      h('ol', { class: 'pf-steps' }, steps.map(([t, d, st]) => h('li', { class: `pf-${st}` }, h('span', { class: 'pf-dot', 'aria-hidden': 'true' }, st === 'done' ? '✓' : ''),
+        h('div', null, h('b', null, t), st === 'now' ? h('span', { class: 'pf-tag' }, ' (now)') : null, h('small', null, d))))),
+      h('div', { class: 'pf-acts' }, h('a', { class: 'btn primary', href: '#results' }, 'See my results'),
+        h('button', { type: 'button', class: 'btn', on: { click: () => document.querySelector('.co-fab')?.click() } }, 'Ask KUDOG a question'))));
+}
+
 // ------------------------------------------------------------------ Home and My courses (one view, two parts)
 export function programmeView(data, { readOnly = false, banner = null, part = 'home' } = {}) {
   if (data.status === 'pending' || data.status === 'none') {
     return h('div', { class: 'page' }, banner,
       h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first(data.user?.name)}`), h('p', null, 'Your personal Academy program'))),
-      h('div', { class: 'card empty' }, h('b', null, 'Your Program is being finalized'), 'Your KUDO Trainer is reviewing the Program built from your initial assessment results. It will appear here as soon as it is approved. Meanwhile, your results are under My Results.'));
+      finalizingCard(data));
   }
   const { plan, state: st } = data;
 
