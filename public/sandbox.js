@@ -911,7 +911,8 @@ export function sandboxView(key, { onExit } = {}) {
     }
     const tb = (k, label, b, fn, on) => h('button', { type: 'button', class: `ml-tb ${on ? 'on' : ''} ${k === 'audio' && !p.audio ? 'off' : ''}`, on: { click: fn } }, b ? h('i', null, b) : null, h('span', { class: 'ml-ic', 'aria-hidden': 'true' }, ({ voice: '🎧', captions: '㏄', audio: p.audio ? '🔊' : '🔇', leave: '⇥' })[k]), h('small', null, label));
     const toggleMenu = (k) => () => { set({ menu: p.menu === k ? null : k }); };
-    const menu = p.menu ? h('div', { class: `ml-menu ${p.menu}` }, ...(p.menu === 'voice' ? [['Original audio', 'Original audio'], ...langs.map((l) => [l, langCode(l)])] : [['', 'Captions Off'], ...langs.map((l) => [l, langCode(l)])]).map(([v, l]) => {
+    const menu = p.menu === 'more' ? h('div', { class: 'ml-menu more' }, ...['Terms of Use', 'Cookie Policy', 'Privacy Policy'].map((l) => h('button', { type: 'button', on: { click: () => { log('click', `Mobile Link: menu, ${l}`); toastK(`${l}: opens KUDO's page in a new tab`); set({ menu: null }); } } }, l)))
+      : p.menu ? h('div', { class: `ml-menu ${p.menu}` }, ...(p.menu === 'voice' ? [['Original audio', 'Original audio'], ...langs.map((l) => [l, langCode(l)])] : [['', 'Captions Off'], ...langs.map((l) => [l, langCode(l)])]).map(([v, l]) => {
       const cur = p.menu === 'voice' ? p.voice : (p.cap || '');
       return h('button', { type: 'button', class: cur === v ? 'on' : '', on: { click: () => { if (p.menu === 'voice') p.voice = v; else p.cap = v || null; log('pick', `Mobile Link: ${p.menu === 'voice' ? 'Voice' : 'Captions'} ${l}`); set({ menu: null }); } } }, cur === v ? '✓ ' : '', l);
     })) : null;
@@ -919,7 +920,7 @@ export function sandboxView(key, { onExit } = {}) {
     const bar = h('div', { class: 'ml-bar' }, ...(capOnly ? [leave] : [tb('voice', 'Voice', badge(p.voice), toggleMenu('voice'), p.menu === 'voice')]),
       tb('captions', 'Captions', p.cap ? badge(p.cap) : null, toggleMenu('captions'), p.menu === 'captions'),
       tb('audio', 'Audio', p.audio ? 'On' : 'Off', () => { log('click', `Mobile Link: Audio ${p.audio ? 'off' : 'on'}`); set({ audio: !p.audio }); }),
-      ...(capOnly ? [] : [leave]), h('span', { class: 'ml-burger', 'aria-hidden': 'true' }, '≡'), menu);
+      ...(capOnly ? [] : [leave]), h('button', { type: 'button', class: `ml-burger ${p.menu === 'more' ? 'on' : ''}`, 'aria-label': 'Menu', on: { click: () => { log('click', 'Mobile Link: menu'); toggleMenu('more')(); } } }, '≡'), menu);
     const caps = h('div', { class: `ml-caps fs-${p.fs} ft-${p.ft} th-${p.theme}` }, h('div', { class: 'ml-caps-top' }, h('span', { class: 'ml-live', title: 'Live' }), h('span', { class: 'pv-gap' }),
       h('button', { type: 'button', class: 'ml-sq', title: 'Caption Settings', on: { click: () => { log('click', 'Mobile Link: Aa (Caption Settings)'); set({ cs: true, menu: null }); } } }, 'Aa'), h('button', { type: 'button', class: 'ml-sq', title: 'Full screen', on: { click: () => log('click', 'Mobile Link: full screen') } }, '⛶')),
       p.cap ? [h('small', { class: 'ml-who' }, 'Speaker'), h('p', null, `${langCode(p.cap)} captions appear here, line by line, as the speaker talks.`)] : h('p', { class: 'ml-none' }, 'Captions are off. Choose Captions to read along.'));

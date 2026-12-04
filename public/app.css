@@ -1565,7 +1565,8 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .ml-tb small{font-size:11px}.ml-tb.on{background:#e8f1fc}.ml-tb.off .ml-ic{filter:grayscale(1)}
 .ml-tb i{position:absolute;top:-2px;right:4px;font-style:normal;font-size:9px;font-weight:700;background:#ffd84d;color:#333;border-radius:6px;padding:0 3px}
 .ml-tb.off i{background:#e5e7eb}
-.ml-burger{font-size:18px;color:#6b7280;padding:0 6px}
+.ml-burger{border:0;background:none;font:inherit;font-size:18px;color:#6b7280;padding:2px 8px;cursor:pointer;border-radius:6px}.ml-burger.on{background:#e8f1fc}
+.ml-menu.more{left:auto;right:0}.ml-menu.more button{color:#1b5e86}
 .ml-menu{position:absolute;top:100%;z-index:3;display:flex;flex-direction:column;min-width:150px;background:#fff;border:1px solid #e3e6ea;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:4px}
 .ml-menu.voice{left:4px}.ml-menu.captions{left:70px}
 .ml-menu button{border:0;background:none;text-align:left;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer;border-radius:4px}
