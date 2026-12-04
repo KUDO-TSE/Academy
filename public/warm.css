@@ -1594,7 +1594,7 @@ body.warm .ps-gain .bg-none{font-family:var(--hand);font-size:19px;color:var(--c
 body.warm .eng,body.warm .hm-ini,body.warm .wc-pl.ro b,body.warm .pz-rank{color:#6A4206;mix-blend-mode:multiply;text-shadow:0 1px 0 rgba(255,244,190,.95),0 -1px 0 rgba(70,40,0,.35);font-family:Nunito,system-ui,sans-serif;font-weight:900;letter-spacing:.01em}
 
 /* Weekly standing */
-body.warm .wc-standing .pz.pz-stage{position:relative;display:block!important;max-width:440px;margin:6px auto 4px;aspect-ratio:529/526}
+body.warm .wc-standing .pz.pz-stage{position:relative;display:block!important;max-width:440px;margin:6px auto 4px;aspect-ratio:513/417}
 body.warm .pz-stage .pz-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;pointer-events:none}
 body.warm .pz-col{position:absolute;transform:translateX(-50%);display:block}
 body.warm .pz-col.free::before{content:"";position:absolute;inset:0 6%;background:rgba(255,250,244,.62);border-radius:4px}
