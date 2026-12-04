@@ -223,7 +223,7 @@ export function kudogFilm({ label = 'Pet KUDOG', onPet, cls = '', first = null, 
     const t = ++token, L = layers[1 - front], v = L.v, c = CLIPS[name];
     clip = name; busy = !c.loop;
     v.loop = !!c.loop; v.onended = null; v.playbackRate = SPEED; v.defaultPlaybackRate = SPEED;
-    const src = `${FILM}${name}.mp4`;
+    const src = `${FILM}${name}.mp4?v=2`;          // v=2: clips without the mask scraps of 4 Dec 2026
     if (!v.src.endsWith(src)) v.src = src; else v.currentTime = 0;
     const swap = () => {
       if (t !== token) return;
