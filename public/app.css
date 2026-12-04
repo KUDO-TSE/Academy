@@ -1547,3 +1547,8 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .rc-kmenu b{font-size:12px;padding:4px 8px;color:#555}
 .rc-kmenu button{border:0;background:none;text-align:left;padding:6px 8px;font:inherit;cursor:pointer;border-radius:4px}.rc-kmenu button:hover,.rc-kmenu button.on{background:#e8f1fc}
 .rc-sec .rc-app{border:1px solid #e3e6ea;box-shadow:none;background:#fff}
+.ta-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-top:1px solid #f3f2f1}.ta-opt:first-of-type{border-top:0}.ta-opt select{max-width:300px}
+/* Teams Meeting options (teams-1) */
+.tm-opts{display:flex;flex-direction:column;gap:2px;padding:14px 18px;max-width:640px}.tm-opts h3{margin:0 0 8px}
+.tm-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #edebe9}.tm-opt select{max-width:300px}
+.tm-sw{display:flex;align-items:center;gap:6px}.tm-pick{display:flex;flex-direction:column;gap:2px}

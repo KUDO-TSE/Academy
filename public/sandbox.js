@@ -214,6 +214,7 @@ export const SCENARIOS = {
         { id: 'time', key: true, q: 'Is the time final?', a: 'Not quite: we are moving it to 14:00 today, same length. Could you move it in the calendar?', note: 'Move the meeting to 14:00 today, same length', why: 'KUDO takes its time from Teams. If Teams moves after KUDO is added, Sync meeting.' },
         { id: 'lang', key: true, q: 'Which language do the presenters speak, and which do the teams need?', a: 'Presenters speak English. Madrid needs Spanish, Dubai needs Arabic.', note: 'Speaker: English. Translation: Spanish and Arabic', why: 'Speaker language English, translation languages Spanish and Arabic.' },
         { id: 'follow', key: true, q: 'How will people follow: voice, captions, or both?', a: 'Our Madrid lead wants to hear Spanish but read English captions. Please check that works before the start.', note: 'Madrid lead: Spanish voice, English captions; check it', why: 'Voice and captions are chosen separately in the KUDO panel: you can show exactly that.' },
+        { id: 'talk', key: true, q: 'Who speaks in the meeting? Will attendees use their mic or camera?', a: 'Only our three leaders present: Sara, Tomás and Amira. Everyone else just listens: no mics, no cameras.', note: 'Presenters: Sara, Tomás and Amira only; attendees without mic or camera', why: 'Teams Meeting options decide this: Who can present?, and the attendees\' mic and camera. KUDO translates whoever speaks, so keep it to the presenters.' },
         { id: 'region', key: true, q: 'Where must meeting data be processed?', a: 'In the EU: we are a European company.', note: 'Meeting data processed in the European Union', why: 'You choose the data region when you log in to KUDO in Teams: European Union (live.kudoway.eu).' },
         { id: 'end', key: true, q: 'Do you need a recording, and should KUDO stop with Teams?', a: 'Yes to both: a recording, and nothing running after we leave.', note: 'Recording on; KUDO ends with Teams', why: 'Recording and Transcript on, and Force Close KUDO Meeting so KUDO ends with Teams.' },
         { id: 'budget', q: 'What is your budget for this event?', a: 'That is with our account manager.', why: 'Pricing is the account manager\'s: it does not change the set-up.' },
@@ -226,8 +227,8 @@ export const SCENARIOS = {
         { id: 'rtmp', label: 'Stream the meeting to a video platform (RTMP)', why: 'Everyone is in Teams: a one-way stream does not fit.' },
       ],
     },
-    expert: ['Ask the client the seven questions that decide the set-up (meeting type, IT approval, time, languages, voice and captions, data region, recording and end)', 'Choose the KUDO app in their Teams meeting', 'Microsoft Teams: open "Quarterly All-hands", move it to 14:00, Save and close', 'Open it again: Apps, search KUDO, Add', 'Log in, Meeting data processed in: European Union, Save', 'KUDO tab: AI Translation, NEXT, Audio + Captions', 'Speaker English; translation Spanish and Arabic', 'Force Close KUDO Meeting on; keep Recording and Transcript and Mobile Link on; SAVE', 'Join the meeting and Admit the KUDO AI Translator bot from the waiting room', 'Chat: the bot posted the Mobile Link', 'KUDO in the toolbar: OK, Voice Spanish, Captions English, and keep the panel open'],
-    expertSeconds: 300,
+    expert: ['Ask the client the eight questions that decide the set-up (meeting type, IT approval, time, languages, voice and captions, who speaks, data region, recording and end)', 'Choose the KUDO app in their Teams meeting', 'Microsoft Teams: open "Quarterly All-hands", move it to 14:00, Save and close', 'Open it again: Apps, search KUDO, Add', 'Log in, Meeting data processed in: European Union, Save', 'KUDO tab: AI Translation, NEXT, Audio + Captions', 'Speaker English; translation Spanish and Arabic', 'Force Close KUDO Meeting on; keep Recording and Transcript and Mobile Link on; SAVE', 'Meeting options: Who can present? Specific people (the three leaders); attendees\' mic and camera off; Save (leave the lobby as it is)', 'Join the meeting and Admit the KUDO AI Translator bot from the waiting room', 'Chat: the bot posted the Mobile Link', 'KUDO in the toolbar: OK, Voice Spanish, Captions English, and keep the panel open'],
+    expertSeconds: 330,
     screens: ['login', 'home', 'meetings', 'meeting', 'preview'],
   },
   'meet-1': {
@@ -1484,6 +1485,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (t.region !== 'eu' && !k?.step) return 'Log in to KUDO with "Meeting data will be processed in" set to European Union.';
         if (k.step !== 'overview') return 'KUDO tab: AI Translation, NEXT, Audio + Captions, English to Spanish and Arabic, Force Close KUDO Meeting on, SAVE.';
         if (k.start !== t.ev.start) return 'The Teams meeting moved after KUDO was set up: KUDO tab, Sync meeting.';
+        if (!tmOptsOk()) return 'Meeting options: Who can present? Specific people (Sara, Tomás and Amira), Allow mic for attendees? No, Allow camera for attendees? No, then Save.';
         if (t.view !== 'live') return 'Join the meeting.';
         if (t.bot === 'lobby') return 'The KUDO AI Translator bot is in the waiting room: Admit it.';
         if (t.bot === 'denied' || t.bot === 'gone') return 'Leave, open the KUDO tab and click "+ Add bot", then join and Admit it.';
@@ -1504,6 +1506,7 @@ export function sandboxView(key, { onExit } = {}) {
           ['Recording and Transcript on, recorded automatically', made && !!k.rec && !!k.auto, 6],
           ['Mobile Link on', made && !!k.mobile, 4],
           ['KUDO meeting at the Teams time (Sync meeting if it moved)', made && k.start === t.ev.start && t.ev.start === '14:00', 10],
+          ['Meeting options: only the three leaders present, attendees without mic or camera, saved', tmOptsOk(), 10],
           ['Bot admitted from the waiting room', !!S.flags.tmAdmitted, 12],
           ['Saw the Mobile Link the bot posted in the chat', !!S.flags.tmSawChat, 6],
           ['KUDO panel open with Spanish voice and English captions', t.view === 'live' && t.panel === 'kudo' && t.ok && t.bot === 'in' && t.voice === 'Spanish (Spain)' && t.cap === 'English (US)', 16],
@@ -1512,6 +1515,7 @@ export function sandboxView(key, { onExit } = {}) {
       traps() {
         const t = [], F = S.flags, k = S.tm.kudo;
         if (F.tmDenied) t.push(['Denied the KUDO bot in the waiting room: it had to be added again', 4]);
+        if (S.tm.opts.lobby === 'everyone') t.push(['Let everyone bypass the lobby: the KUDO bot still waits there (the external-bot policy), and anyone with the link walks straight in', 6]);
         if (k?.audio) t.push(['Turned on Audio Manager: it is for venue audio in hybrid events, not needed here', 2]);
         if (k?.type === 'hi') t.push(['Chose Human Interpretation: the client wants AI translation', 4]);
         if (F.cancelled) t.push(['Canceled the meeting', 10]);
@@ -1585,6 +1589,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (a.avail.mode === 'all') t.push(['Made KUDO available to everyone: the client asked for the events team only', 5]);
         if (a.everBlocked) t.push(['Blocked the KUDO app: nobody can add it while it\'s blocked', 8]);
         if (a.installs.includes('All staff')) t.push(['Installed KUDO for all staff: only the events team hosts with it', 5]);
+        if (a.mpChanged) t.push(['Changed the org-wide meeting policy: not part of the request, and it changes every meeting in the company', 6]);
         return t; },
     },
     'on24-1': {
@@ -1741,7 +1746,7 @@ export function sandboxView(key, { onExit } = {}) {
   // manager ("Double-click or drag to add engagement tools"), and Preview as the attendee console. The URL tool's
   // configuration follows the KUDO lesson; its option labels are generic.
   S.o24 = { mgr: false, cfg: false, url: null, extra: 0, preview: false, lang: '', open: false, draft: '' };
-  S.ta = { view: 'dash', q: '', tab: 'about', sel: 'availability', avail: { mode: 'none', groups: [] }, installs: [], orgTp: 'none', drawer: false, dlg: null, blocked: false, everBlocked: false, actions: false };
+  S.ta = { mp: { lobby: 'org-guests', bots: 'approve', anon: true }, mpDraft: null, mpChanged: false, view: 'dash', q: '', tab: 'about', sel: 'availability', avail: { mode: 'none', groups: [] }, installs: [], orgTp: 'none', drawer: false, dlg: null, blocked: false, everBlocked: false, actions: false };
   S.rc = { view: 'stages', form: null, saved: { title: 'Main Stage', record: true, cc: true, tab: '', wid: '', on: false, hTab: '', hOn: false, pTab: '', pWid: '', pOn: false, eName: '', eUrl: '' }, panel: 'Chat', lang: '', cap: '', audio: true, menu: null };
   const rcValid = (wid) => { const w = String(wid || '').trim(); const m = allMeetings().find((x) => idsOf(x).v === w); return m || null; };
   function o24Screen() {
@@ -1805,12 +1810,38 @@ export function sandboxView(key, { onExit } = {}) {
     const availText = () => a.blocked ? 'Blocked' : a.avail.mode === 'all' ? 'Everyone' : a.avail.mode === 'some' ? (a.avail.groups.join(', ') || 'No one') : 'No one';
     const instText = () => (a.installs.length ? a.installs.join(', ') : 'No one');
     const go = (v, what) => { a.view = v; a.drawer = false; a.dlg = null; a.actions = false; log('nav', `Teams admin center: ${what}`); draw(); };
-    const nav = (k, l, sub) => h('button', { class: `ta-nav ${sub ? 'sub' : ''} ${a.view === k || (k === 'manage' && a.view === 'app') ? 'on' : ''}`, type: 'button', on: { click: () => (['dash', 'manage'].includes(k) ? go(k, l) : (detour(`Teams admin center: ${l}`), toastK(`${l}: not needed for this request`))) } }, l);
+    const nav = (k, l, sub) => h('button', { class: `ta-nav ${sub ? 'sub' : ''} ${a.view === k || (k === 'manage' && a.view === 'app') || (k === 'mpol' && a.view === 'mpedit') ? 'on' : ''}`, type: 'button', on: { click: () => (['dash', 'manage', 'mpol'].includes(k) ? go(k, l) : (detour(`Teams admin center: ${l}`), toastK(`${l}: not needed for this request`))) } }, l);
     const side = h('aside', { class: 'ta-side' }, nav('dash', 'Dashboard'), nav('teams', 'Teams'), nav('users', 'Users'),
       h('div', { class: 'ta-grp' }, 'Teams apps'), nav('manage', 'Manage apps', 1), nav('perm', 'Permission policies', 1), nav('setup', 'Setup policies', 1),
       h('div', { class: 'ta-grp' }, 'Meetings'), nav('mpol', 'Meeting policies', 1));
     let main;
-    if (a.view === 'dash') {
+    if (a.view === 'mpol') {
+      // Meeting policies, as in Microsoft's walkthrough: the list (Global (Org-wide default) and the built-in policies), + Add, Manage users.
+      const POL = ['Global (Org-wide default)', 'AllOn', 'RestrictedAnonymousAccess', 'AllOff', 'RestrictedAnonymousNoRecording', 'Kiosk'];
+      main = h('div', { class: 'ta-main' }, h('h2', null, 'Meeting policies'),
+        h('p', { class: 'k-mini' }, 'Meeting policies let you control what features are available to meeting participants when they join Teams meetings, and allow you to manage the meeting join and lobby experience.'),
+        h('div', { class: 'k-row' }, h('button', { class: 'ta-link', type: 'button', on: { click: () => { detour('Teams admin center: Add meeting policy'); toastK('A new meeting policy isn\'t needed for this request'); } } }, '+ Add'),
+          h('button', { class: 'ta-link', type: 'button', on: { click: () => { detour('Teams admin center: Manage users (meeting policy)'); toastK('Not needed for this request'); } } }, 'Manage users')),
+        h('table', { class: 'ta-tbl' }, h('thead', null, h('tr', null, h('th', null, 'Name'), h('th', null, 'Custom policy'), h('th', null, 'Assigned to users'))),
+          h('tbody', null, POL.map((n, i) => h('tr', null, h('td', null, i ? n : h('button', { class: 'ta-link', type: 'button', on: { click: () => { a.view = 'mpedit'; a.mpDraft = { ...a.mp }; log('click', 'Teams admin center: open the Global (Org-wide default) meeting policy'); draw(); } } }, n)), h('td', null, 'No'), h('td', null, i ? 'View users' : ''))))));
+    } else if (a.view === 'mpedit') {
+      const d = a.mpDraft, sw = (label, on) => h('div', { class: 'ta-opt' }, h('span', null, label), h('small', { class: 'k-mini' }, on ? 'On' : 'Off'));
+      main = h('div', { class: 'ta-main' }, h('small', { class: 'k-mini' }, h('button', { class: 'ta-link', type: 'button', on: { click: () => go('mpol', 'Meeting policies') } }, 'Meeting policies'), ' \\ Global (Org-wide default)'),
+        h('h2', null, 'Global (Org-wide default)'),
+        h('div', { class: 'ta-card' }, h('b', null, 'Meeting scheduling'), sw('Private meeting scheduling', true), sw('Meet now in private meetings', true), sw('Outlook add-in', true)),
+        h('div', { class: 'ta-card' }, h('b', null, 'Meeting join & lobby'), h('p', { class: 'k-mini' }, 'Meeting join and lobby settings let you control how people join meetings and allow you to manage the lobby for Teams meetings.'),
+          h('div', { class: 'ta-opt' }, h('span', null, 'Anonymous users can join a meeting'), check(d.anon, d.anon ? 'On' : 'Off', (v) => { d.anon = v; draw(); })),
+          sw('Anonymous users and dial-in callers can start a meeting', false),
+          h('div', { class: 'ta-opt' }, h('span', null, 'Who can bypass the lobby'), select([['everyone', 'Everyone'], ['trusted', 'People in my org, trusted orgs, and guests'], ['org-guests', 'People in my org and guests'], ['org', 'People in my org'], ['invited', 'People who were invited'], ['organizers', 'Only organizers and co-organizers']], d.lobby, (v) => { d.lobby = v; })),
+          sw('People dialing in can bypass the lobby', false),
+          h('div', { class: 'ta-opt' }, h('span', null, 'Manage external bots and their access to meetings'), select([['approve', 'When detected, require approval before joining'], ['nodetect', 'Do not detect bots']], d.bots, (v) => { d.bots = v; }))),
+        h('div', { class: 'ta-card' }, h('b', null, 'Content sharing'), h('div', { class: 'ta-opt' }, h('span', null, 'Who can present'), h('small', { class: 'k-mini' }, 'Everyone'))),
+        h('div', { class: 'ta-card' }, h('b', null, 'Recording & transcription'), sw('Meeting recording', true), sw('Transcription', false)),
+        h('div', { class: 'k-row' }, h('button', { class: 'k-btn', type: 'button', on: { click: () => {
+          const changed = d.lobby !== a.mp.lobby || d.bots !== a.mp.bots || d.anon !== a.mp.anon; a.mp = { ...d }; if (changed) a.mpChanged = true;
+          log('save', `Teams admin center: Global meeting policy saved (lobby ${d.lobby}, external bots ${d.bots}, anonymous ${d.anon ? 'on' : 'off'})`); toastK('Policy saved. It applies to every meeting in the organization.'); go('mpol', 'Meeting policies'); } } }, 'Save'),
+          h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => go('mpol', 'Meeting policies') } }, 'Cancel')));
+    } else if (a.view === 'dash') {
       main = h('div', { class: 'ta-main' }, h('h2', null, 'Dashboard'), h('div', { class: 'ta-card' }, h('b', null, 'Settings and policies'), h('p', { class: 'k-mini' }, 'Manage your organization\'s apps, users and meetings from the menu on the left.')),
         h('div', { class: 'ta-card' }, h('b', null, 'Review user app requests'), h('p', { class: 'k-mini' }, 'No app requests.')));
     } else if (a.view === 'manage') {
@@ -2257,7 +2288,7 @@ export function sandboxView(key, { onExit } = {}) {
   // A generic team-meetings app (Teams-like, no name or logo): the calendar event, Apps, the KUDO sign-in with the
   // data region, the KUDO tab (create, settings, overview), and the live meeting with the lobby, the bot's chat
   // message and the KUDO side panel where attendees choose voice and captions.
-  S.tm = { ev: { title: 'Quarterly All-hands', start: '10:00' }, view: 'cal', etab: 'details', store: null, signin: null, kudo: null, draft: null, bot: null, panel: null, ok: false, voice: 'Original audio', cap: '', added: false };
+  S.tm = { opts: { lobby: 'org-guests', callers: false, announce: true, present: 'everyone', presenters: [], mic: true, cam: true, rec: false, chat: 'Enabled', react: true }, ev: { title: 'Quarterly All-hands', start: '10:00' }, view: 'cal', etab: 'details', store: null, signin: null, kudo: null, draft: null, bot: null, panel: null, ok: false, voice: 'Original audio', cap: '', added: false };
   const hourEnd = (t) => `${String(Number(t.slice(0, 2)) + 1).padStart(2, '0')}:${t.slice(3)}`;
   const REGIONS = [['ca', 'Canada (live.kudoway.ca)'], ['asia', 'Asia (asia.kudoway.com)'], ['eu', 'European Union (live.kudoway.eu)'], ['us', 'United States (live.kudoway.com)']];
   const CODE = { 'Spanish (Spain)': 'ES - Español', Arabic: 'AR - عربي', 'English (US)': 'EN - English', 'English (UK)': 'EN - English (UK)', 'French (France)': 'FR - Français', German: 'DE - Deutsch' };
@@ -2296,6 +2327,27 @@ export function sandboxView(key, { onExit } = {}) {
         h('div', { class: 'k-kv' }, ...[['Description', k.desc || 'None'], ['Date', 'Today'], ['Time', `${k.start} - ${hourEnd(k.start)}`], ['Time zone', 'Europe/Brussels'], ['Languages', k.type === 'ai' ? k.translations.join(', ') : k.speakers.join(', ')]].map(([a, v]) => h('div', null, h('b', null, a), h('span', null, v))))),
       h('div', null, k.mobile ? h('div', null, h('b', null, 'Mobile Link'), h('small', { class: 'k-mini k-break' }, url), h('button', { class: 'k-link', type: 'button', on: { click: () => clipItem('mobile', url, 'Mobile Link (KUDO tab)') } }, 'Copy')) : null,
         h('div', { class: 'k-botbox' }, h('b', null, 'KUDO bot timeout'), h('p', { class: 'k-mini' }, 'The KUDO AI Translator bot will automatically disconnect if no participant is detected after 10 minutes. If the bot drops, simply click "Add bot" to reconnect and resume translation.')))));
+  }
+  // Teams Meeting options (the organizer's page for one meeting), from a walkthrough of the page: who bypasses the lobby,
+  // who presents, attendees' mic and camera, recording, chat, reactions. The KUDO bot waits in the lobby whatever the
+  // lobby setting (the organization's external-bot policy), so opening the lobby to everyone doesn't help it.
+  const LEADERS = ['Sara Klein', 'Tomás Ruiz', 'Amira Haddad'];
+  function tmOptsOk() { const o = S.tm.opts; return o.present === 'specific' && LEADERS.every((n) => o.presenters.includes(n)) && o.presenters.length === 3 && !o.mic && !o.cam; }
+  function tmOptions() {
+    const t = S.tm, d = t.odraft || (t.odraft = { ...t.opts, presenters: [...t.opts.presenters] });
+    const yes = (k, label) => h('div', { class: 'tm-opt' }, h('span', null, label), h('label', { class: 'tm-sw' }, h('small', null, d[k] ? 'Yes' : 'No'), h('input', { type: 'checkbox', checked: d[k], 'aria-label': label, on: { change: (e) => { d[k] = e.target.checked; draw(); } } })));
+    const sel = (k, label, opts) => h('div', { class: 'tm-opt' }, h('span', null, label), select(opts, d[k], (v) => { d[k] = v; draw(); }, 'sm'));
+    return h('div', { class: 'tm-opts' }, h('h3', null, 'Meeting options'),
+      sel('lobby', 'Who can bypass the lobby?', [['everyone', 'Everyone'], ['trusted', 'People in my organization, trusted organizations, and guests'], ['org-guests', 'People in my organization and guests'], ['org', 'People in my organization'], ['invited', 'People I invite'], ['me', 'Only me']]),
+      yes('callers', 'Always let callers bypass the lobby'), yes('announce', 'Announce when callers join or leave'),
+      sel('present', 'Who can present?', [['everyone', 'Everyone'], ['org-guests', 'People in my organization and guests'], ['specific', 'Specific people'], ['me', 'Only me']]),
+      d.present === 'specific' ? h('div', { class: 'tm-opt' }, h('span', null, 'Choose presenters'), h('div', { class: 'tm-pick' }, LEADERS.map((n) => check(d.presenters.includes(n), n, (on) => { d.presenters = on ? [...d.presenters, n] : d.presenters.filter((x) => x !== n); })))) : null,
+      yes('mic', 'Allow mic for attendees?'), yes('cam', 'Allow camera for attendees?'), yes('rec', 'Record automatically'),
+      sel('chat', 'Allow meeting chat', ['Enabled', 'Disabled', 'In-meeting only']), yes('react', 'Allow reactions'),
+      h('div', { class: 'k-row' }, h('button', { class: 'k-btn', type: 'button', on: { click: () => {
+        t.opts = { ...d, presenters: [...d.presenters] };
+        log('save', `Teams: Meeting options saved (lobby: ${d.lobby}, presenters: ${d.present === 'specific' ? d.presenters.join(', ') || 'none' : d.present}, attendee mic ${d.mic ? 'on' : 'off'}, camera ${d.cam ? 'on' : 'off'})`);
+        toastK('Your meeting options have been saved'); draw(); } } }, 'Save')));
   }
   function teamsScreen() {
     const t = S.tm, ev = t.ev;
@@ -2348,8 +2400,8 @@ export function sandboxView(key, { onExit } = {}) {
             ev.start = f.start; t.view = 'live'; t.panel = null; log('click', 'Teams: Join'); S.flags.tmJoined = true;
             const k = t.kudo; if (k?.step === 'overview') { k.status = 'live'; if (!t.bot) { t.bot = 'lobby'; log('view', 'Teams: the bot waits in the lobby'); } }
             draw(); } } }, 'Join')),
-        h('div', { class: 'tm-etabs' }, h('span', { class: t.etab === 'details' ? 'on' : '', on: { click: () => { t.etab = 'details'; draw(); } } }, 'Details'), t.added ? h('span', { class: t.etab === 'kudo' ? 'on' : '', on: { click: () => { t.etab = 'kudo'; log('click', 'Teams: KUDO tab'); draw(); } } }, 'KUDO') : null),
-        t.etab === 'kudo' && t.kudo ? tmKudoTab() : h('div', { class: 'vm-form' }, row('Title', h('div', { class: 'k-in fake' }, ev.title)),
+        h('div', { class: 'tm-etabs' }, h('span', { class: t.etab === 'details' ? 'on' : '', on: { click: () => { t.etab = 'details'; draw(); } } }, 'Details'), h('span', { class: t.etab === 'options' ? 'on' : '', on: { click: () => { t.etab = 'options'; t.odraft = { ...t.opts, presenters: [...t.opts.presenters] }; log('click', 'Teams: Meeting options'); draw(); } } }, 'Meeting options'), t.added ? h('span', { class: t.etab === 'kudo' ? 'on' : '', on: { click: () => { t.etab = 'kudo'; log('click', 'Teams: KUDO tab'); draw(); } } }, 'KUDO') : null),
+        t.etab === 'options' ? tmOptions() : t.etab === 'kudo' && t.kudo ? tmKudoTab() : h('div', { class: 'vm-form' }, row('Title', h('div', { class: 'k-in fake' }, ev.title)),
           row('Start', h('div', { class: 'k-row' }, h('span', { class: 'k-mini' }, 'Today'), select(['09:00', '10:00', '11:00', '13:00', '14:00', '15:00'], f.start, (v) => { f.start = v; log('change', `Teams: start ${v}`); draw(); }, 'sm'), h('span', { class: 'k-mini' }, `to ${hourEnd(f.start)}`))),
           row('Attendees', h('div', null, 'All staff (412)')), row('Location', h('div', { class: 'k-mini' }, 'Teams meeting'))), store, signin);
     }
@@ -2362,7 +2414,7 @@ export function sandboxView(key, { onExit } = {}) {
   function draw() {
     if (sc.apps?.includes('vmeet')) botTick();
     drawTabs(); const tw = root.querySelector('.sbx-tabs-wrap'); if (tw && !tw.contains(tabStrip)) tw.append(tabStrip);
-    if (S.tab !== 'kudo') { root.querySelector('.sbx-url-t').textContent = S.tab === 'site' ? (S.site.mode === 'live' ? 'client-events.example.com/live' : 'editor.sitebuilder.example/client-events') : S.tab === 'vmeet' ? ({ zoom: S.vm.mode === 'live' ? 'app.zoom.us/wc/meeting' : 'zoom.us/meeting', meet: S.vm.mode === 'live' ? 'meet.google.com/kdu-wqzp-rtm' : 'calendar.google.com/calendar/u/0/r', webex: S.vm.mode === 'live' ? 'clientco.webex.com/meet' : 'clientco.webex.com/webappng/sites/clientco/meeting' })[sc.vm || 'zoom'] : S.tab === 'teams' ? (S.tm.view === 'live' ? 'teams.microsoft.com/v2/meeting' : 'teams.microsoft.com/v2/calendar') : S.tab === 'on24' ? (S.o24.preview ? 'event.on24.com/eventRegistration/console/EventConsoleApollo.jsp' : 'wcc.on24.com/webcast/html5console') : S.tab === 'tadmin' ? (S.ta.view === 'app' ? 'admin.teams.microsoft.com/policies/manage-apps/kudo' : S.ta.view === 'manage' ? 'admin.teams.microsoft.com/policies/manage-apps' : 'admin.teams.microsoft.com/dashboard') : S.tab === 'rcevents' ? (S.rc.view === 'preview' ? 'events.ringcentral.com/events/sales-town-hall/stage' : 'events.ringcentral.com/dashboard/sales-town-hall/venue/stages') : 'studio.youtube.com/channel/livestreaming'; app.replaceChildren(S.tab === 'on24' ? o24Screen() : S.tab === 'tadmin' ? taScreen() : S.tab === 'rcevents' ? rcScreen() : S.tab === 'site' ? siteScreen() : S.tab === 'vmeet' ? vmScreen() : S.tab === 'teams' ? teamsScreen() : studioScreen()); return; }
+    if (S.tab !== 'kudo') { root.querySelector('.sbx-url-t').textContent = S.tab === 'site' ? (S.site.mode === 'live' ? 'client-events.example.com/live' : 'editor.sitebuilder.example/client-events') : S.tab === 'vmeet' ? ({ zoom: S.vm.mode === 'live' ? 'app.zoom.us/wc/meeting' : 'zoom.us/meeting', meet: S.vm.mode === 'live' ? 'meet.google.com/kdu-wqzp-rtm' : 'calendar.google.com/calendar/u/0/r', webex: S.vm.mode === 'live' ? 'clientco.webex.com/meet' : 'clientco.webex.com/webappng/sites/clientco/meeting' })[sc.vm || 'zoom'] : S.tab === 'teams' ? (S.tm.view === 'live' ? 'teams.microsoft.com/v2/meeting' : 'teams.microsoft.com/v2/calendar') : S.tab === 'on24' ? (S.o24.preview ? 'event.on24.com/eventRegistration/console/EventConsoleApollo.jsp' : 'wcc.on24.com/webcast/html5console') : S.tab === 'tadmin' ? (S.ta.view === 'mpol' || S.ta.view === 'mpedit' ? 'admin.teams.microsoft.com/policies/meetings' : S.ta.view === 'app' ? 'admin.teams.microsoft.com/policies/manage-apps/kudo' : S.ta.view === 'manage' ? 'admin.teams.microsoft.com/policies/manage-apps' : 'admin.teams.microsoft.com/dashboard') : S.tab === 'rcevents' ? (S.rc.view === 'preview' ? 'events.ringcentral.com/events/sales-town-hall/stage' : 'events.ringcentral.com/dashboard/sales-town-hall/venue/stages') : 'studio.youtube.com/channel/livestreaming'; app.replaceChildren(S.tab === 'on24' ? o24Screen() : S.tab === 'tadmin' ? taScreen() : S.tab === 'rcevents' ? rcScreen() : S.tab === 'site' ? siteScreen() : S.tab === 'vmeet' ? vmScreen() : S.tab === 'teams' ? teamsScreen() : studioScreen()); return; }
     root.querySelector('.sbx-url-t').textContent = S.screen === 'preview' ? (S.pv.role === 'mobile' ? LINK.mobile(S.pv.m).replace('https://', '') : `${LINK[S.pv.role](S.pv.m).replace('https://', '')}/join`) : url();
     app.replaceChildren(SCREENS[S.screen]());
   }

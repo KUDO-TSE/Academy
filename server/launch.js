@@ -60,7 +60,7 @@ export const ITEMS = [
     how: 'Try it in a RingCentral Events test event, or ask the product team.', doneWhen: 'The note says what happens.',
     closed: 'Confirmed 2 Dec: RingCentral needs only the Meeting ID digits from the link; the whole link reads as a wrong Meeting ID. The course already says so.' },
   { key: 'fact-discovery', grp: 'facts', who: 'any', due: '2026-12-11', title: 'The questions asked in the client calls',
-    what: 'The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions. Are they KUDO\'s real discovery list for that request? Anything missing?',
+    what: 'The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions (Teams: eight since 4 Dec, with who speaks and the attendees\' mic and camera). Are they KUDO\'s real discovery list for that request? Anything missing?',
     how: 'Open each exercise in View as a trainee, compare with how the team qualifies a request.', doneWhen: 'The note lists any question to add, change or remove (or says they\'re right).' },
   { key: 'fact-on24', grp: 'facts', who: 'nils', due: '2026-12-11', title: 'ON24: still offered, and under which name?',
     what: 'ON24 is still offered and may have been renamed. The courses use "ON24" today.', how: 'Confirm the current name.', doneWhen: 'The note gives the name to use.',
