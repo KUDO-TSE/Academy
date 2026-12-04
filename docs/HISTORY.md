@@ -94,7 +94,7 @@ Use these over older documents. Anything not here or in the sources: ask, don't 
 - Marketplace: shows the credits estimate and the non-refundable confirmation; free cancellation more than 72 hours
   ahead. Interpreter lead time: the sooner the better; rarer languages (for example Tigrinya, Lao, Somali) need more
   notice.
-- Glossary: Recognize limit is 1,000. ON24 is still offered under that name. "Events" (folders of meetings): ignore.
+- Glossary: Recognize limit is 500 (Nils, 4 Dec 2026; it was 1,000 from 2 Dec). ON24 is still offered under that name. "Events" (folders of meetings): ignore.
 - "Zoom with Marketplace" is a different product from the Zoom integration (the bot): its own course later.
 - The bot is built on Recall.ai: never say so in a course. Webex recording rights are needed for the bot.
 

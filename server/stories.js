@@ -339,7 +339,7 @@ export const STORIES = {
           { t: 'Add a few terms', where: 'New terms, Add term', d: ['Choose the action, the term and its speaking language, then the glossary.', 'The same term can go into several glossaries at once.'] },
           { t: 'Import the long lists', where: 'New terms, Import terms', d: ['One action per import.', 'Download the KUDO template, fill it in, upload it or paste the data.', 'XLSX, no commas; up to 12 words or 100 characters per term.'] },
           { t: 'Let KUDO suggest more', where: 'New terms, Generate terms', d: ['For Recognize, Translate as or Do-not-translate.', 'Describe the topic, optionally paste the agenda or script.', 'Review, edit or deselect, then add. Up to 100 per request, 1,000 a day per account.'] },
-          { t: 'Check the counts', where: 'The glossary page', d: ['Per glossary: Recognize 1,000, Replace 500, Block 500, Do-not-translate 1,000, Translate as 2,000 entries.', 'Only terms in the meeting\'s languages apply.', 'Done at least 24 hours before the launch, so the rehearsal can test it.'] },
+          { t: 'Check the counts', where: 'The glossary page', d: ['Per glossary: Recognize 500, Replace 500, Block 500, Do-not-translate 1,000, Translate as 2,000 entries.', 'Only terms in the meeting\'s languages apply.', 'Done at least 24 hours before the launch, so the rehearsal can test it.'] },
         ] },
       { ch: 1, kind: 'decide', tag: 'Pablo asks', quote: 'Our product "Clearpath" keeps coming out translated in French.',
         question: 'Which action?',

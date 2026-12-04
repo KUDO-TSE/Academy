@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-58 open items in the code.
+57 open items in the code.
 
 ## Recordings to make
 
@@ -25,10 +25,6 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
 
 Lines in the lessons that go a step beyond the sources. Check them in KUDO or with the product team, and write the answer in the note.
 
-- **Recognize: 1,000 or 500 terms per glossary?** (Nils or Jack, due 2026-12-09)
-  The 4 Dec checklist says both: "Recognize is 1,000 per glossary" and, on the same line, "recognize 500, Translate as 2000, Block 500, Do-not-translate 1000, Replace 500". On 2 Dec you confirmed 1,000 in chat, and the Glossary course, its question and the glossary sandbox (limit 1,000) say 1,000. Nothing was changed.
-  How: Write 1,000 or 500 in the note; if 500, Claude changes the course, the question (in place) and the sandbox.
-  Done when: The number is in the note.
 - **Check the new Explain it and quick recall questions** (Any admin, due 2026-12-10)
   Explain it now asks for the idea, not the clicks (14 courses). The written practice became a timed quick recall: a stage of the client's journey, a hidden question, keywords (14 courses). All built from facts already in each course.
   How: Courses, open a course: its Practice and Explain it show the question and the points that are scored. Try one quick recall in View as a trainee. Write anything to change in the note: course, question, point.

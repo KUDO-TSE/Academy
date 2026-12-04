@@ -547,7 +547,7 @@ export function sandboxView(key, { onExit } = {}) {
   // Create a glossary and add terms in KUDO). The counters show each action's limit as the platform does.
   const ACT = { rec: ['Recognize', 'eye', 'The term will be detected and preserved in its recognized form.'], tr: ['Translate as', 'lang', 'The term will be translated with the translation you enter for each language.'], block: ['Block', 'ban', 'The term will be kept out of the output.'], dnt: ['Do-not-translate', 'lock', 'The term will stay in its original language.'], rep: ['Replace', 'swap', 'The recognized term will be replaced with the text you enter.'] };
   const ACT_ORDER = ['rec', 'tr', 'block', 'dnt', 'rep'];
-  const LIMIT = { rec: 1000, tr: 2000, block: 500, dnt: 1000, rep: 500 };
+  const LIMIT = { rec: 500, tr: 2000, block: 500, dnt: 1000, rep: 500 };
   const GLANGS = ['All languages', 'English', 'French', 'Spanish', 'Japanese', 'German', 'Italian', 'Portuguese', 'Arabic', 'Chinese', 'Korean', 'Dutch'];
   const TRLANGS = GLANGS.slice(1);
   const gCount = (g, a) => (g.hidden?.[a] || 0) + g.items.filter((t) => t.act === a).length;
