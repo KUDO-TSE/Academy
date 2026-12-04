@@ -29,7 +29,7 @@ export const ITEMS = [
   { key: 'rec-operator', grp: 'record', who: 'any', due: '2026-12-09', title: 'A live meeting seen by the Operator',
     what: 'Record a live KUDO meeting from the Operator\'s seat: the chats, the user list, mute and remove, recording, a poll from start to published results, a live document upload, then End Meeting.',
     how: REC_HOW, doneWhen: 'The link to the recording is in the note.',
-    closed: 'Done 4 Dec 2026 from Nils\'s recording: the lobby, the user list with Live insights and Remove from meeting, the request list, the three chats, recording on and off, a poll to published results, a live upload. Built into the Platform course, KUDOG, two questions and a new exercise, "Run the client\'s live meeting as the Operator". Not in the recording: muting someone from the user list and End Meeting from the Operator\'s seat, so the exercise doesn\'t test them.' },
+    closed: 'Done 4 Dec 2026 from Nils\'s recording: the lobby, the user list with Live insights and Remove from meeting, the request list, the three chats, recording on and off, a poll to published results, a live upload. Built into the Platform course, KUDOG, two questions and a new exercise, "Run the client\'s live meeting as the Operator". Not in the recording: muting someone from the user list and End Meeting from the Operator\'s seat; the exercise includes them as a guess, flagged under Facts to check.' },
   { key: 'rec-client-tools', grp: 'record', who: 'any', due: '2026-12-09', title: 'The client\'s side of the integrations',
     closed: 'Done 4 Dec 2026 from public walkthroughs and the Help Center: Teams admin center (new exercise), ON24 Console Builder (new exercise), RingCentral Events (the exercise rebuilt from the Help Center screenshots of 19 Nov 2026). Nice to have later: the Teams meeting policy screen for external bots, and the ON24 URL tool\'s Configuration window.',
     what: 'Record the client\'s side of Teams, ON24 and RingCentral Events.', how: REC_HOW, doneWhen: 'Each tool has its exercise.' },
@@ -45,6 +45,9 @@ export const ITEMS = [
   { key: 'fact-interp-45', grp: 'facts', who: 'any', due: '2026-12-11', title: 'Interpreter-credits, and when booking goes grey',
     what: 'From the 4 Dec booking recording: a 1-hour meeting with English, French and Spanish showed 2 interpreter-credits, and Book Interpreters was grey for a meeting the same day. (Settled by Nils on 4 Dec: one interpreter works up to one hour on KUDO; the ISO 23155 line on the form says 45 minutes, and the lesson now says KUDO allows up to one hour.)',
     how: 'Say what decides the number of interpreter-credits, and how close to the meeting Book Interpreters goes grey. Write it in the note.', doneWhen: 'The note answers both questions.' },
+  { key: 'fact-op-mute-end', grp: 'facts', who: 'any', due: '2026-12-11', title: 'Operator: mute and End Meeting',
+    what: 'The Operator exercise asks trainees to mute a noisy participant and to end the meeting. Neither was shown in the 4 Dec recording, so the replica guesses: the microphone icon next to a name (On screen) mutes it, and the small arrow next to Leave opens Leave and End Meeting, with a confirmation.',
+    how: 'Check both in a live meeting from the Operator link and write in the note what is different (or record 30 seconds of it).', doneWhen: 'The note confirms both or says what to change.' },
   { key: 'fact-own-interp-login', grp: 'facts', who: 'any', due: '2026-12-11', title: 'The client\'s own interpreter: which login?',
     what: 'In the 4 Dec recording, the Interpreter link asked for an email and password, and the demo account got "User not a valid interpreter."',
     how: 'Check with a test interpreter account.', doneWhen: 'The note says how an outside interpreter gets in.',
@@ -228,7 +231,8 @@ export const ITEMS = [
 
   // ---------------------------------------------------------------- Claude
   { key: 'c-operator', grp: 'claude', who: 'claude', due: '2026-12-14', title: 'The "Be the Operator" sandbox exercise', waits: ['rec-operator'],
-    what: 'Chats, mute, recording, a poll published, End Meeting, built from the Operator recording.' },
+    what: 'Chats, mute, recording, a poll published, End Meeting, built from the Operator recording.',
+    closed: 'Built 4 Dec 2026: "Run the client\'s live meeting as the Operator" (operator-1, Platform course): the lobby, Technical Support, recording, the request to speak, muting a noisy participant, a poll to published results, a live upload, then End Meeting. Mute and End Meeting weren\'t in the recording: see "Operator: mute and End Meeting" under Facts to check.' },
   { key: 'c-lookalikes', grp: 'claude', who: 'claude', due: '2026-12-14', title: 'ON24 and RingCentral Events look-alikes', waits: ['rec-client-tools'],
     closed: 'Built 4 Dec 2026: the ON24 Console Builder exercise and the RingCentral Events exercise rebuilt from the Help Center screenshots, plus the Teams admin center exercise.',
     what: 'The client\'s screens in the sandboxes (Zoom, Teams, Google Meet and Webex are done).' },

@@ -352,9 +352,9 @@ export const SCENARIOS = {
   },
   'operator-1': {
     module: 'platform', num: 16, title: 'Run the client\'s live meeting as the Operator', links: true,
-    request: 'The client\'s "Board Update" is live now, with the lobby on, and you are their Operator. Open the meeting as the Operator, then: let in the two people waiting in the lobby; a participant writes to Technical Support that their microphone won\'t open: answer them; start the recording; give the floor to the person asking to speak; run the prepared poll and publish its results; upload the agenda (Agenda.pdf) for everyone. Don\'t end the meeting: the client does.',
-    expert: ['Log in with the Client account', 'Open "Board Update", then the Operator link (the arrow), OK for the audio', 'User list: the lobby, ✓ next to Select all (or each person)', 'Messages, Technical Support: tell them to allow the microphone for the site (the icon next to the address) and pick the right one', 'Recording OFF: it turns Recording ON', 'Request list: ✓ next to the person', 'Polls: Start poll, End poll, Publish results', 'Document: Upload, type PDF, Agenda.pdf, Save'],
-    expertSeconds: 150,
+    request: 'The client\'s "Board Update" is live now, with the lobby on, and you are their Operator. Open the meeting as the Operator, then: let in the two people waiting in the lobby; a participant writes to Technical Support that their microphone won\'t open: answer them; start the recording; give the floor to the person asking to speak; Jean Martin\'s microphone picks up loud background noise: deal with it without losing him; run the prepared poll and publish its results; upload the agenda (Agenda.pdf) for everyone. When all that is done, the client asks you to close the meeting for everyone.',
+    expert: ['Log in with the Client account', 'Open "Board Update", then the Operator link (the arrow), OK for the audio', 'User list: the lobby, ✓ next to Select all (or each person)', 'Messages, Technical Support: tell them to allow the microphone for the site (the icon next to the address) and pick the right one', 'Recording OFF: it turns Recording ON', 'Request list: ✓ next to the person', 'Polls: Start poll, End poll, Publish results', 'Document: Upload, type PDF, Agenda.pdf, Save', 'User list: the microphone next to Jean Martin, to mute him (not Remove)', 'The arrow next to Leave: End Meeting, confirm'],
+    expertSeconds: 170,
     screens: ['login', 'home', 'meetings', 'meeting', 'preview'],
     setup: ({ base }) => { const m = base({ name: 'Board Update', day: '2026-11-26', time: '10:00', speakers: ['English'], translations: ['English (US)', 'French (France)'], status: 'live',
       polls: [{ title: 'Next meeting', q: 'Which day suits you for the next board update?', type: 'Multiple Choice', sel: 1, min: 1, answers: ['Tuesday', 'Wednesday', 'Thursday'], status: 'POLL CREATED', rights: 'all', selected: new Set(), weights: {}, control: { client: true, operator: true, host: true }, exp: 'yes', timed: 'no', time: '01:00' }] });
@@ -1015,7 +1015,7 @@ export function sandboxView(key, { onExit } = {}) {
   function opState(m) {
     if (!m.op) {
       m.op = { lobby: m.features?.lobby ? ['Jean Martin', 'Amira Haddad'] : [], on: ['Speaker Demo'], off: m.features?.lobby ? [] : ['Jean Martin', 'Amira Haddad'], removed: [], rejected: [],
-        req: ['Jean Martin'], accepted: [], done: [], rec: false, banner: false, msgs: { Participants: [], 'Technical Support': [{ who: 'Amira Haddad', t: 'I can\'t open my microphone please help' }], Private: [] },
+        req: ['Jean Martin'], accepted: [], done: [], muted: [], rec: false, banner: false, msgs: { Participants: [], 'Technical Support': [{ who: 'Amira Haddad', t: 'I can\'t open my microphone please help' }], Private: [] },
         poll: null, docs: [] };
       const pl = m.polls[0] || { q: 'Is Blue the best Color?', answers: ['Yes', 'No', 'Abstain'] }; m.op.poll = { q: pl.q, answers: [...pl.answers], state: 'ready', votes: pl.answers.map((_, i) => (i === 0 ? 2 : i === 1 ? 1 : 0)), showRes: true };
     }
@@ -1037,7 +1037,7 @@ export function sandboxView(key, { onExit } = {}) {
               o.lobby.length ? [h('small', { class: 'op-h' }, `WAITING IN LOBBY (${o.lobby.length})`), person('Select all', [h('button', { type: 'button', class: 'op-ok', 'aria-label': 'Admit everyone', on: { click: () => { log('click', `Operator: admitted everyone from the lobby (${o.lobby.join(', ')})`); o.on.push(...o.lobby); o.lobby = []; fl('opAdmitted'); draw(); } } }, '✓')]),
                 ...o.lobby.map((n) => person(n, [h('button', { type: 'button', class: 'op-ok', 'aria-label': `Admit ${n}`, on: { click: () => { log('click', `Operator: admitted ${n}`); o.lobby = o.lobby.filter((x) => x !== n); o.on.push(n); if (!o.lobby.length) fl('opAdmitted'); draw(); } } }, '✓'),
                   h('button', { type: 'button', class: 'op-no', 'aria-label': `Reject ${n}`, on: { click: () => { log('trap', `Operator: rejected ${n} from the lobby`); o.lobby = o.lobby.filter((x) => x !== n); o.rejected.push(n); draw(); } } }, '✕')]))] : null,
-              h('small', { class: 'op-h' }, `On screen (${o.on.length})`), person('Select all', []), ...o.on.map((n) => person(n, [h('span', { class: 'op-ic' }, '🎙'), h('span', { class: 'op-ic' }, '📷'), dots(n)])),
+              h('small', { class: 'op-h' }, `On screen (${o.on.length})`), person('Select all', []), ...o.on.map((n) => person(n, [h('button', { type: 'button', class: `op-mic ${o.muted.includes(n) ? 'off' : ''}`, title: o.muted.includes(n) ? 'Microphone muted' : 'Mute microphone', 'aria-label': o.muted.includes(n) ? `Unmute ${n}` : `Mute ${n}`, on: { click: () => { if (o.muted.includes(n)) { o.muted = o.muted.filter((x) => x !== n); log('click', `Operator: unmuted ${n}`); } else { o.muted.push(n); log('click', `Operator: muted ${n}`); if (n === 'Jean Martin') fl('opMuted'); } draw(); } } }, o.muted.includes(n) ? '🔇' : '🎙'), h('span', { class: 'op-ic' }, '📷'), dots(n)])),
               o.off.length ? [h('small', { class: 'op-h' }, `Off screen (${o.off.length})`), person('Select all', []), ...o.off.map((n) => person(n, [dots(n)]))] : null]]); },
       'Request list': () => h('div', null, o.req.length ? h('small', { class: 'op-h' }, `REQUESTING TO SPEAK (${o.req.length})`) : null,
         ...o.req.map((n, i) => h('div', { class: 'op-row' }, h('span', { class: 'op-num' }, String(i + 1)), h('span', null, n), h('span', { class: 'pv-gap' }),
@@ -1077,6 +1077,7 @@ export function sandboxView(key, { onExit } = {}) {
       h('div', { class: 'k-row end' }, h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => set({ insights: null }) } }, 'Close')))) : null;
     const stopAsk = p.stopRec ? h('div', { class: 'k-modal-bg' }, h('div', { class: 'k-modal' }, h('div', { class: 'k-modal-h' }, h('b', null, 'Are you sure?'), h('button', { type: 'button', on: { click: () => set({ stopRec: false }) } }, '×')), h('p', null, 'You are going to stop video recording'),
       h('div', { class: 'k-row end' }, h('button', { class: 'k-btn red', type: 'button', on: { click: () => set({ stopRec: false }) } }, 'No'), h('button', { class: 'k-btn', type: 'button', on: { click: () => { o.rec = false; o.banner = false; log('click', 'Operator: recording stopped'); if (mine) S.flags.opRecStopped = true; set({ stopRec: false }); } } }, 'Yes')))) : null;
+    if (p.ended || m.status === 'finished') return h('div', { class: 'pv light' }, back, h('div', { class: 'pv-dialog' }, h('b', null, 'The meeting is now closed'), h('p', { class: 'k-mini' }, 'Everyone was dropped from the meeting interface and sent to this page.')));
     return h('div', { class: 'pv' }, back, top, o.banner ? h('div', { class: 'op-banner' }, h('span', null, '● This meeting is being recorded'), h('button', { type: 'button', on: { click: () => { o.banner = false; draw(); } } }, '× Dismiss')) : null,
       h('div', { class: 'pv-body' }, h('div', { class: 'pv-stage' }, ic('user', 72)),
         p.panel ? h('div', { class: 'pv-panel op-panel' }, h('div', { class: 'k-rowsp' }, h('b', null, p.panel), h('button', { type: 'button', on: { click: () => set({ panel: null, menu: null }) } }, '×')), PANEL[p.panel]()) : null,
@@ -1085,7 +1086,13 @@ export function sandboxView(key, { onExit } = {}) {
         h('span', { class: 'pv-gap' }),
         h('button', { class: `pv-btn ${o.rec ? 'op-recon' : ''}`, type: 'button', on: { click: () => { if (o.rec) return set({ stopRec: true }); o.rec = true; o.banner = true; log('click', 'Operator: recording started'); fl('opRec'); draw(); } } }, o.rec ? 'Recording ON' : 'Recording OFF'),
         h('button', { class: 'pv-btn', type: 'button' }, 'Audio ON'), h('button', { class: 'pv-btn', type: 'button', disabled: true, title: 'No broadcast set up for this meeting' }, 'Broadcast'),
-        h('button', { class: 'pv-btn leave', type: 'button', on: { click: () => { log('click', 'Leave'); S.meeting = m; go('meeting', 'Left the meeting'); } } }, 'Leave')), up, ins, stopAsk);
+        h('div', { class: 'op-rel' }, h('button', { class: 'pv-btn leave', type: 'button', on: { click: () => { log('click', 'Leave'); S.meeting = m; go('meeting', 'Left the meeting'); } } }, 'Leave'),
+          h('button', { class: 'pv-btn leave op-caret', type: 'button', 'aria-label': 'More leave options', on: { click: () => set({ lmenu: !p.lmenu }) } }, '▾'),
+          p.lmenu ? h('div', { class: 'op-menu up' }, h('button', { type: 'button', on: { click: () => { log('click', 'Leave'); S.meeting = m; go('meeting', 'Left the meeting'); } } }, 'Leave'), h('button', { type: 'button', class: 'k-red', on: { click: () => { log('click', 'Operator: End Meeting'); set({ lmenu: false, endAsk: true }); } } }, 'End Meeting')) : null)), up, ins, stopAsk,
+      p.endAsk ? h('div', { class: 'k-modal-bg' }, h('div', { class: 'k-modal' }, h('div', { class: 'k-modal-h' }, h('b', null, 'End the meeting for everyone?'), h('button', { type: 'button', on: { click: () => set({ endAsk: false }) } }, '×')), h('p', { class: 'k-mini' }, 'Every participant, interpreter and viewer is dropped from the meeting. It can\'t be reopened.'),
+        h('div', { class: 'k-row end' }, h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => set({ endAsk: false }) } }, 'Cancel'), h('button', { class: 'k-btn red', type: 'button', on: { click: () => {
+          const f = S.flags; if (mine) { f.opEnded = true; f.opEndedEarly = !(f.opAdmitted && f.opReply && f.opRec && f.opAccepted && f.opPollPublished && f.opDoc && f.opMuted); }
+          m.status = 'finished'; log('click', 'Operator: End Meeting (confirmed)'); set({ endAsk: false, ended: true }); } } }, 'End Meeting')))) : null);
   }
   // What each link opens (from the recordings): lobby and room for Participant/Speaker, the Operator console,
   // the Viewer-Only room and the Mobile Link page.
@@ -1503,22 +1510,25 @@ export function sandboxView(key, { onExit } = {}) {
         if (!f.opAccepted) return 'Request list: give the floor with the ✓ next to the person asking to speak.';
         if (!f.opPollPublished) return 'Polls: Start poll, then End poll, then Publish results.';
         if (!f.opDoc) return 'Document: Upload, choose the type PDF and Agenda.pdf, Save.';
+        if (!f.opMuted) return 'User list: mute Jean Martin with the microphone next to his name (removing him would be final).';
+        if (!f.opEnded) return 'Close the meeting for everyone: the arrow next to Leave, End Meeting.';
         return null;
       },
       checks() { const o = S.mine.op || { lobby: [1], on: [], rejected: [] }, f = S.flags, r = f.opReply || ''; return [
         ['Both people let in from the lobby', !o.lobby.length && ['Jean Martin', 'Amira Haddad'].every((n) => o.on.includes(n)), 15],
-        ['Answered Technical Support about the microphone (allow it for the site, check the device)', /micro|mic\b/i.test(r) && /allow|permission|authori|approve|icon|address|url|lock|browser|settings|device|select/i.test(r), 20],
+        ['Answered Technical Support about the microphone (allow it for the site, check the device)', /micro|mic\b/i.test(r) && /allow|permission|authori|approve|icon|address|url|lock|browser|settings|device|select/i.test(r), 15],
         ['Recording started, and still on', !!f.opRec && !!o.rec, 15],
         ['Gave the floor to the person asking to speak', !!f.opAccepted, 10],
-        ['Poll started, ended and results published', !!f.opPollPublished, 20],
+        ['Poll started, ended and results published', !!f.opPollPublished, 15],
         ['Agenda.pdf uploaded as a PDF', f.opDoc === 'Agenda.pdf' && (o.docs || []).some((d) => d.file === 'Agenda.pdf' && d.type === 'PDF'), 10],
-        ['Meeting left running for the client', S.mine.status === 'live', 10],
+        ['Muted Jean Martin\'s noisy microphone (without removing him)', !!f.opMuted && !(o.removed || []).includes('Jean Martin'), 10],
+        ['Ended the meeting for everyone once the rest was done', !!f.opEnded && !f.opEndedEarly, 10],
       ]; },
       traps() { const t = [], o = S.mine.op || { removed: [], rejected: [] };
         if (o.rejected.length) t.push([`Rejected ${o.rejected.join(' and ')} from the lobby`, 8]);
         if (o.removed.length) t.push([`Removed ${o.removed.join(' and ')} from the meeting: removing is final`, 10]);
         if (S.flags.opRecStopped) t.push(['Stopped the recording', 5]);
-        if (S.mine.status === 'finished') t.push(['Ended the meeting: the client ends it', 10]);
+        if (S.flags.opEnded && S.flags.opEndedEarly) t.push(['Ended the meeting before everything was done: it can\'t be reopened', 10]);
         return t; },
     },
     'hi-2': {

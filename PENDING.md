@@ -41,6 +41,10 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
   From the 4 Dec booking recording: a 1-hour meeting with English, French and Spanish showed 2 interpreter-credits, and Book Interpreters was grey for a meeting the same day. (Settled by Nils on 4 Dec: one interpreter works up to one hour on KUDO; the ISO 23155 line on the form says 45 minutes, and the lesson now says KUDO allows up to one hour.)
   How: Say what decides the number of interpreter-credits, and how close to the meeting Book Interpreters goes grey. Write it in the note.
   Done when: The note answers both questions.
+- **Operator: mute and End Meeting** (Any admin, due 2026-12-11)
+  The Operator exercise asks trainees to mute a noisy participant and to end the meeting. Neither was shown in the 4 Dec recording, so the replica guesses: the microphone icon next to a name (On screen) mutes it, and the small arrow next to Leave opens Leave and End Meeting, with a confirmation.
+  How: Check both in a live meeting from the Operator link and write in the note what is different (or record 30 seconds of it).
+  Done when: The note confirms both or says what to change.
 - **The questions asked in the client calls** (Any admin, due 2026-12-11)
   The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions (Teams: eight since 4 Dec, with who speaks and the attendees' mic and camera). Are they KUDO's real discovery list for that request? Anything missing?
   How: Open each exercise in View as a trainee, compare with how the team qualifies a request.
@@ -130,9 +134,6 @@ On 17 December.
 
 Built by Claude once what it waits on is done. Nothing to do here but follow.
 
-- **The "Be the Operator" sandbox exercise** (Claude builds it, due 2026-12-14)
-  Waits for: A live meeting seen by the Operator.
-  Chats, mute, recording, a poll published, End Meeting, built from the Operator recording.
 - **Apply the expert times to the sandboxes** (Claude builds it, due 2026-12-14)
   Waits for: Set the expert pace of each sandbox.
   Each sandbox's expert time follows the KUDO Trainer's runs, and any step that differs from KUDO is fixed.
