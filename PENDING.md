@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-59 open items in the code.
+60 open items in the code.
 
 ## Recordings to make
 
@@ -13,7 +13,7 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: The link to the recording is in the note.
 - **KUDO screens not recorded yet** (Any admin, due 2026-12-09)
-  The live meeting page, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page and partial booking.
+  The live meeting page, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page and partial booking. Done on 4 Dec: creating an AI meeting (both types), the Overview and its links, and the Mobile Link page (before the start, joining, Voice, Captions, Audio, Caption Settings).
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: Each screen listed appears in a recording linked in the note.
 - **Usage & analytics in the KUDO admin interface** (Any admin, due 2026-12-10)
@@ -53,6 +53,10 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
   Microsoft's page on external bots (updated 24 Nov 2026) has three policy options: "Do not detect bots", "When detected, require approval before joining" (default) and "Block all detected bots". The course and the Teams admin exercise now include all three. The same page says registered bots wait under "Waiting" and unverified bots under "Suspected threats" in the lobby. Our Teams lesson and exercise show the KUDO bot as "Unverified" in the waiting room, from an earlier real meeting. Also, the page names Set-CsTeamsMeetingPolicy in the text but Set-CsTeamsEventsPolicy in its examples; the course names neither.
   How: Join a Teams meeting with a KUDO AI bot on a current tenant and note the exact lobby heading and label the host sees. Write it in the note.
   Done when: The real lobby label is in the note, and the lesson and exercise match it.
+- **AI types: "AI speech & captions" is still on the KUDO form** (Any admin, due 2026-12-11)
+  On 2 Dec the names were settled as Audio + Captions and Captions-Only, and the lesson called "AI Speech & Captions" and "AI Captions Only" older names. The KUDO meeting form recorded on 4 Dec still says "AI speech & captions" and "AI captions only" (the KUDO for Teams tab says Audio + Captions). The lessons now say the form uses those labels, and the sandbox form uses them word for word. Teaching names elsewhere are unchanged.
+  How: Say which names trainees should say to clients: the form labels, Audio + Captions and Captions-Only, or both. Write it in the note.
+  Done when: The note says which names to teach.
 - **The questions asked in the client calls** (Any admin, due 2026-12-11)
   The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions (Teams: eight since 4 Dec, with who speaks and the attendees' mic and camera). Are they KUDO's real discovery list for that request? Anything missing?
   How: Open each exercise in View as a trainee, compare with how the team qualifies a request.

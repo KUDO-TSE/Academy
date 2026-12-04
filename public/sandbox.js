@@ -487,7 +487,7 @@ export function sandboxView(key, { onExit } = {}) {
     ['Press Briefing', 'Thu, Sep 24, 2026', '12:53 - 13:53', '1 hour', ['English', 'French'], [], 'hi', 'finished'],
     ['Investor Call', 'Tue, Sep 22, 2026', '16:00 - 17:00', '1 hour', ['English'], ['German'], 'ai', 'canceled'],
   ].map(([name, date, time, dur, speakers, translations, k, status]) => baseMeeting({ name, date, time, dur, speakers, translations, kind: k === 'hi' ? 'hi' : 'ai', type: k === 'hi' ? 'hi' : k === 'captions' ? 'captions' : 'speech', status, sample: true })));
-  const powered = (m) => (m.kind === 'hi' ? 'Human interpretation' : m.type === 'captions' ? 'Captions-Only' : 'AI speech & captions');
+  const powered = (m) => (m.kind === 'hi' ? 'Human interpretation' : m.type === 'captions' ? 'AI captions only' : 'AI speech & captions');
   const langsOf = (m) => { const all = [...new Set([...m.speakers, ...m.translations.map((l) => l.replace(/ \(.*\)$/, ''))])]; return all.length > 3 ? `${all.slice(0, 3).join(', ')} +${all.length - 3}` : all.join(', '); };
   const mineRow = () => (S.own ? S.own : S.mine ? [S.mine] : []);
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -792,10 +792,10 @@ export function sandboxView(key, { onExit } = {}) {
       editing ? null : row('Recurring meeting', toggle(f.recurring, null, set(f, 'recurring', 'Recurring meeting')), f.recurring ? h('div', { class: 'k-sub' }, h('span', null, 'Repeat every '), select([1, 2, 3, 4], f.every, set(f, 'every', 'Repeat every'), 'sm'), select(['day(s)', 'week(s)', 'month(s)'], f.unit, set(f, 'unit', 'Repeat unit'), 'sm'), h('span', null, '  Ends '), select(['On this day', 'After'], 'On this day', set(f, 'ends', 'Ends'), 'sm'), h('span', { class: 'k-in fake' }, ic('cal', 14), 'Select date')) : null),
       hi ? row(h('span', null, 'Preparation time', h('small', { class: 'k-mini' }, ' Optional')), select(['0 minutes', '15 minutes', '30 minutes', '45 minutes', '60 minutes', '2 hours'], f.prep, set(f, 'prep', 'Preparation time'), 'sm')) : null,
       hi ? null : warn(created),
-      hi ? null : row('Translation type', ...[['speech', 'AI speech & captions', 'Offer multilingual audio, captions, recording, transcriptions, and AI customization for greater accuracy.'], ['captions', 'Captions-Only', 'Supports multilingual closed captioning only, with enhanced display speed. This mode does not support AI customization features.']].map(([k, t, d]) =>
-        h('label', { class: `k-type ${f.type === k ? 'on' : ''} ${editing ? 'dis' : ''}` }, h('input', { type: 'radio', name: 'ttype', checked: f.type === k, disabled: editing, on: { change: () => { f.type = k; log('choose', `Translation type: ${t}`); draw(); } } }), h('span', { class: 'k-type-ic' }, ic(k === 'speech' ? 'speaker' : 'cc', 22)), h('span', null, h('b', null, t), h('small', null, d))))),
+      hi ? null : row('Translation type', ...[['speech', 'AI speech & captions', 'Offer multilingual audio, captions, recording, transcriptions, and AI customization for greater accuracy.'], ['captions', 'AI captions only', 'Supports multilingual closed captioning only, with enhanced display speed. This mode does not support AI customization features.']].map(([k, t, d]) =>
+        h('label', { class: `k-type ${f.type === k ? 'on' : ''} ${editing ? 'dis' : ''}` }, h('input', { type: 'radio', name: 'ttype', checked: f.type === k, disabled: editing, on: { change: () => { f.type = k; f.speakers = f.speakers.filter((l) => (k === 'captions' ? TRANSLATION : SPEAKER).includes(l)); log('choose', `Translation type: ${t}`); draw(); } } }), h('span', { class: 'k-type-ic' }, ic(k === 'speech' ? 'speaker' : 'cc', 22)), h('span', null, h('b', null, t), h('small', null, d))))),
       hi ? row('Languages', h('small', null, 'Spoken language(s)'), picker('Spoken language', SPEAKER, f.speakers, { locked: live }), h('small', null, 'Sign language(s)'), picker('Sign language', SIGN, f.sign, { locked: live }))
-        : row('Languages', h('small', null, 'Speaker language(s)'), picker('Speaker language', SPEAKER, f.speakers, { locked: live, onChange: (l) => { const t = l === 'English' ? 'English (US)' : TRANSLATION.find((x) => x === l || x.startsWith(`${l} (`)); if (t && !f.translations.includes(t)) f.translations.unshift(t); } }),
+        : row('Languages', h('small', null, 'Speaker language(s)'), picker('Speaker language', f.type === 'captions' ? TRANSLATION : SPEAKER, f.speakers, { locked: live, onChange: (l) => { const t = f.type === 'captions' ? l : l === 'English' ? 'English (US)' : TRANSLATION.find((x) => x === l || x.startsWith(`${l} (`)); if (t && !f.translations.includes(t)) f.translations.unshift(t); } }),
           toggle(f.detect, 'Detect language automatically', set(f, 'detect', 'Detect language automatically'), live), h('small', { class: 'k-mini' }, 'Up to 10 speaker languages, accuracy may be affected'), h('small', null, 'Translation language(s)'), picker('Translation language', TRANSLATION, f.translations)),
       warn(created),
       row(h('span', null, 'External meeting: Using KUDO on another platform?', h('span', { class: 'k-tip', tabindex: 0, title: 'KUDO automatically joins your chosen 3rd party meeting platform to capture the audio / video and provide AI-powered speech translation via the Mobile Link. To ensure the KUDO bot (audio/video receiver) joins at the beginning, make sure the KUDO meeting start time matches the start time on the meeting platform.' }, ' ⓘ')), toggle(f.external, null, set(f, 'external', 'External meeting'), editing),
@@ -878,7 +878,7 @@ export function sandboxView(key, { onExit } = {}) {
     if (!sc.links && !kind.startsWith('wcode') && m === S.meeting) detour(`Copied the ${LABEL[kind]}`);
     if (kind === 'qr') toastK('QR code downloaded'); else toastK('Copy Successful! Copied!');
   };
-  const openLink = (role) => { log('click', `Opened the ${LABEL[role]}`); go('preview', `Preview: ${LABEL[role]}`, { pv: { role, m: S.meeting, step: role === 'participant' ? 'lobby' : role === 'operator' ? 'audio' : role === 'mobile' ? 'welcome' : 'room', panel: null, lang: 'Original audio' } }); };
+  const openLink = (role) => { log('click', `Opened the ${LABEL[role]}`); go('preview', `Preview: ${LABEL[role]}`, { pv: { role, m: S.meeting, step: role === 'participant' ? 'lobby' : role === 'operator' ? 'audio' : role === 'mobile' ? 'welcome' : 'room', panel: null, lang: role === 'mobile' ? null : 'Original audio' } }); };
   const linkBox = (label, role, extra) => h('div', { class: 'k-lbox' }, h('div', { class: 'k-rowsp' }, h('b', null, label), extra || null),
     h('div', { class: 'k-linkrow' }, h('button', { class: 'k-copy', type: 'button', title: 'Copy', on: { click: () => copy(role) } }, LINK[role](S.meeting).replace(/^https:\/\//, 'https://').slice(0, 34) + '…'),
       h('button', { class: 'k-open', type: 'button', title: 'Open link', 'aria-label': `Open the ${label} link`, on: { click: () => openLink(role) } }, '↗')),
@@ -893,6 +893,43 @@ export function sandboxView(key, { onExit } = {}) {
       linkBox('Mobile Link', 'mobile'),
       h('div', { class: 'k-lbox k-qr' }, h('span', null, 'Download QR code'), h('button', { class: 'k-qrbox', type: 'button', title: 'Download QR code', on: { click: () => copy('qr') } }))));
 
+  // The Mobile Link page, from the screen recordings of 4 Dec 2026 (AI speech & captions and AI captions only):
+  // before the start an hourglass; once live, Welcome and the language, then the bar (Voice, Captions, Audio,
+  // Leave; no Voice in AI captions only), the captions with Aa (Caption Settings) and full screen.
+  const LCODE = { English: ['EN', 'English'], French: ['FR', 'Français'], Spanish: ['ES', 'Español'], German: ['DE', 'Deutsch'], Italian: ['IT', 'Italiano'], Portuguese: ['PT', 'Português'], Dutch: ['NL', 'Nederlands'], Arabic: ['AR', 'عربي'], Japanese: ['JA', '日本語'], Chinese: ['ZH', '中文'], Korean: ['KO', '한국어'] };
+  const langCode = (l) => { if (l === 'Original audio') return l; const base = l.replace(/ \(.*\)$/, ''), c = LCODE[base]; return c ? `${c[0]} - ${c[1]}` : `${base.slice(0, 2).toUpperCase()} - ${base}`; };
+  const badge = (l) => (l ? (l === 'Original audio' ? 'OR' : langCode(l).slice(0, 2)) : null);
+  function mobileView(p, m) {
+    const langs = m.kind === 'hi' ? m.speakers : m.translations, capOnly = m.type === 'captions', set = (o) => { Object.assign(p, o); draw(); };
+    if (m.status === 'scheduled') return h('div', { class: 'ml-card ml-wait' }, h('div', { class: 'ml-hour', 'aria-hidden': 'true' }, '⌛'), h('b', null, m.name), h('span', null, 'This meeting hasn\'t started yet'));
+    if (p.step !== 'room') {
+      return h('div', { class: 'ml-card ml-welcome' }, h('h3', null, 'Welcome!'), h('p', null, m.name),
+        select([['', 'Please select your language'], ['Original audio', 'Original audio'], ...langs.map((l) => [l, langCode(l)])], p.lang || '', (v) => { p.lang = v || null; log('pick', `Mobile Link: language ${v || 'none'}`); draw(); }),
+        h('button', { class: 'k-btn', type: 'button', disabled: !p.lang, on: { click: () => { const orig = p.lang === 'Original audio'; log('click', `Mobile Link: Join (${p.lang})`);
+          set({ step: 'room', voice: capOnly ? null : p.lang, cap: orig ? (capOnly ? langs[0] : null) : p.lang, audio: !capOnly, menu: null, cs: false, fs: 'sm', ft: 'std', theme: 'light' }); } } }, 'Join'),
+        h('small', { class: 'k-mini ml-terms' }, 'By continuing, you agree to our Terms of use and Privacy policy'));
+    }
+    const tb = (k, label, b, fn, on) => h('button', { type: 'button', class: `ml-tb ${on ? 'on' : ''} ${k === 'audio' && !p.audio ? 'off' : ''}`, on: { click: fn } }, b ? h('i', null, b) : null, h('span', { class: 'ml-ic', 'aria-hidden': 'true' }, ({ voice: '🎧', captions: '㏄', audio: p.audio ? '🔊' : '🔇', leave: '⇥' })[k]), h('small', null, label));
+    const toggleMenu = (k) => () => { set({ menu: p.menu === k ? null : k }); };
+    const menu = p.menu ? h('div', { class: `ml-menu ${p.menu}` }, ...(p.menu === 'voice' ? [['Original audio', 'Original audio'], ...langs.map((l) => [l, langCode(l)])] : [['', 'Captions Off'], ...langs.map((l) => [l, langCode(l)])]).map(([v, l]) => {
+      const cur = p.menu === 'voice' ? p.voice : (p.cap || '');
+      return h('button', { type: 'button', class: cur === v ? 'on' : '', on: { click: () => { if (p.menu === 'voice') p.voice = v; else p.cap = v || null; log('pick', `Mobile Link: ${p.menu === 'voice' ? 'Voice' : 'Captions'} ${l}`); set({ menu: null }); } } }, cur === v ? '✓ ' : '', l);
+    })) : null;
+    const leave = tb('leave', 'Leave', null, () => { log('click', 'Mobile Link: Leave'); set({ step: 'welcome', lang: null }); });
+    const bar = h('div', { class: 'ml-bar' }, ...(capOnly ? [leave] : [tb('voice', 'Voice', badge(p.voice), toggleMenu('voice'), p.menu === 'voice')]),
+      tb('captions', 'Captions', p.cap ? badge(p.cap) : null, toggleMenu('captions'), p.menu === 'captions'),
+      tb('audio', 'Audio', p.audio ? 'On' : 'Off', () => { log('click', `Mobile Link: Audio ${p.audio ? 'off' : 'on'}`); set({ audio: !p.audio }); }),
+      ...(capOnly ? [] : [leave]), h('span', { class: 'ml-burger', 'aria-hidden': 'true' }, '≡'), menu);
+    const caps = h('div', { class: `ml-caps fs-${p.fs} ft-${p.ft} th-${p.theme}` }, h('div', { class: 'ml-caps-top' }, h('span', { class: 'ml-live', title: 'Live' }), h('span', { class: 'pv-gap' }),
+      h('button', { type: 'button', class: 'ml-sq', title: 'Caption Settings', on: { click: () => { log('click', 'Mobile Link: Aa (Caption Settings)'); set({ cs: true, menu: null }); } } }, 'Aa'), h('button', { type: 'button', class: 'ml-sq', title: 'Full screen', on: { click: () => log('click', 'Mobile Link: full screen') } }, '⛶')),
+      p.cap ? [h('small', { class: 'ml-who' }, 'Speaker'), h('p', null, `${langCode(p.cap)} captions appear here, line by line, as the speaker talks.`)] : h('p', { class: 'ml-none' }, 'Captions are off. Choose Captions to read along.'));
+    const opt = (k, v, label, cls) => h('button', { type: 'button', class: `${cls || ''} ${p[k] === v ? 'on' : ''}`, on: { click: () => { log('pick', `Mobile Link: Caption Settings ${k} ${v}`); set({ [k]: v }); } } }, label);
+    const cs = p.cs ? h('div', { class: 'ml-cs-bg' }, h('div', { class: 'ml-cs' }, h('div', { class: 'k-rowsp' }, h('b', null, 'Caption Settings'), h('button', { type: 'button', class: 'ml-x', on: { click: () => set({ cs: false }) } }, '×')),
+      h('div', { class: 'ml-cs-row' }, h('div', null, h('small', null, 'Font Size:'), h('div', { class: 'ml-seg' }, opt('fs', 'sm', 'A', 'small'), opt('fs', 'lg', 'A', 'big'))), h('div', null, h('small', null, 'Font Type:'), h('div', { class: 'ml-seg' }, opt('ft', 'std', 'Aa'), opt('ft', 'easy', 'Aa', 'easy')))),
+      h('small', null, 'Theme:'), h('div', { class: 'ml-themes' }, opt('theme', 'light', 'Aa', 'light'), opt('theme', 'beige', 'Aa', 'beige'), opt('theme', 'dark', 'Aa', 'dark')),
+      h('small', null, 'Caption Preview:'), h('div', { class: `ml-prev fs-${p.fs} ft-${p.ft} th-${p.theme}` }, 'This is a preview of what your captions will look like.'))) : null;
+    return h('div', { class: `ml-card ml-room th-${p.theme}` }, bar, caps, cs);
+  }
   // What each link opens (from the recordings): lobby and room for Participant/Speaker, the Operator console,
   // the Viewer-Only room and the Mobile Link page.
   function previewScreen() {
@@ -900,11 +937,7 @@ export function sandboxView(key, { onExit } = {}) {
     const back = h('button', { class: 'pv-back', type: 'button', on: { click: () => { log('click', 'Back to the portal'); S.meeting = m; go('meeting', 'Back to the portal'); } } }, 'Back to the portal');
     const set = (o) => { Object.assign(p, o); draw(); };
     const top = h('div', { class: 'pv-top' }, h('img', { src: '/kudo-logo.png', alt: 'KUDO', class: 'pv-logo' }), h('b', null, m.name), h('span', { class: 'pv-gap' }), h('span', null, 'Demo NDK'), h('span', null, 'Log out'));
-    if (p.role === 'mobile') {
-      return h('div', { class: 'pv' }, back, h('div', { class: 'pv-mobile' }, p.step === 'welcome'
-        ? h('div', { class: 'pv-wcard' }, h('h3', null, 'Welcome!'), h('p', null, m.name), select(['Please select your language', ...langs.slice(1)], p.lang, (v) => { p.lang = v; }), h('button', { class: 'k-btn', type: 'button', on: { click: () => { log('click', 'Mobile Link: Join'); set({ step: 'room' }); } } }, 'Join'), h('small', { class: 'k-mini' }, 'By continuing, you agree to our Terms of use and Privacy policy'))
-        : h('div', { class: 'pv-wcard' }, h('div', { class: 'pv-cap' }, 'Captions appear here'), h('div', { class: 'pv-wbar' }, ...['Voice', 'Captions', 'Audio', 'Leave'].map((x) => h('button', { type: 'button', on: { click: () => { log('click', `Mobile Link: ${x}`); if (x === 'Leave') set({ step: 'welcome' }); } } }, x))))));
-    }
+    if (p.role === 'mobile') return h('div', { class: 'pv' }, back, h('div', { class: 'pv-mobile' }, mobileView(p, m)));
     if (p.step === 'lobby') {
       return h('div', { class: 'pv light' }, back, h('div', { class: 'pv-lobby' }, h('div', null, h('b', null, 'Meeting & Attendance Details'), h('div', { class: 'k-note' }, h('b', null, m.name), h('div', null, dOf(m).date), h('div', null, dOf(m).time), h('div', null, m.translations.join(', ') || m.speakers.join(', '))),
         row('Display Name *', h('input', { class: 'k-in', value: 'Demo NDK' })), row('Email *', h('input', { class: 'k-in', value: 'demo@client-demo.com' })),
@@ -955,7 +988,7 @@ export function sandboxView(key, { onExit } = {}) {
     const a = m.adv;
     return withModal(page(h('div', { class: 'k-cardh' }, h('b', null, ic('doc'), ' Overview'), h('div', { class: 'k-acts' }, ...actions)),
       h('div', { class: 'k-def' }, h('span', null, 'Date/time'), h('div', { class: 'k-dtv' }, h('div', null, h('small', null, 'Date'), h('b', null, dOf(m).date)), h('div', null, h('small', null, 'Time'), h('b', null, dOf(m).time)), h('div', { class: 'k-full' }, h('small', null, 'Timezone'), h('span', null, 'Brussels (UTC +01:00)')))),
-      m.kind === 'hi' ? null : h('div', { class: 'k-def' }, h('span', null, 'Translation type'), h('div', { class: 'k-typebox' }, m.type === 'speech' ? 'AI speech and captions' : 'Captions-Only')),
+      m.kind === 'hi' ? null : h('div', { class: 'k-def' }, h('span', null, 'Translation type'), h('div', { class: 'k-typebox' }, m.type === 'speech' ? 'AI speech and captions' : 'AI captions only')),
       m.kind === 'hi' ? h('div', { class: 'k-def' }, h('span', null, 'Languages'), h('div', null, h('small', null, 'Translation languages'), h('div', null, m.speakers.map((l) => h('span', { class: 'k-lchip' }, l))), (m.sign || []).length ? h('small', null, 'Sign languages') : null, h('div', null, (m.sign || []).map((l) => h('span', { class: 'k-lchip' }, l))),
           h('button', { class: `k-book ${canBook(m) ? 'on' : ''}`, type: 'button', disabled: !canBook(m), on: { click: () => { S.bk = { subject: '', topics: [], agree: false, q: '' }; S.modal = { kind: 'book' }; log('click', 'Book Interpreters'); draw(); } } }, ic('user', 13), ' Book Interpreters')))
         : h('div', { class: 'k-def' }, h('span', null, 'Languages'), h('div', null, h('small', null, 'Speaker languages'), h('div', null, m.speakers.map((l) => h('span', { class: 'k-lchip' }, l))), h('small', null, 'Translation languages'), h('div', null, m.translations.map((l) => h('span', { class: 'k-lchip' }, l))))),

@@ -103,10 +103,12 @@ export const MODULES = [
     ],
     sections: [
       { title: 'Create the meeting', points: [
-        'Sign in at live.kudoway.com with the Client account, select New Meeting and choose AI Translation or Human Interpretation.',
+        'Sign in at live.kudoway.com with the Client account, select New meeting and choose "AI speech translation" or "Human interpretation".',
         'Give it a clear name: attendees see it on the QR landing page.',
         'Set speaker and translation languages and, under Recording and transcript, tick "Automatically record this meeting when it starts". Save, then add the Host: Users, Participants, Add participant, then Make host on their row (or + Add host on the form, two hosts at most).',
         'Advanced Settings also hold the logo and Preparation Time, which opens the room early for rehearsals.',
+        'On the AI form, Translation type is "AI speech & captions" or "AI captions only", and it can\'t be changed once the meeting is created. With AI captions only, speaker languages come with their regional variant, such as English (US) or English (UK). Each speaker language you pick is added to the translation languages too.',
+        'Save shows "Meeting scheduled successfully" and opens the Overview: the meeting links on the right, and three buttons at the top: start (green), edit and cancel (red). Once started, the meeting shows Live and the buttons become the circular arrow (Restart translation service), edit and the red square that ends the meeting.',
       ] },
       { title: 'Who gets which link', points: [
         'Participant link: speakers and co-hosts with mic and camera.',
@@ -114,6 +116,9 @@ export const MODULES = [
         'Widget embed code: an iFrame for third-party event platforms.',
         'Mobile Link and QR: onsite or mobile attendees, no login.',
         'Operator link: the behind-the-scenes seat, often Technical Support. Not seen or heard; watches the chats, the user list and the language channels.',
+        'Before the meeting starts, the Mobile Link shows an hourglass and says the meeting hasn\'t started yet. Once it\'s live: "Welcome!", the meeting name, "Please select your language" (Original audio, then each language as EN - English, FR - Français), Join.',
+        'On the Mobile Link page, an AI speech & captions meeting has Voice, Captions, Audio and Leave at the top. AI captions only has no Voice: Leave, Captions and Audio, with the audio off when they join. Captions show line by line under the speaker\'s name.',
+        'Aa opens Caption Settings: font size, font type (one is easier to read with dyslexia), a light, beige or dark theme, and a preview. The square button next to it shows the captions full screen.',
       ] },
       { title: 'Roles in the live meeting', points: [
         'Participant: speaks with mic and camera, picks the language to listen to and the captions to read.',
@@ -186,7 +191,7 @@ export const MODULES = [
       { title: 'Delay and quality', points: [
         'Several seconds of delay is normal: at the start, after a restart, when speakers switch language quickly, or when the connection fluctuates.',
         'Captions-Only has lower latency. Audio + Captions listens to the full sentence, like an interpreter, for better output: expect about 2 to 8 seconds of delay for the audio, depending on the language combination.',
-        'The names: Audio + Captions and Captions-Only. Older screens, documents and Help Center articles may say AI Speech & Captions and AI Captions Only, or One-Way and Interactive: same two types.',
+        'The names: Audio + Captions and Captions-Only. The KUDO meeting form says "AI speech & captions" and "AI captions only", and older documents and Help Center articles may say One-Way and Interactive: same two types.',
         'The biggest factor is clean audio: a good microphone or headset, natural pace, little background noise, no overlapping speakers.',
         'Attendees can keep the original audio and read translated captions at the same time.',
         'Language segmentation (release of May 11, 2026): in KUDO for Teams and Zoom, and KUDO meetings with Automatic Language Detection, speech is split into shorter segments automatically. It cuts latency, especially in Arabic, Chinese or Japanese, and improves punctuation. It reduces latency, it doesn\'t remove it. Nothing to set up.',

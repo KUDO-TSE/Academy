@@ -1552,3 +1552,40 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .tm-opts{display:flex;flex-direction:column;gap:2px;padding:14px 18px;max-width:640px}.tm-opts h3{margin:0 0 8px}
 .tm-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #edebe9}.tm-opt select{max-width:300px}
 .tm-sw{display:flex;align-items:center;gap:6px}.tm-pick{display:flex;flex-direction:column;gap:2px}
+
+/* Mobile Link page (sandbox), from the KUDO screen recordings of 4 Dec 2026 */
+.ml-card{position:relative;width:340px;min-height:440px;background:#f7f9fa;color:#1d1d1f;border:1px solid #e3e6ea;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ml-wait,.ml-welcome{align-items:center;justify-content:center;text-align:center}
+.ml-hour{width:92px;height:92px;border-radius:50%;background:#c9e3f1;border:2px solid #1d1d1f;display:grid;place-items:center;font-size:44px}
+.ml-wait span{color:#6b7280}
+.ml-welcome h3{color:#1b5e86;margin:0}.ml-welcome p{margin:0;color:#4b5563;font-weight:600}
+.ml-welcome .k-btn{min-width:180px;border-radius:999px}.ml-terms{margin-top:auto}
+.ml-bar{position:relative;display:flex;align-items:center;justify-content:space-around;background:#fff;border-radius:10px;padding:6px 4px}
+.ml-tb{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;cursor:pointer;color:#1b5e86;padding:4px 8px;border-radius:6px}
+.ml-tb small{font-size:11px}.ml-tb.on{background:#e8f1fc}.ml-tb.off .ml-ic{filter:grayscale(1)}
+.ml-tb i{position:absolute;top:-2px;right:4px;font-style:normal;font-size:9px;font-weight:700;background:#ffd84d;color:#333;border-radius:6px;padding:0 3px}
+.ml-tb.off i{background:#e5e7eb}
+.ml-burger{font-size:18px;color:#6b7280;padding:0 6px}
+.ml-menu{position:absolute;top:100%;z-index:3;display:flex;flex-direction:column;min-width:150px;background:#fff;border:1px solid #e3e6ea;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:4px}
+.ml-menu.voice{left:4px}.ml-menu.captions{left:70px}
+.ml-menu button{border:0;background:none;text-align:left;padding:6px 8px;font:inherit;font-size:13px;cursor:pointer;border-radius:4px}
+.ml-menu button:hover,.ml-menu button.on{background:#e8f1fc}
+.ml-caps{flex:1;border:1px solid #e3e6ea;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.ml-caps p{margin:0;background:#f3f4f6;border-radius:8px;padding:6px 8px}
+.ml-caps-top{display:flex;align-items:center;gap:6px}.ml-live{width:8px;height:8px;border-radius:50%;background:#2dbd6e}
+.ml-sq{border:1px solid #d1d5db;background:#fff;border-radius:4px;font:inherit;font-size:12px;padding:1px 6px;cursor:pointer;color:#555}
+.ml-who{color:#6b7280}.ml-caps .ml-none{background:none;color:#6b7280}
+.fs-lg p,.ml-prev.fs-lg{font-size:19px}
+.ft-easy p,.ml-prev.ft-easy{letter-spacing:.12em;word-spacing:.2em}
+.ml-caps.th-beige{background:#f7ecd5}.ml-caps.th-beige p{background:#efdfbe}
+.ml-caps.th-dark{background:#1d1d1f;color:#f3f4f6}.ml-caps.th-dark p{background:#2c2c2e}
+.ml-cs-bg{position:absolute;inset:0;background:rgba(0,0,0,.25);display:grid;place-items:center;border-radius:12px;z-index:4}
+.ml-cs{width:230px;background:#fff;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.ml-cs small{font-size:11px;color:#4b5563}.ml-x{border:0;background:none;font-size:18px;cursor:pointer}
+.ml-cs-row{display:flex;gap:12px}.ml-seg{display:flex;border:1px solid #d1d5db;border-radius:6px;overflow:hidden}
+.ml-seg button,.ml-themes button{border:0;background:#fff;font:inherit;padding:3px 10px;cursor:pointer}
+.ml-seg button.on{color:#0a63c6;background:#e8f1fc}.ml-seg .small{font-size:11px}.ml-seg .big{font-size:15px}.ml-seg .easy{letter-spacing:.12em}
+.ml-themes{display:flex;gap:6px}.ml-themes button{border:1px solid #d1d5db;border-radius:6px;flex:1}
+.ml-themes .beige{background:#f3e3bf}.ml-themes .dark{background:#1d1d1f;color:#fff}.ml-themes button.on{outline:2px solid #0a63c6}
+.ml-prev{border:1px solid #e3e6ea;border-radius:8px;padding:8px;font-size:14px;background:#fff}
+.ml-prev.th-beige{background:#f7ecd5}.ml-prev.th-dark{background:#1d1d1f;color:#f3f4f6}
