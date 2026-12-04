@@ -344,7 +344,7 @@ export const SCENARIOS = {
   'hi-2': {
     module: 'hi', num: 15, title: 'The client brings its own interpreter', links: true,
     request: 'A client holds "Partner Briefing" on Friday 11 December 2026 in English and Spanish, with Human interpretation (the meeting is already in the account). This time they bring their own interpreter, Lucia Moreno (lucia.moreno@interp-demo.com): don\'t book KUDO interpreters. Add her to the meeting, open her link yourself to see what she will get, then use "Reply to the client" to give her the right link and tell her in one line how she gets in.',
-    expert: ['Log in with the Client account', 'Open "Partner Briefing"', 'Users, Interpreters: + Add Interpreter, her email, Next', 'Copy the Interpreter link', 'Open it: your own login gets "User not a valid interpreter."', 'Reply: the Interpreter link, and she signs in with the email she was invited with'],
+    expert: ['Log in with the Client account', 'Open "Partner Briefing"', 'Users, Interpreters: + Add Interpreter, her email, Next', 'Copy the Interpreter link', 'Open it: your own login gets "User not a valid interpreter."', 'Reply: the Interpreter link, and she signs in with her KUDO account: this email and the password she creates from KUDO\'s invitation email'],
     expertSeconds: 120,
     screens: ['login', 'home', 'meetings', 'meeting', 'interpreters', 'preview'],
     reply: [{ id: 'link', label: 'Lucia, the interpreter' }, { id: 'how', label: 'How she gets in', type: 'text', placeholder: 'One line for Lucia' }],
@@ -979,6 +979,25 @@ export function sandboxView(key, { onExit } = {}) {
         h('button', { type: 'button', class: 'k-btn', on: { click: () => log('click', 'Interpreter console: Floor') } }, 'Floor'),
         h('button', { class: 'pv-btn leave', type: 'button', on: { click: () => { log('click', 'Leave'); S.meeting = m; go('meeting', 'Left the meeting'); } } }, 'Leave')), cfg);
   }
+  // Screen sharing, from the screen recording of 4 Dec 2026 (Chrome on Windows; the picker was in French and is
+  // written here in English): a Chrome tab carries its sound (switch on by default), a window has no sound, the
+  // entire screen can carry the system audio. While sharing, the stage shows the content and the button turns
+  // into Stop sharing; the entire screen shows "You are sharing your screen".
+  const SHARE_TABS = [['tab', 'Chrome Tab', ['Product video - YouTube', 'Quarterly results - Slides', 'KUDO']], ['window', 'Window', ['Presentation - PowerPoint', 'KUDO - Google Chrome']], ['screen', 'Entire Screen', ['Entire screen']]];
+  function shareStage(p) {
+    const sh = p.sharing;
+    if (sh.kind === 'screen') return h('div', { class: 'sh-stage self' }, h('b', null, 'You are sharing your screen'));
+    return h('div', { class: 'sh-stage' }, h('div', { class: 'sh-thumbs' }, h('span', null, 'Demo NDK')), h('div', { class: 'sh-content' }, h('b', null, sh.name), h('small', null, sh.audio ? 'Shared with its sound' : 'Picture only: no sound')));
+  }
+  function sharePicker(p, set) {
+    const k = p.picker, list = SHARE_TABS.find((t) => t[0] === k.tab), canAudio = k.tab !== 'window';
+    const audioLabel = k.tab === 'tab' ? 'Also share tab audio' : 'Also share system audio';
+    return h('div', { class: 'k-modal-bg' }, h('div', { class: 'k-modal sh-pick' }, h('b', null, 'Choose what to share with live.kudoway.eu'), h('small', { class: 'k-mini' }, 'The site will be able to see the contents of your screen'),
+      h('div', { class: 'sh-tabs' }, ...SHARE_TABS.map(([v, l]) => h('button', { type: 'button', class: k.tab === v ? 'on' : '', on: { click: () => { log('click', `Share picker: ${l}`); set({ picker: { tab: v, pick: v === 'screen' ? 'Entire screen' : null, audio: v === 'tab' } }); } } }, l))),
+      h('div', { class: 'sh-list' }, ...list[2].map((n) => h('button', { type: 'button', class: k.pick === n ? 'on' : '', on: { click: () => { k.pick = n; draw(); } } }, n))),
+      canAudio ? check(k.audio, audioLabel, (v) => { k.audio = v; log('toggle', `Share picker: ${audioLabel} ${v}`); }) : h('small', { class: 'k-mini' }, 'A window is shared without sound.'),
+      h('div', { class: 'k-row end' }, h('button', { class: 'k-btn', type: 'button', disabled: !k.pick, on: { click: () => { const audio = canAudio && k.audio; log('click', `Share: ${list[1]} "${k.pick}"${audio ? ' with audio' : ' without audio'}`); set({ picker: null, sharing: { kind: k.tab, name: k.pick, audio } }); } } }, 'Share'), h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => { log('click', 'Share picker: Cancel'); set({ picker: null }); } } }, 'Cancel'))));
+  }
   // What each link opens (from the recordings): lobby and room for Participant/Speaker, the Operator console,
   // the Viewer-Only room and the Mobile Link page.
   function previewScreen() {
@@ -991,7 +1010,8 @@ export function sandboxView(key, { onExit } = {}) {
     if (p.step === 'lobby') {
       return h('div', { class: 'pv light' }, back, h('div', { class: 'pv-lobby' }, h('div', null, h('b', null, 'Meeting & Attendance Details'), h('div', { class: 'k-note' }, h('b', null, m.name), h('div', null, dOf(m).date), h('div', null, dOf(m).time), h('div', null, m.translations.join(', ') || m.speakers.join(', '))),
         row('Display Name *', h('input', { class: 'k-in', value: 'Demo NDK' })), row('Email *', h('input', { class: 'k-in', value: 'demo@client-demo.com' })),
-        row('My language', select(m.speakers, m.speakers[0], () => {})), row('What voice should others hear when you speak?', radio('voice', [['m', 'Male'], ['f', 'Female'], ['n', 'No preference']], 'n', () => {}))),
+        ...(m.kind === 'hi' ? [h('small', { class: 'k-mini' }, 'Not you? ', h('span', { class: 'k-link' }, 'Sign in with a different account')), row('My translation language', select(['Please select', ...m.speakers], 'Please select', () => {}))]
+          : [row('My language', select(m.speakers, m.speakers[0], () => {})), row('What voice should others hear when you speak?', radio('voice', [['m', 'Male'], ['f', 'Female'], ['n', 'No preference']], 'n', () => {}))])),
         h('div', null, h('div', { class: 'pv-cam' }, ic('user', 48)), h('span', { class: 'k-link small' }, 'Test connection'), h('button', { class: 'k-btn', type: 'button', on: { click: () => { log('click', 'Participant lobby: Join'); set({ step: 'room' }); } } }, 'Join'), h('small', { class: 'k-mini' }, 'Wear a headset for the best experience'))));
     }
     if (p.step === 'audio') return h('div', { class: 'pv' }, back, top, h('div', { class: 'pv-dialog' }, h('p', null, "To connect to the meeting audio, please click 'Ok'"), h('button', { class: 'k-btn', type: 'button', on: { click: () => set({ step: 'room' }) } }, 'OK')));
@@ -1005,14 +1025,18 @@ export function sandboxView(key, { onExit } = {}) {
       'User list': () => h('div', null, h('div', { class: 'pv-tabs' }, metaRow(role === 'operator' ? ['Users', 'Operators'] : ['Participants (1)', 'Viewers (0)'])), h('div', { class: 'pv-file' }, 'Demo NDK')),
       'Share screen': () => h('div', { class: 'pv-empty' }, 'Choose a screen or window to share') };
     const bottom = role === 'operator' ? ['Recording OFF', 'Audio ON', 'Broadcast'] : role === 'viewer' ? ['Audio ON', 'Camera OFF'] : ['Audio ON', 'Mic OFF', 'Camera ON', 'Raise hand'];
-    return h('div', { class: 'pv' }, back, top, h('div', { class: 'pv-body' }, h('div', { class: 'pv-stage' }, role === 'viewer' ? h('span', { class: 'k-mini' }, 'Viewer-Only: you watch and listen') : ic('user', 72)),
+    return h('div', { class: 'pv' }, back, top, h('div', { class: 'pv-body' }, h('div', { class: 'pv-stage' }, p.sharing ? shareStage(p) : role === 'viewer' ? h('span', { class: 'k-mini' }, 'Viewer-Only: you watch and listen') : ic('user', 72)),
       p.panel ? h('div', { class: 'pv-panel' }, h('div', { class: 'k-rowsp' }, h('b', null, p.panel), h('button', { type: 'button', on: { click: () => set({ panel: null }) } }, '×')), PANEL[p.panel]()) : null,
-      sideItems.length ? h('div', { class: 'pv-side' }, ...sideItems.map((x) => h('button', { class: p.panel === x ? 'on' : '', type: 'button', on: { click: () => { log('click', `${LABEL[role]} room: ${x}`); set({ panel: p.panel === x ? null : x }); } } }, x))) : null),
+      sideItems.length ? h('div', { class: 'pv-side' }, ...sideItems.map((x) => x === 'Share screen' ? h('button', { class: p.sharing ? 'on' : '', type: 'button', on: { click: () => { if (p.sharing) { log('click', `${LABEL[role]} room: Stop sharing`); return set({ sharing: null }); } log('click', `${LABEL[role]} room: Share screen`); set({ picker: { tab: 'tab', pick: null, audio: true } }); } } }, p.sharing ? 'Stop sharing' : 'Share screen')
+        : h('button', { class: p.panel === x ? 'on' : '', type: 'button', on: { click: () => { log('click', `${LABEL[role]} room: ${x}`); set({ panel: p.panel === x ? null : x }); } } }, x))) : null),
+      role === 'participant' && !p.tipOff ? h('div', { class: 'sh-tip' }, h('span', null, 'Select the language you want to listen to or see the interpretation in'), h('button', { type: 'button', 'aria-label': 'Close', on: { click: () => set({ tipOff: true }) } }, '×')) : null,
       h('div', { class: 'pv-bottom' }, h('div', { class: 'pv-sel' }, select(langs, p.lang, (v) => { p.lang = v; log('change', `Interpretation language: ${v}`); toastK(`You have selected ${v.toUpperCase()}`); }), h('small', null, role === 'operator' ? 'Select language' : 'Interpretation language')),
-        h('div', { class: 'pv-sel' }, select(['Captions OFF', ...langs.slice(1)], 'Captions OFF', () => {}), h('small', null, 'Closed caption language')),
-        role === 'participant' ? h('div', { class: 'pv-sel' }, select(m.speakers, m.speakers[0], () => {}), h('small', null, 'You are speaking')) : null,
+        m.kind === 'hi' ? null : h('div', { class: 'pv-sel' }, select(['Captions OFF', ...langs.slice(1)], 'Captions OFF', () => {}), h('small', null, 'Closed caption language')),
+        role === 'participant' && m.kind !== 'hi' ? h('div', { class: 'pv-sel' }, select(m.speakers, m.speakers[0], () => {}), h('small', null, 'You are speaking')) : null,
         h('span', { class: 'pv-gap' }), ...bottom.map((x) => h('button', { class: 'pv-btn', type: 'button', on: { click: () => log('click', `${LABEL[role]} room: ${x}`) } }, x)),
-        h('button', { class: 'pv-btn leave', type: 'button', on: { click: () => { log('click', 'Leave'); S.meeting = m; go('meeting', 'Left the meeting'); } } }, 'Leave')));
+        h('button', { class: 'pv-btn leave', type: 'button', on: { click: () => { log('click', 'Leave'); S.meeting = m; go('meeting', 'Left the meeting'); } } }, 'Leave')),
+      p.sharing ? h('div', { class: 'sh-bar' }, h('span', null, p.sharing.kind === 'tab' ? 'Sharing this tab with live.kudoway.eu' : p.sharing.kind === 'screen' ? 'live.kudoway.eu is sharing your screen' : 'live.kudoway.eu is sharing a window'), h('button', { type: 'button', on: { click: () => { log('click', 'Chrome bar: Stop sharing'); set({ sharing: null }); } } }, 'Stop sharing')) : null,
+      p.picker ? sharePicker(p, set) : null);
   }
 
   // "Reply to the client": the trainee gives each person what they copied (or types an answer).
@@ -1392,7 +1416,7 @@ export function sandboxView(key, { onExit } = {}) {
         ['Lucia added under Users, Interpreters', (m.interpreters || []).some((x) => x.email === em), 30],
         ['No KUDO interpreters booked', !m.booked, 15],
         ['Gave Lucia the Interpreter link of "Partner Briefing"', isK('link', ['interpreter']), 30],
-        ['Told her she signs in with her own KUDO login (the email she was invited with)', /(sign|log)\s?(in|on)|e-?mail|account|password|login/i.test(txt), 15],
+        ['Told her to sign in with her own KUDO account (her email and the password she creates from the invitation)', /password/i.test(txt) && /(sign|log)\s?(in|on)|e-?mail|account|login|invit/i.test(txt), 15],
         ['Opened the Interpreter link to see what she gets', evd(/Opened the Interpreter link/), 10],
       ]; },
       traps(m, F) { const t = [];

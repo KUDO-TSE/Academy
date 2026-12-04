@@ -133,7 +133,8 @@ export const MODULES = [
       { title: 'In the meeting: polls, documents, screen sharing', points: [
         'Polls are prepared when scheduling. The Host or Operator starts one, attendees answer, then the Host or Operator ends it and publishes the results: until then attendees don\'t see them.',
         'Documents: the organizer adds them when scheduling, and a Host or Operator can upload one live (PDF, document, presentation or image) for attendees to download. Preparation material for interpreters goes under Users, Interpreters instead.',
-        'Screen sharing: a browser tab, a window or the whole screen. Only a shared Chrome tab carries its sound, so play videos from a tab. On a Mac, the browser may first need Screen Recording permission (System Settings, Privacy & Security).',
+        'Screen sharing: Share screen on the right, then Chrome asks what to share: a Chrome tab, a window or the entire screen. A Chrome tab carries its sound (the tab audio switch is on by default), so play videos from a tab. A window never carries sound. In Chrome on Windows, the entire screen can carry the computer\'s sound too (the system audio switch). On a Mac, the browser may first need Screen Recording permission (System Settings, Privacy & Security).',
+        'While sharing, the shared content fills the stage, the cameras move to a strip at the top, and the button becomes Stop sharing (Chrome also shows a Stop sharing bar). Sharing the entire screen shows "You are sharing your screen" to the presenter, so they don\'t see a mirror of a mirror.',
         'End Meeting closes the meeting for good: every participant, interpreters and viewers included, is dropped from the meeting interface and sent to a page saying the meeting is now closed. Nobody can join again: carrying on means a new meeting. Agree before the event who ends it, the Host or the Operator.',
       ] },
       { title: 'Running it live', points: [
@@ -160,7 +161,7 @@ export const MODULES = [
     ],
     quiz: [
       { q: 'A client wants someone behind the scenes to watch the chats and the language channels without being seen. Which role?', o: ['Host', 'Viewer', 'Operator', 'A second participant'], a: 2, why: 'The Operator is the behind-the-scenes seat (often Technical Support): not seen or heard, watching the chats, the user list and the channels.' },
-      { q: 'A presenter plays a video in the meeting, but attendees hear nothing. What fixes it?', o: ['Share the whole screen instead', 'Play the video in a Chrome tab and share that tab', 'Unmute the presenter', 'Restart the translation service'], a: 1, why: 'Only a shared Chrome tab carries its sound. A shared window or screen sends the picture only.' },
+      { q: 'A presenter plays a video in the meeting, but attendees hear nothing. What fixes it?', o: ['Share the video player\'s window instead', 'Play the video in a Chrome tab and share that tab', 'Unmute the presenter', 'Restart the translation service'], a: 1, why: 'A shared Chrome tab carries its sound. A window never does. (In Chrome on Windows, the entire screen can too, with the system audio switch on.)' },
       { q: 'Attendees answered a poll but can\'t see the results. Why?', o: ['Polls never show results', 'The Host or Operator hasn\'t ended and published it yet', 'Viewers can\'t answer polls', 'Results only appear in the recording'], a: 1, why: 'Results stay hidden until the Host or Operator ends the poll and publishes them.' },
       { q: 'A participant has a noisy line and keeps disturbing the meeting. What is the right first move?', o: ['Remove them from the meeting', 'Mute their microphone from the user list', 'End the meeting', 'Ask them to rejoin as a Viewer'], a: 1, why: 'Muting solves it. Removing is final: they couldn\'t come back into the meeting.' },
       { q: 'The Host clicks End Meeting ten minutes early by mistake. What now?', o: ['Restart it from the Overview', 'Everyone rejoins with the same links', 'Create a new meeting: an ended meeting can\'t be rejoined', 'Technical Support reopens it'], a: 2, why: 'End Meeting ends it for everyone and for good. Agree before the event who ends it.' },
@@ -246,7 +247,8 @@ export const MODULES = [
       { title: 'When the client brings its own interpreters', points: [
         'Skip Book Interpreters. Add each interpreter under Users, Interpreters with their email (and their name the first time): KUDO emails each one an invitation with their link.',
         'In Users, Interpreters: + Add Interpreter, the email, Next. "Interpreter added successfully", and the row shows Interpreter, Invited | Resend. KUDO says adding them is optional: they can also come in with the meeting\'s Interpreter link.',
-        'The Interpreter link opens a lobby that asks for an email and a password: the interpreter\'s own KUDO login. Any other account, such as the client\'s, gets "User not a valid interpreter."',
+        'Every interpreter needs their own KUDO account: an email and a password. The first time a client adds an interpreter, KUDO emails them to create a password, and that email and password become their KUDO account.',
+        'The Interpreter link opens a lobby that asks for that email and password. Any other account, such as the client\'s, gets "User not a valid interpreter."',
         'In the interpreter console, the interpreter sets their languages with the gear on Outgoing Channel and Incoming Channel ("Configure Outgoing Channels", up to three), turns on the microphone, and can mix in the floor (Floor Mix: OFF, LOW, MED, HIGH). The boothmate panel shows whether their partner is there, with Nudge.',
         'Good practice: also send the interpreter link yourself, in one email with every interpreter in copy, and keep it somewhere safe for the day.',
         'Their preparation material goes under Users, Interpreters too, and they join early for the sound check like Marketplace interpreters.',
@@ -254,7 +256,7 @@ export const MODULES = [
       { title: 'Timing', points: [
         'On Human Interpretation meetings the bot joins 15 minutes before the start, so interpreters have preparation time. (AI meetings: 1 minute before.)',
         'Interpreters join at least 15 minutes early for a sound check. The Host should join early too.',
-        'An interpreter works alone for one hour at most, so a longer meeting needs two.',
+        'An interpreter works alone for one hour at most on KUDO, so a longer meeting needs two. The booking form also quotes ISO 23155, which recommends two per language beyond 45 minutes: KUDO allows up to one hour.',
       ] },
       { title: 'Venue audio (hybrid)', points: [
         'Venue Audio IN brings onsite interpreter booth audio into KUDO. It\'s for Human Interpretation only: on AI meetings the channels are already used by the AI.',

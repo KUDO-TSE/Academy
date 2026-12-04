@@ -65,7 +65,7 @@ export const STORIES = {
             proof: ['Join in Chrome, Firefox or Edge; allow camera and microphone.', 'Viewers need no microphone.', 'Mobile Link: no login.'] },
           { lens: 'Seamless', she: 'Can we run the vote and share the slides inside it?',
             you: 'Yes: polls prepared in advance, documents to download, screen sharing with sound from a Chrome tab.',
-            proof: ['Polls: prepared when scheduling, launched and published by the Host or Operator.', 'Documents: added when scheduling, or uploaded live.', 'Only a shared Chrome tab carries its sound.'] },
+            proof: ['Polls: prepared when scheduling, launched and published by the Host or Operator.', 'Documents: added when scheduling, or uploaded live.', 'A shared Chrome tab carries its sound; a window never does.'] },
           { lens: 'Easy for her team', she: 'My assistant will run it next quarter. Is it complicated?',
             you: 'No: New Meeting, the type, the languages, recording on, the Host, the links. And the Client account sits on a shared inbox, so the team keeps access.',
             proof: ['Create all sessions of a multi-session day in advance.', 'Preparation Time opens the room early for rehearsals.', 'Ten minutes of Host practice in a test session makes a big difference.'] },
@@ -167,7 +167,7 @@ export const STORIES = {
       { ch: 3, kind: 'asks', k: 'Quick fixes', title: 'What you see, and what to do', intro: 'Name the fix before you look.', reveal: 'See the fix', ansLabel: 'The fix',
         items: [
           { q: 'The translation is getting worse.', a: 'Restart translation service. Check the Speedometer: coach speakers to a natural pace.' },
-          { q: 'A video shared on screen has no sound.', a: 'Share a Chrome tab: only a shared tab carries its sound.' },
+          { q: 'A video shared on screen has no sound.', a: 'Share it from a Chrome tab, with the tab audio switch on. A window never carries sound.' },
           { q: 'Page loads, captions load, but no audio.', a: 'Check whether UDP is blocked first.' },
           { q: 'A Mac user can\'t share their screen.', a: 'Screen Recording permission for the browser.' },
           { q: 'The meeting is over for half, not for others.', a: 'Agree who ends it: End Meeting closes the meeting for good. Every participant is dropped and sees a page saying the meeting is now closed; nobody can rejoin.' },
