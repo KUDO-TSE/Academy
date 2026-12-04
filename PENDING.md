@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-56 open items in the code.
+58 open items in the code.
 
 ## Recordings to make
 
@@ -41,6 +41,10 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
   From the 4 Dec booking recording: a 1-hour meeting with English, French and Spanish showed 2 interpreter-credits, and Book Interpreters was grey for a meeting the same day. (Settled by Nils on 4 Dec: one interpreter works up to one hour on KUDO; the ISO 23155 line on the form says 45 minutes, and the lesson now says KUDO allows up to one hour.)
   How: Say what decides the number of interpreter-credits, and how close to the meeting Book Interpreters goes grey. Write it in the note.
   Done when: The note answers both questions.
+- **AI Assist: what it does, for interpreters and for participants** (Any admin, due 2026-12-11)
+  The courses only say that captions appear on the Mobile Link of a Human Interpretation meeting when "AI Assist & Transcripts" is on. Nils gave the outline on 4 Dec: AI Assist helps the interpreter, it enables captions for participants in Human Interpretation meetings, and those captions are generated from the interpreter's output. The form's disclaimer adds that it "provides real-time captions in the source language to support interpreters" and that they may contain inaccuracies. Still missing: what the interpreter sees and does with it on the console, where participants see the captions (the Mobile Link only, or the meeting too), and what the transcripts are and who gets them.
+  How: Write the details in the note, or record a minute of the interpreter console and the participant's view with AI Assist on.
+  Done when: The note answers the three missing points.
 - **The questions asked in the client calls** (Any admin, due 2026-12-11)
   The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions (Teams: eight since 4 Dec, with who speaks and the attendees' mic and camera). Are they KUDO's real discovery list for that request? Anything missing?
   How: Open each exercise in View as a trainee, compare with how the team qualifies a request.
@@ -142,6 +146,9 @@ Built by Claude once what it waits on is done. Nothing to do here but follow.
 - **Apply the checked facts and decisions** (Claude builds it, due 2026-12-15)
   Waits for: The questions asked in the client calls; In courses with a sandbox, is the sandbox enough for Practice?.
   Lessons, exercises and KUDOG's knowledge follow the answers. Done so far: End Meeting, the RingCentral Meeting ID, ON24, RTMP start, interpreter lead time, sandbox scoring, the AI type names, 48 kbps, Mobile Link and WebLink, Teams on mobile, the glossary tools and the 24-hour advice, the Recognize limit, Webex recording and chat, roles, Zoom (bot, not Marketplace). Still waiting: the client-call questions.
+- **AI Assist in the courses and KUDOG** (Claude builds it, due 2026-12-15)
+  Waits for: AI Assist: what it does, for interpreters and for participants.
+  The Human Interpretation course, its questions and KUDOG explain AI Assist: what it does for the interpreter, the captions it gives participants, and that those captions come from the interpreter's output, not the speaker.
 
 ## Extended access (Q1 2027)
 
