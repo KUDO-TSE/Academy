@@ -554,7 +554,7 @@ export const MODULES = [
         'ON24 isn\'t an External meeting platform: no KUDO bot joins. KUDO is an ON24 ISV partner integration: ON24 builds a widget from the KUDO meeting\'s Mobile Link.',
         'The client needs a KUDO account and the KUDO meeting booked with its languages.',
         'The audio and video reach KUDO by manual capture and ingest: a technician joins the ON24 webcast as an attendee (the Preview session, the Media Player in full screen) and sends it into the KUDO meeting through the Participant link, with OBS Studio and VB-Audio Cable (see Capture and ingest).',
-        'In ON24 Elite: Create a webcast, then Console Builder in the left menu. The Tools manager icon in the top menu, then the URL integration at the bottom: a new widget appears in the console.',
+        'In ON24 Elite: Create a webcast, then Console Builder in the left menu. The Engagement Tools Manager icon in the top menu (double-click or drag a tool to add it), then the URL tool at the bottom: a new widget appears in the console.',
         'Its gear, Configuration: paste the KUDO Mobile Link, choose the options for Desktop/Tablet and Mobile Phone, Save. The KUDO Language Selector shows the languages of the KUDO booking.',
         'Preview: the URL icon in the top menu, then Preview next to the webcast URL. Adjust the height and width so the whole dropdown is visible, then publish.',
         'Attendees see a KUDO tab, choose their language (spoken languages as audio, sign languages as video) and mute the main audio by hand; otherwise they hear both. Up to 32 languages per event, up to 3,000 users per language.',

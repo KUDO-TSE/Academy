@@ -29,8 +29,8 @@ export const ITEMS = [
   { key: 'rec-operator', grp: 'record', who: 'any', due: '2026-12-09', title: 'A live meeting seen by the Operator',
     what: 'Record a live KUDO meeting from the Operator\'s seat: the chats, the user list, mute and remove, recording, a poll from start to published results, a live document upload, then End Meeting.',
     how: REC_HOW, doneWhen: 'The link to the recording is in the note.' },
-  { key: 'rec-client-tools', grp: 'record', who: 'any', due: '2026-12-09', title: 'The client\'s side of two integrations',
-    what: 'Record ON24 (Console Builder) and RingCentral Events (app settings). The Microsoft Teams admin center is done (4 Dec): a public walkthrough of app availability became the "Approve the KUDO app in the client\'s Teams admin center" exercise. Still useful in Teams: the meeting policy screen for external bots (the lobby).',
+  { key: 'rec-client-tools', grp: 'record', who: 'any', due: '2026-12-09', title: 'The client\'s side of RingCentral Events',
+    what: 'Record RingCentral Events (app settings). Done on 4 Dec from public walkthroughs: the Microsoft Teams admin center (the "Approve the KUDO app in the client\'s Teams admin center" exercise) and ON24 Console Builder (the "Add the KUDO widget to the client\'s ON24 webcast" exercise). Still useful: the Teams meeting policy screen for external bots (the lobby), and the ON24 URL tool\'s own Configuration window, which the ON24 video didn\'t show.',
     how: REC_HOW, doneWhen: 'One link per tool is in the note.' },
   { key: 'fact-teams-admin', grp: 'facts', who: 'nils', due: '2026-12-11', title: 'Teams admin center: availability instead of permission policies',
     what: 'From the 4 Dec recording, the Teams course now says: the admin makes KUDO available to the hosts on the app page (Users and groups) and allows third-party apps in Org-wide app settings; changes can take up to 24 hours. It used to say "the app permission policy lets hosts use third-party apps", the older Microsoft model that some organizations may still have. In the new exercise, the labels the video didn\'t show (the "No third-party apps available" option, the group picker) are generic.',
@@ -153,8 +153,8 @@ export const ITEMS = [
     how: 'Write "Yes" or "No" in the note.', doneWhen: 'The answer is in the note.' },
   { key: 'expert-pace', grp: 'people', who: 'trainer', due: '2026-12-12', title: 'Set the expert pace of each sandbox',
     what: 'Each sandbox scores time against an expert run (10% of the score). Today the expert times are estimates. The KUDO Trainer sets them.',
-    how: 'View as a trainee, then run each of the 13 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that doesn\'t match KUDO.',
-    doneWhen: 'The note has a time for each of the 13 exercises.' },
+    how: 'View as a trainee, then run each of the 14 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that doesn\'t match KUDO.',
+    doneWhen: 'The note has a time for each of the 14 exercises.' },
 
   // ---------------------------------------------------------------- setup
   { key: 'vimeo', grp: 'setup', who: 'any', due: '2026-12-09', title: 'Let the lesson videos play in the Academy',

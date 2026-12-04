@@ -1499,3 +1499,34 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .ta-drawer h3{margin:0 0 4px}.ta-drawer p{margin:0}
 .ta-picks{display:flex;flex-direction:column;gap:6px;padding:6px 0}
 @media (max-width:720px){.ta-body{grid-template-columns:1fr}.ta-side{flex-direction:row;flex-wrap:wrap}.ta-app{grid-template-columns:1fr}}
+/* ON24 Console Builder look-alike (on24-1): white top bar, the builder strip, a blue canvas, white tool windows
+   with an orange frame, as in the ON24 walkthrough. No ON24 logo: the name only. */
+.o24-wrap{display:flex;flex-direction:column;min-height:470px;width:100%;background:#fff;color:#333;font-size:14px}
+.o24-top{display:flex;gap:14px;align-items:center;padding:8px 14px;border-bottom:1px solid #e6e6e6}.o24-top b{letter-spacing:.5px}.o24-top span{color:#f68b1f;font-weight:600}
+.o24-bar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid #e6e6e6;background:#fafafa}
+.o24-logo{font-size:17px;color:#555;margin-right:6px}.o24-logo b{color:#f68b1f;font-weight:600}
+.o24-tb{border:0;background:none;font-size:18px;color:#2a7ab0;cursor:pointer;padding:2px 6px;border-radius:4px}.o24-tb:hover{background:#e8f1f8}
+.o24-title{font-size:13px;color:#444}
+.o24-canvas{position:relative;flex:1;background:#1667e8;padding:14px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;min-height:360px}
+.o24-col{display:flex;flex-direction:column;gap:12px}
+.o24-win{background:#fff;border:2px solid #f68b1f;display:flex;flex-direction:column;min-width:160px;position:relative;overflow:hidden}
+.o24-wh{display:flex;align-items:center;gap:6px;padding:3px 6px;border-bottom:1px solid #eee;font-size:12px}
+.o24-ic{color:#666;font-size:12px;letter-spacing:2px}
+.o24-gear{border:0;background:none;cursor:pointer;font-size:14px;color:#444;padding:0 2px}
+.o24-size{flex:1;display:grid;place-items:center;color:#f68b1f;font-size:15px;padding:18px 26px}
+.o24-url{min-width:0}.o24-linked{position:absolute;left:8px;bottom:6px;color:#1f7a3a;font-weight:600}
+.o24-grip{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#f68b1f 50%);touch-action:none}
+.o24-mgr{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(380px,92%);max-height:92%;overflow:auto;background:#fff;border:1px solid #ccc;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:8px 10px 12px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.o24-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.o24-tool{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:#fff;padding:8px 4px;font:inherit;font-size:12px;cursor:pointer;border-radius:4px}.o24-tool:hover{background:#e6f0fa}
+.o24-ti{width:30px;height:30px;border-radius:4px;display:grid;place-items:center;background:#f68b1f;color:#fff;font-weight:700}
+.o24-console .o24-stage{flex:1;background:#0e2a5c;padding:14px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;min-height:380px}
+.o24-console .o24-win{border:1px solid #ddd}
+.o24-video{width:300px;height:170px;background:#000;color:#bbb;display:grid;place-items:center;font-size:12px}
+.o24-slides .o24-blank{width:300px;height:170px;background:#fff}
+.o24-prev-url{overflow:hidden}
+.o24-kudo{padding:8px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;position:relative}
+.o24-list{display:flex;flex-direction:column;border:1px solid #ddd;background:#fff;min-width:180px}
+.o24-list button{border:0;background:none;text-align:left;padding:6px 10px;font:inherit;cursor:pointer}.o24-list button:hover{background:#f2f6fb}
+.o24-list.cut{max-height:62px;overflow:hidden}
+.o24-dock{display:flex;justify-content:center;padding:8px;background:#0e2a5c}

@@ -331,6 +331,15 @@ export const SCENARIOS = {
     reply: [{ id: 'lead', label: 'Message to the events lead', type: 'text', placeholder: 'What happens now, and how long it can take' }],
     setup: ({ base }) => { const m = base({ name: 'Quarterly All-hands', date: 'Mon, Nov 30, 2026', time: '14:00 - 15:00', dur: '1 hour', speakers: ['English'], translations: ['Spanish (Spain)', 'Arabic'], status: 'scheduled' }); return { list: [m], mine: m }; },
   },
+  'on24-1': {
+    module: 'widget', num: 14, title: 'Add the KUDO widget to the client\'s ON24 webcast', links: true, apps: ['on24'],
+    request: 'The client runs "Product Launch Webcast" on ON24 with KUDO AI translation; the KUDO meeting is already in the account. Their producer shares their screen in ON24 Console Builder: add the KUDO widget with the URL tool, paste the right KUDO link, make the widget big enough to show the whole language list, check it in Preview as an attendee, then tell the producer what attendees must do. (A technician sends the webcast\'s sound into KUDO separately: not part of this task.)',
+    expert: ['Log in with the Client account', 'Open "Product Launch Webcast" and copy the Mobile Link', 'ON24 Console Builder: Engagement Tools Manager, the URL tool at the bottom, double-click to add it', 'The URL widget\'s gear: paste the Mobile Link, Save', 'Make the widget tall enough for the whole language list', 'Preview: the KUDO widget, choose a language', 'Reply to the producer: attendees mute the ON24 Media Player once they pick a language, or they hear both'],
+    expertSeconds: 180,
+    screens: ['login', 'home', 'meetings', 'meeting', 'preview'],
+    reply: [{ id: 'att', label: 'What attendees must do, for the producer', type: 'text', placeholder: 'One or two sentences' }],
+    setup: ({ base }) => { const m = base({ name: 'Product Launch Webcast', date: 'Thu, Dec 10, 2026', time: '17:00 - 18:00', dur: '1 hour', speakers: ['English'], translations: ['French (France)', 'German', 'Japanese'], status: 'scheduled' }); return { list: [m], mine: m }; },
+  },
 };
 // The extra questions mix in with the others, in a fixed shuffled order per scenario (no clue in the order).
 // The solutions too: a fixed shuffle per scenario, never with the right one first.
@@ -1575,6 +1584,32 @@ export function sandboxView(key, { onExit } = {}) {
         if (a.installs.includes('All staff')) t.push(['Installed KUDO for all staff: only the events team hosts with it', 5]);
         return t; },
     },
+    'on24-1': {
+      next() {
+        const o = S.o24, w = o.url, r = w && readCode(w.link);
+        if (!S.clip.some((c) => c.kind === 'mobile' && c.meeting === S.mine)) return 'KUDO portal: open "Product Launch Webcast" and copy its Mobile Link.';
+        if (!w) return 'ON24 tab: the Engagement Tools Manager icon (the grid), scroll to the URL tool at the bottom and double-click it.';
+        if (!(r?.kind === 'mobile' && r.m === S.mine)) return 'The URL widget\'s gear: paste the Mobile Link (not the Participant or Operator link), then Save.';
+        if (w.h < 300 || w.w < 280) return 'Make the URL widget bigger (drag its bottom-right corner): at least 280 wide and 300 high, so the whole language list shows.';
+        if (!S.flags.o24Previewed) return 'Preview (the eye icon): in the KUDO widget, choose a language as an attendee would.';
+        if (!R('att')) return 'Open "Reply to the client" and tell the producer what attendees must do once they pick a language.';
+        return null;
+      },
+      checks() { const o = S.o24, w = o.url, r = w && readCode(w.link), txt = R('att')?.text || ''; return [
+        ['Copied the Mobile Link of "Product Launch Webcast"', S.clip.some((c) => c.kind === 'mobile' && c.meeting === S.mine), 10],
+        ['Added the URL tool from the Engagement Tools Manager', !!w, 15],
+        ['The Mobile Link in the URL widget, saved', r?.kind === 'mobile' && r.m === S.mine, 25],
+        ['Widget big enough for the whole language list', !!w && w.h >= 300 && w.w >= 280, 15],
+        ['Checked it in Preview, language chosen', !!S.flags.o24Previewed, 15],
+        ['Told the producer attendees mute the ON24 player', /mute|turn (the )?(sound|volume|player) (off|down)/i.test(txt), 20],
+      ]; },
+      traps() { const t = [], w = S.o24.url, r = w && readCode(w.link);
+        if (r?.kind === 'participant') t.push(['Pasted the Participant link: every attendee would join KUDO with a microphone and camera', 8]);
+        if (r?.kind === 'operator') t.push(['Pasted the Operator link: it controls the meeting, never for attendees', 8]);
+        if (r?.m && r.m !== S.mine) t.push(['Used another meeting\'s link', 6]);
+        if (S.o24.extra > 0) t.push(['Added more than one URL widget: attendees would see KUDO twice', 3]);
+        return t; },
+    },
     'zoom-1': vmRules(),
     'meet-1': vmRules(),
     'webex-1': vmRules(),
@@ -1620,7 +1655,7 @@ export function sandboxView(key, { onExit } = {}) {
   // Replicas of the client's own tools, named after the platform (no logos): the client's website builder, YouTube
   // Studio, the video-meeting platform of the exercise (Zoom, Google Calendar with Google Meet, or Webex) and Microsoft
   // Teams. The trainee does the client's side too, so they can show a client how.
-  const APPS = { rcevents: 'RingCentral Events', site: 'Client website', studio: 'YouTube Studio', vmeet: ({ zoom: 'Zoom', meet: 'Google Calendar', webex: 'Webex' })[sc.vm || 'zoom'], teams: 'Microsoft Teams', tadmin: 'Microsoft Teams admin center' };
+  const APPS = { rcevents: 'RingCentral Events', site: 'Client website', studio: 'YouTube Studio', vmeet: ({ zoom: 'Zoom', meet: 'Google Calendar', webex: 'Webex' })[sc.vm || 'zoom'], teams: 'Microsoft Teams', tadmin: 'Microsoft Teams admin center', on24: 'ON24' };
   const viewLog = (what) => { if (!S.events.some((e) => e.type === 'view' && e.what === what)) log('view', what); };
   S.tab = sc.startTab || 'kudo';
   S.site = { blocks: [{ type: 'video' }, { type: 'embed', code: '' }], published: null, mode: 'editor', dlg: null };
@@ -1698,9 +1733,68 @@ export function sandboxView(key, { onExit } = {}) {
   // The client's Microsoft Teams admin center (teams-admin-1), rebuilt from a public walkthrough of the current admin
   // center: Manage apps, the app page (Users and groups: Availability and Installs), Actions (Block app) and Org-wide
   // app settings. An app works only when both the org-wide setting and the app itself allow it. Fictional names only.
+  // The client's ON24 Console Builder (on24-1), rebuilt from an ON24 walkthrough: the toolbar (Console Customization,
+  // Engagement Tools Manager, Preview), tool windows with a gear, minimize and maximize and their size, the tools
+  // manager ("Double-click or drag to add engagement tools"), and Preview as the attendee console. The URL tool's
+  // configuration follows the KUDO lesson; its option labels are generic.
+  S.o24 = { mgr: false, cfg: false, url: null, extra: 0, preview: false, lang: '', open: false, draft: '' };
   S.ta = { view: 'dash', q: '', tab: 'about', sel: 'availability', avail: { mode: 'none', groups: [] }, installs: [], orgTp: 'none', drawer: false, dlg: null, blocked: false, everBlocked: false, actions: false };
   S.rc = { view: 'stages', form: null, saved: { title: 'Main Stage', record: true, cc: true, tab: '', wid: '', on: false }, panel: 'Chat', lang: '' };
   const rcValid = (wid) => { const w = String(wid || '').trim(); const m = allMeetings().find((x) => idsOf(x).v === w); return m || null; };
+  function o24Screen() {
+    const o = S.o24;
+    const TOOLS = ['Call To Action', 'Certification', 'Chapters', 'Contact Us', 'Content', 'Group Chat', 'Help', 'Image', 'Media Player', 'Q&A', 'Resource List', 'Share This', 'Survey', 'URL'];
+    const addTool = (t) => {
+      if (t !== 'URL') { detour(`ON24: added ${t}`); toastK(`${t} isn't needed for KUDO`); return; }
+      if (o.url) { o.extra++; log('click', 'ON24: added a second URL tool'); toastK('A second URL widget was added'); return; }
+      o.url = { link: '', w: 320, h: 180, desk: true, phone: true }; o.mgr = false; log('click', 'ON24: added the URL tool'); draw();
+    };
+    if (o.preview) {
+      const r = o.url && readCode(o.url.link), ok = r?.kind === 'mobile';
+      const list = ok ? ['Original', ...r.m.translations] : [];
+      const tall = o.url && o.url.h >= 300 && o.url.w >= 280;
+      const kudo = o.url ? h('div', { class: 'o24-win o24-prev-url', style: `width:${Math.min(o.url.w, 360)}px;height:${Math.min(o.url.h, 420)}px` },
+        h('div', { class: 'o24-wh' }, h('b', null, 'URL')),
+        ok ? h('div', { class: 'o24-kudo' }, h('b', null, 'KUDO Language Selector'), h('button', { class: 'k-btn sm', type: 'button', on: { click: () => { o.open = !o.open; draw(); } } }, o.lang || 'Select a language ▾'),
+          o.open ? h('div', { class: `o24-list ${tall ? '' : 'cut'}` }, list.map((l, n) => h('button', { type: 'button', on: { click: () => { if (!tall && n > 1) return; o.lang = l; o.open = false; if (l !== 'Original') { S.flags.o24Previewed = true; viewLog(`ON24 preview: KUDO widget, ${l}`); } draw(); } } }, l))) : null,
+          !tall && o.open ? h('small', { class: 'k-mini' }, 'The list is cut off: the widget is too small.') : null)
+          : h('p', { class: 'k-mini' }, o.url.link ? 'This page can\'t be shown here. Check the link you pasted.' : 'Empty URL widget.')) : null;
+      return h('div', { class: 'o24-wrap o24-console' }, h('div', { class: 'o24-stage' },
+        h('div', { class: 'o24-win' }, h('div', { class: 'o24-wh' }, h('b', null, 'Media Player')), h('div', { class: 'o24-video' }, 'Product Launch Webcast')),
+        h('div', { class: 'o24-win o24-slides' }, h('div', { class: 'o24-wh' }, h('b', null, 'Slides')), h('div', { class: 'o24-blank' })), kudo),
+        h('div', { class: 'o24-dock' }, h('button', { class: 'k-btn ghost sm', type: 'button', on: { click: () => { o.preview = false; o.open = false; log('click', 'ON24: closed Preview'); draw(); } } }, 'Close preview')));
+    }
+    const win = (title, size, extra) => h('div', { class: 'o24-win' }, h('div', { class: 'o24-wh' }, h('b', null, title), h('span', { class: 'pv-gap' }), extra || h('span', { class: 'o24-ic' }, '⚙ – □')), h('div', { class: 'o24-size' }, size));
+    let urlWin = null;
+    if (o.url) {
+      const w = o.url;
+      const label = h('div', { class: 'o24-size' }, `${w.w}X${w.h}`);
+      urlWin = h('div', { class: 'o24-win o24-url', style: `width:${w.w}px;height:${w.h}px` },
+        h('div', { class: 'o24-wh' }, h('b', null, 'URL'), h('span', { class: 'pv-gap' }), h('button', { class: 'o24-gear', type: 'button', 'aria-label': 'URL widget settings', on: { click: () => { o.cfg = true; o.draft = w.link; log('click', 'ON24: URL widget gear'); draw(); } } }, '⚙'), h('span', { class: 'o24-ic' }, '– □')),
+        label, w.link ? h('small', { class: 'o24-linked' }, 'Link set') : null,
+        h('span', { class: 'o24-grip', title: 'Drag to resize', on: { pointerdown: (e) => {
+          e.preventDefault(); const el = e.target.closest('.o24-url'), x0 = e.clientX, y0 = e.clientY, w0 = w.w, h0 = w.h;
+          const mv = (ev) => { w.w = Math.max(160, Math.min(520, Math.round(w0 + ev.clientX - x0))); w.h = Math.max(120, Math.min(520, Math.round(h0 + ev.clientY - y0))); el.style.width = `${w.w}px`; el.style.height = `${w.h}px`; label.textContent = `${w.w}X${w.h}`; };
+          const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); log('change', `ON24: URL widget resized to ${w.w}X${w.h}`); draw(); };
+          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); } } }));
+    }
+    const bar = h('div', { class: 'o24-bar' }, h('span', { class: 'o24-logo' }, 'console', h('b', null, 'builder')),
+      h('button', { class: 'o24-tb', type: 'button', title: 'Console Customization', 'aria-label': 'Console Customization', on: { click: () => { detour('ON24: Console Customization'); toastK('Console Customization: colors and background, not needed for KUDO'); } } }, '⚙'),
+      h('button', { class: 'o24-tb', type: 'button', title: 'Engagement Tools Manager', 'aria-label': 'Engagement Tools Manager', on: { click: () => { o.mgr = !o.mgr; log('click', 'ON24: Engagement Tools Manager'); draw(); } } }, '▦'),
+      h('button', { class: 'o24-tb', type: 'button', title: 'Preview', 'aria-label': 'Preview', on: { click: () => { o.preview = true; o.mgr = false; o.cfg = false; log('click', 'ON24: Preview'); draw(); } } }, '👁'),
+      select(['Select a Template', 'Lite Console', 'Basic Training Console'], 'Select a Template', (v) => { if (v !== 'Select a Template') { detour(`ON24: template ${v}`); toastK('Templates change the whole layout: not needed here'); } }),
+      h('span', { class: 'pv-gap' }), h('b', { class: 'o24-title' }, 'Product Launch Webcast'));
+    let over = null;
+    if (o.mgr) over = h('div', { class: 'o24-mgr' }, h('div', { class: 'o24-wh' }, h('b', null, 'Engagement Tools Manager'), h('span', { class: 'pv-gap' }), h('button', { class: 'o24-gear', type: 'button', 'aria-label': 'Close', on: { click: () => { o.mgr = false; draw(); } } }, '×')),
+      h('small', { class: 'k-mini' }, 'Double-click or drag to add engagement tools'),
+      h('div', { class: 'o24-tools' }, TOOLS.map((t) => h('button', { type: 'button', class: 'o24-tool', on: { dblclick: () => addTool(t), click: (e) => { if (e.detail === 1) toastK('Double-click to add it'); } } }, h('span', { class: 'o24-ti' }, t.slice(0, 1)), t))));
+    else if (o.cfg && o.url) over = h('div', { class: 'o24-mgr' }, h('div', { class: 'o24-wh' }, h('b', null, 'Configuration'), h('span', { class: 'pv-gap' }), h('button', { class: 'o24-gear', type: 'button', 'aria-label': 'Close', on: { click: () => { o.cfg = false; draw(); } } }, '×')),
+      h('label', null, h('small', null, 'URL'), h('span', { class: 'k-row' }, h('input', { class: 'k-in', value: o.draft, 'aria-label': 'URL', on: { input: (e) => { o.draft = e.target.value; } } }), pasteSel((t) => { o.draft = t; draw(); }))),
+      check(o.url.desk, 'Show on Desktop/Tablet', (v) => { o.url.desk = v; }), check(o.url.phone, 'Show on Mobile Phone', (v) => { o.url.phone = v; }),
+      h('div', { class: 'k-row' }, h('button', { class: 'k-btn', type: 'button', on: { click: () => { o.url.link = o.draft.trim(); o.cfg = false; log('click', 'ON24: URL widget saved'); toastK('Saved'); draw(); } } }, 'Save')));
+    return h('div', { class: 'o24-wrap' }, h('div', { class: 'o24-top' }, h('b', null, 'ON24'), h('span', null, 'Webcast Elite')), bar,
+      h('div', { class: 'o24-canvas' }, h('div', { class: 'o24-col' }, win('Media Player', '320X180 (16:9)'), win('Q&A', '320X160')), win('Slides', '640X360 (16:9)'), urlWin, over));
+  }
   function taScreen() {
     const a = S.ta;
     const GROUPS = [['Events team', 'Maya Chen, Omar Haddad, Lena Fischer'], ['All staff', 'Everyone at the company'], ['Sales EMEA', '12 members']];
@@ -2235,7 +2329,7 @@ export function sandboxView(key, { onExit } = {}) {
   function draw() {
     if (sc.apps?.includes('vmeet')) botTick();
     drawTabs(); const tw = root.querySelector('.sbx-tabs-wrap'); if (tw && !tw.contains(tabStrip)) tw.append(tabStrip);
-    if (S.tab !== 'kudo') { root.querySelector('.sbx-url-t').textContent = S.tab === 'site' ? (S.site.mode === 'live' ? 'client-events.example.com/live' : 'editor.sitebuilder.example/client-events') : S.tab === 'vmeet' ? ({ zoom: S.vm.mode === 'live' ? 'app.zoom.us/wc/meeting' : 'zoom.us/meeting', meet: S.vm.mode === 'live' ? 'meet.google.com/kdu-wqzp-rtm' : 'calendar.google.com/calendar/u/0/r', webex: S.vm.mode === 'live' ? 'clientco.webex.com/meet' : 'clientco.webex.com/webappng/sites/clientco/meeting' })[sc.vm || 'zoom'] : S.tab === 'teams' ? (S.tm.view === 'live' ? 'teams.microsoft.com/v2/meeting' : 'teams.microsoft.com/v2/calendar') : S.tab === 'tadmin' ? (S.ta.view === 'app' ? 'admin.teams.microsoft.com/policies/manage-apps/kudo' : S.ta.view === 'manage' ? 'admin.teams.microsoft.com/policies/manage-apps' : 'admin.teams.microsoft.com/dashboard') : S.tab === 'rcevents' ? (S.rc.view === 'preview' ? 'events.ringcentral.com/events/sales-town-hall/stage' : 'events.ringcentral.com/dashboard/sales-town-hall/venue/stages') : 'studio.youtube.com/channel/livestreaming'; app.replaceChildren(S.tab === 'tadmin' ? taScreen() : S.tab === 'rcevents' ? rcScreen() : S.tab === 'site' ? siteScreen() : S.tab === 'vmeet' ? vmScreen() : S.tab === 'teams' ? teamsScreen() : studioScreen()); return; }
+    if (S.tab !== 'kudo') { root.querySelector('.sbx-url-t').textContent = S.tab === 'site' ? (S.site.mode === 'live' ? 'client-events.example.com/live' : 'editor.sitebuilder.example/client-events') : S.tab === 'vmeet' ? ({ zoom: S.vm.mode === 'live' ? 'app.zoom.us/wc/meeting' : 'zoom.us/meeting', meet: S.vm.mode === 'live' ? 'meet.google.com/kdu-wqzp-rtm' : 'calendar.google.com/calendar/u/0/r', webex: S.vm.mode === 'live' ? 'clientco.webex.com/meet' : 'clientco.webex.com/webappng/sites/clientco/meeting' })[sc.vm || 'zoom'] : S.tab === 'teams' ? (S.tm.view === 'live' ? 'teams.microsoft.com/v2/meeting' : 'teams.microsoft.com/v2/calendar') : S.tab === 'on24' ? (S.o24.preview ? 'event.on24.com/eventRegistration/console/EventConsoleApollo.jsp' : 'wcc.on24.com/webcast/html5console') : S.tab === 'tadmin' ? (S.ta.view === 'app' ? 'admin.teams.microsoft.com/policies/manage-apps/kudo' : S.ta.view === 'manage' ? 'admin.teams.microsoft.com/policies/manage-apps' : 'admin.teams.microsoft.com/dashboard') : S.tab === 'rcevents' ? (S.rc.view === 'preview' ? 'events.ringcentral.com/events/sales-town-hall/stage' : 'events.ringcentral.com/dashboard/sales-town-hall/venue/stages') : 'studio.youtube.com/channel/livestreaming'; app.replaceChildren(S.tab === 'on24' ? o24Screen() : S.tab === 'tadmin' ? taScreen() : S.tab === 'rcevents' ? rcScreen() : S.tab === 'site' ? siteScreen() : S.tab === 'vmeet' ? vmScreen() : S.tab === 'teams' ? teamsScreen() : studioScreen()); return; }
     root.querySelector('.sbx-url-t').textContent = S.screen === 'preview' ? (S.pv.role === 'mobile' ? LINK.mobile(S.pv.m).replace('https://', '') : `${LINK[S.pv.role](S.pv.m).replace('https://', '')}/join`) : url();
     app.replaceChildren(SCREENS[S.screen]());
   }
