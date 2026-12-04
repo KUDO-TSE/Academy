@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-58 open items in the code.
+59 open items in the code.
 
 ## Recordings to make
 
@@ -49,6 +49,10 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
   From the 4 Dec recording, the Teams course now says: the admin makes KUDO available to the hosts on the app page (Users and groups) and allows third-party apps in Org-wide app settings; changes can take up to 24 hours. It used to say "the app permission policy lets hosts use third-party apps", the older Microsoft model that some organizations may still have. In the new exercise, the labels the video didn't show (the "No third-party apps available" option, the group picker) are generic.
   How: Check against a real tenant or the IT guide you send clients; write anything that differs in the note.
   Done when: Confirmed or corrected in the note.
+- **Teams lobby: "Unverified" or "Suspected threats"?** (Any admin, due 2026-12-11)
+  Microsoft's page on external bots (updated 24 Nov 2026) has three policy options: "Do not detect bots", "When detected, require approval before joining" (default) and "Block all detected bots". The course and the Teams admin exercise now include all three. The same page says registered bots wait under "Waiting" and unverified bots under "Suspected threats" in the lobby. Our Teams lesson and exercise show the KUDO bot as "Unverified" in the waiting room, from an earlier real meeting. Also, the page names Set-CsTeamsMeetingPolicy in the text but Set-CsTeamsEventsPolicy in its examples; the course names neither.
+  How: Join a Teams meeting with a KUDO AI bot on a current tenant and note the exact lobby heading and label the host sees. Write it in the note.
+  Done when: The real lobby label is in the note, and the lesson and exercise match it.
 - **The questions asked in the client calls** (Any admin, due 2026-12-11)
   The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions (Teams: eight since 4 Dec, with who speaks and the attendees' mic and camera). Are they KUDO's real discovery list for that request? Anything missing?
   How: Open each exercise in View as a trainee, compare with how the team qualifies a request.

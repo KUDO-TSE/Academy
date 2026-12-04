@@ -1589,6 +1589,7 @@ export function sandboxView(key, { onExit } = {}) {
         if (a.avail.mode === 'all') t.push(['Made KUDO available to everyone: the client asked for the events team only', 5]);
         if (a.everBlocked) t.push(['Blocked the KUDO app: nobody can add it while it\'s blocked', 8]);
         if (a.installs.includes('All staff')) t.push(['Installed KUDO for all staff: only the events team hosts with it', 5]);
+        if (a.mp.bots === 'block') t.push(['Set external bots to "Block all detected bots": the KUDO bot is blocked and can\'t be admitted to any meeting', 10]);
         if (a.mpChanged) t.push(['Changed the org-wide meeting policy: not part of the request, and it changes every meeting in the company', 6]);
         return t; },
     },
@@ -1834,7 +1835,7 @@ export function sandboxView(key, { onExit } = {}) {
           sw('Anonymous users and dial-in callers can start a meeting', false),
           h('div', { class: 'ta-opt' }, h('span', null, 'Who can bypass the lobby'), select([['everyone', 'Everyone'], ['trusted', 'People in my org, trusted orgs, and guests'], ['org-guests', 'People in my org and guests'], ['org', 'People in my org'], ['invited', 'People who were invited'], ['organizers', 'Only organizers and co-organizers']], d.lobby, (v) => { d.lobby = v; })),
           sw('People dialing in can bypass the lobby', false),
-          h('div', { class: 'ta-opt' }, h('span', null, 'Manage external bots and their access to meetings'), select([['approve', 'When detected, require approval before joining'], ['nodetect', 'Do not detect bots']], d.bots, (v) => { d.bots = v; }))),
+          h('div', { class: 'ta-opt' }, h('span', null, 'Manage external bots and their access to meetings'), select([['approve', 'When detected, require approval before joining'], ['nodetect', 'Do not detect bots'], ['block', 'Block all detected bots']], d.bots, (v) => { d.bots = v; }))),
         h('div', { class: 'ta-card' }, h('b', null, 'Content sharing'), h('div', { class: 'ta-opt' }, h('span', null, 'Who can present'), h('small', { class: 'k-mini' }, 'Everyone'))),
         h('div', { class: 'ta-card' }, h('b', null, 'Recording & transcription'), sw('Meeting recording', true), sw('Transcription', false)),
         h('div', { class: 'k-row' }, h('button', { class: 'k-btn', type: 'button', on: { click: () => {
