@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-60 open items in the code.
+61 open items in the code.
 
 ## Recordings to make
 
@@ -13,7 +13,7 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: The link to the recording is in the note.
 - **KUDO screens not recorded yet** (Any admin, due 2026-12-09)
-  The live meeting page, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page and partial booking. Done on 4 Dec: creating an AI meeting (both types), the Overview and its links, and the Mobile Link page (before the start, joining, Voice, Captions, Audio, Caption Settings).
+  The live meeting page, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page and partial booking. Done on 4 Dec: creating an AI meeting (both types), the Overview and its links, the Mobile Link page (before the start, joining, Voice, Captions, Audio, Caption Settings), booking interpreters, adding the client's own interpreter, and the interpreter lobby and console.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: Each screen listed appears in a recording linked in the note.
 - **Usage & analytics in the KUDO admin interface** (Any admin, due 2026-12-10)
@@ -24,12 +24,8 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
   Share a Chrome tab with sound, then a window.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: The link is in the note.
-- **Users, the client's own interpreters, and booking** (Any admin, due 2026-12-10)
-  Users, Interpreters (adding a client's own interpreters), and the Book Interpreters screens: subject and tags, credits, confirmation.
-  How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
-  Done when: The link is in the note.
 - **AI meeting setup and the Mobile Link captions** (Any admin, due 2026-12-10)
-  Setting up an AI meeting today (the translation types, what a speaker sees on joining), and the Mobile Link caption display.
+  Setting up an AI meeting today (the translation types, what a speaker sees on joining), and the Mobile Link caption display. Done on 4 Dec: the AI meeting form with both translation types and the Mobile Link page. Still needed: what a speaker sees on joining an AI meeting.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: The link is in the note.
 
@@ -57,6 +53,14 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
   On 2 Dec the names were settled as Audio + Captions and Captions-Only, and the lesson called "AI Speech & Captions" and "AI Captions Only" older names. The KUDO meeting form recorded on 4 Dec still says "AI speech & captions" and "AI captions only" (the KUDO for Teams tab says Audio + Captions). The lessons now say the form uses those labels, and the sandbox form uses them word for word. Teaching names elsewhere are unchanged.
   How: Say which names trainees should say to clients: the form labels, Audio + Captions and Captions-Only, or both. Write it in the note.
   Done when: The note says which names to teach.
+- **Two interpreters: after 45 minutes or after one hour?** (Any admin, due 2026-12-11)
+  The Human Interpretation lesson says an interpreter works alone for one hour at most, so a longer meeting needs two. The Book Interpreters form (recorded 4 Dec) says "ISO 23155 recommends at least 2 interpreters per language for meetings longer than 45 minutes." The lesson now quotes the form too, and still says one hour.
+  How: Say which rule trainees should give clients. Also: what decides the number of interpreter-credits (a 1-hour meeting with English, French and Spanish showed 2)? And when does Book Interpreters go grey (it was grey for a meeting the same day)? Write it in the note.
+  Done when: The note answers the three questions.
+- **The client's own interpreter: which login?** (Any admin, due 2026-12-11)
+  In the 4 Dec recording, the Interpreter link asked for an email and password, and the demo account got "User not a valid interpreter." The new exercise ("The client brings its own interpreter") accepts any answer that tells the interpreter to sign in with their own KUDO login. Not confirmed: does the invitation create the interpreter's KUDO account, and must they use the email the client added? The empty list also says adding interpreters is optional and they can come in with the meeting links.
+  How: Check with a test interpreter account and write what an outside interpreter needs to get in.
+  Done when: The note says how an outside interpreter gets in.
 - **The questions asked in the client calls** (Any admin, due 2026-12-11)
   The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions (Teams: eight since 4 Dec, with who speaks and the attendees' mic and camera). Are they KUDO's real discovery list for that request? Anything missing?
   How: Open each exercise in View as a trainee, compare with how the team qualifies a request.
@@ -102,8 +106,8 @@ Getting the real team into the Academy. Real data stays in the Academy only: nev
 
 - **Set the expert pace of each sandbox** (The KUDO Trainer, due 2026-12-12)
   Each sandbox scores time against an expert run (10% of the score). Today the expert times are estimates. The KUDO Trainer sets them.
-  How: View as a trainee, then run each of the 14 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert's path. Write in the note each exercise with your time, and any step that doesn't match KUDO.
-  Done when: The note has a time for each of the 14 exercises.
+  How: View as a trainee, then run each of the 15 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert's path. Write in the note each exercise with your time, and any step that doesn't match KUDO.
+  Done when: The note has a time for each of the 15 exercises.
 - **Give everyone their track** (Any admin, due 2026-12-12)
   Waits for: Add the real team.
   Client-facing people take the 12-week Program. Marketing, Finance, Infosec, Engineering and Product, and everyone else get their own short track. Tick New to KUDO for newcomers: they start with Month 0. The other departments open in Q1: lock them with their track (Users & access, Lock or unlock a group) so their accounts are ready but closed.

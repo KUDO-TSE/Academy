@@ -341,6 +341,15 @@ export const SCENARIOS = {
     reply: [{ id: 'att', label: 'What attendees must do, for the producer', type: 'text', placeholder: 'One or two sentences' }],
     setup: ({ base }) => { const m = base({ name: 'Product Launch Webcast', date: 'Thu, Dec 10, 2026', time: '17:00 - 18:00', dur: '1 hour', speakers: ['English'], translations: ['French (France)', 'German', 'Japanese'], status: 'scheduled' }); return { list: [m], mine: m }; },
   },
+  'hi-2': {
+    module: 'hi', num: 15, title: 'The client brings its own interpreter', links: true,
+    request: 'A client holds "Partner Briefing" on Friday 11 December 2026 in English and Spanish, with Human interpretation (the meeting is already in the account). This time they bring their own interpreter, Lucia Moreno (lucia.moreno@interp-demo.com): don\'t book KUDO interpreters. Add her to the meeting, open her link yourself to see what she will get, then use "Reply to the client" to give her the right link and tell her in one line how she gets in.',
+    expert: ['Log in with the Client account', 'Open "Partner Briefing"', 'Users, Interpreters: + Add Interpreter, her email, Next', 'Copy the Interpreter link', 'Open it: your own login gets "User not a valid interpreter."', 'Reply: the Interpreter link, and she signs in with the email she was invited with'],
+    expertSeconds: 120,
+    screens: ['login', 'home', 'meetings', 'meeting', 'interpreters', 'preview'],
+    reply: [{ id: 'link', label: 'Lucia, the interpreter' }, { id: 'how', label: 'How she gets in', type: 'text', placeholder: 'One line for Lucia' }],
+    setup: ({ base }) => { const m = base({ name: 'Partner Briefing', day: '2026-12-11', time: '15:00', kind: 'hi', type: 'hi', speakers: ['English', 'Spanish'], translations: [], status: 'scheduled' }); return { list: [m], mine: m }; },
+  },
 };
 // The extra questions mix in with the others, in a fixed shuffled order per scenario (no clue in the order).
 // The solutions too: a fixed shuffle per scenario, never with the right one first.
@@ -878,7 +887,7 @@ export function sandboxView(key, { onExit } = {}) {
     if (!sc.links && !kind.startsWith('wcode') && m === S.meeting) detour(`Copied the ${LABEL[kind]}`);
     if (kind === 'qr') toastK('QR code downloaded'); else toastK('Copy Successful! Copied!');
   };
-  const openLink = (role) => { log('click', `Opened the ${LABEL[role]}`); go('preview', `Preview: ${LABEL[role]}`, { pv: { role, m: S.meeting, step: role === 'participant' ? 'lobby' : role === 'operator' ? 'audio' : role === 'mobile' ? 'welcome' : 'room', panel: null, lang: role === 'mobile' ? null : 'Original audio' } }); };
+  const openLink = (role) => { log('click', `Opened the ${LABEL[role]}`); go('preview', `Preview: ${LABEL[role]}`, { pv: { role, m: S.meeting, step: role === 'participant' || role === 'interpreter' ? 'lobby' : role === 'operator' ? 'audio' : role === 'mobile' ? 'welcome' : 'room', panel: null, lang: role === 'mobile' ? null : 'Original audio' } }); };
   const linkBox = (label, role, extra) => h('div', { class: 'k-lbox' }, h('div', { class: 'k-rowsp' }, h('b', null, label), extra || null),
     h('div', { class: 'k-linkrow' }, h('button', { class: 'k-copy', type: 'button', title: 'Copy', on: { click: () => copy(role) } }, LINK[role](S.meeting).replace(/^https:\/\//, 'https://').slice(0, 34) + '…'),
       h('button', { class: 'k-open', type: 'button', title: 'Open link', 'aria-label': `Open the ${label} link`, on: { click: () => openLink(role) } }, '↗')),
@@ -931,6 +940,45 @@ export function sandboxView(key, { onExit } = {}) {
       h('small', null, 'Caption Preview:'), h('div', { class: `ml-prev fs-${p.fs} ft-${p.ft} th-${p.theme}` }, 'This is a preview of what your captions will look like.'))) : null;
     return h('div', { class: `ml-card ml-room th-${p.theme}` }, bar, caps, cs);
   }
+  // The Interpreter link, from the screen recording of 4 Dec 2026 (the client brings its own interpreter):
+  // a lobby that asks for the interpreter's own KUDO login ("User not a valid interpreter." for any other
+  // account), then the interpreter console: Outgoing and Incoming Channel with their gear, Mic, Floor, Floor Mix,
+  // the boothmate, and Messages, Polls, Document, Shortcut list.
+  const CH3 = { English: 'ENG', Spanish: 'SPA' };
+  const ch3 = (l) => { const b = l.replace(/ \(.*\)$/, ''); return CH3[b] || b.slice(0, 3).toUpperCase(); };
+  function interpView(p, m, back) {
+    const set = (o) => { Object.assign(p, o); draw(); }, langs = m.speakers;
+    const invited = (m.interpreters || []).map((x) => x.email);
+    if (p.step === 'lobby') {
+      const email = h('input', { class: 'k-in', value: p.email ?? 'demo@client-demo.com', on: { input: (e) => { p.email = e.target.value; } } });
+      return h('div', { class: 'pv light' }, back, h('div', { class: 'pv-top light' }, h('img', { src: '/kudo-logo.png', alt: 'KUDO', class: 'pv-logo' }), h('b', null, m.name), h('span', { class: 'k-mini' }, '  Meeting Lobby')),
+        h('div', { class: 'pv-lobby' }, h('div', null, h('b', null, 'Meeting & Attendance Details'), h('div', { class: 'k-note' }, h('b', null, m.name), h('div', null, dOf(m).date), h('div', null, dOf(m).time), h('div', null, langs.join(', '))),
+          row('Email *', email), row('Password *', h('input', { class: 'k-in', type: 'password', value: 'password' })),
+          h('div', { class: 'k-rowsp' }, p.err ? h('small', { class: 'k-err' }, 'User not a valid interpreter.') : h('span'), h('span', { class: 'k-link small' }, 'Forgot password?'))),
+          h('div', null, h('div', { class: 'pv-cam' }, ic('user', 48)), h('span', { class: 'k-link small' }, 'Test connection'), h('button', { class: 'k-btn', type: 'button', on: { click: () => {
+            const v = (p.email ?? 'demo@client-demo.com').trim().toLowerCase();
+            if (!invited.includes(v)) { log('click', `Interpreter lobby: Join as ${v} (not an interpreter of this meeting)`); return set({ err: true }); }
+            log('click', `Interpreter lobby: Join as ${v}`); if (m === S.mine) S.flags.interpJoined = true; set({ step: 'audio', err: false, out: [], inc: [], cfg: null, mic: false, live: null, mix: 'OFF' });
+          } } }, 'Join'), h('small', { class: 'k-mini' }, 'Wear a headset for the best experience'))));
+    }
+    const top = h('div', { class: 'pv-top' }, h('img', { src: '/kudo-logo.png', alt: 'KUDO', class: 'pv-logo' }), h('b', null, m.name), h('span', { class: 'pv-gap' }), h('span', null, 'Demo NDK'), h('span', null, 'Log out'));
+    if (p.step === 'audio') return h('div', { class: 'pv' }, back, top, h('div', { class: 'pv-dialog' }, h('p', null, "To connect to the meeting audio, please click 'Ok'"), h('button', { class: 'k-btn', type: 'button', on: { click: () => set({ step: 'room' }) } }, 'OK')));
+    const panel = (k, title) => h('div', { class: 'ic-ch' }, h('div', { class: 'k-rowsp' }, h('b', null, title), h('button', { type: 'button', class: 'ic-gear', title: `Configure ${title}s`, on: { click: () => { log('click', `Interpreter console: configure ${title}`); set({ cfg: { k, pick: [...(p[k] || []), '', '', ''].slice(0, 3) } }); } } }, '⚙')),
+      h('div', { class: 'ic-btns' }, ...(p[k] || []).map((l, i) => h('div', { class: 'ic-fader' }, h('span', { class: 'ic-bar' }), h('button', { type: 'button', class: k === 'out' && p.live === l ? 'on' : '', on: { click: () => { if (k !== 'out') return; log('click', `Interpreter console: outgoing ${l}`); set({ live: l }); } } }, `${i + 1} ${ch3(l)}`)))));
+    const cfg = p.cfg ? h('div', { class: 'k-modal-bg' }, h('div', { class: 'k-modal ic-cfg' }, h('div', { class: 'k-modal-h' }, h('b', null, p.cfg.k === 'out' ? 'Configure Outgoing Channels' : 'Configure Incoming Channels'), h('button', { type: 'button', on: { click: () => set({ cfg: null }) } }, '×')),
+      h('div', { class: 'k-row' }, ...p.cfg.pick.map((v, i) => select([['', 'Select language'], ...langs.map((l, j) => [l, `${j + 1} ${langCode(l).replace(' - ', ' ')}`])], v, (x) => { p.cfg.pick[i] = x; }))),
+      h('div', { class: 'k-row end' }, h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => set({ cfg: null }) } }, 'Cancel'), h('button', { class: 'k-btn', type: 'button', on: { click: () => { const ls = [...new Set(p.cfg.pick.filter(Boolean))]; log('save', `Interpreter console: ${p.cfg.k === 'out' ? 'outgoing' : 'incoming'} channels ${ls.join(', ') || 'none'}`); set({ [p.cfg.k]: ls, cfg: null, live: p.cfg.k === 'out' ? ls[0] || null : p.live }); } } }, 'Save')))) : null;
+    return h('div', { class: 'pv' }, back, top, h('div', { class: 'pv-body ic-body' }, h('div', { class: 'pv-stage' }),
+      h('div', { class: 'ic-side' }, panel('out', 'Outgoing Channel'), h('span', { class: 'pv-gap' }), panel('inc', 'Incoming Channel'),
+        h('div', { class: 'ic-mix' }, h('small', null, 'Floor Mix'), ...['OFF', 'LOW', 'MED', 'HIGH'].map((x) => h('button', { type: 'button', class: p.mix === x ? 'on' : '', on: { click: () => { log('click', `Interpreter console: Floor Mix ${x}`); set({ mix: x }); } } }, x)))),
+      h('div', { class: 'pv-side' }, ...['Messages', 'Polls', 'Document', 'Shortcut list'].map((x) => h('button', { type: 'button', on: { click: () => log('click', `Interpreter console: ${x}`) } }, x)))),
+      h('div', { class: 'pv-bottom ic-bottom' }, h('div', { class: 'ic-mate' }, h('small', null, '● Boothmate is unavailable'), h('button', { type: 'button', disabled: true }, 'Nudge')),
+        h('div', { class: 'ic-micbox' }, h('small', null, p.mic ? 'Mic ON' : 'Mic OFF'), h('button', { type: 'button', class: 'ic-busy', on: { click: () => log('click', 'Interpreter console: Busy') } }, '◉ Busy')),
+        h('button', { type: 'button', class: `ic-mic ${p.mic ? 'on' : ''}`, 'aria-label': p.mic ? 'Turn the microphone off' : 'Turn the microphone on', on: { click: () => { if (!p.live && !p.mic) return toastK('Configure your outgoing channels first'); log('click', `Interpreter console: mic ${p.mic ? 'off' : 'on'}${p.live ? ` (${p.live})` : ''}`); set({ mic: !p.mic }); } } }, '🎙'),
+        h('button', { type: 'button', class: 'ic-ai', disabled: true }, 'AI Assist'), h('span', { class: 'pv-gap' }), p.mic ? h('span', { class: 'ic-on' }, 'Mic ON') : null,
+        h('button', { type: 'button', class: 'k-btn', on: { click: () => log('click', 'Interpreter console: Floor') } }, 'Floor'),
+        h('button', { class: 'pv-btn leave', type: 'button', on: { click: () => { log('click', 'Leave'); S.meeting = m; go('meeting', 'Left the meeting'); } } }, 'Leave')), cfg);
+  }
   // What each link opens (from the recordings): lobby and room for Participant/Speaker, the Operator console,
   // the Viewer-Only room and the Mobile Link page.
   function previewScreen() {
@@ -939,6 +987,7 @@ export function sandboxView(key, { onExit } = {}) {
     const set = (o) => { Object.assign(p, o); draw(); };
     const top = h('div', { class: 'pv-top' }, h('img', { src: '/kudo-logo.png', alt: 'KUDO', class: 'pv-logo' }), h('b', null, m.name), h('span', { class: 'pv-gap' }), h('span', null, 'Demo NDK'), h('span', null, 'Log out'));
     if (p.role === 'mobile') return h('div', { class: 'pv' }, back, h('div', { class: 'pv-mobile' }, mobileView(p, m)));
+    if (p.role === 'interpreter') return interpView(p, m, back);
     if (p.step === 'lobby') {
       return h('div', { class: 'pv light' }, back, h('div', { class: 'pv-lobby' }, h('div', null, h('b', null, 'Meeting & Attendance Details'), h('div', { class: 'k-note' }, h('b', null, m.name), h('div', null, dOf(m).date), h('div', null, dOf(m).time), h('div', null, m.translations.join(', ') || m.speakers.join(', '))),
         row('Display Name *', h('input', { class: 'k-in', value: 'Demo NDK' })), row('Email *', h('input', { class: 'k-in', value: 'demo@client-demo.com' })),
@@ -1039,8 +1088,8 @@ export function sandboxView(key, { onExit } = {}) {
   }
   function interpretersScreen() {
     const m = S.meeting, b = m.booked;
-    const body = !b ? [h('b', null, ic('users'), ' Users  ', h('span', { class: 'k-mini' }, 'Interpreters ▾')), notYetBox()]
-      : [h('b', null, ic('users'), ' Users  ', h('span', { class: 'k-mini' }, 'Interpreters ▾')), h('h3', { class: 'k-h3' }, 'Interpreter Booking'),
+    if (!b) return usersScreen('interpreters');
+    const body = [h('b', null, ic('users'), ' Users  ', h('span', { class: 'k-mini' }, 'Interpreters ▾')), h('h3', { class: 'k-h3' }, 'Interpreter Booking'),
         row('Status', h('div', { class: `k-bstat ${m.bookState}` }, h('div', { class: 'k-bar' }, h('i', { style: `width:${m.bookState === 'done' ? 100 : 70}%` })), h('small', null, m.bookState === 'done' ? 'Booking Completed' : 'Booking in progress...'))),
         h('b', null, 'Summary'), ...[['Title', m.name], ['Date', `${fmtForm(m.day || TODAY)} - ${fmtForm(m.day || TODAY)}`], ['Time', `${m.time || '14:00'} - ${plus1(m.time || '14:00')}`], ['Languages', h('span', null, [...m.speakers, ...(m.sign || [])].map((l) => h('span', { class: 'k-lchip' }, l)))], ['Subject Matter', b.subject]].map(([k, v]) => h('div', { class: 'k-def' }, h('span', null, k), h('div', null, v))),
         h('div', { class: 'k-def' }, h('span', null, 'Preparation Materials for Interpreters'), h('button', { class: 'k-link', type: 'button', on: { click: () => { log('click', 'Add preparation materials'); S.modal = { kind: 'notyet' }; draw(); } } }, '+ Add preparation materials securely and exclusively for interpreters')),
@@ -1088,21 +1137,22 @@ export function sandboxView(key, { onExit } = {}) {
     go('edit', 'Edit meeting');
   }
   function usersScreen(kind) {
-    const m = S.meeting; const list = kind === 'all' ? [...m.participants.map((p) => ({ ...p, type: 'Participant' })), ...m.operators.map((p) => ({ ...p, type: 'Operator' })), ...m.viewers.map((p) => ({ ...p, type: 'Viewer' }))] : kind === 'participants' ? m.participants : kind === 'operators' ? m.operators : m.viewers;
-    const label = { all: 'All users', participants: 'Participants', operators: 'Operators', viewers: 'Viewers' }[kind];
-    const addLabel = { participants: '+ Add participant', operators: '+ Add operator', viewers: '+ Add viewer' }[kind];
+    const m = S.meeting; m.interpreters = m.interpreters || [];
+    const list = kind === 'all' ? [...m.participants.map((p) => ({ ...p, type: 'Participant' })), ...m.interpreters.map((p) => ({ ...p, type: 'Interpreter' })), ...m.operators.map((p) => ({ ...p, type: 'Operator' })), ...m.viewers.map((p) => ({ ...p, type: 'Viewer' }))] : kind === 'participants' ? m.participants : kind === 'interpreters' ? m.interpreters : kind === 'operators' ? m.operators : m.viewers;
+    const label = { all: 'All users', participants: 'Participants', interpreters: 'Interpreters', operators: 'Operators', viewers: 'Viewers' }[kind];
+    const addLabel = { participants: '+ Add participant', interpreters: '+ Add Interpreter', operators: '+ Add operator', viewers: '+ Add viewer' }[kind];
     const email = h('input', { class: 'k-in', placeholder: 'Email', type: 'email' });
     const rows = list.map((p) => h('tr', null, h('td', null, h('input', { type: 'checkbox' })), h('td', null, p.name), h('td', null, p.email),
       h('td', null, p.type && kind === 'all' ? p.type : kind === 'participants' ? (p.role === 'Host' ? h('span', null, 'Participant ', h('span', { class: 'k-chip host' }, 'HOST')) : 'Participant') : label.replace(/s$/, '')), h('td', null, 'Invited | ', h('span', { class: 'k-link' }, 'Resend')),
       h('td', { class: 'k-acts' }, kind === 'participants' && p.role !== 'Host' ? h('button', { class: 'k-ic go', type: 'button', title: 'Make Host', 'aria-label': 'Make Host', on: { click: () => { p.role = 'Host'; log('click', `Make host: ${p.email}`); toastK('New Host appointed successfully'); draw(); } } }, ic('user')) : null,
         h('button', { class: 'k-ic', type: 'button', title: 'Edit', on: { click: () => { log('click', `Edit user ${p.email}`); toastK('User details are managed by the user'); } } }, ic('edit')),
         kind !== 'all' ? h('button', { class: 'k-ic stop', type: 'button', title: 'Delete', on: { click: () => { log('trap', `Deleted ${label.toLowerCase().replace(/s$/, '')} ${p.email}`); list.splice(list.indexOf(p), 1); draw(); } } }, ic('trash')) : null)));
-    const target = kind === 'operators' ? m.operators : kind === 'viewers' ? m.viewers : m.participants;
-    return shell(tabs(), h('div', { class: 'k-split' }, h('section', { class: 'k-card' },
-      h('div', { class: 'k-cardh' }, h('b', null, ic('users'), ' Users  ', h('span', { class: 'k-mini' }, `${label} ▾`)), addLabel ? h('div', { class: 'k-row' }, h('button', { class: 'k-btn soft', type: 'button', on: { click: () => { S.modal = { kind: 'adduser' }; log('click', addLabel); draw(); } } }, addLabel), h('button', { class: 'k-btn soft', type: 'button', on: { click: () => { log('click', 'Import'); toastK('Import from a CSV file: download the template first'); } } }, `Import ${label.toLowerCase()}`)) : null),
+    const target = kind === 'operators' ? m.operators : kind === 'viewers' ? m.viewers : kind === 'interpreters' ? m.interpreters : m.participants;
+    return withModal(shell(tabs(), h('div', { class: 'k-split' }, h('section', { class: 'k-card' },
+      h('div', { class: 'k-cardh' }, h('b', null, ic('users'), ' Users  ', h('span', { class: 'k-mini' }, `${label} ▾`)), addLabel ? h('div', { class: 'k-row' }, h('button', { class: 'k-btn soft', type: 'button', on: { click: () => { S.modal = { kind: 'adduser' }; log('click', addLabel); draw(); } } }, addLabel), kind === 'interpreters' ? h('button', { class: 'k-btn soft', type: 'button', disabled: !canBook(m), on: { click: () => { S.bk = { subject: '', topics: [], agree: false, q: '' }; S.modal = { kind: 'book' }; log('click', 'Book Interpreters (Users, Interpreters)'); draw(); } } }, 'Book Interpreters') : h('button', { class: 'k-btn soft', type: 'button', on: { click: () => { log('click', 'Import'); toastK('Import from a CSV file: download the template first'); } } }, `Import ${label.toLowerCase()}`)) : null),
       h('input', { class: 'k-in k-search', placeholder: 'Search' }),
-      h('table', { class: 'k-tbl' }, h('thead', null, h('tr', null, ['', 'Name', 'Email', 'Role', 'Status', ''].map((x) => h('th', null, x)))), h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 6, class: 'k-empty' }, `No ${label.toLowerCase()} added to this meeting. To add one click on the '${addLabel || '+ Add'}' button above. You can simply invite them by the 'Kudo Meeting Links'.`)))), pager(rows.length)), links()),
-      S.modal?.kind === 'adduser' ? modal(addLabel.slice(2).replace(/^./, (c) => c.toUpperCase()), [row('Email', email)], [['Close', () => { S.modal = null; draw(); }, 'ghost'], ['Next', () => { const v = email.value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return toastK('Enter a valid email'); target.push({ email: v, name: v === HOST ? 'Host Client Demo' : v.split('@')[0], role: kind === 'participants' ? 'Participant' : label.replace(/s$/, ''), via: kind }); log('input', `${label.replace(/s$/, '')} added: ${v}`); S.modal = null; toastK('Successful! User added successfully'); draw(); }]]) : null);
+      h('table', { class: 'k-tbl' }, h('thead', null, h('tr', null, ['', 'Name', 'Email', 'Role', 'Status', ''].map((x) => h('th', null, x)))), h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 6, class: 'k-empty' }, kind === 'interpreters' ? "No interpreter added to this meeting. To add interpreter click on the '+ Add Interpreter' button above. Adding interpreters to this meeting is optional. You can simply invite them by the 'KUDO Meeting Links'." : `No ${label.toLowerCase()} added to this meeting. To add one click on the '${addLabel || '+ Add'}' button above. You can simply invite them by the 'KUDO Meeting Links'.`)))), pager(rows.length)), links()),
+      S.modal?.kind === 'adduser' ? modal(kind === 'interpreters' ? 'Add interpreter' : addLabel.slice(2).replace(/^./, (c) => c.toUpperCase()), [row('Email', email)], [['Close', () => { S.modal = null; draw(); }, 'ghost'], ['Next', () => { const v = email.value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return toastK('Enter a valid email'); target.push({ email: v, name: v === HOST ? 'Host Client Demo' : v.split('@')[0], role: kind === 'participants' ? 'Participant' : label.replace(/s$/, ''), via: kind }); log('input', `${label.replace(/s$/, '')} added: ${v}`); S.modal = null; toastK(kind === 'interpreters' ? 'Successful! Interpreter added successfully.' : 'Successful! User added successfully'); draw(); }]]) : null));
   }
   // Polls: list, add, details with rights, weight and advanced settings
   function pollsScreen() {
@@ -1328,6 +1378,30 @@ export function sandboxView(key, { onExit } = {}) {
         if (S.events.some((e) => e.type === 'trap' && /Deleted/.test(e.what))) t.push(['Deleted a user from the meeting', 3]);
         return t;
       },
+    },
+    'hi-2': {
+      next() {
+        const m = S.mine, em = 'lucia.moreno@interp-demo.com';
+        if (!(m.interpreters || []).some((x) => x.email === em)) return 'Open "Partner Briefing", then Users, Interpreters: + Add Interpreter with her email.';
+        if (!S.clip.some((c) => c.kind === 'interpreter' && c.meeting === m)) return 'Copy the Interpreter link from the links panel.';
+        if (!evd(/Opened the Interpreter link/)) return 'Open the Interpreter link (the arrow next to it) to see what Lucia gets.';
+        if (!R('link') || !R('how')) return 'Open "Reply to the client": her link, and one line on how she gets in.';
+        return null;
+      },
+      checks(m) { const em = 'lucia.moreno@interp-demo.com', txt = R('how')?.text || ''; return [
+        ['Lucia added under Users, Interpreters', (m.interpreters || []).some((x) => x.email === em), 30],
+        ['No KUDO interpreters booked', !m.booked, 15],
+        ['Gave Lucia the Interpreter link of "Partner Briefing"', isK('link', ['interpreter']), 30],
+        ['Told her she signs in with her own KUDO login (the email she was invited with)', /(sign|log)\s?(in|on)|e-?mail|account|password|login/i.test(txt), 15],
+        ['Opened the Interpreter link to see what she gets', evd(/Opened the Interpreter link/), 10],
+      ]; },
+      traps(m, F) { const t = [];
+        if (m.booked) t.push(['Booked KUDO interpreters: the client brings its own', 10]);
+        if (F.cancelled) t.push(['Canceled the meeting', 10]);
+        if (F.started) t.push(['Started the meeting a week early', 6]);
+        if (m.participants.some((x) => x.email === 'lucia.moreno@interp-demo.com')) t.push(['Added Lucia as a participant: interpreters go under Users, Interpreters', 5]);
+        if (R('link') && R('link').kind === 'participant') t.push(['Gave the interpreter the Participant/Speaker link', 6]);
+        return t; },
     },
     'hi-1': {
       next() {

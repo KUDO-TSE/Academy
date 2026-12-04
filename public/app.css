@@ -1590,3 +1590,28 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .ml-themes .beige{background:#f3e3bf}.ml-themes .dark{background:#1d1d1f;color:#fff}.ml-themes button.on{outline:2px solid #0a63c6}
 .ml-prev{border:1px solid #e3e6ea;border-radius:8px;padding:8px;font-size:14px;background:#fff}
 .ml-prev.th-beige{background:#f7ecd5}.ml-prev.th-dark{background:#1d1d1f;color:#f3f4f6}
+
+/* Interpreter link (sandbox): lobby and console, from the KUDO screen recording of 4 Dec 2026 */
+.pv-top.light{border-bottom-color:#e5e7eb}.pv-top.light .pv-logo{filter:none}
+.k-err{color:#c62828;font-size:12px}
+.ic-body{min-height:460px}
+.ic-side{width:176px;display:flex;flex-direction:column;gap:8px;padding:8px;border-left:1px solid var(--mock-2a2a2a)}
+.ic-ch{border:1px solid #3a3a3a;border-radius:4px;padding:6px;min-height:110px}
+.ic-ch b{color:#3d9be9;font-size:12px;font-weight:500}.ic-ch .k-rowsp{flex-wrap:nowrap}
+.ic-gear{border:0;background:none;color:#3d9be9;cursor:pointer;font-size:14px}
+.ic-btns{display:flex;gap:10px;justify-content:center;margin-top:8px}
+.ic-fader{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ic-bar{width:4px;height:58px;border-radius:2px;background:repeating-linear-gradient(#bbb 0 3px,#555 3px 6px)}
+.ic-fader button{border:0;border-radius:3px;background:#fff;color:#111;font:inherit;font-size:10.5px;padding:3px 6px;cursor:pointer}
+.ic-fader button.on{background:#e91e63;color:#fff}
+.ic-mix{display:flex;align-items:center;gap:2px;font-size:10px}.ic-mix small{color:#3d9be9;margin-right:4px}
+.ic-mix button{border:0;background:#555;color:#ddd;font:inherit;font-size:10px;padding:3px 5px;cursor:pointer}.ic-mix button.on{background:#3d9be9;color:#fff}
+.ic-bottom{align-items:center}
+.ic-mate{display:flex;flex-direction:column;gap:4px;background:#111;padding:5px 8px;border-radius:4px;font-size:11px}
+.ic-mate button{border:0;background:#3a3a3a;color:#888;border-radius:3px;font:inherit;font-size:11px;padding:3px}
+.ic-micbox{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:#bbb}
+.ic-busy{border:0;background:none;color:#bbb;font:inherit;font-size:10px;cursor:pointer}
+.ic-mic{width:64px;height:40px;border:0;border-radius:6px;background:#2dbd6e;font-size:20px;cursor:pointer}.ic-mic.on{background:#e91e63}
+.ic-ai{border:1px solid #444;background:none;color:#666;border-radius:4px;font:inherit;font-size:11px;padding:3px 8px}
+.ic-on{background:#e91e63;color:#fff;border-radius:4px;padding:4px 10px;font-size:12px}
+.ic-cfg .k-row select{min-width:130px}
