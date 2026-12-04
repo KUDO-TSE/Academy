@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-58 open items in the code.
+62 open items in the code.
 
 ## Recordings to make
 
@@ -16,6 +16,10 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
   No lesson covers Usage & analytics yet. Needed: every screen and filter of Usage & analytics in a KUDO client account (platform hours used and available, meetings, languages, attendees, exports), and what a client typically asks about it.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done. Add any Help Center article or internal guide on usage and billing reports to the note.
   Done when: A recording of every Usage & analytics screen is linked in the note.
+- **The Meet Now app (KUDO Live)** (Any admin, due 2026-12-10)
+  The Meet Now course was written from the Help Center and the product guide; no one has recorded the app yet. Needed, on a phone: signing in to KUDO Live, Meet Now, the meeting details with speaker and translation languages, Start, Share and the participant QR; then a second phone joining in each mode (Two-Way, One-Way by QR with no app, Only Captions), what each one sees and hears, and ending the meeting.
+  How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
+  Done when: The link is in the note.
 
 ## Facts to check
 
@@ -53,6 +57,10 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
   Built on 2 Dec from the documents you shared: Security, privacy and compliance (Infosec and Engineering tracks, and week 7 of the Program) and Running a client session (week 2 of the Program, from the client call cheat sheet). The Network, AI, Teams and Widget courses also gained new points.
   How: Courses: open each one. Ask the Infosec lead to read Security. Write anything to change in the note.
   Done when: The note lists the changes, or says they're fine.
+- **Deep review of every course** (Any admin, due 2026-12-14)
+  Every course read in full by someone who knows the product, before the team sees it: the lesson, the client story and call, the questions, the Explain it prompt, the sandbox and the hand-over rules. Look for wrong or outdated facts, steps that don't match the platform today, unclear wording, and anything missing a trainee would need on a real call.
+  How: Courses: split the 17 courses between the admins. Write each change in the note with the course name, or say a course is fine.
+  Done when: The note covers all 17 courses.
 
 ## Decisions
 
@@ -149,6 +157,12 @@ Built by Claude once what it waits on is done. Nothing to do here but follow.
 - **AI Assist in the courses and KUDOG** (Claude builds it, due 2026-12-15)
   Waits for: AI Assist: what it does, for interpreters and for participants.
   The Human Interpretation course, its questions and KUDOG explain AI Assist: what it does for the interpreter, the captions it gives participants, and that those captions come from the interpreter's output, not the speaker.
+- **Meet Now course matched to the app** (Claude builds it, due 2026-12-15)
+  Waits for: The Meet Now app (KUDO Live).
+  The Meet Now lesson, questions and KUDOG use the app's real screen labels and steps from the recording, and anything the recording contradicts is fixed.
+- **Apply the deep course review** (Claude builds it, due 2026-12-16)
+  Waits for: Deep review of every course.
+  Every change from the deep review is made in the courses, questions, sandboxes and KUDOG; anything the sources disagree on goes to Facts to check.
 
 ## Extended access (Q1 2027)
 
