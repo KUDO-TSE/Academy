@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-57 open items in the code.
+58 open items in the code.
 
 ## Recordings to make
 
@@ -75,6 +75,10 @@ Settings and files outside the Academy.
   Checked on 3 December: the Postgres database on Railway has no backups and no backup schedule. One bad delete or a failed update would lose every result, plan and note. Daily and weekly backups are a Railway Pro setting.
   How: Say yes to Claude in chat and Claude sets the schedule (daily and weekly), or do it in Railway: Postgres, Backups. Then Claude restores one backup into a copy to check it works.
   Done when: A schedule exists and one restore has been tested.
+- **Every lesson needs at least one video** (Any admin, due 2026-12-11)
+  Each course (the 12 scenario courses and the 5 team-track courses) must have at least one video: the full journey or the concept video. The Academy fills in this item with the courses that have none, each time it starts and each time a video link is saved, and closes it when none is missing.
+  How: Courses, open the course, the video link field: paste the Vimeo link (or the concept video). Record the video first if it doesn't exist.
+  Done when: Every course has a video (the item closes by itself).
 - **Put the "How to use the Mobile Link" video in the Onsite course** (Any admin, due 2026-12-11)
   The short KUDO video of the attendee journey (scan the QR code, choose a language, captions, caption settings, audio on and off) that Nils shared on 4 Dec. The course text now follows it; trainees should see it next to the Onsite lesson, and it's the video to send attendees before an onsite event.
   How: Courses, Onsite events and the Mobile Link, the video link field: paste the Vimeo link from the 4 Dec message.

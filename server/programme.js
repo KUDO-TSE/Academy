@@ -29,6 +29,23 @@ export async function applyDefaultVideos() {
   await q("INSERT INTO app_settings (key,value) VALUES ('videos_vimeo_nov27',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString() }]);
   console.log(`Explainer videos set for ${Object.keys(DEFAULT_VIDEOS).join(', ')}`);
 }
+/** Launch page: list the courses with no video at all (neither the journey nor the concept video). Runs at start and on each save. */
+export async function syncVideoGaps() {
+  const v = await videoLinks(), c = await conceptLinks();
+  const lessons = [...MODULES.filter((m) => !m.merged), ...EXTRA_MODULES];
+  const missing = lessons.filter((m) => !v[m.key] && !c[m.key]);
+  const it = (await q("SELECT status FROM launch_items WHERE key='videos-missing'")).rows[0];
+  if (!it) return missing;
+  const base = 'Each course (the 12 scenario courses and the 5 team-track courses) must have at least one video: the full journey or the concept video.';
+  if (missing.length) {
+    await q("UPDATE launch_items SET what=$1, status=CASE WHEN status='done' THEN 'todo' ELSE status END, done_at=CASE WHEN status='done' THEN NULL ELSE done_at END, updated_at=now() WHERE key='videos-missing'",
+      [`${base} Still without a video (${missing.length} of ${lessons.length}): ${missing.map((m) => m.title).join('; ')}.`]);
+  } else {
+    await q("UPDATE launch_items SET what=$1, status='done', done_at=COALESCE(done_at, now()), note=COALESCE(NULLIF(note,''), 'Every course has a video (checked by the Academy).'), updated_at=now() WHERE key='videos-missing'",
+      [`${base} Every course has one now.`]);
+  }
+  return missing;
+}
 /** A Vimeo page or management link becomes its player link, so it plays inside the lesson. */
 export function vimeoEmbed(url) {
   try {
@@ -682,6 +699,7 @@ adminProgramme.put('/curriculum/:key/video', async (req, res, next) => {
     const v = concept ? await conceptLinks() : await videoLinks(); if (url) v[key] = url.slice(0, 1000); else delete v[key];
     await q("INSERT INTO app_settings (key,value) VALUES ($2,$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [v, skey]);
     await audit(req, 'curriculum.video', key, url ? 'set' : 'cleared');
+    await syncVideoGaps().catch((e) => console.error('Video gaps not checked:', e.message));
     res.json({ ok: true, video: v[key] || null });
   } catch (e) { next(e); }
 });

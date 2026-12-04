@@ -16,7 +16,7 @@ import { pool, q, migrate, audit } from './db.js';
 import { ensureAdmins, loadUser, IDLE_MS, requireAuth, requireAdmin, csrfGuard, login, hash, verify, checkNewPassword } from './auth.js';
 import { meRouter } from './routes-me.js';
 import { adminRouter } from './routes-admin.js';
-import { meProgramme, adminProgramme, applyDefaultVideos } from './programme.js';
+import { meProgramme, adminProgramme, applyDefaultVideos, syncVideoGaps } from './programme.js';
 import { ensureDemo } from './demo.js';
 import { syncLaunch } from './launch.js';
 import { ensureHalfway, ensureHalfwayTrio, ensureShowcase } from './demo-halfway.js';
@@ -40,6 +40,7 @@ export async function createApp() {
   await syncLaunch().catch((e) => console.error('Launch checklist not synced:', e.message));
   ensureHalfway().then(() => ensureHalfwayTrio()).then(() => ensureShowcase()).catch((e) => console.error('Halfway test trainees not created:', e.message));
   await applyDefaultVideos();
+  await syncVideoGaps().then((m) => { if (m.length) console.log(`Courses without a video: ${m.map((x) => x.key).join(', ')}`); }).catch((e) => console.error('Video gaps not checked:', e.message));
   loadReleaseHistory().catch((e) => console.error('Release history:', e.message));
   await loadFieldItems(); await failInterrupted(); await loadContentEdits();
   if (process.env.AUTO_REVIEW !== 'off') { warmUp(); resumePending().catch((e) => console.error(e)); }
