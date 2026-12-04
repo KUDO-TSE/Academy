@@ -18,7 +18,7 @@ const QUESTIONS = [
     ul([[b('12 courses, one per scenario. '), 'Each has up to five steps: Learn (a client story), Practice (a sandbox), Decide (choices in a client situation, in half the courses), Explain it (a recorded explanation), Prove it (the course test).'],
       [b('Sandboxes replace "try it in a test account". '), 'They replicate KUDO and the client\'s tools (Teams, Zoom, Google Meet, Webex, YouTube, an event platform) and score what the trainee does.'],
       [b('Three journeys: '), 'the 12-week Program for client-facing people, Month 0 for newcomers to KUDO, and a short self-serve track for every other team.'],
-      [b('Dates: '), 'revealed at the all-hands on 17 December at academy.kudo.ai; the Program starts in early January 2027 (the exact start date is question 9).'],
+      [b('Dates: '), 'revealed at the all-hands on 17 December at academy.kudo.ai. The launch team\'s 12 weeks start on 17 December, but each trainee only sees their Program once it\'s approved; after launch, a newcomer\'s 12 weeks start the day their plan is approved.'],
       [b('New since the build you saw (25 Nov): '), 'sandboxes and client stories in every course (only pilots existed then), KUDOG and his chat, Month 0 and the team tracks, the Team wall, team targets, the capstone and certificate, Practice mode, and this Launch page.']]),
     h('div', { class: 'cu-acts' }, go('try', 'Take a course as a trainee'), go('practice', 'Practice mode')),
   ] },

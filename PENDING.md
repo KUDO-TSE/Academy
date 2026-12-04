@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-61 open items in the code.
+58 open items in the code.
 
 ## Recordings to make
 
@@ -37,6 +37,10 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
 
 Lines in the lessons that go a step beyond the sources. Check them in KUDO or with the product team, and write the answer in the note.
 
+- **Recognize: 1,000 or 500 terms per glossary?** (Nils or Jack, due 2026-12-09)
+  The 4 Dec checklist says both: "Recognize is 1,000 per glossary" and, on the same line, "recognize 500, Translate as 2000, Block 500, Do-not-translate 1000, Replace 500". On 2 Dec you confirmed 1,000 in chat, and the Glossary course, its question and the glossary sandbox (limit 1,000) say 1,000. Nothing was changed.
+  How: Write 1,000 or 500 in the note; if 500, Claude changes the course, the question (in place) and the sandbox.
+  Done when: The number is in the note.
 - **Check the new Explain it and quick recall questions** (Any admin, due 2026-12-10)
   Explain it now asks for the idea, not the clicks (14 courses). The written practice became a timed quick recall: a stage of the client's journey, a hidden question, keywords (14 courses). All built from facts already in each course.
   How: Courses, open a course: its Practice and Explain it show the question and the points that are scored. Try one quick recall in View as a trainee. Write anything to change in the note: course, question, point.
@@ -58,18 +62,6 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
 
 Choices that change how the Academy behaves. Write the decision in the note.
 
-- **Do you still want Jack's handover ZIP?** (Nils or Jack, due 2026-12-10)
-  The "Catching up, Jack?" section on this page now covers the briefing. A ZIP would only add the sandbox scenario notes, once the recordings are in.
-  How: Write "Yes" or "No" in the note.
-  Done when: The answer is in the note.
-- **When does the 12-week clock start?** (Nils or Jack, due 2026-12-14)
-  Today a 12-week plan starts the day an admin approves it. Plans are due for approval by 16 December, so week 1 would fall in the holidays and the capstone in late February, while the plan was to start on 1 January. Claude's suggestion: one start date for everyone, Monday 4 January 2027 (1 January is a Friday and a holiday); plans approved earlier wait for it.
-  How: Write the start date in the note, or "at approval".
-  Done when: The start date is in the note.
-- **Who covers the KUDO Trainer role when Jack is away?** (Nils or Jack, due 2026-12-16)
-  Settled 3 Dec: every admin is a KUDO Trainer, and any admin from the Technical Support team covers when Jack is on PTO or takes over if he leaves. Still open: who covers by default during Jack's time off, and how they hear that approvals, 1:1s, capstones and trainees' messages are waiting.
-  How: Write the name in the note. The backup then runs one week in Practice mode before January.
-  Done when: A backup is named and has run a week in Practice mode.
 - **How long do we keep trainees' data?** (Nils or Jack, due 2026-12-16)
   Today: Explain it audio is deleted after 60 days (its transcript and score stay); session recordings are deleted as soon as they're transcribed. Transcripts, answers, notes and results are kept until the person is deleted, and nothing deletes leavers. Infosec may want a limit, and trainees may ask. Claude's proposal: keep the 60 days for audio; delete everything else 12 months after a person is deactivated. Once decided, Claude builds the automatic clean-up.
   How: Write the rule in the note; ask the Infosec lead if needed.
@@ -87,6 +79,10 @@ Settings and files outside the Academy.
   Checked on 3 December: the Postgres database on Railway has no backups and no backup schedule. One bad delete or a failed update would lose every result, plan and note. Daily and weekly backups are a Railway Pro setting.
   How: Say yes to Claude in chat and Claude sets the schedule (daily and weekly), or do it in Railway: Postgres, Backups. Then Claude restores one backup into a copy to check it works.
   Done when: A schedule exists and one restore has been tested.
+- **Put the "How to use the Mobile Link" video in the Onsite course** (Any admin, due 2026-12-11)
+  The short KUDO video of the attendee journey (scan the QR code, choose a language, captions, caption settings, audio on and off) that Nils shared on 4 Dec. The course text now follows it; trainees should see it next to the Onsite lesson, and it's the video to send attendees before an onsite event.
+  How: Courses, Onsite events and the Mobile Link, the video link field: paste the Vimeo link from the 4 Dec message.
+  Done when: The video plays in the Onsite course.
 - **Connect a Teams channel for the Monday summary** (Nils or Jack, due 2026-12-16)
   Every Monday at 8:00 Paris time the Academy can post what it needs from the admins this week: plans to approve, messages, reviews, who's behind, last week's challenge. It's built and previewed on Today (Monday summary); it only needs a channel.
   How: In the admins' Teams channel, add the Workflows template "Post to a channel when a webhook request is received" and copy its link. In Railway, add it to academy-tracker as DIGEST_WEBHOOK_URL. A Slack incoming webhook works too.
@@ -141,9 +137,6 @@ Built by Claude once what it waits on is done. Nothing to do here but follow.
 - **The "Be the Operator" sandbox exercise** (Claude builds it, due 2026-12-14)
   Waits for: A live meeting seen by the Operator.
   Chats, mute, recording, a poll published, End Meeting, built from the Operator recording.
-- **ON24 and RingCentral Events look-alikes** (Claude builds it, due 2026-12-14)
-  Waits for: The client's side of the integrations.
-  The client's screens in the sandboxes (Zoom, Teams, Google Meet and Webex are done).
 - **Apply the expert times to the sandboxes** (Claude builds it, due 2026-12-14)
   Waits for: Set the expert pace of each sandbox.
   Each sandbox's expert time follows the KUDO Trainer's runs, and any step that differs from KUDO is fixed.
@@ -156,9 +149,6 @@ Built by Claude once what it waits on is done. Nothing to do here but follow.
 - **Apply the checked facts and decisions** (Claude builds it, due 2026-12-15)
   Waits for: The questions asked in the client calls; In courses with a sandbox, is the sandbox enough for Practice?.
   Lessons, exercises and KUDOG's knowledge follow the answers. Done so far: End Meeting, the RingCentral Meeting ID, ON24, RTMP start, interpreter lead time, sandbox scoring, the AI type names, 48 kbps, Mobile Link and WebLink, Teams on mobile, the glossary tools and the 24-hour advice, the Recognize limit, Webex recording and chat, roles, Zoom (bot, not Marketplace). Still waiting: the client-call questions.
-- **Jack's handover pack, up to date** (Claude builds it, due 2026-12-16)
-  Waits for: Do you still want Jack's handover ZIP?; The "Be the Operator" sandbox exercise; Correct the screen mocks in the lesson slides.
-  One current version once the recordings are in.
 
 ## Extended access (Q1 2027)
 

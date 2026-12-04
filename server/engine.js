@@ -17,6 +17,7 @@ import { computePriorities, latestByUser } from './scoring.js';
 import { WALKTHROUGHS, EXPLAIN } from './curriculum-extra.js';
 import { SANDBOX } from './sandboxes.js';
 import { inScope } from './scope.js';
+export const PROGRAM_OPENS = '2026-12-17'; // the reveal: no 12-week plan starts before it
 
 export const PASS = 0.8;
 export const WEEKS = 12;
@@ -416,7 +417,9 @@ export async function approvePlan(userId, adminId) {
   // The start date carries over between versions of the same kind of plan; Month 0, the Program and a track each start fresh.
   const prev = await q("SELECT started_on FROM plans WHERE user_id=$1 AND started_on IS NOT NULL AND (data->>'stage') IS NOT DISTINCT FROM $2 AND COALESCE(data->>'track','client') = COALESCE($3,'client') ORDER BY version LIMIT 1", [userId, r.rows[0].stage, r.rows[0].track]);
   await q("UPDATE plans SET status='superseded' WHERE user_id=$1 AND status='approved'", [userId]);
-  await q("UPDATE plans SET status='approved', approved_at=now(), approved_by=$2, started_on=COALESCE($3, CURRENT_DATE) WHERE id=$1", [r.rows[0].id, adminId, prev.rows[0]?.started_on || null]);
+  // When the 12-week clock starts (decided 4 Dec 2026): plans approved before the reveal start on 17 December 2026; after
+  // it, a plan starts the day it's approved, which is the day the trainee receives it.
+  await q("UPDATE plans SET status='approved', approved_at=now(), approved_by=$2, started_on=COALESCE($3, GREATEST(CURRENT_DATE, $4::date)) WHERE id=$1", [r.rows[0].id, adminId, prev.rows[0]?.started_on || null, PROGRAM_OPENS]);
   return true;
 }
 

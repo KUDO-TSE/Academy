@@ -456,6 +456,7 @@ export const MODULES = [
     sections: [
       { title: 'Audio chain', points: [
         'Mixing desk, to a USB audio interface, to a dedicated laptop joined to the KUDO session as a Participant. One laptop per translated room, on wired internet.',
+        'The feed: one balanced audio feed of the room (usually XLR from the mixing desk) into an analog audio-to-USB interface. No video capture is needed for AI translation of a room: only the audio side of the technical specifications applies.',
         'Laptop: Windows 10 or macOS 13 or later, Intel Core i5 minimum, i7 recommended, 8 GB memory, Chrome preferred (Firefox or Edge also work, never Safari), 20 Mbps down and 10 up, TCP 443 and UDP 3478 open, notifications, sleep and updates off.',
         'Passive audience only. If the audience also speaks, it\'s a hybrid meeting.',
         'Mobile Link is the client-facing name: attendees use their phone to follow live interpretation or AI translation, with nothing to download first. WebLink is the product and engineering term for the same thing (technically, it\'s a web link).',
@@ -463,6 +464,7 @@ export const MODULES = [
       { title: 'Venue network', points: [
         'Involve the venue network provider early and give them the number of attendees: every listener streams audio at the same time.',
         'Plan 48 kbps per listener (500 listeners, about 24 Mbps of wireless capacity). Two independent internet connections with automatic failover for a large event.',
+        'Provide wired earphones, and phone adapters (dongles) for phones without a headphone jack, at registration. Advise against Bluetooth headphones unless the venue has a 5 GHz network: Bluetooth interferes with 2.4 GHz Wi-Fi.',
         'The limit is airtime per access point, not internet speed: plan 35 listeners or fewer per access point with Wi-Fi 6 and OFDMA (about 11 without), never more than 80 seats per access point. A dedicated 5 GHz network, UDP allowed, no captive portal, no per-device limits. Ask for a written channel plan and test coverage in the seats.',
       ] },
       { title: 'Attendee journey', points: [
@@ -470,10 +472,20 @@ export const MODULES = [
         'Voice and Captions are independent. Wired earphones are best; keep a supply at registration.',
         'Auto Floor (on by default) sends the original audio. Horizontal Screen Projection suits captions on a big screen. Dynamic QR suits permanent signage.',
         'Each session has its own Mobile Link and QR. Plan one session per block.',
-        'Download the QR as an image or PDF for signage, printed handouts or a slide. On their phone, attendees can make captions bigger or switch to a dark display.',
+        'Download the QR as an image or PDF for signage, printed handouts or a slide. On their phone, attendees open Caption Settings to change the font size, choose a font that is easier to read with dyslexia, and pick a light, sepia or dark theme.',
+        'On the Welcome page, the language list starts with Floor (meeting audio): the original sound of the room. Then the bar at the bottom: the voice language, Captions, Audio on or off, Leave. (An older version of the page called the first button Language.)',
+      ] },
+      { title: 'Planning the test with the client', points: [
+        'A short kit, a few days before. For the client\'s technician: the AI Audio Ingest guide (how to join, choose the audio source, confirm the captions), the onsite technical specifications (only the audio part when there\'s no video capture), and the Participant link, often called the ingest link.',
+        'The ingest link is for the technician only: it sends the room\'s sound into KUDO. Never give it to attendees, and never put it on the QR slide. It can be shared as a short dynamic link or QR for the technician.',
+        'For attendees: the QR code slide, the short "How to use the Mobile Link" video and the Help Center article on the Mobile Link and QR code.',
+        'Confirm with the client before the test: do they want a recording, and should captions show on the room screen beneath the slides? Either way the attendees\' link stays the same: only the setup on your side changes.',
+        'If the XLR feed isn\'t ready on the test day, test with the laptop\'s microphone or a USB microphone. The test checks the link, the captions, the screen display and the QR code; the audio quality is confirmed on the event day with the venue\'s AV lead.',
       ] },
       { title: 'Event day', points: [
-        'The AV team opens the Participant link on the dedicated laptop, selects the USB interface as the microphone and checks KUDO receives the room audio.',
+        'The AV team opens the Participant link on the dedicated laptop in Chrome, Firefox or Edge (never Safari), selects the USB interface as the microphone and checks KUDO receives the room audio.',
+        'The landing page, before Join: Display Name is the name listeners see as the speaker on the Mobile Link (and on recordings), for example "Keynote"; Email can be anything, it\'s only for the attendance record; My language is the presenter\'s language (Auto detect, if it\'s on, suits a panel or a Q&A where speakers switch); then the AI voice others hear (Male, Female or No preference). Under Media Settings, choose the USB interface as Microphone, then Join.',
+        'Inside the meeting, captions filling the panel prove the audio reaches KUDO. The Settings cogwheel holds Media settings (to switch the microphone) and AI voice.',
         'The 60-second ritual before every event: scan the QR on a real phone, choose a language, confirm audio and captions.',
         'No sound after scanning: first ask whether they have earphones in and the volume is up.',
       ] },

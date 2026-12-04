@@ -23,8 +23,8 @@ page and in `README.md`; when they disagree with this file, they win.
 - Train KUDO's internal client-facing team (about 22 people at first) so they speak about KUDO with confidence:
   what problem it solves, why it fits the client's case, how to set it up. Ambition: the best training program of its
   kind on the market.
-- From 17 Dec 2026 (all-hands reveal, at academy.kudo.ai): the client-facing team. The 12-week Program starts in
-  January 2027 (exact start date: Launch decision "When does the 12-week clock start?").
+- From 17 Dec 2026 (all-hands reveal, at academy.kudo.ai): the client-facing team. The 12-week Program,
+  decided 4 Dec: the launch team's 12 weeks start on 17 December 2026 (plans approved earlier wait for that day; a trainee sees nothing until their plan is approved); after launch, a plan starts the day it's approved.
 - From Q1 2027: every other department, with a track fitted to its role, built from its head's answers. Their
   accounts are prepared locked until then.
 
