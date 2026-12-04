@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-62 open items in the code.
+61 open items in the code.
 
 ## Recordings to make
 
@@ -12,10 +12,6 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
   Record a live KUDO meeting from the Operator's seat: the chats, the user list, mute and remove, recording, a poll from start to published results, a live document upload, then End Meeting.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: The link to the recording is in the note.
-- **The client's side of RingCentral Events** (Any admin, due 2026-12-09)
-  Record RingCentral Events (app settings). Done on 4 Dec from public walkthroughs: the Microsoft Teams admin center (the "Approve the KUDO app in the client's Teams admin center" exercise) and ON24 Console Builder (the "Add the KUDO widget to the client's ON24 webcast" exercise). Still useful: the Teams meeting policy screen for external bots (the lobby), and the ON24 URL tool's own Configuration window, which the ON24 video didn't show.
-  How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
-  Done when: One link per tool is in the note.
 - **KUDO screens not recorded yet** (Any admin, due 2026-12-09)
   The live meeting page, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page and partial booking.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
@@ -146,13 +142,13 @@ Built by Claude once what it waits on is done. Nothing to do here but follow.
   Waits for: A live meeting seen by the Operator.
   Chats, mute, recording, a poll published, End Meeting, built from the Operator recording.
 - **ON24 and RingCentral Events look-alikes** (Claude builds it, due 2026-12-14)
-  Waits for: The client's side of RingCentral Events.
+  Waits for: The client's side of the integrations.
   The client's screens in the sandboxes (Zoom, Teams, Google Meet and Webex are done).
 - **Apply the expert times to the sandboxes** (Claude builds it, due 2026-12-14)
   Waits for: Set the expert pace of each sandbox.
   Each sandbox's expert time follows the KUDO Trainer's runs, and any step that differs from KUDO is fixed.
 - **Correct the screen mocks in the lesson slides** (Claude builds it, due 2026-12-15)
-  Waits for: The client's side of RingCentral Events; KUDO screens not recorded yet.
+  Waits for: The client's side of the integrations; KUDO screens not recorded yet.
   The slides follow the real screens.
 - **A lesson on Usage & analytics** (Claude builds it, due 2026-12-15)
   Waits for: Usage & analytics in the KUDO admin interface.

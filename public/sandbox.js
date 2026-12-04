@@ -196,7 +196,7 @@ export const SCENARIOS = {
   'ringcentral-1': {
     module: 'widget', num: 11, title: 'Add the KUDO tab to the client\'s RingCentral event', links: true, apps: ['rcevents'],
     request: 'The client runs "Sales Town Hall" on RingCentral Events with KUDO AI translation; the KUDO session is already in the account and the KUDO app is installed for their Organization. Their producer shares their screen: find the Widget ID in KUDO, add the KUDO tab to the Main Stage in RingCentral Events (tab name "Translation"), check it in Preview Event as an attendee, then send the producer the Widget ID with "Reply to the client" for their other stages.',
-    expert: ['Log in with the Client account', 'Open "Sales Town Hall"', 'Copy the Mobile Link: the Widget ID is the meeting ID at the end', 'RingCentral Events: Venue, Stages, edit Main Stage', 'Apps, KUDO: Tab name, Widget ID, Enabled', 'Clear Live closed captioning (English only: KUDO brings the captions)', 'Save', 'Preview Event: the Translation tab, choose a language', 'Reply to the client: the ID only'],
+    expert: ['Log in with the Client account', 'Open "Sales Town Hall"', 'Copy the Mobile Link: the Widget ID is the meeting ID at the end', 'RingCentral Events: Venue, Stages, edit Main Stage', 'Apps, the KUDO app (not KUDO (Preview)): Tab Name, Widget ID, Enabled', 'Live closed captioning: clear "Enable RingCentral closed captions (English only)" (KUDO brings the captions)', 'Save', 'Preview Event, Stage: the Translation tab, choose a language under Voice', 'Reply to the client: the ID only'],
     expertSeconds: 150,
     screens: ['login', 'home', 'meetings', 'meeting', 'preview'],
     reply: [{ id: 'wid', label: 'Widget ID for the producer', type: 'text', placeholder: 'The ID only, not the whole link' }],
@@ -1449,9 +1449,10 @@ export function sandboxView(key, { onExit } = {}) {
       next() {
         const sv = S.rc.saved, id = idsOf(S.mine).v;
         if (!S.clip.some((c) => c.kind === 'mobile' && c.meeting === S.mine)) return 'Open "Sales Town Hall" and copy its Mobile Link: the Widget ID is the meeting ID at the end of it.';
-        if (!(sv.on && sv.wid === id)) return 'RingCentral Events tab: Venue, Stages, the pencil on Main Stage. Under Apps, KUDO: Tab name "Translation", the Widget ID (the ID only), tick Enabled, then Save.';
-        if (sv.cc) return 'Edit Main Stage again and clear Live closed captioning: it is English only, KUDO brings the captions. Save.';
-        if (!S.flags.rcPreviewed) return 'Preview Event, open the Translation tab and choose a language, as an attendee would.';
+        if (!(sv.on && sv.wid === id)) return 'RingCentral Events tab: Venue, Stages, the pencil on Main Stage. Under Apps, the KUDO app (not KUDO (Preview)): Tab Name "Translation", the Widget ID (the ID only), tick Enabled, then Save.';
+        if (sv.cc) return 'Edit Main Stage again: under Live closed captioning, clear "Enable RingCentral closed captions (English only)". KUDO brings the captions in its own tab. Save.';
+        if (sv.pOn) return 'Edit Main Stage again and clear Enabled on KUDO (Preview): it is a test version, attendees would see two tabs. Save.';
+        if (!S.flags.rcPreviewed) return 'Preview Event, Stage, the Translation tab: choose a language under Voice, as an attendee would.';
         if (!R('wid')) return 'Open "Reply to the client" and type the Widget ID (the ID only) for the producer\'s other stages.';
         return null;
       },
@@ -1461,13 +1462,15 @@ export function sandboxView(key, { onExit } = {}) {
         ['KUDO app on the Main Stage with the right Widget ID, saved', sv.wid === id, 25],
         ['KUDO app Enabled', !!sv.on, 10],
         ['Tab named "Translation"', /^translation$/i.test(String(sv.tab).trim()), 5],
-        ['Live closed captioning cleared (English only)', sv.cc === false, 5],
+        ['RingCentral closed captions cleared (English only: KUDO brings the captions)', sv.cc === false, 5],
         ['Checked it in Preview Event, language chosen', !!S.flags.rcPreviewed, 15],
         ['Gave the producer the right Widget ID', v === id, 15],
         ['Gave the ID only, not the whole link', !!v && !/[/:.]/.test(v), 10],
       ]; },
       traps() { const t = [], v = (R('wid')?.text || '').replace(/\s/g, ''), ids = idsOf(S.mine), w = S.rc.saved.wid;
         if (/[/:]/.test(w)) t.push(['Pasted the whole link into Widget ID: RingCentral needs the meeting ID only', 5]);
+        if (S.rc.saved.pOn) t.push(['Enabled KUDO (Preview): a test version of the app, and attendees would see two tabs', 6]);
+        if (S.rc.saved.eUrl) t.push(['Put a link in URL embed (sidepanel): KUDO goes through its own app, with the Widget ID', 4]);
         if (w && (w.includes(ids.p) || w.includes(ids.o))) t.push(['Used the Participant or Operator meeting ID in RingCentral: the Widget ID is the one in the Mobile Link', 8]);
         if (/[/:]/.test(v)) t.push(['Gave the whole link: the producer needs the meeting ID only', 5]);
         if (v.includes(ids.p) || v.includes(ids.o)) t.push(['Gave the Participant or Operator meeting ID: the Widget ID is the one in the Mobile Link', 8]);
@@ -1739,7 +1742,7 @@ export function sandboxView(key, { onExit } = {}) {
   // configuration follows the KUDO lesson; its option labels are generic.
   S.o24 = { mgr: false, cfg: false, url: null, extra: 0, preview: false, lang: '', open: false, draft: '' };
   S.ta = { view: 'dash', q: '', tab: 'about', sel: 'availability', avail: { mode: 'none', groups: [] }, installs: [], orgTp: 'none', drawer: false, dlg: null, blocked: false, everBlocked: false, actions: false };
-  S.rc = { view: 'stages', form: null, saved: { title: 'Main Stage', record: true, cc: true, tab: '', wid: '', on: false }, panel: 'Chat', lang: '' };
+  S.rc = { view: 'stages', form: null, saved: { title: 'Main Stage', record: true, cc: true, tab: '', wid: '', on: false, hTab: '', hOn: false, pTab: '', pWid: '', pOn: false, eName: '', eUrl: '' }, panel: 'Chat', lang: '', cap: '', audio: true, menu: null };
   const rcValid = (wid) => { const w = String(wid || '').trim(); const m = allMeetings().find((x) => idsOf(x).v === w); return m || null; };
   function o24Screen() {
     const o = S.o24;
@@ -1868,7 +1871,9 @@ export function sandboxView(key, { onExit } = {}) {
     const nav = (k, l, sub) => h('button', { class: `rc-nav ${sub ? 'sub' : ''} ${rc.view === k || (k === 'stages' && rc.view === 'edit') ? 'on' : ''}`, type: 'button', on: { click: () => { rc.view = k; rc.form = null; log('nav', `RingCentral Events: ${l}`); if (!['stages', 'edit'].includes(k)) detour(`RingCentral Events: ${l}`); draw(); } } }, l);
     const side = h('aside', { class: 'rc-side' }, h('div', { class: 'rc-brand' }, h('b', null, 'RingCentral Events')),
       h('div', { class: 'rc-ev' }, h('b', null, 'Sales Town Hall'), h('small', null, 'Mon, Nov 30, 4:00 PM')),
-      nav('overview', 'Overview'), nav('registration', 'Registration'), h('div', { class: 'rc-grp' }, '▾ Venue'),
+      h('button', { class: 'rc-sbtn', type: 'button', on: { click: () => { detour('RingCentral Events: Unpublish'); toastK('Unpublishing would take the event offline: not part of this task'); } } }, '↶ Unpublish'),
+      h('button', { class: 'rc-sbtn', type: 'button', on: { click: () => { detour('RingCentral Events: Duplicate Event'); toastK('Not needed: KUDO goes on this event'); } } }, '⧉ Duplicate Event'),
+      nav('overview', 'Overview'), nav('setup', 'Setup'), nav('registration', 'Registration'), h('div', { class: 'rc-grp' }, '▾ Venue'),
       nav('reception', 'Reception', 1), nav('schedule', 'Schedule', 1), nav('stages', 'Stages', 1), nav('sessions', 'Sessions', 1), nav('networking', 'Networking', 1), nav('expo', 'Expo', 1),
       h('div', { class: 'rc-user' }, 'Producer @ Client'));
     const head = (title) => h('div', { class: 'rc-head' }, h('b', null, title), h('span', { class: 'pv-gap' }),
@@ -1889,37 +1894,65 @@ export function sandboxView(key, { onExit } = {}) {
           h('label', null, 'Who can watch', select(['All ticket types'], 'All ticket types', () => {})),
           check(f.record, 'Record this stage', (v) => { f.record = v; log('toggle', `RingCentral Events: Record this stage ${v ? 'on' : 'off'}`); }),
           h('div', { class: 'rc-sec' }, h('b', null, 'Broadcast'), radio('rcbc', [['studio', 'Studio'], ['rtmp', 'RTMP Stream']], 'studio', (v) => { if (v === 'rtmp') detour('RingCentral Events: RTMP Stream'); })),
-          check(f.cc, 'Live closed captioning', (v) => { f.cc = v; log('toggle', `RingCentral Events: Live closed captioning ${v ? 'on' : 'off'}`); }),
-          h('small', { class: 'k-mini' }, 'English only. Attendees can turn captions on and off.'),
-          h('div', { class: 'rc-sec' }, h('b', null, 'Apps'), h('small', { class: 'k-mini' }, 'Connect the apps enabled for your Organization.'),
+          h('div', { class: 'rc-sec' }, h('b', null, 'Live closed captioning'),
+            h('small', { class: 'k-mini' }, 'If not using your own captioning, we recommend enabling RingCentral closed captions for better accessibility. Attendees will be able to enable and disable the captions at any time.'),
+            check(f.cc, 'Enable RingCentral closed captions (English only)', (v) => { f.cc = v; log('toggle', `RingCentral Events: Enable RingCentral closed captions ${v ? 'on' : 'off'}`); })),
+          h('div', { class: 'rc-sec' }, h('b', null, 'Apps'),
             h('div', { class: 'rc-app' }, h('b', null, 'KUDO'),
               h('div', { class: 'rc-app-row' },
-                h('label', null, 'Tab name', inp('tab', 'Tab name', 'e.g. Translation')),
+                h('label', null, 'Tab Name', inp('tab', 'Tab Name')),
                 h('label', null, 'Widget ID', h('span', { class: 'k-row' }, inp('wid', 'Widget ID'), pasteSel((t) => { f.wid = t; draw(); }))),
                 h('label', { class: 'rc-on' }, 'Enabled', h('input', { type: 'checkbox', checked: f.on, on: { change: (e) => { f.on = e.target.checked; log('toggle', `RingCentral Events: KUDO Enabled ${f.on ? 'on' : 'off'}`); } } })))),
-            h('button', { class: 'rc-out', type: 'button', on: { click: () => { detour('RingCentral Events: Discover more apps'); toastK('KUDO is already installed for this Organization'); } } }, '⚙ Discover more apps'))),
+            h('div', { class: 'rc-app' }, h('b', null, 'Hopin SDK Development App'),
+              h('div', { class: 'rc-app-row' },
+                h('label', null, 'Tab Name', inp('hTab', 'Hopin SDK Development App Tab Name')),
+                h('label', { class: 'rc-on' }, 'Enabled', h('input', { type: 'checkbox', checked: f.hOn, on: { change: (e) => { f.hOn = e.target.checked; log('toggle', `RingCentral Events: Hopin SDK Development App Enabled ${f.hOn ? 'on' : 'off'}`); } } })))),
+            h('div', { class: 'rc-app' }, h('b', null, 'KUDO (Preview)'),
+              h('div', { class: 'rc-app-row' },
+                h('label', null, 'Tab Name', inp('pTab', 'KUDO (Preview) Tab Name')),
+                h('label', null, 'Widget ID', h('span', { class: 'k-row' }, inp('pWid', 'KUDO (Preview) Widget ID'), pasteSel((t) => { f.pWid = t; draw(); }))),
+                h('label', { class: 'rc-on' }, 'Enabled', h('input', { type: 'checkbox', checked: f.pOn, on: { change: (e) => { f.pOn = e.target.checked; log('toggle', `RingCentral Events: KUDO (Preview) Enabled ${f.pOn ? 'on' : 'off'}`); } } })))),
+            h('div', { class: 'rc-app' }, h('b', null, 'URL embed (sidepanel)'),
+              h('div', { class: 'rc-app-row' },
+                h('label', null, 'Embed Name', inp('eName', 'Embed Name', 'Name')),
+                h('label', null, 'Embed URL', h('span', { class: 'k-row' }, inp('eUrl', 'Embed URL', 'URL'), pasteSel((t) => { f.eUrl = t; draw(); }))))),
+            h('button', { class: 'rc-out', type: 'button', on: { click: () => { detour('RingCentral Events: Discover more apps'); toastK('KUDO is already installed for this Organization'); } } }, '⠿ Discover more apps'))),
         h('div', { class: 'rc-save' }, h('button', { class: 'rc-btn', type: 'button', on: { click: () => {
-          rc.saved = { ...f, wid: String(f.wid).trim() }; S.flags.rcSaved = true;
+          rc.saved = { ...f, wid: String(f.wid).trim(), pWid: String(f.pWid || '').trim(), eUrl: String(f.eUrl || '').trim() }; S.flags.rcSaved = true;
           log('save', `RingCentral Events: Main Stage saved (KUDO ${f.on ? 'enabled' : 'not enabled'}, tab "${f.tab}", Widget ID "${String(f.wid).trim()}", captions ${f.cc ? 'on' : 'off'})`);
           toastK('Stage updated'); rc.view = 'stages'; rc.form = null; draw(); } } }, 'Save'))];
     } else if (rc.view === 'preview') {
-      const m = sv.on ? rcValid(sv.wid) : null, tabs = ['Chat', 'Polls', 'Q&A', ...(sv.on ? [sv.tab || 'KUDO'] : [])];
+      // The attendee side, as in the Help Center screenshot (19 Nov 2026): Event / Stage, then Chat, Polls, Q&A and the
+      // KUDO tab; the KUDO panel shows live captions (Aa for their display) over a bar with Voice, Captions, Audio, Leave.
+      const m = sv.on ? rcValid(sv.wid) : null;
+      const tabs = ['Chat', 'Polls', 'Q&A', ...(sv.on ? [sv.tab || 'KUDO'] : []), ...(sv.pOn ? [sv.pTab || 'KUDO (Preview)'] : []), ...(sv.eName && sv.eUrl ? [sv.eName] : [])];
       const kudo = sv.on && rc.panel === (sv.tab || 'KUDO');
+      const code = (l) => (l.match(/^(\w+)/)?.[1] || l).slice(0, 2).toUpperCase();
       let body;
       if (kudo && !m) body = h('div', { class: 'rc-kudo' }, h('b', null, 'No access'), h('p', { class: 'k-mini' }, 'This KUDO meeting could not be found. Check the Widget ID.'));
       else if (kudo) {
-        const langs = m.translations.map((l) => l.replace(/ \(.*\)$/, '').toUpperCase());
         if (rc.lang) { S.flags.rcPreviewed = true; viewLog(`RingCentral Events preview: KUDO tab, ${rc.lang}`); }
-        body = h('div', { class: 'rc-kudo' }, h('div', { class: 'rc-kv' }, rc.lang ? `🎧 ${rc.lang}` : '🎧'), h('small', null, 'Select Language'),
-          select([['', 'Choose a language'], ...langs.map((l) => [l, l])], rc.lang, (v) => { rc.lang = v; log('pick', `RingCentral Events preview: ${v}`); draw(); }),
-          h('p', { class: 'k-mini' }, 'Please mute the original audio'), h('small', { class: 'rc-pow' }, 'powered by KUDO'));
-      } else body = h('p', { class: 'k-mini', style: 'padding:14px' }, `${rc.panel}: nothing yet.`);
+        const menu = rc.menu ? h('div', { class: 'rc-kmenu' }, h('b', null, rc.menu === 'voice' ? 'Voice' : 'Captions'),
+          ...(rc.menu === 'captions' ? [['', 'Off']] : []).map(([v, l]) => h('button', { type: 'button', on: { click: () => { rc.cap = v; rc.menu = null; log('pick', 'RingCentral Events preview: captions off'); draw(); } } }, l)),
+          ...m.translations.map((l) => h('button', { type: 'button', class: (rc.menu === 'voice' ? rc.lang : rc.cap) === l ? 'on' : '', on: { click: () => { if (rc.menu === 'voice') rc.lang = l; else rc.cap = l; log('pick', `RingCentral Events preview: ${rc.menu === 'voice' ? 'Voice' : 'Captions'} ${l}`); rc.menu = null; draw(); } } }, l))) : null;
+        const tb = (k, label, badge, fn) => h('button', { type: 'button', class: 'rc-kb', on: { click: fn } }, badge ? h('i', null, badge) : null, h('span', { class: 'rc-kic' }, ({ voice: '🎧', captions: '㏄', audio: '🔊', leave: '⇥' })[k]), h('small', null, label));
+        body = h('div', { class: 'rc-kudo2' },
+          h('div', { class: 'rc-caps' }, h('div', { class: 'rc-caps-top' }, h('span', { class: 'rc-live' }), h('span', { class: 'pv-gap' }), h('button', { type: 'button', class: 'rc-aa', on: { click: () => { detour('RingCentral Events preview: Aa (caption display)'); toastK('Aa changes how the captions look'); } } }, 'Aa')),
+            rc.cap ? h('p', null, `${rc.cap.replace(/ \(.*\)$/, '')} captions of the Sales Town Hall appear here as the speaker talks.`) : h('p', { class: 'k-mini' }, 'Choose Captions below to read along.')),
+          menu,
+          h('div', { class: 'rc-kbar' }, tb('voice', 'Voice', rc.lang ? code(rc.lang) : null, () => { rc.menu = rc.menu === 'voice' ? null : 'voice'; draw(); }),
+            tb('captions', 'Captions', rc.cap ? code(rc.cap) : null, () => { rc.menu = rc.menu === 'captions' ? null : 'captions'; draw(); }),
+            tb('audio', 'Audio', rc.audio ? 'On' : 'Off', () => { rc.audio = !rc.audio; log('click', `RingCentral Events preview: KUDO audio ${rc.audio ? 'on' : 'off'}`); draw(); }),
+            tb('leave', 'Leave', null, () => { detour('RingCentral Events preview: Leave'); toastK('Leave closes the translation'); })));
+      } else if (sv.pOn && rc.panel === (sv.pTab || 'KUDO (Preview)')) body = h('div', { class: 'rc-kudo' }, h('b', null, 'KUDO (Preview)'), h('p', { class: 'k-mini' }, 'A test version of the KUDO app: not the one to give attendees.'));
+      else if (sv.eName && rc.panel === sv.eName) body = h('div', { class: 'rc-kudo' }, h('p', { class: 'k-mini' }, 'A web page in the side panel: not the KUDO integration.'));
+      else body = h('p', { class: 'k-mini', style: 'padding:14px' }, `${rc.panel}: nothing yet.`);
       main = [h('div', { class: 'rc-head' }, h('b', null, 'Preview: Sales Town Hall'), h('span', { class: 'pv-gap' }), h('button', { class: 'rc-out', type: 'button', on: { click: () => { rc.view = 'stages'; draw(); } } }, '← Back to the Event Dashboard')),
         h('div', { class: 'rc-att' }, h('div', { class: 'rc-stage' }, h('span', null, sv.title), h('div', { class: 'rc-video' }, '▶ Stage broadcast')),
           h('div', { class: 'rc-panel' }, h('div', { class: 'rc-pt' }, h('span', null, 'Event'), h('span', { class: 'on' }, 'Stage')),
             h('div', { class: 'rc-tabs' }, tabs.map((t) => h('button', { class: rc.panel === t ? 'on' : '', type: 'button', on: { click: () => { rc.panel = t; log('click', `RingCentral Events preview: ${t}`); draw(); } } }, t))), body)),
         h('small', { class: 'k-mini' }, 'Desktop only: the KUDO tab is not in the RingCentral attendee app or a mobile browser.')];
-    } else main = [head(({ overview: 'Overview', registration: 'Registration', reception: 'Reception', schedule: 'Schedule', sessions: 'Sessions', networking: 'Networking', expo: 'Expo' })[rc.view]), h('p', { class: 'k-mini' }, 'Nothing to change here for this task.')];
+    } else main = [head(({ overview: 'Overview', setup: 'Setup', registration: 'Registration', reception: 'Reception', schedule: 'Schedule', sessions: 'Sessions', networking: 'Networking', expo: 'Expo' })[rc.view]), h('p', { class: 'k-mini' }, 'Nothing to change here for this task.')];
     return h('div', { class: 'rc' }, side, h('main', { class: 'rc-main' }, ...main));
   }
   // Replicas of the client's video-meeting platform, named after it (no logos): one engine for Zoom, Google Calendar

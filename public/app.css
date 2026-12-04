@@ -1530,3 +1530,20 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .o24-list button{border:0;background:none;text-align:left;padding:6px 10px;font:inherit;cursor:pointer}.o24-list button:hover{background:#f2f6fb}
 .o24-list.cut{max-height:62px;overflow:hidden}
 .o24-dock{display:flex;justify-content:center;padding:8px;background:#0e2a5c}
+/* RingCentral Events, per the Help Center screenshots (19 Nov 2026): event actions in the sidebar, the newer KUDO panel */
+.rc-sbtn{border:1px solid #d6dbe1;background:#fff;border-radius:6px;padding:4px 8px;font:inherit;font-size:12px;color:#0a63c6;cursor:pointer;margin:2px 0}
+.rc-kudo2{display:flex;flex-direction:column;gap:8px;padding:10px;position:relative}
+.rc-caps{border:1px solid #e3e6ea;border-radius:12px;padding:8px 10px;min-height:150px;display:flex;flex-direction:column;gap:6px}
+.rc-caps p{margin:0;background:#f6f7f9;border-radius:8px;padding:6px 8px}
+.rc-caps-top{display:flex;align-items:center}
+.rc-live{width:6px;height:6px;border-radius:50%;background:#2dbd6e}
+.rc-aa{border:1px solid #0a63c6;color:#0a63c6;background:#fff;border-radius:4px;font:inherit;font-size:12px;padding:1px 5px;cursor:pointer}
+.rc-kbar{display:flex;justify-content:space-around;border-top:1px solid #eef0f2;padding-top:6px}
+.rc-kb{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer;color:#0a63c6;padding:4px 6px}
+.rc-kb small{font-size:11px;color:#0a63c6}
+.rc-kb i{position:absolute;top:-4px;right:0;font-style:normal;font-size:9px;font-weight:700;background:#ffd84d;color:#333;border-radius:6px;padding:0 3px}
+.rc-kic{font-size:17px}
+.rc-kmenu{display:flex;flex-direction:column;border:1px solid #e3e6ea;border-radius:8px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:4px}
+.rc-kmenu b{font-size:12px;padding:4px 8px;color:#555}
+.rc-kmenu button{border:0;background:none;text-align:left;padding:6px 8px;font:inherit;cursor:pointer;border-radius:4px}.rc-kmenu button:hover,.rc-kmenu button.on{background:#e8f1fc}
+.rc-sec .rc-app{border:1px solid #e3e6ea;box-shadow:none;background:#fff}
