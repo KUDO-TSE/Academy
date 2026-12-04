@@ -36,7 +36,7 @@ export async function syncVideoGaps() {
   const missing = lessons.filter((m) => !v[m.key] && !c[m.key]);
   const it = (await q("SELECT status FROM launch_items WHERE key='videos-missing'")).rows[0];
   if (!it) return missing;
-  const base = 'Each course (the 12 scenario courses and the 5 team-track courses) must have at least one video: the full journey or the concept video.';
+  const base = `Each of the ${lessons.length} courses must have at least one video: the full journey, the concept video, or both.`;
   if (missing.length) {
     await q("UPDATE launch_items SET what=$1, status=CASE WHEN status='done' THEN 'todo' ELSE status END, done_at=CASE WHEN status='done' THEN NULL ELSE done_at END, updated_at=now() WHERE key='videos-missing'",
       [`${base} Still without a video (${missing.length} of ${lessons.length}): ${missing.map((m) => m.title).join('; ')}.`]);
