@@ -54,7 +54,7 @@ export const ITEMS = [
     how: 'Check with a test interpreter account.', doneWhen: 'The note says how an outside interpreter gets in.',
     closed: 'Settled by Nils on 4 Dec 2026: every interpreter needs their own KUDO account. The first time a client adds them, KUDO emails them to create a password; that email and password are their KUDO account for the Interpreter link. In the Human Interpretation lesson, KUDOG, and the exercise (the reply must tell her to sign in with her email and the password she creates).' },
   { key: 'rec-kudo-screens', grp: 'record', who: 'any', due: '2026-12-09', title: 'KUDO screens not recorded yet',
-    what: 'The live meeting page, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page and partial booking. Done on 4 Dec: creating an AI meeting (both types), the Overview and its links, the Mobile Link page (before the start, joining, Voice, Captions, Audio, Caption Settings), booking interpreters, adding the client\'s own interpreter, and the interpreter lobby and console.',
+    what: 'The live meeting page, AI detection and voices, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page and partial booking. Done on 4 Dec: creating an AI meeting (both types), the Overview and its links, the Mobile Link page (before the start, joining, Voice, Captions, Audio, Caption Settings), booking interpreters, adding the client\'s own interpreter, and the interpreter lobby and console. Done on 4 Dec, Audio Manager: the Audio manager switch, Users, Audio Managers, and the Audio Manager\'s Venue audio IN and OUT (built into the Hybrid course, KUDOG and exercise 17, "Set up a hybrid meeting for the venue\'s AV engineer").',
     how: REC_HOW, doneWhen: 'Each screen listed appears in a recording linked in the note.' },
   { key: 'rec-usage', grp: 'record', who: 'any', due: '2026-12-10', title: 'Usage & analytics in the KUDO admin interface',
     what: 'No lesson covers Usage & analytics yet. Needed: every screen and filter of Usage & analytics in a KUDO client account (platform hours used and available, meetings, languages, attendees, exports), and what a client typically asks about it.',
@@ -187,8 +187,8 @@ export const ITEMS = [
     how: 'Courses, Onsite events and the Mobile Link, the video link field: paste the Vimeo link from the 4 Dec message.', doneWhen: 'The video plays in the Onsite course.' },
   { key: 'expert-pace', grp: 'people', who: 'trainer', due: '2026-12-12', title: 'Set the expert pace of each sandbox',
     what: 'Each sandbox scores time against an expert run (10% of the score). Today the expert times are estimates. The KUDO Trainer sets them.',
-    how: 'View as a trainee, then run each of the 16 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that doesn\'t match KUDO.',
-    doneWhen: 'The note has a time for each of the 16 exercises.' },
+    how: 'View as a trainee, then run each of the 17 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that doesn\'t match KUDO.',
+    doneWhen: 'The note has a time for each of the 17 exercises.' },
 
   // ---------------------------------------------------------------- setup
   { key: 'vimeo', grp: 'setup', who: 'any', due: '2026-12-09', title: 'Let the lesson videos play in the Academy',

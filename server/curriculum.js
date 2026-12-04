@@ -636,13 +636,15 @@ export const MODULES = [
       ] },
       { title: 'Bridge 2: the languages (PC 2, the Audio Manager)', points: [
         'KUDO Hybrid adds the Audio Manager role, which routes language channels OUT of KUDO to the room and IN from the venue for remote attendees.',
-        'The host switches Audio Manager on in Advanced settings, chooses who joins via KUDO, and adds the Audio Manager on the Users tab before the meeting starts.',
+        'The host turns Audio manager on in the meeting form, under Advanced settings, and picks "On-Site And Online Participants Join Via KUDO" or "Online Participants Only Join Via KUDO". It can\'t be changed once the meeting has been created, so decide before saving: a meeting created without it has to be created again.',
+        'Then Users, Audio Managers: + Add Audio Manager, the email, Next, the first and last name (the role is already audio_manager), Save. KUDO invites the person; the list shows Invited, with Resend. Do it before the meeting starts.',
+        'The Audio Manager signs in to KUDO and opens the meeting: no meeting links, just Overview and Settings, with Venue audio IN and Venue audio OUT. Each screen lists the PC\'s audio channels (the Dante Virtual Soundcard pairs, DVS Receive 1-2 to 15-16 and DVS Transmit 1-2 to 15-16, plus any virtual cable and microphones); Edit Audio Settings gives each channel a language (on Venue audio OUT, picking a language that\'s already on another channel gets "language already selected"). The mapping can be done while the meeting is still scheduled. A mapping can be saved with Create Template and reused with Select template.',
         'Dante carries many audio channels with low delay over an ordinary network cable: PC 2 and the conference system join the same Dante network, so every language is reachable without a cable per channel. A conference system without a Dante card gets a Dante adapter.',
         'PC 2: Intel i7 minimum (i9 recommended), 16 GB of RAM minimum (32 recommended), two network cards (one for the internet, one for Dante), Dante Virtual Soundcard (it turns the PC into a Dante device) and Dante Controller (the routing grid).',
       ] },
       { title: 'IN and OUT', points: [
-        'Venue Audio IN brings the booths working in the room into KUDO: in Dante Controller the conference system sends, PC 2 receives; in KUDO each language is matched to its Dante receive channel, then published (each shows Live). Human Interpretation only.',
-        'Venue Audio OUT sends the booths working on KUDO to the room: PC 2 sends, the conference system receives; in KUDO each language is matched to its Dante transmit channel and subscribed. It also feeds PA systems, recorders or listening devices. AI and Human Interpretation.',
+        'Venue Audio IN brings the booths working in the room into KUDO: in Dante Controller the conference system sends, PC 2 receives; in KUDO each language is matched to its Dante receive channel, Save, then Publish All (each shows LIVE; Unpublish All takes them off). Ch 00 stays the Floor, from KUDO. Human Interpretation only.',
+        'Venue Audio OUT sends the booths working on KUDO to the room: PC 2 sends, the conference system receives; in KUDO each language (the Floor too, if the room needs it) is matched to its Dante transmit channel, Save, then Subscribe on each line (it turns to Unsubscribe). It also feeds PA systems, recorders or listening devices. AI and Human Interpretation.',
         'The Audio Manager is a technical person, usually the AV engineer, running Dante Virtual Soundcard on Windows (WDM, 16 by 16 channels) on a wired connection. The browser tab stays open all meeting.',
       ] },
       { title: 'Votes in a hybrid meeting', points: [

@@ -360,6 +360,14 @@ export const SCENARIOS = {
       polls: [{ title: 'Next meeting', q: 'Which day suits you for the next board update?', type: 'Multiple Choice', sel: 1, min: 1, answers: ['Tuesday', 'Wednesday', 'Thursday'], status: 'POLL CREATED', rights: 'all', selected: new Set(), weights: {}, control: { client: true, operator: true, host: true }, exp: 'yes', timed: 'no', time: '01:00' }] });
       m.features = { ...m.features, lobby: true, lobbyP: true }; return { list: [m], mine: m }; },
   },
+  'hybrid-1': {
+    module: 'hybrid', num: 17, title: 'Set up a hybrid meeting for the venue\'s AV engineer',
+    request: 'A client holds "Annual Assembly" in a venue that keeps its own conference system: delegates in the hall and online, English, French and Spanish, with interpreters. Create the Human interpretation meeting (the date doesn\'t matter here). The venue\'s AV engineer, Marc Dubois (marc.dubois@av-demo.com), will route the languages between the hall and KUDO: set the meeting up so he can, and add him in the right place. Then use "Reply to the client" to tell Marc in one line what he does next.',
+    expert: ['Log in with the Client account', 'New meeting, Human interpretation', 'Name "Annual Assembly", spoken languages English, French and Spanish', 'Advanced settings: turn Audio manager on (it can\'t be changed once the meeting is created)', 'Save', 'Users, Audio Managers: + Add Audio Manager, his email, Next, his first and last name, Save', 'Reply: he accepts KUDO\'s invitation email, signs in, opens "Annual Assembly", then Settings, Venue audio IN and Venue audio OUT to match each Dante channel to its language'],
+    expertSeconds: 150,
+    screens: ['login', 'home', 'meetings', 'new-hi', 'meeting', 'audiomgrs', 'users', 'advanced'],
+    reply: [{ id: 'how', label: 'What Marc does next', type: 'text', placeholder: 'One line for Marc' }],
+  },
 };
 // The extra questions mix in with the others, in a fixed shuffled order per scenario (no clue in the order).
 // The solutions too: a fixed shuffle per scenario, never with the right one first.
@@ -455,7 +463,7 @@ export function sandboxView(key, { onExit } = {}) {
     if (!RELEVANT.has(screen)) detour(what || screen);
     draw(); app.scrollTop = 0; app.querySelector('.k-main')?.scrollTo?.(0, 0);
   };
-  const URL = { login: 'users/sign_in', home: '', meetings: 'sessions', glossaries: 'glossaries', gpage: 'glossaries/1048', usage: 'usage', 'new-ai': 'sessions/new?ai_interpretation=true', 'new-hi': 'sessions/new', meeting: 'sessions/800212907037', users: 'sessions/800212907037/users', participants: 'sessions/800212907037/participants', operators: 'sessions/800212907037/operators', viewers: 'sessions/800212907037/viewers', edit: 'sessions/800212907037/edit', polls: 'sessions/800212907037/polls', 'poll-new': 'sessions/800212907037/polls/new', poll: 'sessions/800212907037/polls/2', files: 'sessions/800212907037/documents', messages: 'sessions/800212907037/messages', recordings: 'sessions/800212907037/recordings', av: 'sessions/800212907037/configurations', features: 'sessions/800212907037/security', mglossaries: 'sessions/800212907037/meeting_glossaries', stats: 'sessions/800212907037/report', broadcast: 'sessions/800212907037/broadcasts', rtmp: 'sessions/800212907037/broadcasts/new?str=rtmp', interpreters: 'sessions/800212907037/interpreters' };
+  const URL = { login: 'users/sign_in', home: '', meetings: 'sessions', glossaries: 'glossaries', gpage: 'glossaries/1048', usage: 'usage', 'new-ai': 'sessions/new?ai_interpretation=true', 'new-hi': 'sessions/new', meeting: 'sessions/800212907037', users: 'sessions/800212907037/users', participants: 'sessions/800212907037/participants', operators: 'sessions/800212907037/operators', viewers: 'sessions/800212907037/viewers', edit: 'sessions/800212907037/edit', polls: 'sessions/800212907037/polls', 'poll-new': 'sessions/800212907037/polls/new', poll: 'sessions/800212907037/polls/2', files: 'sessions/800212907037/documents', messages: 'sessions/800212907037/messages', recordings: 'sessions/800212907037/recordings', av: 'sessions/800212907037/configurations', features: 'sessions/800212907037/security', mglossaries: 'sessions/800212907037/meeting_glossaries', stats: 'sessions/800212907037/report', broadcast: 'sessions/800212907037/broadcasts', rtmp: 'sessions/800212907037/broadcasts/new?str=rtmp', interpreters: 'sessions/800212907037/interpreters', audiomgrs: 'sessions/800212907037/audio_managers' };
   const url = () => `live.kudoway.eu/${URL[S.screen] ?? ''}`;
 
   // ---------------------------------------------------------------- shared pieces
@@ -863,14 +871,14 @@ export function sandboxView(key, { onExit } = {}) {
   }
 
   // ---------------------------------------------------------------- the meeting page and its tabs
-  const TAB_OF = { meeting: 'overview', users: 'users', participants: 'users', operators: 'users', viewers: 'users', polls: 'content', 'poll-new': 'content', poll: 'content', files: 'content', messages: 'content', recordings: 'content', av: 'settings', features: 'settings', broadcast: 'settings', rtmp: 'settings', interpreters: 'users', mglossaries: 'glossaries', stats: 'stats' };
+  const TAB_OF = { meeting: 'overview', users: 'users', participants: 'users', operators: 'users', viewers: 'users', polls: 'content', 'poll-new': 'content', poll: 'content', files: 'content', messages: 'content', recordings: 'content', av: 'settings', features: 'settings', broadcast: 'settings', rtmp: 'settings', interpreters: 'users', audiomgrs: 'users', mglossaries: 'glossaries', stats: 'stats' };
   const tabs = () => {
     const m = S.meeting, cur = TAB_OF[S.screen];
     const menu = (k, label, items) => h('span', { class: 'k-tabw' }, h('button', { class: `k-tab ${cur === k ? 'on' : ''}`, type: 'button', on: { click: () => { S.menu = S.menu === k ? null : k; log('click', `${label} menu`); draw(); } } }, `${label} ▾`),
       S.menu === k ? h('div', { class: 'k-menu' }, items.filter(Boolean).map(([l, fn, dis]) => h('button', { type: 'button', disabled: !!dis, class: dis ? 'dis' : '', on: { click: fn } }, l))) : null);
     return h('div', { class: 'k-mhead' }, h('div', { class: 'k-mtitle' }, h('h2', null, m.name), h('span', { class: `k-chip ${m.status}` }, m.status.toUpperCase())),
       h('nav', { class: 'k-tabs' }, h('button', { class: `k-tab ${cur === 'overview' ? 'on' : ''}`, type: 'button', on: { click: () => go('meeting', 'Overview') } }, 'Overview'),
-        menu('users', 'Users', [['All users', () => go('users', 'Users: All users')], ['Participants', () => go('participants', 'Users: Participants')], ['Operators', () => go('operators', 'Users: Operators')], ['Viewers', () => go('viewers', 'Users: Viewers')], m.kind === 'hi' ? ['Interpreters', () => go('interpreters', 'Users: Interpreters')] : null]),
+        menu('users', 'Users', [['All users', () => go('users', 'Users: All users')], ['Participants', () => go('participants', 'Users: Participants')], ['Operators', () => go('operators', 'Users: Operators')], ['Viewers', () => go('viewers', 'Users: Viewers')], m.kind === 'hi' ? ['Interpreters', () => go('interpreters', 'Users: Interpreters')] : null, m.adv?.audioMgr ? ['Audio Managers', () => go('audiomgrs', 'Users: Audio Managers')] : null]),
         menu('content', 'Content', [['Polls', () => go('polls', 'Content: Polls')], ['Files', () => go('files', 'Content: Files')], m.status !== 'scheduled' ? ['Messages', () => go('messages', 'Content: Messages')] : null, ['Recordings & transcripts', () => go('recordings', 'Content: Recordings & transcripts')]]),
         menu('settings', 'Settings', [['AV configurations', () => go('av', 'Settings: AV configurations')], ['Meeting features', () => go('features', 'Settings: Meeting features')], ['Broadcast', () => go('broadcast', 'Settings: Broadcast')]]),
         h('button', { class: `k-tab ${cur === 'glossaries' ? 'on' : ''}`, type: 'button', on: { click: () => go('mglossaries', 'My glossaries (meeting)') } }, 'My glossaries'),
@@ -1257,6 +1265,33 @@ export function sandboxView(key, { onExit } = {}) {
     S.form = { day: m.day || TODAY, time: m.time || '14:00', kind: m.kind, name: m.name, type: m.type, speakers: [...m.speakers], translations: [...m.translations], sign: [...(m.sign || [])], detect: !!m.detect, recording: m.recording, autoRecord: m.autoRecord, hosts: [], external: m.external, platform: m.platform || '', link: m.link || '', force: !!m.force, adv: { ...m.adv }, advOpen: false, prep: m.prep, aiAssist: m.aiAssist };
     go('edit', 'Edit meeting');
   }
+  // Users, Audio Managers (4 Dec 2026 recording): only on a meeting created with Audio manager on. Add audio manager asks
+  // the email, then (Next) first name, last name and the fixed role audio_manager, with Add Another; the person is invited.
+  function audioMgrsScreen() {
+    const m = S.meeting; m.audioMgrs = m.audioMgrs || []; const d = S.modal?.kind === 'addam' ? S.modal : null;
+    const close = () => { S.modal = null; draw(); };
+    const rows = m.audioMgrs.map((p) => h('tr', null, h('td', null, h('input', { type: 'checkbox' })), h('td', null, p.name), h('td', null, p.email), h('td', null, 'Audio manager'), h('td', null, 'Invited | ', h('span', { class: 'k-link' }, 'Resend')),
+      h('td', { class: 'k-acts' }, h('button', { class: 'k-ic stop', type: 'button', title: 'Delete', on: { click: () => { log('trap', `Deleted audio manager ${p.email}`); m.audioMgrs.splice(m.audioMgrs.indexOf(p), 1); draw(); } } }, ic('trash')))));
+    let body = null;
+    if (d) {
+      if (d.step === 'email') {
+        const email = h('input', { class: 'k-in', placeholder: 'Email', type: 'email', value: d.email || '' });
+        body = modal('Add audio manager', [row('Email', email)], [['Close', close, 'ghost'], ['Next', () => { const v = email.value.trim().toLowerCase(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return toastK('Enter a valid email'); Object.assign(d, { step: 'details', email: v }); log('input', `Add audio manager, email: ${v}`); draw(); }]]);
+      } else {
+        const first = h('input', { class: 'k-in', placeholder: 'First name', value: d.first || '' }), last = h('input', { class: 'k-in', placeholder: 'Last name', value: d.last || '' });
+        const another = h('input', { type: 'checkbox' });
+        body = modal('Add audio manager', [row('Email', h('input', { class: 'k-in', value: d.email, disabled: true })), row('First name', first), row('Last name', last), row('Role', h('input', { class: 'k-in', value: 'audio_manager', disabled: true })), h('label', { class: 'k-check' }, another, ' Add Another')],
+          [['Cancel', close, 'ghost'], ['Save', () => { const fn = first.value.trim(), ln = last.value.trim(); if (!fn || !ln) return toastK('Enter the first and last name');
+            m.audioMgrs.push({ email: d.email, name: `${fn} ${ln}` }); log('input', `Audio manager added: ${d.email}`); toastK('Successful! Audio manager added successfully.');
+            S.modal = another.checked ? { kind: 'addam', step: 'email' } : null; draw(); }]]);
+      }
+    }
+    return withModal(shell(tabs(), h('div', { class: 'k-split' }, h('section', { class: 'k-card' },
+      h('div', { class: 'k-cardh' }, h('b', null, ic('users'), ' Users  ', h('span', { class: 'k-mini' }, 'Audio Managers ▾')), h('div', { class: 'k-row' }, h('button', { class: 'k-btn soft', type: 'button', on: { click: () => { S.modal = { kind: 'addam', step: 'email' }; log('click', '+ Add Audio Manager'); draw(); } } }, '+ Add Audio Manager'))),
+      h('input', { class: 'k-in k-search', placeholder: 'Search' }),
+      h('table', { class: 'k-tbl' }, h('thead', null, h('tr', null, ['', 'Name', 'Email', 'Role', 'Invitation Status', ''].map((x) => h('th', null, x)))), h('tbody', null, rows.length ? rows : h('tr', null, h('td', { colspan: 6, class: 'k-empty' }, "No audio manager added to this meeting. To add audio manager click on the '+ Add Audio Manager' button above. Adding Audio managers to this meeting is optional.")))), pager(rows.length)), links()),
+      body));
+  }
   function usersScreen(kind) {
     const m = S.meeting; m.interpreters = m.interpreters || [];
     const list = kind === 'all' ? [...m.participants.map((p) => ({ ...p, type: 'Participant' })), ...m.interpreters.map((p) => ({ ...p, type: 'Interpreter' })), ...m.operators.map((p) => ({ ...p, type: 'Operator' })), ...m.viewers.map((p) => ({ ...p, type: 'Viewer' }))] : kind === 'participants' ? m.participants : kind === 'interpreters' ? m.interpreters : kind === 'operators' ? m.operators : m.viewers;
@@ -1529,6 +1564,30 @@ export function sandboxView(key, { onExit } = {}) {
         if (o.removed.length) t.push([`Removed ${o.removed.join(' and ')} from the meeting: removing is final`, 10]);
         if (S.flags.opRecStopped) t.push(['Stopped the recording', 5]);
         if (S.flags.opEnded && S.flags.opEndedEarly) t.push(['Ended the meeting before everything was done: it can\'t be reopened', 10]);
+        return t; },
+    },
+    'hybrid-1': {
+      next() {
+        const m = S.mine, em = 'marc.dubois@av-demo.com';
+        if (!m || m.kind !== 'hi') return 'Create the meeting: New meeting, then Human interpretation.';
+        if (!m.adv?.audioMgr) return 'Audio manager is off, and it can\'t be changed once the meeting is created: create the meeting again with Advanced settings, Audio manager on.';
+        if (!(m.audioMgrs || []).some((x) => x.email === em)) return 'Add Marc: Users, Audio Managers, + Add Audio Manager.';
+        if (!R('how')) return 'Open "Reply to the client": one line on what Marc does next.';
+        return null;
+      },
+      checks(m) { const em = 'marc.dubois@av-demo.com', txt = R('how')?.text || ''; return [
+        ['Human interpretation meeting created', !!S.mine && m.kind === 'hi', 10],
+        ['Named "Annual Assembly"', named(S.mine, 'annual assembly'), 5],
+        ['English, French and Spanish as spoken languages', ['English', 'French', 'Spanish'].every((l) => m.speakers.includes(l)), 10],
+        ['Audio manager turned on when creating the meeting', !!m.adv?.audioMgr, 30],
+        ['Marc added under Users, Audio Managers', (m.audioMgrs || []).some((x) => x.email === em), 30],
+        ['Told Marc his next step: sign in, then Venue audio IN and OUT (or the Dante channels) in the meeting\'s Settings', /venue audio|dante|channel|rout/i.test(txt) && /sign|log|invit|account|e-?mail|settings/i.test(txt), 15],
+      ]; },
+      traps(m, F) { const t = [], em = 'marc.dubois@av-demo.com';
+        if ((F.created || []).includes('ai')) t.push(['Created an AI meeting: the booths in the hall come into KUDO through Venue audio IN, which is for Human interpretation only', 5]);
+        if (m.participants.some((x) => x.email === em) || m.operators.some((x) => x.email === em)) t.push(['Added Marc as a participant or operator: the routing needs the Audio Manager role', 8]);
+        if (F.started) t.push(['Started the meeting: the routing is set up and tested before it starts', 6]);
+        if (F.cancelled) t.push(['Canceled the meeting', 10]);
         return t; },
     },
     'hi-2': {
@@ -2671,7 +2730,7 @@ export function sandboxView(key, { onExit } = {}) {
         h('div', { class: 'vm-item' }, h('div', null, h('b', null, 'Team sync'), h('small', { class: 'k-mini' }, 'Today 16:00 - 16:30, Teams meeting')))));
   }
   const SCREENS = { gpage: gpageScreen, preview: previewScreen, rtmp: rtmpScreen, interpreters: interpretersScreen, broadcast: broadcastScreen, login: loginScreen, home: homeScreen, meetings: meetingsScreen, glossaries: glossariesScreen, usage: usageScreen, 'new-ai': () => formScreen('new'), 'new-hi': () => formScreen('new'), edit: () => formScreen('edit'), meeting: meetingScreen,
-    users: () => usersScreen('all'), participants: () => usersScreen('participants'), operators: () => usersScreen('operators'), viewers: () => usersScreen('viewers'), polls: pollsScreen, 'poll-new': pollNewScreen, poll: pollScreen, files: filesScreen, messages: messagesScreen, recordings: recordingsScreen, av: avScreen, features: featuresScreen, mglossaries: mGlossariesScreen, stats: statsScreen };
+    users: () => usersScreen('all'), participants: () => usersScreen('participants'), operators: () => usersScreen('operators'), viewers: () => usersScreen('viewers'), audiomgrs: audioMgrsScreen, polls: pollsScreen, 'poll-new': pollNewScreen, poll: pollScreen, files: filesScreen, messages: messagesScreen, recordings: recordingsScreen, av: avScreen, features: featuresScreen, mglossaries: mGlossariesScreen, stats: statsScreen };
   function draw() {
     if (sc.apps?.includes('vmeet')) botTick();
     drawTabs(); const tw = root.querySelector('.sbx-tabs-wrap'); if (tw && !tw.contains(tabStrip)) tw.append(tabStrip);
