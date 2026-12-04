@@ -63,7 +63,8 @@ export const ITEMS = [
     closed: 'Done 4 Dec 2026 from Nils\'s recording: booking (subject matter, specific topic, credits, agreement, Interpreter Booking page), the client\'s own interpreter (Users, Interpreters, + Add Interpreter), and the interpreter lobby and console. Built into the Human Interpretation course, KUDOG and a new exercise, "The client brings its own interpreter". Open questions are under Facts to check.' },
   { key: 'rec-ai-setup', grp: 'record', who: 'any', due: '2026-12-10', title: 'AI meeting setup and the Mobile Link captions',
     what: 'Setting up an AI meeting today (the translation types, what a speaker sees on joining), and the Mobile Link caption display. Done on 4 Dec: the AI meeting form with both translation types and the Mobile Link page. Still needed: what a speaker sees on joining an AI meeting.',
-    how: REC_HOW, doneWhen: 'The link is in the note.' },
+    how: REC_HOW, doneWhen: 'The link is in the note.',
+    closed: 'Marked done by Nils on 4 Dec 2026 (provided). Built from the 4 Dec recordings: the AI meeting form (AI speech & captions, AI captions only), the Overview and links, and the Mobile Link page. The screen-sharing recording also shows the speaker lobby and room (on a Human interpretation meeting). The AI speaker\'s voice choice in the lobby still comes from the earlier recording.' },
 
   // ---------------------------------------------------------------- facts
   { key: 'fact-end-meeting', grp: 'facts', who: 'any', due: '2026-12-10', title: 'Does End Meeting drop every partner?',

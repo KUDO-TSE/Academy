@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-59 open items in the code.
+58 open items in the code.
 
 ## Recordings to make
 
@@ -20,10 +20,6 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
   No lesson covers Usage & analytics yet. Needed: every screen and filter of Usage & analytics in a KUDO client account (platform hours used and available, meetings, languages, attendees, exports), and what a client typically asks about it.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done. Add any Help Center article or internal guide on usage and billing reports to the note.
   Done when: A recording of every Usage & analytics screen is linked in the note.
-- **AI meeting setup and the Mobile Link captions** (Any admin, due 2026-12-10)
-  Setting up an AI meeting today (the translation types, what a speaker sees on joining), and the Mobile Link caption display. Done on 4 Dec: the AI meeting form with both translation types and the Mobile Link page. Still needed: what a speaker sees on joining an AI meeting.
-  How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
-  Done when: The link is in the note.
 
 ## Facts to check
 
