@@ -1551,7 +1551,9 @@ body.warm .wc-pl.ro{border-radius:0;overflow:visible}
 .kd-film .kf-v.on{opacity:1}
 .kd-film .kf-poster{transition:none}
 .kd-film .kf-poster.off{opacity:0}
-.kd-film:focus-visible{outline:3px solid var(--coat-ink,#8A4A12);outline-offset:3px;border-radius:16px}
+.kd-film,.kd-film:focus,.kd-film:focus-visible,.kd-film:active{outline:none!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
+/* Keyboard focus follows KUDOG's outline, never the square box he sits in */
+.kd-film:focus-visible .kf-body{filter:drop-shadow(0 0 1.5px var(--coat,#E8913F)) drop-shadow(0 0 1.5px var(--coat,#E8913F)) drop-shadow(0 0 4px rgba(232,145,63,.55))}
 .kd-live>.kd-film{width:100%!important;height:100%!important}
 /* Small square places (tour, pop-ups): the middle of the frame, where he sits. */
 .kd-live>.kd-film .kf-v,.kd-live>.kd-film .kf-poster{object-fit:cover;object-position:50% 100%}
