@@ -2,16 +2,12 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-58 open items in the code.
+57 open items in the code.
 
 ## Recordings to make
 
 Screen recordings Claude needs to rebuild KUDO and client screens. No client names or real participant data on screen.
 
-- **A live meeting seen by the Operator** (Any admin, due 2026-12-09)
-  Record a live KUDO meeting from the Operator's seat: the chats, the user list, mute and remove, recording, a poll from start to published results, a live document upload, then End Meeting.
-  How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
-  Done when: The link to the recording is in the note.
 - **KUDO screens not recorded yet** (Any admin, due 2026-12-09)
   The live meeting page, AI detection and voices, Audio Manager, the onsite QR code, the KUDO Live phone app (Meet Now), the preparation materials page and partial booking. Done on 4 Dec: creating an AI meeting (both types), the Overview and its links, the Mobile Link page (before the start, joining, Voice, Captions, Audio, Caption Settings), booking interpreters, adding the client's own interpreter, and the interpreter lobby and console.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
@@ -94,8 +90,8 @@ Getting the real team into the Academy. Real data stays in the Academy only: nev
 
 - **Set the expert pace of each sandbox** (The KUDO Trainer, due 2026-12-12)
   Each sandbox scores time against an expert run (10% of the score). Today the expert times are estimates. The KUDO Trainer sets them.
-  How: View as a trainee, then run each of the 15 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert's path. Write in the note each exercise with your time, and any step that doesn't match KUDO.
-  Done when: The note has a time for each of the 15 exercises.
+  How: View as a trainee, then run each of the 16 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert's path. Write in the note each exercise with your time, and any step that doesn't match KUDO.
+  Done when: The note has a time for each of the 16 exercises.
 - **Give everyone their track** (Any admin, due 2026-12-12)
   Waits for: Add the real team.
   Client-facing people take the 12-week Program. Marketing, Finance, Infosec, Engineering and Product, and everyone else get their own short track. Tick New to KUDO for newcomers: they start with Month 0. The other departments open in Q1: lock them with their track (Users & access, Lock or unlock a group) so their accounts are ready but closed.

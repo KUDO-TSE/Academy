@@ -350,6 +350,16 @@ export const SCENARIOS = {
     reply: [{ id: 'link', label: 'Lucia, the interpreter' }, { id: 'how', label: 'How she gets in', type: 'text', placeholder: 'One line for Lucia' }],
     setup: ({ base }) => { const m = base({ name: 'Partner Briefing', day: '2026-12-11', time: '15:00', kind: 'hi', type: 'hi', speakers: ['English', 'Spanish'], translations: [], status: 'scheduled' }); return { list: [m], mine: m }; },
   },
+  'operator-1': {
+    module: 'platform', num: 16, title: 'Run the client\'s live meeting as the Operator', links: true,
+    request: 'The client\'s "Board Update" is live now, with the lobby on, and you are their Operator. Open the meeting as the Operator, then: let in the two people waiting in the lobby; a participant writes to Technical Support that their microphone won\'t open: answer them; start the recording; give the floor to the person asking to speak; run the prepared poll and publish its results; upload the agenda (Agenda.pdf) for everyone. Don\'t end the meeting: the client does.',
+    expert: ['Log in with the Client account', 'Open "Board Update", then the Operator link (the arrow), OK for the audio', 'User list: the lobby, ✓ next to Select all (or each person)', 'Messages, Technical Support: tell them to allow the microphone for the site (the icon next to the address) and pick the right one', 'Recording OFF: it turns Recording ON', 'Request list: ✓ next to the person', 'Polls: Start poll, End poll, Publish results', 'Document: Upload, type PDF, Agenda.pdf, Save'],
+    expertSeconds: 150,
+    screens: ['login', 'home', 'meetings', 'meeting', 'preview'],
+    setup: ({ base }) => { const m = base({ name: 'Board Update', day: '2026-11-26', time: '10:00', speakers: ['English'], translations: ['English (US)', 'French (France)'], status: 'live',
+      polls: [{ title: 'Next meeting', q: 'Which day suits you for the next board update?', type: 'Multiple Choice', sel: 1, min: 1, answers: ['Tuesday', 'Wednesday', 'Thursday'], status: 'POLL CREATED', rights: 'all', selected: new Set(), weights: {}, control: { client: true, operator: true, host: true }, exp: 'yes', timed: 'no', time: '01:00' }] });
+      m.features = { ...m.features, lobby: true, lobbyP: true }; return { list: [m], mine: m }; },
+  },
 };
 // The extra questions mix in with the others, in a fixed shuffled order per scenario (no clue in the order).
 // The solutions too: a fixed shuffle per scenario, never with the right one first.
@@ -998,6 +1008,85 @@ export function sandboxView(key, { onExit } = {}) {
       canAudio ? check(k.audio, audioLabel, (v) => { k.audio = v; log('toggle', `Share picker: ${audioLabel} ${v}`); }) : h('small', { class: 'k-mini' }, 'A window is shared without sound.'),
       h('div', { class: 'k-row end' }, h('button', { class: 'k-btn', type: 'button', disabled: !k.pick, on: { click: () => { const audio = canAudio && k.audio; log('click', `Share: ${list[1]} "${k.pick}"${audio ? ' with audio' : ' without audio'}`); set({ picker: null, sharing: { kind: k.tab, name: k.pick, audio } }); } } }, 'Share'), h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => { log('click', 'Share picker: Cancel'); set({ picker: null }); } } }, 'Cancel'))));
   }
+  // The Operator's live room, from the screen recording of 4 Dec 2026: User list (the lobby with admit and
+  // reject, then On screen and Off screen with Live insights and Remove from meeting), Request list (requesting
+  // to speak, accepted, Done speaking), Messages (Participants, Technical Support, Private), Polls (Start poll,
+  // End poll, Publish results, Results), Document (Upload document) and the recording at the bottom.
+  function opState(m) {
+    if (!m.op) {
+      m.op = { lobby: m.features?.lobby ? ['Jean Martin', 'Amira Haddad'] : [], on: ['Speaker Demo'], off: m.features?.lobby ? [] : ['Jean Martin', 'Amira Haddad'], removed: [], rejected: [],
+        req: ['Jean Martin'], accepted: [], done: [], rec: false, banner: false, msgs: { Participants: [], 'Technical Support': [{ who: 'Amira Haddad', t: 'I can\'t open my microphone please help' }], Private: [] },
+        poll: null, docs: [] };
+      const pl = m.polls[0] || { q: 'Is Blue the best Color?', answers: ['Yes', 'No', 'Abstain'] }; m.op.poll = { q: pl.q, answers: [...pl.answers], state: 'ready', votes: pl.answers.map((_, i) => (i === 0 ? 2 : i === 1 ? 1 : 0)), showRes: true };
+    }
+    return m.op;
+  }
+  function operatorView(p, m, back) {
+    const o = opState(m), set = (x) => { Object.assign(p, x); draw(); }, mine = m === S.mine, fl = (k) => { if (mine) S.flags[k] = true; };
+    const top = h('div', { class: 'pv-top' }, h('img', { src: '/kudo-logo.png', alt: 'KUDO', class: 'pv-logo' }), h('b', null, m.name), o.rec ? h('span', { class: 'op-recdot' }, '● Recording') : null, h('span', { class: 'pv-gap' }), h('span', null, 'Demo NDK'), h('span', null, 'Log out'));
+    const tabsRow = (list, cur, fn) => h('div', { class: 'pv-tabs op-tabs' }, ...list.map((t) => h('button', { type: 'button', class: cur === t ? 'on' : '', on: { click: () => fn(t) } }, t)));
+    const person = (n, extra) => h('div', { class: 'op-row' }, h('input', { type: 'checkbox', 'aria-label': `Select ${n}` }), h('span', null, n), h('span', { class: 'pv-gap' }), ...extra);
+    const menu = (n) => p.menu === n ? h('div', { class: 'op-menu' }, h('button', { type: 'button', on: { click: () => { log('click', `Operator: Live insights for ${n}`); set({ menu: null, insights: n }); } } }, 'Live insights'),
+      h('button', { type: 'button', class: 'k-red', on: { click: () => { log('trap', `Operator: removed ${n} from the meeting`); o.on = o.on.filter((x) => x !== n); o.off = o.off.filter((x) => x !== n); o.removed.push(n); set({ menu: null }); toastK(`${n} has been removed from the meeting`); } } }, 'Remove from meeting')) : null;
+    const dots = (n) => h('div', { class: 'op-rel' }, h('button', { type: 'button', class: 'op-dots', 'aria-label': `More for ${n}`, on: { click: () => set({ menu: p.menu === n ? null : n }) } }, '…'), menu(n));
+    const PANEL = {
+      'User list': () => { const ut = p.ut || 'Participants', total = o.on.length + o.off.length;
+        return h('div', null, tabsRow([`Users (${total})`, 'Operators'], p.ot === 'Operators' ? 'Operators' : `Users (${total})`, (t) => set({ ot: t.startsWith('Users') ? 'Users' : 'Operators' })),
+          p.ot === 'Operators' ? h('div', { class: 'op-row' }, h('span', null, 'Demo NDK (you)')) : [tabsRow([`Participants (${total})${o.lobby.length ? ' •' : ''}`, 'Viewers (0)'], ut === 'Viewers' ? 'Viewers (0)' : `Participants (${total})${o.lobby.length ? ' •' : ''}`, (t) => set({ ut: t.startsWith('Viewers') ? 'Viewers' : 'Participants' })),
+            ut === 'Viewers' ? h('p', { class: 'k-mini' }, 'No viewers yet.') : [
+              o.lobby.length ? [h('small', { class: 'op-h' }, `WAITING IN LOBBY (${o.lobby.length})`), person('Select all', [h('button', { type: 'button', class: 'op-ok', 'aria-label': 'Admit everyone', on: { click: () => { log('click', `Operator: admitted everyone from the lobby (${o.lobby.join(', ')})`); o.on.push(...o.lobby); o.lobby = []; fl('opAdmitted'); draw(); } } }, '✓')]),
+                ...o.lobby.map((n) => person(n, [h('button', { type: 'button', class: 'op-ok', 'aria-label': `Admit ${n}`, on: { click: () => { log('click', `Operator: admitted ${n}`); o.lobby = o.lobby.filter((x) => x !== n); o.on.push(n); if (!o.lobby.length) fl('opAdmitted'); draw(); } } }, '✓'),
+                  h('button', { type: 'button', class: 'op-no', 'aria-label': `Reject ${n}`, on: { click: () => { log('trap', `Operator: rejected ${n} from the lobby`); o.lobby = o.lobby.filter((x) => x !== n); o.rejected.push(n); draw(); } } }, '✕')]))] : null,
+              h('small', { class: 'op-h' }, `On screen (${o.on.length})`), person('Select all', []), ...o.on.map((n) => person(n, [h('span', { class: 'op-ic' }, '🎙'), h('span', { class: 'op-ic' }, '📷'), dots(n)])),
+              o.off.length ? [h('small', { class: 'op-h' }, `Off screen (${o.off.length})`), person('Select all', []), ...o.off.map((n) => person(n, [dots(n)]))] : null]]); },
+      'Request list': () => h('div', null, o.req.length ? h('small', { class: 'op-h' }, `REQUESTING TO SPEAK (${o.req.length})`) : null,
+        ...o.req.map((n, i) => h('div', { class: 'op-row' }, h('span', { class: 'op-num' }, String(i + 1)), h('span', null, n), h('span', { class: 'pv-gap' }),
+          h('button', { type: 'button', class: 'op-ok', 'aria-label': `Accept ${n}`, on: { click: () => { log('click', `Operator: accepted ${n}'s request to speak`); o.req = o.req.filter((x) => x !== n); o.accepted.push(n); fl('opAccepted'); draw(); } } }, '✓'),
+          h('button', { type: 'button', class: 'op-no', 'aria-label': `Reject ${n}`, on: { click: () => { log('click', `Operator: rejected ${n}'s request to speak`); o.req = o.req.filter((x) => x !== n); draw(); } } }, '✕'))),
+        o.accepted.length ? [h('small', { class: 'op-h' }, `ACCEPTED (${o.accepted.length})`), ...o.accepted.map((n) => h('div', { class: 'op-row' }, h('span', null, n), h('span', { class: 'pv-gap' }), h('button', { type: 'button', class: 'k-link small k-red', on: { click: () => { log('click', `Operator: ${n} done speaking`); o.accepted = o.accepted.filter((x) => x !== n); o.done.push(n); draw(); } } }, 'Done speaking')))] : null,
+        !o.req.length && !o.accepted.length ? h('small', { class: 'op-h' }, 'REQUESTING TO SPEAK (0)') : null),
+      Messages: () => { const tab = p.mt || 'Participants', list = o.msgs[tab];
+        const inp = h('input', { class: 'k-in op-msgin', placeholder: 'Type a message', on: { keydown: (e) => { if (e.key === 'Enter') send(); } } });
+        const send = () => { const t = inp.value.trim(); if (!t) return; list.push({ who: 'Demo NDK', t, me: true }); log('input', `Operator message (${tab}): ${t}`); if (mine && tab === 'Technical Support') S.flags.opReply = t; draw(); };
+        return h('div', { class: 'op-msgs' }, tabsRow(['Participants', 'Technical Support', 'Private'], tab, (t) => set({ mt: t })), h('button', { type: 'button', class: 'k-link small', on: { click: () => { log('click', 'Operator: Download message history'); toastK('Message history downloaded'); } } }, '⤓ Download message history'),
+          h('div', { class: 'op-thread' }, ...list.map((x) => h('div', { class: `op-msg ${x.me ? 'me' : ''}` }, h('small', null, x.who), h('p', null, x.t)))),
+          h('div', { class: 'k-row' }, inp, h('button', { type: 'button', class: 'k-btn sm', on: { click: send } }, 'Send'))); },
+      Polls: () => { const pl = o.poll, tab = p.pt || 'Settings', total = pl.votes.reduce((a, b) => a + b, 0);
+        const btn = pl.state === 'ready' ? h('button', { type: 'button', class: 'op-pbtn', on: { click: () => { pl.state = 'live'; log('click', 'Operator: Start poll'); fl('opPollStarted'); draw(); } } }, 'Start poll')
+          : pl.state === 'live' ? h('button', { type: 'button', class: 'op-pbtn red', on: { click: () => { pl.state = 'ended'; log('click', 'Operator: End poll'); fl('opPollEnded'); draw(); } } }, 'End poll')
+            : pl.state === 'ended' ? h('button', { type: 'button', class: 'op-pbtn', on: { click: () => { pl.state = 'published'; log('click', 'Operator: Publish results'); fl('opPollPublished'); toastK('Poll results published'); draw(); } } }, 'Publish results') : h('small', { class: 'k-mini' }, 'Results published to the participants.');
+        return h('div', null, tabsRow(['Settings', 'Results'], tab, (t) => set({ pt: t })), tab === 'Settings'
+          ? h('div', { class: 'op-poll' }, h('b', null, pl.q), h('ol', null, pl.answers.map((a) => h('li', null, a))), btn, h('button', { type: 'button', class: 'op-pbtn', on: { click: () => toastK(`Poll status: ${{ ready: 'not started', live: 'voting', ended: 'ended, results not published', published: 'results published' }[pl.state]}`) } }, 'Poll Status'))
+          : pl.state === 'ready' ? h('p', { class: 'k-mini' }, 'No results yet: start the poll first.')
+            : h('div', { class: 'op-poll' }, h('b', null, pl.q), h('div', { class: 'op-stats' }, ...[['Eligible', 3], ['Total votes', total], ['Not voted', Math.max(0, 3 - total)]].map(([k, v]) => h('div', null, h('b', null, String(v)), h('small', null, k)))),
+              ...pl.answers.map((a, i) => h('div', { class: 'op-bar' }, h('div', { class: 'k-rowsp' }, h('span', null, `${i + 1}. ${a}`), h('small', null, `${pl.votes[i]}  ${total ? Math.round((pl.votes[i] / total) * 100) : 0}%`)), h('i', { style: `width:${total ? (pl.votes[i] / total) * 100 : 0}%` }))))); },
+      Document: () => h('div', null, ...o.docs.map((d) => h('div', { class: 'pv-file' }, `📄 ${d.name}`)), h('button', { class: 'k-btn', type: 'button', on: { click: () => { log('click', 'Operator: Upload'); set({ up: { type: '', file: '' } }); } } }, 'Upload')),
+      'Share screen': () => h('div', { class: 'pv-empty' }, 'Choose a screen or window to share') };
+    const side = ['Share screen', 'Messages', 'Polls', 'Document', 'Request list', 'User list'];
+    const files = ['Agenda.pdf', 'Speaker list.docx', 'Slides.pptx', 'Venue map.png'];
+    const up = p.up ? h('div', { class: 'k-modal-bg' }, h('div', { class: 'k-modal' }, h('div', { class: 'k-modal-h' }, h('b', null, 'Upload document'), h('button', { type: 'button', on: { click: () => set({ up: null }) } }, '×')),
+      row('Type:', radio('optype', [['PDF', 'PDF'], ['Document', 'Document'], ['Presentation', 'Presentation'], ['Image', 'Image']], p.up.type, (v) => { p.up.type = v; })),
+      row('Document:', select([['', 'Choose file (No file chosen)'], ...files.map((f) => [f, f])], p.up.file, (v) => { p.up.file = v; })),
+      h('div', { class: 'k-row end' }, h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => set({ up: null }) } }, 'Cancel'), h('button', { class: 'k-btn', type: 'button', on: { click: () => {
+        if (!p.up.type || !p.up.file) return toastK('Choose the type and the file');
+        o.docs.push({ name: p.up.file.replace(/\.\w+$/, ''), type: p.up.type, file: p.up.file }); log('save', `Operator: document uploaded (${p.up.file}, ${p.up.type})`); if (mine) S.flags.opDoc = p.up.file; set({ up: null }); toastK('Document uploaded');
+      } } }, 'Save')))) : null;
+    const ins = p.insights ? h('div', { class: 'k-modal-bg' }, h('div', { class: 'k-modal' }, h('div', { class: 'k-modal-h' }, h('b', null, `Live insights, ${p.insights}`), h('button', { type: 'button', on: { click: () => set({ insights: null }) } }, '×')),
+      h('p', { class: 'k-mini' }, 'OS/Browser name: Google Chrome. Version: 138.0.0.0'), h('b', null, 'Publisher stats'), h('div', { class: 'op-ins' }, ...['Video: bytes sent 91 KB, packets sent 448, packets lost 0, packet loss 0.00 %', 'Audio: bytes sent 16 KB, packets sent 260, packets lost 0, packet loss 0.00 %'].map((t) => h('small', null, t))),
+      h('b', null, 'Subscriber stats'), h('div', { class: 'op-ins' }, ...['Video: bytes received 0 B, packets received 0, packets lost 0', 'Audio: bytes received 0 B, packets received 0, packets lost 0'].map((t) => h('small', null, t))),
+      h('div', { class: 'k-row end' }, h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => set({ insights: null }) } }, 'Close')))) : null;
+    const stopAsk = p.stopRec ? h('div', { class: 'k-modal-bg' }, h('div', { class: 'k-modal' }, h('div', { class: 'k-modal-h' }, h('b', null, 'Are you sure?'), h('button', { type: 'button', on: { click: () => set({ stopRec: false }) } }, '×')), h('p', null, 'You are going to stop video recording'),
+      h('div', { class: 'k-row end' }, h('button', { class: 'k-btn red', type: 'button', on: { click: () => set({ stopRec: false }) } }, 'No'), h('button', { class: 'k-btn', type: 'button', on: { click: () => { o.rec = false; o.banner = false; log('click', 'Operator: recording stopped'); if (mine) S.flags.opRecStopped = true; set({ stopRec: false }); } } }, 'Yes')))) : null;
+    return h('div', { class: 'pv' }, back, top, o.banner ? h('div', { class: 'op-banner' }, h('span', null, '● This meeting is being recorded'), h('button', { type: 'button', on: { click: () => { o.banner = false; draw(); } } }, '× Dismiss')) : null,
+      h('div', { class: 'pv-body' }, h('div', { class: 'pv-stage' }, ic('user', 72)),
+        p.panel ? h('div', { class: 'pv-panel op-panel' }, h('div', { class: 'k-rowsp' }, h('b', null, p.panel), h('button', { type: 'button', on: { click: () => set({ panel: null, menu: null }) } }, '×')), PANEL[p.panel]()) : null,
+        h('div', { class: 'pv-side' }, ...side.map((x) => h('button', { class: p.panel === x ? 'on' : '', type: 'button', on: { click: () => { log('click', `Operator room: ${x}`); set({ panel: p.panel === x ? null : x, menu: null }); } } }, x, x === 'User list' && o.lobby.length ? h('i', { class: 'op-badge' }) : null, x === 'Request list' && o.req.length ? h('i', { class: 'op-badge' }) : null, x === 'Messages' && o.msgs['Technical Support'].length === 1 ? h('i', { class: 'op-badge' }) : null)))),
+      h('div', { class: 'pv-bottom' }, h('div', { class: 'pv-sel' }, select(['Original audio', ...m.translations], 'Original audio', () => {}), h('small', null, 'Select language')), h('div', { class: 'pv-sel' }, select(['Captions OFF', ...m.translations], 'Captions OFF', () => {}), h('small', null, 'Closed caption language')),
+        h('span', { class: 'pv-gap' }),
+        h('button', { class: `pv-btn ${o.rec ? 'op-recon' : ''}`, type: 'button', on: { click: () => { if (o.rec) return set({ stopRec: true }); o.rec = true; o.banner = true; log('click', 'Operator: recording started'); fl('opRec'); draw(); } } }, o.rec ? 'Recording ON' : 'Recording OFF'),
+        h('button', { class: 'pv-btn', type: 'button' }, 'Audio ON'), h('button', { class: 'pv-btn', type: 'button', disabled: true, title: 'No broadcast set up for this meeting' }, 'Broadcast'),
+        h('button', { class: 'pv-btn leave', type: 'button', on: { click: () => { log('click', 'Leave'); S.meeting = m; go('meeting', 'Left the meeting'); } } }, 'Leave')), up, ins, stopAsk);
+  }
   // What each link opens (from the recordings): lobby and room for Participant/Speaker, the Operator console,
   // the Viewer-Only room and the Mobile Link page.
   function previewScreen() {
@@ -1007,6 +1096,7 @@ export function sandboxView(key, { onExit } = {}) {
     const top = h('div', { class: 'pv-top' }, h('img', { src: '/kudo-logo.png', alt: 'KUDO', class: 'pv-logo' }), h('b', null, m.name), h('span', { class: 'pv-gap' }), h('span', null, 'Demo NDK'), h('span', null, 'Log out'));
     if (p.role === 'mobile') return h('div', { class: 'pv' }, back, h('div', { class: 'pv-mobile' }, mobileView(p, m)));
     if (p.role === 'interpreter') return interpView(p, m, back);
+    if (p.role === 'operator' && p.step === 'room') return operatorView(p, m, back);
     if (p.step === 'lobby') {
       return h('div', { class: 'pv light' }, back, h('div', { class: 'pv-lobby' }, h('div', null, h('b', null, 'Meeting & Attendance Details'), h('div', { class: 'k-note' }, h('b', null, m.name), h('div', null, dOf(m).date), h('div', null, dOf(m).time), h('div', null, m.translations.join(', ') || m.speakers.join(', '))),
         row('Display Name *', h('input', { class: 'k-in', value: 'Demo NDK' })), row('Email *', h('input', { class: 'k-in', value: 'demo@client-demo.com' })),
@@ -1402,6 +1492,34 @@ export function sandboxView(key, { onExit } = {}) {
         if (S.events.some((e) => e.type === 'trap' && /Deleted/.test(e.what))) t.push(['Deleted a user from the meeting', 3]);
         return t;
       },
+    },
+    'operator-1': {
+      next() {
+        const o = S.mine.op, f = S.flags;
+        if (!o) return 'Open "Board Update" and its Operator link (the arrow next to Operator), then OK for the audio.';
+        if (o.lobby.length) return 'User list: two people wait in the lobby. Let them in with the ✓.';
+        if (!f.opReply) return 'Messages, Technical Support: answer the participant whose microphone won\'t open.';
+        if (!f.opRec) return 'Start the recording: Recording OFF at the bottom.';
+        if (!f.opAccepted) return 'Request list: give the floor with the ✓ next to the person asking to speak.';
+        if (!f.opPollPublished) return 'Polls: Start poll, then End poll, then Publish results.';
+        if (!f.opDoc) return 'Document: Upload, choose the type PDF and Agenda.pdf, Save.';
+        return null;
+      },
+      checks() { const o = S.mine.op || { lobby: [1], on: [], rejected: [] }, f = S.flags, r = f.opReply || ''; return [
+        ['Both people let in from the lobby', !o.lobby.length && ['Jean Martin', 'Amira Haddad'].every((n) => o.on.includes(n)), 15],
+        ['Answered Technical Support about the microphone (allow it for the site, check the device)', /micro|mic\b/i.test(r) && /allow|permission|authori|approve|icon|address|url|lock|browser|settings|device|select/i.test(r), 20],
+        ['Recording started, and still on', !!f.opRec && !!o.rec, 15],
+        ['Gave the floor to the person asking to speak', !!f.opAccepted, 10],
+        ['Poll started, ended and results published', !!f.opPollPublished, 20],
+        ['Agenda.pdf uploaded as a PDF', f.opDoc === 'Agenda.pdf' && (o.docs || []).some((d) => d.file === 'Agenda.pdf' && d.type === 'PDF'), 10],
+        ['Meeting left running for the client', S.mine.status === 'live', 10],
+      ]; },
+      traps() { const t = [], o = S.mine.op || { removed: [], rejected: [] };
+        if (o.rejected.length) t.push([`Rejected ${o.rejected.join(' and ')} from the lobby`, 8]);
+        if (o.removed.length) t.push([`Removed ${o.removed.join(' and ')} from the meeting: removing is final`, 10]);
+        if (S.flags.opRecStopped) t.push(['Stopped the recording', 5]);
+        if (S.mine.status === 'finished') t.push(['Ended the meeting: the client ends it', 10]);
+        return t; },
     },
     'hi-2': {
       next() {

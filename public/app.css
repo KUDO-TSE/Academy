@@ -1629,3 +1629,33 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .sh-list button{border:0;background:none;text-align:left;font:inherit;font-size:13px;padding:6px 8px;border-radius:4px;cursor:pointer}.sh-list button.on{background:#f3ef9c}
 .sh-tip{position:relative;align-self:flex-start;margin:0 0 4px 10px;background:#fff;color:#1d1d1f;font-size:12px;padding:6px 26px 6px 8px;border-radius:6px;max-width:220px}
 .sh-tip button{position:absolute;top:2px;right:4px;border:0;background:none;cursor:pointer}
+
+/* Operator room (sandbox), from the KUDO recording of 4 Dec 2026 */
+.op-panel{width:290px;overflow:auto;max-height:520px}
+.pv-panel .op-tabs{display:flex;gap:4px;padding-bottom:0}
+.pv-panel .op-tabs button{flex:1;font-size:12px;color:#333;padding:6px 2px;border-bottom:2px solid transparent;border-radius:0}
+.pv-panel .op-tabs button.on{color:#1976d2;border-bottom-color:#1976d2}
+.op-h{display:block;color:#888;font-size:10.5px;letter-spacing:.02em;margin-top:6px}
+.op-row{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 0}
+.pv-panel .op-ok,.pv-panel .op-no{width:22px;height:22px;border-radius:4px;font-size:12px;color:#fff;background:#1976d2;cursor:pointer}
+.pv-panel .op-no{background:none;color:#e53935}
+.op-num{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#555;color:#fff;font-size:10px}
+.op-ic{font-size:11px;opacity:.8}.op-rel{position:relative}
+.pv-panel .op-dots{font-size:14px;cursor:pointer;padding:0 4px}
+.op-menu{position:absolute;right:0;top:100%;z-index:3;background:#fff;border:1px solid #ddd;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.15);display:flex;flex-direction:column;min-width:150px}
+.pv-panel .op-menu button{font-size:12px;text-align:left;padding:6px 10px;cursor:pointer}
+.op-msgs{display:flex;flex-direction:column;gap:6px}.op-thread{display:flex;flex-direction:column;gap:6px;min-height:120px}
+.op-msg{background:#f2f3f5;border-radius:6px;padding:6px 8px}.op-msg.me{background:#e3f0fd;align-self:flex-end}
+.op-msg small{color:#777;font-size:10.5px}.op-msg p{margin:2px 0 0;font-size:12.5px}
+.op-msgin{flex:1;font-size:12.5px}
+.op-poll{background:#f6f6f6;border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.op-poll ol{margin:0;padding-left:18px;font-size:12.5px}
+.pv-panel .op-pbtn{background:#1e88e5;color:#fff;border-radius:3px;font-size:12.5px;padding:7px;cursor:pointer}.pv-panel .op-pbtn.red{background:#e91e63}
+.op-stats{display:flex;gap:10px}.op-stats div{display:flex;flex-direction:column}.op-stats small{font-size:10px;color:#666}
+.op-bar{font-size:12px}.op-bar i{display:block;height:5px;background:#1e88e5;border-radius:3px;margin-top:3px}
+.op-badge{display:inline-block;width:6px;height:6px;border-radius:50%;background:#e91e63;margin-left:3px;vertical-align:top}
+.op-banner{display:flex;align-items:center;justify-content:center;gap:12px;background:#eee;color:#c62828;font-size:12px;padding:4px}
+.op-banner button{border:0;background:none;color:#555;font:inherit;font-size:11px;cursor:pointer}
+.op-recdot{color:#e53935;font-size:11px}.pv-btn.op-recon{background:#1e63e9;color:#fff}
+.op-ins{display:flex;flex-direction:column;font-size:11px;color:#444;margin-bottom:6px}
+.pv-btn:disabled{opacity:.45}

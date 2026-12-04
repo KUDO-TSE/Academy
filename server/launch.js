@@ -28,7 +28,8 @@ export const ITEMS = [
   // ---------------------------------------------------------------- recordings
   { key: 'rec-operator', grp: 'record', who: 'any', due: '2026-12-09', title: 'A live meeting seen by the Operator',
     what: 'Record a live KUDO meeting from the Operator\'s seat: the chats, the user list, mute and remove, recording, a poll from start to published results, a live document upload, then End Meeting.',
-    how: REC_HOW, doneWhen: 'The link to the recording is in the note.' },
+    how: REC_HOW, doneWhen: 'The link to the recording is in the note.',
+    closed: 'Done 4 Dec 2026 from Nils\'s recording: the lobby, the user list with Live insights and Remove from meeting, the request list, the three chats, recording on and off, a poll to published results, a live upload. Built into the Platform course, KUDOG, two questions and a new exercise, "Run the client\'s live meeting as the Operator". Not in the recording: muting someone from the user list and End Meeting from the Operator\'s seat, so the exercise doesn\'t test them.' },
   { key: 'rec-client-tools', grp: 'record', who: 'any', due: '2026-12-09', title: 'The client\'s side of the integrations',
     closed: 'Done 4 Dec 2026 from public walkthroughs and the Help Center: Teams admin center (new exercise), ON24 Console Builder (new exercise), RingCentral Events (the exercise rebuilt from the Help Center screenshots of 19 Nov 2026). Nice to have later: the Teams meeting policy screen for external bots, and the ON24 URL tool\'s Configuration window.',
     what: 'Record the client\'s side of Teams, ON24 and RingCentral Events.', how: REC_HOW, doneWhen: 'Each tool has its exercise.' },
@@ -182,8 +183,8 @@ export const ITEMS = [
     how: 'Courses, Onsite events and the Mobile Link, the video link field: paste the Vimeo link from the 4 Dec message.', doneWhen: 'The video plays in the Onsite course.' },
   { key: 'expert-pace', grp: 'people', who: 'trainer', due: '2026-12-12', title: 'Set the expert pace of each sandbox',
     what: 'Each sandbox scores time against an expert run (10% of the score). Today the expert times are estimates. The KUDO Trainer sets them.',
-    how: 'View as a trainee, then run each of the 15 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that doesn\'t match KUDO.',
-    doneWhen: 'The note has a time for each of the 15 exercises.' },
+    how: 'View as a trainee, then run each of the 16 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert\'s path. Write in the note each exercise with your time, and any step that doesn\'t match KUDO.',
+    doneWhen: 'The note has a time for each of the 16 exercises.' },
 
   // ---------------------------------------------------------------- setup
   { key: 'vimeo', grp: 'setup', who: 'any', due: '2026-12-09', title: 'Let the lesson videos play in the Academy',
