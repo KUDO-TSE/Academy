@@ -506,7 +506,7 @@ export const STORIES = {
         items: [
           { lens: 'Easy for delegates', she: 'Our delegates aren\'t tech people. What do they do?',
             you: 'They join with their link, pick their language, and speak their own. The interpreters do the rest.',
-            proof: ['They choose the language channel they hear; the floor is always there.', 'They speak in their own language: the interpreter on that channel carries it to the others.', 'With Request to Speak, they ask and the host gives them the floor; recommended from 20 participants.'] },
+            proof: ['They choose the language channel they hear; the floor is always there.', 'They speak in their own language: the interpreter on that channel carries it to the others.', 'One speaker at a time, so the interpreters can follow: no more than 2 or 3 people on the floor at once. With Request to Speak, they ask and the host gives them the floor.'] },
           { lens: 'Quality', she: 'These are legal texts. How do we make sure the interpretation is precise?',
             you: 'Your documents. Upload the agenda, the texts, acronyms and speaker names: the more interpreters get beforehand, the more precise they are.',
             proof: ['Upload under Users, Interpreters; the Documents tab doesn\'t reach interpreters.', 'Materials can be uploaded any time after the booking.', 'Interpreters are vetted and KUDO Certified.'] },
@@ -570,7 +570,7 @@ export const STORIES = {
         steps: [
           { t: 'The language channels', where: 'The meeting', d: ['Human Interpretation has no locked speaker language: select every language the interpreters work in.', 'Confirm the list with the interpreter team before saving.'],
             mock: { crumb: 'Meeting, languages', items: [{ t: 'field', label: 'Languages', value: 'English, French, Spanish, Arabic', hi: true }] } },
-          { t: 'Speaking mode', where: 'Advanced Settings', d: ['Request to Speak: delegates ask, the host gives the floor.', 'Recommended from 20 participants.'] },
+          { t: 'Speaking mode', where: 'Advanced Settings', d: ['Request to Speak: delegates ask, the host gives the floor.', 'Interpreters need one speaker at a time: keep no more than 2 or 3 people on the floor at once.'] },
           { t: 'Recording', where: 'Advanced Settings', d: ['Off by default: turn it on to keep the recordings.', 'Recordings are kept 30 days.'] },
           { t: 'Captions on the Mobile Link', where: 'The meeting', d: ['On interpreted meetings, captions appear on the Mobile Link only with AI Assist & Transcripts enabled.'] },
           { t: 'Add an Operator', where: 'Users, Operators', d: ['+ Add Operator, name and email: the account needs the Operator role, and one account can hold several roles.', 'The email is the login ID, connected in one place at a time: a second device disconnects the first.', 'The client\'s own person, or one assigned by KUDO\'s Meeting Services team.', 'The Operator joins with the Operator link.'] },

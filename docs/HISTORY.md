@@ -72,6 +72,7 @@ page and in `README.md`; when they disagree with this file, they win.
   Activity log, the Monday summary once a Teams channel is connected.
 
 ## Product facts Nils confirmed (source of truth)
+- Human Interpretation meetings must be moderated, one speaker at a time for the interpreters: recommend no more than 2 or 3 people on the floor at once (4 Dec 2026). Request to Speak helps; the earlier "recommended from 20 participants" line was wrong for interpreted meetings.
 Use these over older documents. Anything not here or in the sources: ask, don't guess.
 - The KUDO bot joins 1 minute before the meeting for AI-translated meetings, 15 minutes before for Human
   Interpretation. In Zoom it waits in the Waiting Room until the organizer admits it. A KUDO meeting in Teams starts

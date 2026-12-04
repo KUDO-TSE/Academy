@@ -240,6 +240,7 @@ export const MODULES = [
       { title: 'Channels', points: [
         'Human Interpretation has no locked speaker language: select every language the interpreters will work in, and confirm the list with the interpreter team before saving.',
         'Interpreters join their channel and interpret in both directions.',
+        'Interpretation needs a moderated meeting with one speaker at a time, so the interpreters can follow: recommend no more than 2 or 3 people on the floor at once. Request to Speak keeps it moderated: delegates ask, the host gives the floor.',
         'On the Mobile Link, captions only appear on Human Interpretation meetings when AI Assist & Transcripts is enabled.',
       ] },
       { title: 'Booking and preparation', points: [
