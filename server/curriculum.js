@@ -281,7 +281,7 @@ export const MODULES = [
     sections: [
       { title: 'IT first', points: [
         'Send the IT guide on the first call: approval can take 24 hours or more.',
-        'The Teams admin approves the KUDO app in the Teams admin center and checks the permission policy lets hosts use third-party apps.',
+        'The Teams admin makes the KUDO app available to the hosts (Manage apps, KUDO, Users and groups) and checks that Org-wide app settings allow third-party apps: both must allow it. Changes can take up to 24 hours to show in Teams.',
         'The external-bot policy decides whether the bot waits in the lobby. The bot needs no tenant-level permissions.',
         'If third-party apps are off for the organization, or KUDO is blocked, nobody can add it. Attendees from other organizations follow the host\'s policies; anonymous attendees need app interaction on. Anyone left out still has the Mobile Link.',
       ] },

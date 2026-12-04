@@ -374,4 +374,4 @@ export const PRACTICE = {
     points: ['Schedule the KUDO meeting and set the languages', 'Copy the Meeting ID from the Mobile Link', 'Enable the KUDO app in RingCentral with that ID as Widget ID', 'Clear the RingCentral captions option', 'An AV operator sends the event audio to KUDO, then test end to end'],
     kw: [['schedule', 'languages', 'kudo meeting'], ['meeting id', 'mobile link'], ['widget id', 'enabled', 'apps'], ['captions', 'closed caption'], ['av operator', 'audio', 'virtual cable', 'test']] },
 };
-function KW_TEAMS() { return [['admin center', 'admin centre', 'approve'], ['third party', 'third-party', 'permission policy'], ['bot', 'lobby', 'external'], ['24 hours', 'a day', 'today', 'start now', 'in advance'], ['mobile link', 'browser', 'fallback', 'backup']]; }
+function KW_TEAMS() { return [['admin center', 'admin centre', 'approve', 'available'], ['third party', 'third-party', 'permission policy'], ['bot', 'lobby', 'external'], ['24 hours', 'a day', 'today', 'start now', 'in advance'], ['mobile link', 'browser', 'fallback', 'backup']]; }

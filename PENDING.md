@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-61 open items in the code.
+62 open items in the code.
 
 ## Recordings to make
 
@@ -12,8 +12,8 @@ Screen recordings Claude needs to rebuild KUDO and client screens. No client nam
   Record a live KUDO meeting from the Operator's seat: the chats, the user list, mute and remove, recording, a poll from start to published results, a live document upload, then End Meeting.
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: The link to the recording is in the note.
-- **The client's side of three integrations** (Any admin, due 2026-12-09)
-  Record the Microsoft Teams admin center (app approval and policies), ON24 (Console Builder) and RingCentral Events (app settings).
+- **The client's side of two integrations** (Any admin, due 2026-12-09)
+  Record ON24 (Console Builder) and RingCentral Events (app settings). The Microsoft Teams admin center is done (4 Dec): a public walkthrough of app availability became the "Approve the KUDO app in the client's Teams admin center" exercise. Still useful in Teams: the meeting policy screen for external bots (the lobby).
   How: Use a test KUDO meeting or a test account. Record the full screen at normal speed, clicking through every screen listed. Put the file in a folder the admins can reach and paste its link in the note, then mark it done.
   Done when: One link per tool is in the note.
 - **KUDO screens not recorded yet** (Any admin, due 2026-12-09)
@@ -45,6 +45,10 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
   Explain it now asks for the idea, not the clicks (14 courses). The written practice became a timed quick recall: a stage of the client's journey, a hidden question, keywords (14 courses). All built from facts already in each course.
   How: Courses, open a course: its Practice and Explain it show the question and the points that are scored. Try one quick recall in View as a trainee. Write anything to change in the note: course, question, point.
   Done when: The note lists the changes, or says they're fine.
+- **Teams admin center: availability instead of permission policies** (Nils or Jack, due 2026-12-11)
+  From the 4 Dec recording, the Teams course now says: the admin makes KUDO available to the hosts on the app page (Users and groups) and allows third-party apps in Org-wide app settings; changes can take up to 24 hours. It used to say "the app permission policy lets hosts use third-party apps", the older Microsoft model that some organizations may still have. In the new exercise, the labels the video didn't show (the "No third-party apps available" option, the group picker) are generic.
+  How: Check against a real tenant or the IT guide you send clients; write anything that differs in the note.
+  Done when: Confirmed or corrected in the note.
 - **The questions asked in the client calls** (Any admin, due 2026-12-11)
   The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions. Are they KUDO's real discovery list for that request? Anything missing?
   How: Open each exercise in View as a trainee, compare with how the team qualifies a request.
@@ -98,8 +102,8 @@ Getting the real team into the Academy. Real data stays in the Academy only: nev
 
 - **Set the expert pace of each sandbox** (The KUDO Trainer, due 2026-12-12)
   Each sandbox scores time against an expert run (10% of the score). Today the expert times are estimates. The KUDO Trainer sets them.
-  How: View as a trainee, then run each of the 12 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert's path. Write in the note each exercise with your time, and any step that doesn't match KUDO.
-  Done when: The note has a time for each of the 12 exercises.
+  How: View as a trainee, then run each of the 13 sandbox exercises once at your normal pace, without hints. At the end, the result shows your time and the expert's path. Write in the note each exercise with your time, and any step that doesn't match KUDO.
+  Done when: The note has a time for each of the 13 exercises.
 - **Give everyone their track** (Any admin, due 2026-12-12)
   Waits for: Add the real team.
   Client-facing people take the 12-week Program. Marketing, Finance, Infosec, Engineering and Product, and everyone else get their own short track. Tick New to KUDO for newcomers: they start with Month 0. The other departments open in Q1: lock them with their track (Users & access, Lock or unlock a group) so their accounts are ready but closed.
@@ -142,13 +146,13 @@ Built by Claude once what it waits on is done. Nothing to do here but follow.
   Waits for: A live meeting seen by the Operator.
   Chats, mute, recording, a poll published, End Meeting, built from the Operator recording.
 - **ON24 and RingCentral Events look-alikes** (Claude builds it, due 2026-12-14)
-  Waits for: The client's side of three integrations.
+  Waits for: The client's side of two integrations.
   The client's screens in the sandboxes (Zoom, Teams, Google Meet and Webex are done).
 - **Apply the expert times to the sandboxes** (Claude builds it, due 2026-12-14)
   Waits for: Set the expert pace of each sandbox.
   Each sandbox's expert time follows the KUDO Trainer's runs, and any step that differs from KUDO is fixed.
 - **Correct the screen mocks in the lesson slides** (Claude builds it, due 2026-12-15)
-  Waits for: The client's side of three integrations; KUDO screens not recorded yet.
+  Waits for: The client's side of two integrations; KUDO screens not recorded yet.
   The slides follow the real screens.
 - **A lesson on Usage & analytics** (Claude builds it, due 2026-12-15)
   Waits for: Usage & analytics in the KUDO admin interface.

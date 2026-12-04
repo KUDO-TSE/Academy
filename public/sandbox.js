@@ -322,6 +322,15 @@ export const SCENARIOS = {
     expertSeconds: 300,
     screens: ['login', 'home', 'meetings', 'new-ai', 'meeting', 'preview', 'recordings'],
   },
+  'teams-admin-1': {
+    module: 'teams', num: 13, title: 'Approve the KUDO app in the client\'s Teams admin center', apps: ['tadmin'], startTab: 'tadmin',
+    request: 'The client\'s Teams admin shares their screen in the Microsoft Teams admin center: the events team can\'t find KUDO in Teams. Make the KUDO app available to the "Events team" group only, make sure the organization lets people use third-party apps, and install KUDO for the Events team so it\'s already in their Teams. Then tell the events lead how long it can take.',
+    expert: ['Teams apps, Manage apps: search KUDO and open it', 'Users and groups, Availability: Edit availability, Specific users or groups, the Events team, Apply', 'Manage apps, Actions, Org-wide app settings: Third-party apps, All third-party apps available, Save', 'Back on KUDO, Users and groups, Installs: Edit installs, add the Events team, Apply', 'Reply to the events lead: changes can take up to 24 hours to show in Teams'],
+    expertSeconds: 150,
+    screens: ['login', 'home', 'meetings', 'meeting', 'preview'],
+    reply: [{ id: 'lead', label: 'Message to the events lead', type: 'text', placeholder: 'What happens now, and how long it can take' }],
+    setup: ({ base }) => { const m = base({ name: 'Quarterly All-hands', date: 'Mon, Nov 30, 2026', time: '14:00 - 15:00', dur: '1 hour', speakers: ['English'], translations: ['Spanish (Spain)', 'Arabic'], status: 'scheduled' }); return { list: [m], mine: m }; },
+  },
 };
 // The extra questions mix in with the others, in a fixed shuffled order per scenario (no clue in the order).
 // The solutions too: a fixed shuffle per scenario, never with the right one first.
@@ -1541,6 +1550,31 @@ export function sandboxView(key, { onExit } = {}) {
         },
       };
     })(),
+    'teams-admin-1': {
+      next() {
+        const a = S.ta;
+        if (!S.flags.taOpened) return 'Teams apps, Manage apps: search KUDO and open it.';
+        if (!(a.avail.mode === 'some' && a.avail.groups.includes('Events team'))) return 'On the KUDO page: Users and groups, Availability, Edit availability. Choose Specific users or groups, add the Events team, Apply.';
+        if (a.blocked) return 'KUDO is blocked: Actions, Unblock app.';
+        if (a.orgTp !== 'all') return 'Manage apps, Actions, Org-wide app settings: under Third-party apps, choose "All third-party apps available", then Save.';
+        if (!a.installs.includes('Events team')) return 'On the KUDO page: Users and groups, choose Installs, Edit installs, add the Events team, Apply.';
+        if (!R('lead')) return 'Open "Reply to the client" and tell the events lead how long it can take to show in Teams.';
+        return null;
+      },
+      checks() { const a = S.ta, txt = R('lead')?.text || ''; return [
+        ['Found the KUDO app in Manage apps', !!S.flags.taOpened, 10],
+        ['KUDO available to the Events team only', a.avail.mode === 'some' && a.avail.groups.includes('Events team') && !a.avail.groups.includes('All staff'), 25],
+        ['Third-party apps allowed in Org-wide app settings, saved', a.orgTp === 'all', 20],
+        ['KUDO installed for the Events team', a.installs.includes('Events team'), 20],
+        ['KUDO not blocked', !a.blocked, 10],
+        ['Told the events lead it can take up to 24 hours', /24|day|tomorrow/i.test(txt), 15],
+      ]; },
+      traps() { const t = [], a = S.ta;
+        if (a.avail.mode === 'all') t.push(['Made KUDO available to everyone: the client asked for the events team only', 5]);
+        if (a.everBlocked) t.push(['Blocked the KUDO app: nobody can add it while it\'s blocked', 8]);
+        if (a.installs.includes('All staff')) t.push(['Installed KUDO for all staff: only the events team hosts with it', 5]);
+        return t; },
+    },
     'zoom-1': vmRules(),
     'meet-1': vmRules(),
     'webex-1': vmRules(),
@@ -1586,7 +1620,7 @@ export function sandboxView(key, { onExit } = {}) {
   // Replicas of the client's own tools, named after the platform (no logos): the client's website builder, YouTube
   // Studio, the video-meeting platform of the exercise (Zoom, Google Calendar with Google Meet, or Webex) and Microsoft
   // Teams. The trainee does the client's side too, so they can show a client how.
-  const APPS = { rcevents: 'RingCentral Events', site: 'Client website', studio: 'YouTube Studio', vmeet: ({ zoom: 'Zoom', meet: 'Google Calendar', webex: 'Webex' })[sc.vm || 'zoom'], teams: 'Microsoft Teams' };
+  const APPS = { rcevents: 'RingCentral Events', site: 'Client website', studio: 'YouTube Studio', vmeet: ({ zoom: 'Zoom', meet: 'Google Calendar', webex: 'Webex' })[sc.vm || 'zoom'], teams: 'Microsoft Teams', tadmin: 'Microsoft Teams admin center' };
   const viewLog = (what) => { if (!S.events.some((e) => e.type === 'view' && e.what === what)) log('view', what); };
   S.tab = sc.startTab || 'kudo';
   S.site = { blocks: [{ type: 'video' }, { type: 'embed', code: '' }], published: null, mode: 'editor', dlg: null };
@@ -1661,8 +1695,80 @@ export function sandboxView(key, { onExit } = {}) {
   // KUDO with RingCentral Events, Stage tutorial): the Event Dashboard, Venue, Stages, the Edit Stage settings with the
   // KUDO app (Tab name, Widget ID, Enabled), Save, and Preview Event with the attendee's activity panel. The KUDO app is
   // already installed for the client's Organization (Organization Dashboard, Apps tab).
+  // The client's Microsoft Teams admin center (teams-admin-1), rebuilt from a public walkthrough of the current admin
+  // center: Manage apps, the app page (Users and groups: Availability and Installs), Actions (Block app) and Org-wide
+  // app settings. An app works only when both the org-wide setting and the app itself allow it. Fictional names only.
+  S.ta = { view: 'dash', q: '', tab: 'about', sel: 'availability', avail: { mode: 'none', groups: [] }, installs: [], orgTp: 'none', drawer: false, dlg: null, blocked: false, everBlocked: false, actions: false };
   S.rc = { view: 'stages', form: null, saved: { title: 'Main Stage', record: true, cc: true, tab: '', wid: '', on: false }, panel: 'Chat', lang: '' };
   const rcValid = (wid) => { const w = String(wid || '').trim(); const m = allMeetings().find((x) => idsOf(x).v === w); return m || null; };
+  function taScreen() {
+    const a = S.ta;
+    const GROUPS = [['Events team', 'Maya Chen, Omar Haddad, Lena Fischer'], ['All staff', 'Everyone at the company'], ['Sales EMEA', '12 members']];
+    const APPLIST = [['Polls Pro', 'Everyone (org-wide default)'], ['Team Calendar', 'Everyone (org-wide default)'], ['KUDO', null], ['Shift Notes', 'Everyone (org-wide default)']];
+    const availText = () => a.blocked ? 'Blocked' : a.avail.mode === 'all' ? 'Everyone' : a.avail.mode === 'some' ? (a.avail.groups.join(', ') || 'No one') : 'No one';
+    const instText = () => (a.installs.length ? a.installs.join(', ') : 'No one');
+    const go = (v, what) => { a.view = v; a.drawer = false; a.dlg = null; a.actions = false; log('nav', `Teams admin center: ${what}`); draw(); };
+    const nav = (k, l, sub) => h('button', { class: `ta-nav ${sub ? 'sub' : ''} ${a.view === k || (k === 'manage' && a.view === 'app') ? 'on' : ''}`, type: 'button', on: { click: () => (['dash', 'manage'].includes(k) ? go(k, l) : (detour(`Teams admin center: ${l}`), toastK(`${l}: not needed for this request`))) } }, l);
+    const side = h('aside', { class: 'ta-side' }, nav('dash', 'Dashboard'), nav('teams', 'Teams'), nav('users', 'Users'),
+      h('div', { class: 'ta-grp' }, 'Teams apps'), nav('manage', 'Manage apps', 1), nav('perm', 'Permission policies', 1), nav('setup', 'Setup policies', 1),
+      h('div', { class: 'ta-grp' }, 'Meetings'), nav('mpol', 'Meeting policies', 1));
+    let main;
+    if (a.view === 'dash') {
+      main = h('div', { class: 'ta-main' }, h('h2', null, 'Dashboard'), h('div', { class: 'ta-card' }, h('b', null, 'Settings and policies'), h('p', { class: 'k-mini' }, 'Manage your organization\'s apps, users and meetings from the menu on the left.')),
+        h('div', { class: 'ta-card' }, h('b', null, 'Review user app requests'), h('p', { class: 'k-mini' }, 'No app requests.')));
+    } else if (a.view === 'manage') {
+      const rows = APPLIST.filter(([n]) => !a.q || n.toLowerCase().includes(a.q.toLowerCase()));
+      main = h('div', { class: 'ta-main' }, h('div', { class: 'ta-head' }, h('h2', null, 'Manage apps'), h('span', { class: 'pv-gap' }),
+        h('div', { class: 'ta-rel' }, h('button', { class: 'ta-link', type: 'button', on: { click: () => { a.actions = !a.actions; draw(); } } }, 'Actions ▾'),
+          a.actions ? h('div', { class: 'ta-menu' }, h('button', { type: 'button', on: { click: () => { a.actions = false; a.drawer = true; a.orgDraft = a.orgTp; log('click', 'Teams admin center: Org-wide app settings'); draw(); } } }, 'Org-wide app settings')) : null)),
+        h('p', { class: 'k-mini' }, 'Control which apps are available and installed for people in your organization by installing, allowing, and blocking apps.'),
+        h('input', { class: 'k-in ta-search', placeholder: 'Search by name', 'aria-label': 'Search by name', value: a.q, on: { input: (e) => { a.q = e.target.value; draw(); const el = app.querySelector('.ta-search'); el?.focus(); el?.setSelectionRange(a.q.length, a.q.length); } } }),
+        h('table', { class: 'ta-tbl' }, h('thead', null, h('tr', null, h('th', null, 'Name'), h('th', null, 'Installed for'), h('th', null, 'Available to'))),
+          h('tbody', null, rows.map(([n, av]) => h('tr', null, h('td', null, h('button', { class: 'ta-link', type: 'button', on: { click: () => { if (n !== 'KUDO') { detour(`Teams admin center: opened ${n}`); toastK(`${n} isn't part of this request`); return; } S.flags.taOpened = true; a.tab = 'about'; go('app', 'KUDO app page'); } } }, n)),
+            h('td', null, n === 'KUDO' ? instText() : 'No one'), h('td', null, a.orgTp !== 'all' ? (n === 'KUDO' && a.avail.mode !== 'none' ? `${availText()} (blocked by org-wide settings)` : 'Blocked by org-wide settings') : n === 'KUDO' ? availText() : av))))));
+    } else {
+      const tabs = [['about', 'About'], ['users', 'Users and groups'], ['perms', 'Permissions'], ['settings', 'Settings']];
+      let body;
+      if (a.tab === 'users') {
+        const isAvail = a.sel === 'availability';
+        body = h('div', null, h('p', { class: 'k-mini' }, 'Select to manage who this app is installed for or available to in your organization'),
+          select([['availability', 'Availability'], ['installs', 'Installs']], a.sel, (v) => { a.sel = v; log('change', `Teams admin center: ${v === 'installs' ? 'Installs' : 'Availability'}`); draw(); }),
+          isAvail ? h('div', { class: 'ta-box' }, h('p', null, h('b', null, a.blocked ? 'Blocked' : a.avail.mode === 'all' ? 'Available to everyone' : a.avail.mode === 'some' ? `Available to ${availText()}` : 'Available to no one')),
+            h('small', { class: 'k-mini' }, 'Make this app available so users can install and use it.'),
+            h('button', { class: 'k-btn', type: 'button', on: { click: () => { a.dlg = { kind: 'avail', mode: a.avail.mode, groups: [...a.avail.groups] }; log('click', 'Teams admin center: Edit availability'); draw(); } } }, 'Edit availability'))
+            : h('div', { class: 'ta-box' }, h('p', null, h('b', null, a.installs.length ? 'Installed for specific users or groups' : 'Not installed for anyone')),
+              h('button', { class: 'k-btn', type: 'button', on: { click: () => { a.dlg = { kind: 'inst', groups: [...a.installs] }; log('click', 'Teams admin center: Edit installs'); draw(); } } }, 'Edit installs'),
+              a.installs.length ? h('table', { class: 'ta-tbl' }, h('thead', null, h('tr', null, h('th', null, 'Installed for'), h('th', null, 'Install type'))), h('tbody', null, a.installs.map((g) => h('tr', null, h('td', null, g), h('td', null, 'Group'))))) : null));
+      } else body = h('p', { class: 'k-mini' }, a.tab === 'about' ? 'KUDO brings real-time AI translation and interpretation into Teams meetings.' : 'Nothing to change here for this request.');
+      main = h('div', { class: 'ta-main' }, h('small', { class: 'k-mini' }, h('button', { class: 'ta-link', type: 'button', on: { click: () => go('manage', 'Manage apps') } }, 'Manage apps'), ' \\ KUDO'),
+        h('div', { class: 'ta-card ta-app' }, h('div', null, h('h2', null, 'KUDO'), h('p', { class: 'k-mini' }, 'Supported on: Teams')),
+          h('div', null, h('small', { class: 'k-mini' }, 'Installed for'), h('p', null, instText()), h('small', { class: 'k-mini' }, 'Available to'), h('p', null, availText())),
+          h('div', { class: 'ta-rel' }, h('button', { class: 'ta-link', type: 'button', on: { click: () => { a.actions = !a.actions; draw(); } } }, 'Actions ▾'),
+            a.actions ? h('div', { class: 'ta-menu' }, h('button', { type: 'button', on: { click: () => { a.actions = false; a.blocked = !a.blocked; if (a.blocked) a.everBlocked = true; log('click', `Teams admin center: ${a.blocked ? 'Block app' : 'Unblock app'}`); toastK(a.blocked ? 'KUDO is blocked' : 'KUDO is unblocked'); draw(); } } }, a.blocked ? 'Unblock app' : 'Block app')) : null)),
+        h('div', { class: 'ta-tabs' }, tabs.map(([k, l]) => h('button', { class: a.tab === k ? 'on' : '', type: 'button', on: { click: () => { a.tab = k; log('nav', `Teams admin center: KUDO ${l}`); draw(); } } }, l))), body);
+    }
+    let over = null;
+    if (a.drawer) {
+      over = h('div', { class: 'ta-drawer' }, h('h3', null, 'Org-wide app settings'),
+        h('b', null, 'Microsoft apps'), h('p', { class: 'k-mini' }, 'Let users install and use available apps by default: On'),
+        h('b', null, 'Third-party apps'), h('p', { class: 'k-mini' }, 'Let users install and use third-party apps.'),
+        h('label', null, h('small', null, 'Availability options'), select([['none', 'No third-party apps available'], ['all', 'All third-party apps available']], a.orgDraft, (v) => { a.orgDraft = v; })),
+        h('b', null, 'Custom apps'), h('p', { class: 'k-mini' }, 'Not needed for this request.'),
+        h('div', { class: 'k-row' }, h('button', { class: 'k-btn', type: 'button', on: { click: () => { a.orgTp = a.orgDraft; a.drawer = false; log('click', `Teams admin center: Org-wide app settings saved (${a.orgTp === 'all' ? 'all third-party apps available' : 'no third-party apps'})`); toastK('Org-wide app settings saved'); draw(); } } }, 'Save'),
+          h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => { a.drawer = false; draw(); } } }, 'Cancel')));
+    } else if (a.dlg) {
+      const d = a.dlg, pick = (g) => check(d.groups.includes(g), g, (on) => { d.groups = on ? [...d.groups, g] : d.groups.filter((x) => x !== g); });
+      over = h('div', { class: 'ta-drawer' }, h('h3', null, d.kind === 'avail' ? 'Edit availability' : 'Edit installs'),
+        d.kind === 'avail' ? radio('ta-av', [['all', 'Everyone'], ['some', 'Specific users or groups'], ['none', 'No one']], d.mode, (v) => { d.mode = v; draw(); }) : h('p', { class: 'k-mini' }, 'Install the app for these users or groups. It appears in their Teams.'),
+        d.kind === 'inst' || d.mode === 'some' ? h('div', { class: 'ta-picks' }, GROUPS.map(([g, who]) => h('div', null, pick(g), h('small', { class: 'k-mini' }, ` ${who}`)))) : null,
+        h('div', { class: 'k-row' }, h('button', { class: 'k-btn', type: 'button', on: { click: () => {
+          if (d.kind === 'avail') { a.avail = { mode: d.mode, groups: d.mode === 'some' ? d.groups : [] }; log('click', `Teams admin center: availability set to ${availText()}`); }
+          else { a.installs = d.groups; log('click', `Teams admin center: installed for ${instText()}`); }
+          a.dlg = null; toastK('Saved. Changes can take up to 24 hours to show in Teams.'); draw(); } } }, 'Apply'),
+          h('button', { class: 'k-btn ghost', type: 'button', on: { click: () => { a.dlg = null; draw(); } } }, 'Cancel')));
+    }
+    return h('div', { class: 'ta-wrap' }, h('div', { class: 'ta-top' }, h('b', null, 'Microsoft Teams admin center'), h('span', { class: 'ta-srch' }, 'Search')), h('div', { class: 'ta-body' }, side, main, over));
+  }
   function rcScreen() {
     const rc = S.rc, sv = rc.saved;
     const nav = (k, l, sub) => h('button', { class: `rc-nav ${sub ? 'sub' : ''} ${rc.view === k || (k === 'stages' && rc.view === 'edit') ? 'on' : ''}`, type: 'button', on: { click: () => { rc.view = k; rc.form = null; log('nav', `RingCentral Events: ${l}`); if (!['stages', 'edit'].includes(k)) detour(`RingCentral Events: ${l}`); draw(); } } }, l);
@@ -2129,7 +2235,7 @@ export function sandboxView(key, { onExit } = {}) {
   function draw() {
     if (sc.apps?.includes('vmeet')) botTick();
     drawTabs(); const tw = root.querySelector('.sbx-tabs-wrap'); if (tw && !tw.contains(tabStrip)) tw.append(tabStrip);
-    if (S.tab !== 'kudo') { root.querySelector('.sbx-url-t').textContent = S.tab === 'site' ? (S.site.mode === 'live' ? 'client-events.example.com/live' : 'editor.sitebuilder.example/client-events') : S.tab === 'vmeet' ? ({ zoom: S.vm.mode === 'live' ? 'app.zoom.us/wc/meeting' : 'zoom.us/meeting', meet: S.vm.mode === 'live' ? 'meet.google.com/kdu-wqzp-rtm' : 'calendar.google.com/calendar/u/0/r', webex: S.vm.mode === 'live' ? 'clientco.webex.com/meet' : 'clientco.webex.com/webappng/sites/clientco/meeting' })[sc.vm || 'zoom'] : S.tab === 'teams' ? (S.tm.view === 'live' ? 'teams.microsoft.com/v2/meeting' : 'teams.microsoft.com/v2/calendar') : S.tab === 'rcevents' ? (S.rc.view === 'preview' ? 'events.ringcentral.com/events/sales-town-hall/stage' : 'events.ringcentral.com/dashboard/sales-town-hall/venue/stages') : 'studio.youtube.com/channel/livestreaming'; app.replaceChildren(S.tab === 'rcevents' ? rcScreen() : S.tab === 'site' ? siteScreen() : S.tab === 'vmeet' ? vmScreen() : S.tab === 'teams' ? teamsScreen() : studioScreen()); return; }
+    if (S.tab !== 'kudo') { root.querySelector('.sbx-url-t').textContent = S.tab === 'site' ? (S.site.mode === 'live' ? 'client-events.example.com/live' : 'editor.sitebuilder.example/client-events') : S.tab === 'vmeet' ? ({ zoom: S.vm.mode === 'live' ? 'app.zoom.us/wc/meeting' : 'zoom.us/meeting', meet: S.vm.mode === 'live' ? 'meet.google.com/kdu-wqzp-rtm' : 'calendar.google.com/calendar/u/0/r', webex: S.vm.mode === 'live' ? 'clientco.webex.com/meet' : 'clientco.webex.com/webappng/sites/clientco/meeting' })[sc.vm || 'zoom'] : S.tab === 'teams' ? (S.tm.view === 'live' ? 'teams.microsoft.com/v2/meeting' : 'teams.microsoft.com/v2/calendar') : S.tab === 'tadmin' ? (S.ta.view === 'app' ? 'admin.teams.microsoft.com/policies/manage-apps/kudo' : S.ta.view === 'manage' ? 'admin.teams.microsoft.com/policies/manage-apps' : 'admin.teams.microsoft.com/dashboard') : S.tab === 'rcevents' ? (S.rc.view === 'preview' ? 'events.ringcentral.com/events/sales-town-hall/stage' : 'events.ringcentral.com/dashboard/sales-town-hall/venue/stages') : 'studio.youtube.com/channel/livestreaming'; app.replaceChildren(S.tab === 'tadmin' ? taScreen() : S.tab === 'rcevents' ? rcScreen() : S.tab === 'site' ? siteScreen() : S.tab === 'vmeet' ? vmScreen() : S.tab === 'teams' ? teamsScreen() : studioScreen()); return; }
     root.querySelector('.sbx-url-t').textContent = S.screen === 'preview' ? (S.pv.role === 'mobile' ? LINK.mobile(S.pv.m).replace('https://', '') : `${LINK[S.pv.role](S.pv.m).replace('https://', '')}/join`) : url();
     app.replaceChildren(SCREENS[S.screen]());
   }
