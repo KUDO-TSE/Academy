@@ -13,6 +13,7 @@ This README grew section by section from 25 Nov 2026; older sections keep their 
 
 - **Admin page names:** Today (was My board), Launch, Team, Plans (was Programme), Targets, Weekly Challenge, Reviews, Courses (was Curriculum), KUDO News, Session recordings, Users & access, View as a trainee (was Try as a trainee), Practice mode (was Try as an Admin), Activity log. CSV imports sit on Users & access (Import from CSV; the old Imports screen).
 - **Practice** is the sandbox (replicas of KUDO and the client's tools) and, outside the Platform course, a quick recall too. The "step-by-step account in a test account" of the first version no longer exists.
+- **Reply to the client** (5 Dec fix): each person's row has the list of what was copied in the portal (a link is copied by clicking it in the KUDO meeting links panel, as in KUDO) and a paste box. A pasted link is recognized by its text, as if chosen from the list; anything else shows as not recognized. Before anything is copied, the panel says how to copy.
 - **Client call before the build:** seven exercises open on a client call (`brief` in `public/sandbox.js`): RTMP, HLS, Widget, Teams, Google Meet, Webex and Zoom. The sentence that names only three is from 2 Dec morning.
 - **Explain it** is scored on four criteria (accurate, complete, clear, hand-over) for a recording; a written answer is scored on three (no "clear", since there's no voice to judge).
 - **"What moved my level"** was removed from My progress (29 Nov); readiness still moves only with test results.

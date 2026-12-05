@@ -1146,16 +1146,31 @@ export function sandboxView(key, { onExit } = {}) {
 
   // "Reply to the client": the trainee gives each person what they copied (or types an answer).
   S.reply = {};
+  // A pasted link or code is recognized by its text: the same item as if it had been chosen from the list.
+  function fromPaste(text) {
+    const t = String(text || '').trim(); if (!t) return null;
+    const found = S.clip.find((c) => c.text.trim() === t); if (found) return found;
+    const meetings = [...new Set([...(S.own || []), S.meeting].filter(Boolean))];
+    for (const m of meetings) for (const kind of Object.keys(LINK)) {
+      if (kind === 'qr') continue;
+      let v; try { v = LINK[kind](m); } catch { continue; }
+      if (String(v).trim() === t) return { kind, meeting: m, text: v, label: `${LABEL[kind]}, ${m.name}` };
+    }
+    return { kind: 'unknown', meeting: null, text: t, label: 'Something else (not recognized)' };
+  }
   function drawReply() {
     if (!sc.reply) return;
-    replyPanel.replaceChildren(h('div', { class: 'row spread' }, h('b', null, 'Reply to the client'), h('button', { class: 'btn sm', type: 'button', on: { click: () => { replyPanel.hidden = true; } } }, 'Close')),
-      h('p', { class: 'muted small' }, S.clip.length ? 'For each person, choose what you copied in the KUDO portal.' : 'Nothing copied yet: copy links or codes in the KUDO portal first, then come back.'),
+    const pick = (r, c) => { S.reply[r.id] = c || null; log('reply', `${r.label}: ${c ? c.label : 'nothing'}`); drawReply(); };
+    replyPanel.replaceChildren(...[h('div', { class: 'row spread' }, h('b', null, 'Reply to the client'), h('button', { class: 'btn sm', type: 'button', on: { click: () => { replyPanel.hidden = true; } } }, 'Close')),
+      h('p', { class: 'muted small' }, S.clip.length ? 'For each person, choose what you copied in the KUDO portal, or paste it in the box.' : 'Nothing copied yet. In the KUDO portal, open the meeting and click a link in the KUDO meeting links panel to copy it. Then choose it here, or paste it in the box.'),
       ...sc.reply.map((r) => h('div', { class: 'sbx-rrow' }, h('label', null, r.label),
         r.type === 'text' ? h('input', { class: 'input', placeholder: r.placeholder || 'Type your answer', value: S.reply[r.id]?.text || '', on: { change: (e) => { S.reply[r.id] = { text: e.target.value.trim() }; log('reply', `${r.label}: ${e.target.value.trim()}`); } } })
-          : h('select', { class: 'input', on: { change: (e) => { const c = S.clip[Number(e.target.value)]; S.reply[r.id] = c || null; log('reply', `${r.label}: ${c ? c.label : 'nothing'}`); drawReply(); } } },
-            h('option', { value: '' }, S.reply[r.id] ? S.reply[r.id].label : 'Choose what you copied'), ...S.clip.map((c, i) => h('option', { value: i }, c.label))),
+          : h('div', { class: 'sbx-rpick' },
+            h('select', { class: 'input', disabled: !S.clip.length && !S.reply[r.id], on: { change: (e) => pick(r, S.clip[Number(e.target.value)]) } },
+              h('option', { value: '' }, S.reply[r.id] ? S.reply[r.id].label : (S.clip.length ? 'Choose what you copied' : 'Copy a link first')), ...S.clip.map((c, i) => h('option', { value: i }, c.label))),
+            h('input', { class: 'input', placeholder: 'or paste it here', 'aria-label': `Paste for ${r.label}`, on: { paste: (e) => { const t = e.clipboardData?.getData('text'); if (t) { e.preventDefault(); log('paste', `Pasted for ${r.label}`); pick(r, fromPaste(t)); } }, change: (e) => { if (e.target.value.trim()) pick(r, fromPaste(e.target.value)); } } })),
         r.type !== 'text' && S.reply[r.id] ? h('code', { class: 'sbx-rtext' }, S.reply[r.id].text) : null)),
-      S.clip.length ? h('details', { class: 'sbx-clip' }, h('summary', null, `What you copied (${S.clip.length})`), ...S.clip.map((c) => h('div', null, h('b', null, c.label), h('code', { class: 'sbx-rtext' }, c.text)))) : null);
+      S.clip.length ? h('details', { class: 'sbx-clip' }, h('summary', null, `What you copied (${S.clip.length})`), ...S.clip.map((c) => h('div', null, h('b', null, c.label), h('code', { class: 'sbx-rtext' }, c.text)))) : null].filter(Boolean));
   }
   const page = (...body) => shell(tabs(), h('div', { class: 'k-split' }, h('section', { class: 'k-card' }, ...body), links()));
   const iconBtn = (icon, tip, fn, cls = '') => h('button', { class: `k-ic ${cls}`, type: 'button', title: tip, 'aria-label': tip, on: { click: fn } }, icon);

@@ -1662,3 +1662,7 @@ a,button,label,summary,select,input,[role="button"]{touch-action:manipulation}
 .pv-panel .op-mic{font-size:11px;cursor:pointer;padding:0 2px}.pv-panel .op-mic.off{filter:grayscale(1)}
 .pv-btn.op-caret{margin-left:1px;padding:7px 6px}.op-menu.up{top:auto;bottom:110%;right:0}
 .op-menu.up button{border:0;background:none;font:inherit;font-size:12px;text-align:left;padding:6px 10px;cursor:pointer;color:#1d1d1f}
+/* Reply to the client: choose what you copied, or paste it. */
+.sbx-rpick{display:grid;grid-template-columns:1fr 200px;gap:8px}
+@media (max-width:900px){.sbx-rpick{grid-template-columns:1fr}}
+.k-linkrow .k-copy{cursor:copy}
