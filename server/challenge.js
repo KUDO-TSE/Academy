@@ -111,7 +111,9 @@ const isTestUser = async (uid) => !!(await q('SELECT is_demo FROM users WHERE id
 export async function standing(uid) {
   const week = weekOf(), open = isOpen(), last = lastClosedWeek(), withTests = await isTestUser(uid), league = await leagueOf(uid);
   const [rows, lastRows] = await Promise.all([ranked(week, { withTests, league }), last === week ? null : ranked(last, { withTests, league })]);
-  const strip = ({ userId, ...x }) => ({ ...x, you: userId === uid });
+  // The account id goes out only for the top three, so the podium can show their photo (a hidden photo stays hidden:
+  // the photo list a trainee gets leaves it out). The rest of the table stays names only.
+  const strip = ({ userId, ...x }) => ({ ...x, you: userId === uid, ...(x.rank <= 3 ? { uid: userId } : {}) });
   const out = { week, open, final: !open, league, testView: withTests || undefined, closesAt: closesAt(week).toISOString(), nextOpensAt: opensAt(addDays(week, 7)).toISOString(),
     rows: rows.map(strip), podium: (lastRows || rows).slice(0, 3).map(strip), podiumWeek: last };
   const me = rows.find((x) => x.userId === uid);

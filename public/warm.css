@@ -4462,3 +4462,9 @@ body.warm .fm-ask:focus-visible{outline:3px solid var(--coat);outline-offset:2px
   body.warm .bk-page .st-split-when{display:inline;margin-right:5px}
 }
 @media (max-width:760px){body.warm .bk-page .st-split-cols:has(>:only-child){grid-template-columns:1fr}}
+/* The top three show their photo on the podium: a little larger than the initials badge, same metal ring. */
+body.warm .pz-stage .pz-av.has-photo{width:42px;height:42px;margin-top:-21px;border-width:3px}
+body.warm .pz-stage .pz-who.r1 .pz-av.has-photo{width:50px;height:50px;margin-top:-25px}
+body.warm .pz-stage .pz-who.r1 .pz-av.has-photo{border-color:#E8BD4A}
+body.warm .pz-stage .pz-who.r2 .pz-av.has-photo{border-color:#C6CDD5}
+body.warm .pz-stage .pz-who.r3 .pz-av.has-photo{border-color:#D59A62}

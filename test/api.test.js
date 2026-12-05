@@ -311,6 +311,7 @@ test('programme: built automatically, approved by an admin, graded on the server
   assert.equal(chDone.status, 200); assert.equal(chDone.json.correct, 12); assert.equal(chDone.json.doneThisWeek, true);
   assert.equal(chDone.json.weeksActive, 1); assert.ok(chDone.json.weeksSoFar >= 1); assert.equal(chDone.json.streak, undefined, 'no streak that resets');
   assert.ok(chDone.json.standing.rows.some((r) => r.you && r.rank >= 1 && !/@/.test(r.name)), 'in the standing, by first name and initial');
+  assert.ok(chDone.json.standing.rows.every((r) => (r.rank <= 3 ? Number.isInteger(r.uid) : r.uid === undefined)), 'only the top three carry an id (for their podium photo)');
   assert.equal((await ann('POST', '/api/me/challenge/start')).status, 400, 'one run a week');
   assert.equal((await ann('POST', '/api/me/challenge', { answers: chs.json.items.map(shownRight) })).status, 400, 'no second run');
   // Admins track the week: full names, who hasn't played, each question's score. Trainees can't open it.
