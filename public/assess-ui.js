@@ -532,14 +532,22 @@ export async function challengeView() {
       kudogNote(`This week's challenge is closed: the results are final. The next one opens on ${next}.`),
       quickLearns ? h('p', { class: 'wc-hint' }, 'Meanwhile, a few Quick Learns:') : null, quickLearns);
   } else {
-    run.replaceChildren(h('h2', null, 'This week\'s challenge'), countdown('This challenge ends in', c.standing.closesAt),
-      kudogNote(c.started ? 'You started this one: your clock is still running!' : 'The same questions for everyone. Ready, steady, woof!'),
-      // Three plain facts, as on My Progress: a figure, then a few words.
-      h('div', { class: 'ps2-facts wc-facts' }, [[String(c.n), c.league === 'everyone' ? 'questions on KUDO essentials' : 'questions, one per course'], [c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive), c.weeksSoFar ? 'weeks you took part' : 'weeks you took part so far'],
-        [String(c.standing?.rows?.length || 0), (c.standing?.rows?.length || 0) === 1 ? 'trainee took it this week' : 'trainees took it this week']].map(([v, t]) => h('div', { class: 'ps2-fact' }, h('b', null, v), h('span', null, t)))),
-      ...(quickLearns && !c.started ? [quickLearns] : []),
-      h('div', { class: 'wc-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'),
-        kudogNote(`Heads up: the clock starts as soon as the questions show. One run a week, and the results are final on ${closes}.`)));
+    // One clear order: the title and the time left, what it is, three facts, then the button. KUDOG says one line.
+    const players = c.standing?.rows?.length || 0;
+    const fact = (v, t) => h('div', { class: 'wc2-fact' }, h('b', null, v), h('span', null, t));
+    const ql = missed && !c.started ? h('button', { type: 'button', class: 'btn wc2-ql', on: { click: () => modal('Quick Learns', h('div', { class: 'ql-body' }, questionsToReview(data)), { cls: 'wide ql-modal' }) } },
+      `Warm up first: ${missed} Quick Learn${missed > 1 ? 's' : ''}`) : null;
+    run.replaceChildren(
+      h('div', { class: 'wc2-head' }, h('h2', null, 'This week\'s challenge'), countdown('Ends in', c.standing.closesAt)),
+      kudogNote(c.started ? 'You started this one: your clock is still running!' : 'Same questions for everyone. Ready, steady, woof!'),
+      h('div', { class: 'wc2-facts' },
+        fact(String(c.n), c.league === 'everyone' ? 'questions on KUDO essentials' : 'questions, one per course'),
+        fact(c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive), 'weeks you took part'),
+        fact(String(players), players === 1 ? 'trainee played this week' : 'trainees played this week')),
+      h('div', { class: 'wc2-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'), ql),
+      h('p', { class: 'wc2-fine' }, svg('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 5.6v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'),
+        h('span', null, `The clock starts when the questions show. One run a week. Results are final on ${closes}.`)));
+    run.classList.add('wc2');
   }
   let hall = hallCard(c.hall, c.standing);
   return h('div', { class: 'page wc-page stack' },

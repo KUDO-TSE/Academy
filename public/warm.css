@@ -4468,3 +4468,42 @@ body.warm .pz-stage .pz-who.r1 .pz-av.has-photo{width:50px;height:50px;margin-to
 body.warm .pz-stage .pz-who.r1 .pz-av.has-photo{border-color:#E8BD4A}
 body.warm .pz-stage .pz-who.r2 .pz-av.has-photo{border-color:#C6CDD5}
 body.warm .pz-stage .pz-who.r3 .pz-av.has-photo{border-color:#D59A62}
+
+/* ---- Weekly challenge card (5 Dec 2026): one clear order, quiet facts, one KUDOG line. */
+body.warm .wc2 .wc2-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+body.warm .wc2 .wc2-head h2{margin:4px 0 0}
+body.warm .wc2 .wc2-head .cd{margin:0;display:flex;align-items:center;gap:10px}
+body.warm .wc2 .wc2-head .cd-l{font-size:13px;font-weight:800;color:var(--ink-3);text-transform:none;white-space:nowrap}
+body.warm .wc2 .wc2-head .cd-row{gap:6px;flex-wrap:nowrap}
+body.warm .wc2 .wc2-head .cd-u{min-width:0;padding:6px 8px 5px;border-radius:10px;background:#FDF0E2;grid-auto-flow:column;align-items:baseline;gap:2px}
+body.warm .wc2 .wc2-head .cd-u b{font-size:18px}
+body.warm .wc2 .wc2-head .cd-u small{margin:0;font-size:11px}
+body.warm .wc2 .kd-note{margin:14px 0 4px}
+body.warm .wc2-facts{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 4px;border:1px solid #F0E3D2;border-radius:16px;background:#FFFCF8}
+body.warm .wc2-fact{display:grid;gap:2px;padding:12px 14px;align-content:start}
+body.warm .wc2-fact + .wc2-fact{border-left:1px solid #F0E3D2}
+body.warm .wc2-fact b{font-family:var(--round);font-size:22px;font-weight:900;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+body.warm .wc2-fact span{font-size:13px;line-height:1.35;color:var(--ink-3);font-weight:600}
+body.warm .wc2-go{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:20px}
+body.warm .wc2-fine{display:flex;align-items:flex-start;gap:6px;margin:12px 0 0;font-size:13px;line-height:1.45;color:var(--ink-3)}
+body.warm .wc2-fine svg{flex:none;margin-top:2px;color:var(--coat-ink)}
+@media (max-width:600px){
+  body.warm .wc2-facts{grid-template-columns:1fr}
+  body.warm .wc2-fact + .wc2-fact{border-left:0;border-top:1px solid #F0E3D2}
+  body.warm .wc2-fact{grid-template-columns:auto 1fr;align-items:baseline;gap:10px;padding:10px 14px}
+  body.warm .wc2-go .btn{flex:1 1 100%;justify-content:center}
+}
+
+/* ---- Podium player cards (5 Dec 2026), matched to the kennel-style crates: a cream plaque with the crate's red lid
+   trim and two brass studs, a honey-wood edge, the medal-ringed photo on top. */
+body.warm .pz-stage .pz-who{background:linear-gradient(180deg,#FFF9EF,#FBEBD3);border:2px solid #C98A3E;border-top:5px solid #C8372D;border-radius:10px;padding:0 12px 8px;box-shadow:0 2px 0 #A8692A,0 12px 20px -12px rgba(90,50,10,.6);gap:3px}
+body.warm .pz-stage .pz-who::before{content:"";position:absolute;left:5px;right:5px;top:-5px;height:5px;pointer-events:none;background:radial-gradient(circle at 4px 50%,#F2D27A 0 1.8px,#B8862E 2.4px,transparent 2.8px) left/12px 100% no-repeat,radial-gradient(circle at 8px 50%,#F2D27A 0 1.8px,#B8862E 2.4px,transparent 2.8px) right/12px 100% no-repeat}
+body.warm .pz-stage .pz-who::after{bottom:-7px;width:11px;height:11px;margin-left:-5.5px;background:#FBEBD3;border-right:2px solid #C98A3E;border-bottom:2px solid #C98A3E;border-radius:0 0 3px 0}
+body.warm .pz-stage .pz-who.is-you{background:linear-gradient(180deg,#FFF3E2,#FFE0BA)}
+body.warm .pz-stage .pz-who.is-you::after{background:#FFE0BA}
+body.warm .pz-stage .pz-who .pz-n{color:#3A2210}
+body.warm .pz-stage .pz-you{color:#B2361F}
+body.warm .pz-stage .pz-f{background:rgba(201,138,62,.16);color:#6B3F12}
+body.warm .pz-stage .pz-av{border-color:#FFF9EF;box-shadow:0 0 0 2px #C98A3E,0 3px 8px -3px rgba(90,55,10,.5)}
+body.warm .pz-stage .pz-who.free{border:0;background:none;box-shadow:none}
+body.warm .pz-stage .pz-who.free::before{display:none}
