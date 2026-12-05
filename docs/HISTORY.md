@@ -76,7 +76,7 @@ page and in `README.md`; when they disagree with this file, they win.
   Activity log, the Monday summary once a Teams channel is connected.
 
 ## Product facts Nils confirmed (source of truth)
-- Human Interpretation meetings must be moderated, one speaker at a time for the interpreters: recommend no more than 2 or 3 people on the floor at once (4 Dec 2026). Request to Speak helps; the earlier "recommended from 20 participants" line was wrong for interpreted meetings.
+- Human Interpretation meetings must be moderated, one speaker at a time for the interpreters: recommend no more than 2 or 3 people on the floor at once (4 Dec 2026). Request to Speak helps. Every other KUDO meeting: recommend no more than 20 people on the floor (camera or microphone on) at once, for bandwidth and network stability (Nils, 5 Dec 2026; replaces the earlier 25).
 Use these over older documents. Anything not here or in the sources: ask, don't guess.
 - The KUDO bot joins 1 minute before the meeting for AI-translated meetings, 15 minutes before for Human
   Interpretation. In Zoom it waits in the Waiting Room until the organizer admits it. A KUDO meeting in Teams starts
@@ -92,7 +92,7 @@ Use these over older documents. Anything not here or in the sources: ask, don't 
   role. One account can hold several roles but is connected in one place, in one role, at a time (a second device
   disconnects the first).
 - Voting-only participants exist for hybrid votes (no microphone or speaker, to avoid echo with the room system).
-- At most 25 people on camera or microphone is the recommendation (bandwidth). Large Meeting is recommended for
+- No more than 20 people on the floor (camera or microphone on) at once is the recommendation, for bandwidth and network stability (was 25 until 5 Dec 2026). Human Interpretation: 2 or 3. Large Meeting is recommended for
   broadcasting and taught as required in the RTMP and HLS lessons.
 - RTMP: YouTube and Facebook only; starting a broadcast has no confirmation step (the button turns to Stop).
 - RingCentral Events: enter only the Meeting ID digits from the link.

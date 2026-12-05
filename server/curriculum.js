@@ -133,7 +133,7 @@ export const MODULES = [
         'To end the meeting from the Operator\'s seat: the arrow next to Leave, End Meeting, then confirm. Leave on its own only takes the Operator out.',
         'Request list: people asking to speak, numbered in order. The check mark gives them the floor (they move to Accepted), and Done speaking ends their turn.',
         'Messages has three tabs: Participants (everyone), Technical Support (where participants ask for help, and where the Operator introduces themselves at the start) and Private. Download message history keeps a copy.',
-        'Cameras and microphones: KUDO can take more, but recommend at most 25 people on camera or microphone, so every participant\'s bandwidth keeps up.',
+        'Cameras and microphones: KUDO can take more, but recommend no more than 20 people on the floor (camera or microphone on) at once: more is heavier on bandwidth and network stability for every participant. A Human Interpretation meeting is stricter: 2 or 3, one speaker at a time.',
       ] },
       { title: 'In the meeting: polls, documents, screen sharing', points: [
         'Polls are prepared when scheduling. The Host or Operator starts one, attendees answer, then the Host or Operator ends it and publishes the results: until then attendees don\'t see them.',

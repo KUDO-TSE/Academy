@@ -263,7 +263,7 @@ const V5 = {
   ],
   platform: [
     { obj: 1, lvl: 'apply', q: '12 managers present and 200 staff only watch. Which links?', o: ['Participant for everyone', 'Participant for the speakers, Viewer Only for the staff', 'Operator for the staff', 'Mobile Link for the speakers'], a: 1, why: 'Viewers watch and listen without a microphone.' },
-    { obj: 2, lvl: 'recall', q: 'A client plans 40 people on camera and microphone in one KUDO meeting. What do you recommend?', o: ['At most 25 on camera or microphone, the others as viewers', 'No limit: KUDO takes them all', 'Two meetings of 20', 'Captions-Only for everyone'], a: 0, why: 'KUDO can take more, but recommend at most 25 people on camera or microphone so every participant\'s bandwidth keeps up.' },
+    { obj: 2, lvl: 'recall', q: 'A client plans 40 people on camera and microphone in one KUDO meeting. What do you recommend?', o: ['No more than 20 on the floor at once, the others listening', 'No limit: KUDO takes them all', 'Split it into two KUDO meetings', 'Captions-Only for everyone'], a: 0, why: 'KUDO can take more, but recommend no more than 20 people on the floor at once: more is heavier on bandwidth and network stability for everyone.' },
     { obj: 2, lvl: 'apply', q: 'During the keynote the Speedometer turns red. What does it tell you?', o: ['The speaker is going too fast for the AI: coach a natural pace', 'The connection is dropping: restart the meeting', 'Too many people are listening', 'The recording has stopped'], a: 0, why: 'The Speedometer shows speaking pace. Red means the AI is struggling.' },
   ],
   meetnow: [
