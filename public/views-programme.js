@@ -255,16 +255,15 @@ function groupNext() {
 
 // Step 1 body: the story on slides when the module has one, with a switch to the one-page text (sections, worked
 // example, common mistakes); otherwise the one-page text. "Asked in sessions" stays visible under the story.
-function lessonBody(m, onePage) {
+function lessonBody(m, onePage, toPractice) {
   if (!m.story) return h('div', null, ...onePage());
   const box = h('div');
   let mode = (() => { try { return localStorage.getItem('academy.lessonView') || 'story'; } catch { return 'story'; } })();
-  const toPractice = () => document.querySelector('.practice-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const draw = () => {
     const sw = h('div', { class: 'st-switch' }, h('button', { type: 'button', class: mode === 'story' ? 'on' : '', on: { click: () => set('story') } }, 'Slides'), h('button', { type: 'button', class: mode === 'page' ? 'on' : '', on: { click: () => set('page') } }, 'One page'));
     box.replaceChildren(sw, ...(mode === 'story' ? [storyPlayer(m.key, m.story, { toPractice }), m.faq?.length ? h('div', { class: 'faq' }, h('h3', null, 'Asked in sessions'), m.faq.map((f) => h('details', null, h('summary', null, f.question), h('p', null, f.answer)))) : null] : onePage()).filter(Boolean).flat().filter(Boolean));
   };
-  const set = (v) => { mode = v; try { localStorage.setItem('academy.lessonView', v); } catch { /* not kept */ } draw(); };
+  const set = (v) => { mode = v; try { localStorage.setItem('academy.lessonView', v); } catch { /* not kept */ } draw(); box.dispatchEvent(new CustomEvent('story:turn', { bubbles: true })); };
   draw();
   return box;
 }
@@ -275,9 +274,20 @@ const STEP_ORDER = ['lesson', 'practice', 'scenario', 'explain', 'check'];
 const STEP_NAME = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 // Said to screen readers only: the tracker shows the state with colour and the tick.
 const STATE_CHIP = { done: ['green', 'Done'], next: ['blue', 'Up next'], todo: ['grey', 'To do'], later: ['grey', 'Opens later'] };
+// What each step asks, in one line, on the course page before the step opens in focus mode.
+const STEP_DESC = {
+  lesson: 'Read the course one page at a time, and try the questions on each page as you go.',
+  practice: 'Try it yourself, then say or write what you did.',
+  scenario: 'A real situation, one decision at a time. Pick what an expert would do.',
+  explain: 'Explain it in your own words, the way you would to a client.',
+  check: 'The scored check. Your first attempt is the one that counts, so take your time.',
+};
+const ARROW = (d) => svg(`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d > 0 ? 'M6 3.5 10.5 8 6 12.5' : 'M10 3.5 5.5 8 10 12.5'}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
 
 export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {}) {
   const admin = mode === 'admin';
+  // Focus mode: a trainee's step opens as a big reader over the dimmed course page (see openFocus below).
+  const focusOn = !admin && m.key !== 'baseline';
   let items = planItems;
   const mineOf = () => items.filter((i) => i.module === m.key);
   const mine = mineOf();
@@ -318,12 +328,13 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const showStep = (k) => {
     if (admin || baseline || !steps[k]?.card) return;
     shownStep = k;
-    // Learn told as a story gets the full width: the slides need room; objectives and resources sit below it.
-    lessonCard?.closest('.g-8-4')?.classList.toggle('learn-wide', k === 'lesson' && !!m.story);
     for (const kk of Object.keys(steps)) if (steps[kk].card) steps[kk].card.hidden = kk !== k;
     tracker.querySelectorAll('.mtrack-step').forEach((b) => { const on = b.dataset.k === k; b.classList.toggle('is-open', on); b.setAttribute('aria-pressed', String(on)); });
+    paintFocus(); paintCover();
   };
   const goTo = (k, { flash = true } = {}) => { const c = steps[k]?.card; if (!c) return; showStep(k);
+    // Trainees take every step in focus mode, from its top.
+    if (focusOn) { openFocus(); fm.body.scrollTop = 0; return; }
     const top = !admin && !baseline ? tracker : c; top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     if (flash) { c.classList.remove('step-flash'); void c.offsetWidth; c.classList.add('step-flash'); } };
 
@@ -359,6 +370,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   let finishing = false;
   const finishModule = async (asked) => {
     if (finishing) return; finishing = true;
+    closeFocus();
     const here = location.hash;
     const shown = await revealRecap(() => { setTimeout(() => { if (location.hash === here) location.hash = `#${document.body.dataset.me === '1' ? 'me-' : ''}training`; }, 0); });
     finishing = false;
@@ -368,7 +380,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const refresh = async ({ advanceFrom } = {}) => {
     try { items = (await api('GET', '/api/me/programme')).state?.items || items; } catch { /* keep */ }
     try { const fresh = await api('GET', `/api/me/modules/${m.key}`); Object.assign(m, { attempts: fresh.attempts, walkAttempts: fresh.walkAttempts, submissions: fresh.submissions, practiceSubmissions: fresh.practiceSubmissions }); } catch { /* keep */ }
-    paint();
+    paint(); paintFocus(); paintCover();
     if (!advanceFrom) return;
     if (allDone()) { if (advanceFrom !== 'check') finishModule(false); return; }
     const nx = nextOpen();
@@ -450,7 +462,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           m.faq?.length ? h('div', { class: 'faq' }, h('h3', null, 'Asked in sessions'), m.faq.map((f) => h('details', null, h('summary', null, f.question), h('p', null, f.answer)))) : null,
           m.caseStudy ? h('div', { class: 'case' }, h('h3', null, 'Worked example'), h('p', null, m.caseStudy.example), h('p', { class: 'case-note' }, 'An illustrative case built from the course.')) : null,
           m.caseStudy?.mistakes?.length ? h('div', { class: 'mistakes' }, h('h3', null, 'Where people slip'), h('ul', null, m.caseStudy.mistakes.map((x) => h('li', null, h('span', { class: 'mk-x', 'aria-hidden': 'true' }, '✕'), h('span', null, x))))) : null
-          ]),
+          ], () => goTo('practice')),
           lessonMark, nextBar('lesson')) : null;
   const practiceCard = has.practice ? stepCard('practice', 'practice-card', stepHead('practice', 'Practice'),
           practiceItem?.done ? h('div', { class: 'ok', style: 'margin-bottom:8px' }, practiceItem.signed_off ? 'Practice passed and signed off' : 'Practice done') : null,
@@ -472,6 +484,128 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     c.replaceChildren(...[head, h('div', { class: 'step-later' }, kudogNote(`This one opens in week ${m.opening.opensWeek}, when this course starts in your Program. Learn is open right now: reading ahead is a great idea!`),
       has.lesson ? h('button', { type: 'button', class: 'btn', on: { click: () => goTo('lesson') } }, 'Go to Learn') : null)].filter(Boolean));
   }
+  // ---------------------------------------------------------------- focus mode (trainees)
+  // Every step opens as a big reader over the dimmed course page, turned like a book: Back, Next, back to the start,
+  // the steps as chapters on top, arrow keys and a swipe on phones. In Learn, Next turns the slides first, then the
+  // step. Escape, Close or a click on the shaded page goes back to the course page, where a cover card says where
+  // you are. The step cards live in the reader, so nothing typed is lost when it closes.
+  let fm = null, opener = null;
+  const storyOf = () => (shownStep === 'lesson' ? steps.lesson?.card?.querySelector('.story')?.story || null : null);
+  const atStart = () => { const st = storyOf(); return kinds.indexOf(shownStep) === 0 && (!st || st.i === 0); };
+  const lessonOpen = () => { const it = itemOf('lesson'); return !!it && !it.done; };
+  const markLesson = async () => {
+    const it = itemOf('lesson');
+    try { await api('POST', `/api/me/items/${it.key}/done`, { note: '' }); await refresh({ advanceFrom: 'lesson' }); lessonMark.replaceChildren(markBtn(itemOf('lesson'), 'I have worked through the lesson')); } catch (e) { toast(e.message, true); }
+  };
+  const openAt = (k, at) => { goTo(k, { flash: false }); const st = storyOf(); if (st) st.go(at === 'end' ? st.N - 1 : 0); };
+  const toStart = () => openAt(kinds[0], 'start');
+  const turn = (d) => {
+    const k = shownStep, idx = kinds.indexOf(k), st = storyOf();
+    if (st && ((d > 0 && st.i < st.N - 1) || (d < 0 && st.i > 0))) { st.go(st.i + d); return; }
+    if (d < 0) { if (idx > 0) openAt(kinds[idx - 1], 'end'); return; }
+    // The last page of Learn: Next also ticks Learn off (the same as "I have worked through the lesson").
+    if (k === 'lesson' && lessonOpen()) { markLesson(); return; }
+    if (idx < kinds.length - 1) goTo(kinds[idx + 1], { flash: false });
+    else if (allDone()) finishModule(true);
+    else closeFocus();
+  };
+  const paintFocus = () => {
+    if (!fm || fm.ov.hidden) return;
+    const k = shownStep, idx = kinds.indexOf(k), st = storyOf(), nk = kinds[idx + 1];
+    fm.chapters.replaceChildren(...kinds.map((kk) => { const s2 = stateOf(kk);
+      return h('li', null, h('button', { type: 'button', class: `fm-step ${s2}${kk === k ? ' on' : ''}`, 'aria-current': kk === k ? 'step' : null, on: { click: () => goTo(kk, { flash: false }) } },
+        h('span', { class: 'fm-dot', 'aria-hidden': 'true' }, s2 === 'done' ? check() : String(num(kk))), h('span', { class: 'fm-n' }, STEP_NAME[kk]), h('span', { class: 'sr' }, `, ${STATE_CHIP[s2][1]}`))); }));
+    fm.where.textContent = st ? `${STEP_NAME[k]}, page ${st.i + 1} of ${st.N}` : `Step ${idx + 1} of ${kinds.length}: ${STEP_NAME[k]}`;
+    fm.back.disabled = atStart();
+    fm.start.hidden = atStart();
+    const label = st && st.i < st.N - 1 ? 'Next'
+      : k === 'lesson' && lessonOpen() ? `Done, go to ${STEP_NAME[nk]}`
+        : nk ? `Next: ${STEP_NAME[nk]}` : allDone() ? 'See my recap' : 'Close';
+    fm.nextLabel.textContent = label;
+    fm.next.classList.toggle('is-end', !nk && !(st && st.i < st.N - 1));
+  };
+  const onKey = (e) => {
+    if (!fm || fm.ov.hidden || e.defaultPrevented) return;
+    // A dialog, KUDOG's card reveal or the coach panel above the reader keeps its own keys.
+    if (document.querySelector('.overlay, .kc-ov, .nr-ov, .bd-ov')) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeFocus(); return; }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable="true"], [role="tab"], .co-panel')) return;
+    e.preventDefault(); turn(e.key === 'ArrowRight' ? 1 : -1);
+  };
+  const openFocus = () => {
+    if (!fm) return;
+    if (fm.ov.hidden) {
+      opener = document.activeElement;
+      fm.ov.hidden = false;
+      document.documentElement.classList.add('fm-open');
+      fm.body.focus({ preventScroll: true });
+    }
+    paintFocus();
+  };
+  function closeFocus() {
+    if (!fm || fm.ov.hidden) return;
+    fm.ov.hidden = true;
+    document.documentElement.classList.remove('fm-open');
+    paintCover();
+    if (opener?.isConnected && opener.offsetParent !== null) opener.focus({ preventScroll: true }); else cover?.querySelector('.btn')?.focus({ preventScroll: true });
+  }
+  const mountFocus = () => {
+    const ARR = ARROW;
+    const chapters = h('ol', { class: 'fm-steps', 'aria-label': 'Steps in this course' });
+    const where = h('span', { class: 'fm-where', 'aria-live': 'polite' });
+    const back = h('button', { type: 'button', class: 'btn fm-back', on: { click: () => turn(-1) } }, ARR(-1), h('span', null, 'Back'));
+    const nextLabel = h('span', null, 'Next');
+    const next = h('button', { type: 'button', class: 'btn primary fm-next', on: { click: () => turn(1) } }, nextLabel, ARR(1));
+    const start = h('button', { type: 'button', class: 'fm-start', on: { click: toStart } }, 'Back to the start');
+    const body = h('div', { class: 'fm-body page lesson', tabindex: -1 }, ...[lessonCard, practiceCard, walkCard, explainBox, checkCard].filter(Boolean));
+    checkCard.append(fbBox);
+    const panel = h('div', { class: 'fm-panel', role: 'dialog', 'aria-label': `${m.title}, focus mode` },
+      h('header', { class: 'fm-head' },
+        h('div', { class: 'fm-title' }, h('small', null, m.title), chapters),
+        h('button', { type: 'button', class: 'fm-close', on: { click: closeFocus } }, svg('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'), h('span', null, 'Close'))),
+      body,
+      h('footer', { class: 'fm-foot' }, back, h('div', { class: 'fm-mid' }, where, start), next));
+    const ov = h('div', { class: 'fm', hidden: true, on: { mousedown: (e) => { if (e.target === ov) closeFocus(); } } }, panel);
+    // A page turned in Learn (or the switch between slides and one page) updates the footer and keeps the slide in view.
+    body.addEventListener('story:turn', (e) => {
+      paintFocus();
+      const r = e.target.getBoundingClientRect(), b = body.getBoundingClientRect();
+      if (r.top < b.top) body.scrollTop += r.top - b.top - 12;
+    });
+    // Phones: swipe left for the next page, right for the one before.
+    let tx = null, ty = 0;
+    body.addEventListener('touchstart', (e) => { const t = e.touches[0]; tx = e.target.closest('input, textarea, select, .st-mock, .sbx') ? null : t.clientX; ty = t.clientY; }, { passive: true });
+    body.addEventListener('touchend', (e) => { if (tx == null) return; const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+      if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy)) turn(dx < 0 ? 1 : -1); }, { passive: true });
+    fm = { ov, body, chapters, where, back, next, nextLabel, start };
+    document.body.append(ov);
+    document.addEventListener('keydown', onKey);
+    // The reader belongs to this course page: it goes when the page goes (another page, a re-render).
+    let seen = false, ticks = 0;
+    const gone = () => { clearInterval(life); removeEventListener('hashchange', onHash); document.removeEventListener('keydown', onKey); ov.remove(); if (!document.querySelector('.fm:not([hidden])')) document.documentElement.classList.remove('fm-open'); };
+    const check2 = () => { if (page.isConnected) seen = true; else if (seen || ++ticks > 40) gone(); };
+    const life = setInterval(check2, 500);
+    const onHash = () => setTimeout(check2, 0);
+    addEventListener('hashchange', onHash);
+  };
+  // The course page, while no step is open: where you are, and one button to open it in focus mode.
+  const cover = focusOn ? h('div', { class: 'card fm-cover' }) : null;
+  function paintCover() {
+    if (!cover) return;
+    const k = shownStep || kinds[0], st = stateOf(k), done = kinds.filter(doneOf).length, complete = done === kinds.length;
+    const n = num(k);
+    const go = complete ? `Open step 1, ${STEP_NAME[kinds[0]]}` : st === 'done' ? `Go over step ${n} again` : done > 0 || k !== kinds[0] ? `Continue with step ${n}` : `Start step ${n}, ${STEP_NAME[k]}`;
+    cover.replaceChildren(...[
+      h('span', { class: 'fm-cover-k' }, complete ? 'Course complete' : `Step ${n} of ${kinds.length}`),
+      h('h2', null, complete ? 'Every step is done' : STEP_NAME[k]),
+      h('p', { class: 'fm-cover-p' }, complete ? 'Open any step to go back over it.' : st === 'later' ? `This step opens in week ${m.opening?.opensWeek}, when this course starts in your Program. Learn is open now.` : STEP_DESC[k]),
+      h('div', { class: 'fm-cover-act' }, h('button', { type: 'button', class: 'btn primary fm-cover-go', on: { click: () => goTo(complete ? kinds[0] : k, { flash: false }) } }, go, ARROW(1)),
+        !complete && k !== kinds[0] ? h('button', { type: 'button', class: 'btn', on: { click: toStart } }, 'Start from step 1') : null),
+      h('p', { class: 'fm-cover-tip' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'Each step opens big, one page at a time, with the rest of the screen set aside. Your place is kept when you close it!')),
+    ].filter(Boolean));
+  }
+
   const page = h('div', { class: 'page lesson' },
     h('a', { href: admin ? '#curriculum' : '#training', class: 'muted back-link' }, admin ? 'Back to Curriculum' : 'Back to My Courses'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null,
@@ -484,14 +618,15 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
     baseline ? null : h('div', { class: 'grid g-8-4' },
       // Trainees: every step in the work column, one shown at a time. The admin preview keeps the full layout.
-      admin ? h('div', { class: 'stack' }, lessonCard, practiceCard) : h('div', { class: 'stack' }, lessonCard, practiceCard, walkCard, explainBox, checkCard),
+      admin ? h('div', { class: 'stack' }, lessonCard, practiceCard) : h('div', { class: 'stack' }, cover),
       m.noLesson ? h('div') : h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h2', null, 'What you\'ll be able to do'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o)))),
         h('div', { class: 'card' }, h('h2', null, 'Resources to go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
           m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'chip res-k' }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null)))),
         h('div', { class: 'card' }, h('h2', null, 'When to hand over to Technical Support'), h('ul', { class: 'esc' }, m.escalate.map((e) => h('li', null, e)))))),
-    admin || baseline ? [walkCard, explainBox, checkCard] : null, fbBox,
+    admin || baseline ? [walkCard, explainBox, checkCard] : null, focusOn ? null : fbBox,
   );
+  if (focusOn) mountFocus();
   paint();
   if (!admin && !baseline) {
     showStep(nextOpen() || kinds[0]);
@@ -587,7 +722,8 @@ function sessionRecaps(previewOf = null) {
 function updatesBlock(list, edited = 0) {
   if (!list?.length) return null;
   const IC = { feature: '✦', fix: '✓', known: '!', removed: '–' };
-  return h('div', { class: 'upd-box' }, kudogNote(`KUDO changed since this course was written. ${list.length === 1 ? 'Here is what is new' : `Here are the ${list.length} changes`}${edited ? ', and the lines marked Updated already reflect them.' : '.'}`),
+  // Folded to one line, so the lesson itself comes first; the trainee opens it to read the changes.
+  return h('details', { class: 'upd-box' }, h('summary', null, kudogNote(`KUDO changed since this course was written. Open to see what's new${edited ? ': the lines marked Updated already reflect it' : ''}.`)),
     h('ul', { class: 'upd-list' }, list.map((u) => h('li', { class: `upd-item k-${u.kind}` }, h('span', { class: 'upd-ic', 'aria-hidden': 'true' }, IC[u.kind] || '•'),
       h('div', null, h('p', { class: 'upd-h' }, h('b', null, u.title), h('span', null, `${RKIND[u.kind] || 'Changed'}, ${fmtDate(u.released_on)}`)), h('p', null, u.body))))));
 }

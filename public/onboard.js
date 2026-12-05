@@ -16,7 +16,7 @@ const save = async (body) => { try { const r = await api('POST', '/api/auth/hint
 const mark = (k) => { if (me) me.hints = { ...hints(), [k]: new Date().toISOString() }; return save({ key: k }); };
 const touch = () => typeof matchMedia === 'function' && !matchMedia('(any-hover: hover)').matches;
 const plain = () => (me?.track && me.track !== 'client') || me?.stage === 'onboarding';
-const busy = () => !!document.querySelector('.tour-layer, .overlay, .nr-ov, .ob-intro, .ob-tip, .cm-tip');
+const busy = () => !!document.querySelector('.tour-layer, .overlay, .nr-ov, .ob-intro, .ob-tip, .cm-tip, .fm:not([hidden])');
 const route = () => (location.hash || '#programme').slice(1).replace(/^me-/, '');
 
 // ------------------------------------------------------------------ the introduction (first visit to Home)

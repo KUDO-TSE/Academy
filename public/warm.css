@@ -3267,7 +3267,8 @@ body.warm .brag .err-line:empty{display:none}
 body.warm .brag .err-line{padding:8px 12px;border-radius:12px;background:#FCEBE4;color:#8A3A22;font-weight:700;font-size:14px}
 /* What changed in KUDO since the course was written */
 body.warm .upd-box{margin:0 0 14px;padding:16px 18px;border-radius:20px;background:#FBF6EF;border:0}
-body.warm .upd-box>.kd-note{margin:0 0 10px}
+body.warm .upd-box>.kd-note,body.warm .upd-box>summary>.kd-note{margin:0 0 10px}
+body.warm details.upd-box:not([open])>summary>.kd-note{margin:0}
 body.warm .upd-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 body.warm .upd-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:#fff;border:0}
 body.warm .upd-ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#FCE3C8;color:var(--coat-ink);font-weight:900;font-size:13px}
@@ -4236,3 +4237,92 @@ body.warm.adm .kp-w{font-size:13px;font-weight:600;color:var(--coral-ink)}
 body.warm.adm .kp-trend{display:flex;align-items:center;gap:8px;color:var(--primary-600)}
 body.warm.adm .kp-s{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink-500)}
 body.warm.adm .kp-pre{margin-top:10px;border-left:4px solid var(--primary)}
+
+/* Focus mode (trainees, Dec 2026): a course step opens as a big reader over the dimmed course page, turned like a
+   book. Below KUDOG's coach button (55) and every dialog (70) and toast (80), above the page and its banners. */
+html.fm-open{overflow:hidden}
+body.warm .fm{position:fixed;inset:0;z-index:52;display:grid;place-items:center;padding:22px;background:rgba(46,34,24,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fm-fade .22s ease both}
+body.warm .fm[hidden]{display:none}
+body.warm .fm-panel{width:min(1120px,100%);height:min(940px,100%);display:flex;flex-direction:column;background:#FFFCF6;border-radius:28px;box-shadow:0 40px 90px -30px rgba(50,25,8,.62);overflow:hidden;animation:fm-in .3s cubic-bezier(.2,.8,.2,1) both}
+body.warm .fm-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px 12px 24px;border-bottom:1px solid #EFE3D3;background:#FFF8EE}
+body.warm .fm-title{display:flex;flex-direction:column;gap:7px;min-width:0}
+body.warm .fm-title small{font:800 13.5px/1.2 var(--round);color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.warm .fm-steps{display:flex;gap:6px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+body.warm .fm-step{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:4px 13px 4px 5px;border:0;border-radius:99px;background:#F4EADD;color:var(--ink-2);font:800 14.5px/1 var(--round);cursor:pointer;transition:background-color .15s ease,box-shadow .15s ease}
+body.warm .fm-step:hover{background:#EEDFCC}
+body.warm .fm-step:focus-visible{outline:3px solid var(--coat);outline-offset:2px}
+body.warm .fm-dot{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ink-2);font-size:13.5px}
+body.warm .fm-dot svg{width:15px;height:15px}
+body.warm .fm-step.done .fm-dot{background:#5E8A2F;color:#fff}
+body.warm .fm-step.later{color:var(--ink-3)}
+body.warm .fm-step.on{background:var(--coat-tint);color:var(--coat-ink);box-shadow:inset 0 0 0 2px var(--coat)}
+body.warm .fm-step.on .fm-dot{background:var(--coat);color:#2E1A08}
+body.warm .fm-close{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:44px;padding:0 16px 0 12px;border:0;border-radius:99px;background:#fff;color:var(--ink-2);font:800 15px/1 var(--round);cursor:pointer;box-shadow:0 0 0 1px #EADCCB}
+body.warm .fm-close svg{width:16px;height:16px}
+body.warm .fm-close:hover{background:#F6EEE3}
+body.warm .fm-close:focus-visible{outline:3px solid var(--coat);outline-offset:2px}
+body.warm .fm .fm-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;max-width:none;margin:0;padding:10px 28px 32px;outline:none;scroll-behavior:auto}
+body.warm .fm .fm-body .step-card{max-width:980px;margin:0 auto;padding:20px 8px 8px;background:transparent;box-shadow:none;border:0}
+body.warm .fm .fm-body .step-head h2{font-size:30px;letter-spacing:-.01em}
+body.warm .fm .fm-body .step-sub{font-size:17px}
+body.warm .fm .fm-body .story{max-width:none;font-size:1.07em}
+body.warm .fm .fm-body .st-nav{display:none}
+body.warm .fm .fm-body .st-stage{min-height:440px;padding:26px 6px}
+body.warm .fm .fm-body .st-title{font-size:clamp(24px,2.4vw,30px)}
+body.warm .fm .fm-body .st-progress{margin:6px 0 0}
+body.warm .fm-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid #EFE3D3;background:#FFF8EE}
+body.warm .fm-foot .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;min-width:132px;padding:0 22px;font-size:16.5px;border-radius:99px}
+body.warm .fm-foot .btn svg{width:17px;height:17px}
+body.warm .fm-foot .btn:disabled{opacity:.38;cursor:default}
+body.warm .fm-mid{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;text-align:center}
+body.warm .fm-where{font:800 15.5px/1.3 var(--round);color:var(--ink-2)}
+body.warm .fm-start{min-height:32px;padding:0 6px;border:0;background:none;color:var(--coat-ink);font:700 14px/1 var(--round);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body.warm .fm-start[hidden]{display:none}
+/* Pages turn: forward slides in from the right, back from the left. */
+body.warm .st-stage.turn-fwd>*{animation:fm-page-f .32s cubic-bezier(.2,.8,.2,1) both}
+body.warm .st-stage.turn-back>*{animation:fm-page-b .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fm-page-f{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes fm-page-b{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes fm-in{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes fm-fade{from{background:rgba(46,34,24,0)}to{background:rgba(46,34,24,.52)}}
+/* KUDOG's button stays reachable above the reader's footer. */
+html.fm-open .co-fab{bottom:118px}
+/* The course page's cover card: where you are and one button to open the step. */
+body.warm .fm-cover{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:30px 32px;border-radius:24px}
+body.warm .fm-cover-k{font:800 13.5px/1 var(--round);letter-spacing:.06em;text-transform:uppercase;color:var(--coat-ink)}
+body.warm .fm-cover h2{margin:0;font-size:32px;font-weight:900}
+body.warm .fm-cover-p{margin:0;max-width:60ch;font-size:17px;color:var(--ink-2)}
+body.warm .fm-cover-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+body.warm .fm-cover-act .btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 24px;font-size:17px;border-radius:99px}
+body.warm .fm-cover-go svg{width:17px;height:17px}
+body.warm .fm-cover-tip{display:flex;align-items:center;gap:10px;margin:12px 0 0;font:600 23px/1.15 var(--hand);color:var(--coat-ink)}
+body.warm .fm-cover-tip img{width:40px;height:40px;border-radius:50%;flex:none}
+@media (max-width:760px){
+  body.warm .fm{padding:0}
+  body.warm .fm-panel{height:100%;border-radius:0}
+  body.warm .fm-head{padding:10px 10px 10px 14px}
+  body.warm .fm-step{padding-right:5px}
+  body.warm .fm-step .fm-n{display:none}
+  body.warm .fm-step.on .fm-n{display:inline;padding-right:8px}
+  body.warm .fm-close span{display:none}
+  body.warm .fm-close{padding:0 13px}
+  body.warm .fm .fm-body{padding:4px 14px 24px}
+  body.warm .fm .fm-body .step-head h2{font-size:24px}
+  body.warm .fm .fm-body .st-stage{min-height:0;padding:16px 0}
+  body.warm .fm-foot{padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+  body.warm .fm-foot .btn{min-width:0;padding:0 16px;font-size:15.5px}
+  html.fm-open .co-fab{display:none}
+  body.warm .fm-cover{padding:22px 18px}
+  body.warm .fm-cover h2{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  body.warm .fm,body.warm .fm-panel,body.warm .st-stage.turn-fwd>*,body.warm .st-stage.turn-back>*{animation:none}
+}
+/* In the reader the step's name is in the chapters on top: its heading stays for screen readers only. */
+body.warm .fm .fm-body .step-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.warm .fm .fm-body .step-card{padding-top:8px}
+/* Product changes on a lesson: one line until opened. */
+body.warm details.upd-box>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}
+body.warm details.upd-box>summary::-webkit-details-marker{display:none}
+body.warm details.upd-box>summary:focus-visible{outline:3px solid var(--coat);outline-offset:3px;border-radius:12px}
+body.warm details.upd-box:not([open]){padding-top:10px;padding-bottom:10px}

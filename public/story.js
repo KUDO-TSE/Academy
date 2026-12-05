@@ -184,7 +184,7 @@ function slideView(s, { onNext, toPractice, chapters = [] }) {
   return h('div', { class: 'st-slide' });
 }
 
-/** The story player. story = { title, slides }. toPractice scrolls to Step 2. */
+/** The story player. story = { title, slides }. toPractice opens Step 2. */
 export function storyPlayer(moduleKey, story, { toPractice } = {}) {
   const N = story.slides.length;
   const chapters = story.chapters || [];
@@ -196,11 +196,15 @@ export function storyPlayer(moduleKey, story, { toPractice } = {}) {
   const back = h('button', { class: 'btn', type: 'button', on: { click: () => go(i - 1) } }, 'Back');
   const next = h('button', { class: 'btn primary', type: 'button', on: { click: () => go(i + 1) } }, 'Next');
   const root = h('div', { class: 'story', tabindex: 0, 'aria-roledescription': 'slides', on: { keydown: (e) => {
-    if (e.target.closest('button, textarea, input')) return;
+    // In focus mode the reader turns the pages (arrow keys included), from slide to slide and step to step.
+    if (root.closest('.fm') || e.target.closest('button, textarea, input')) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
   } } }, bar, stage, h('div', { class: 'st-nav' }, back, count, next));
   function go(n) {
-    i = Math.max(0, Math.min(N - 1, n)); remember(moduleKey, i);
+    const to = Math.max(0, Math.min(N - 1, n)), dir = to > i ? 'fwd' : to < i ? 'back' : '';
+    i = to; remember(moduleKey, i);
+    // The page turns the way you read: forward slides in from the right, back from the left.
+    stage.className = `st-stage${dir ? ` turn-${dir}` : ''}`;
     stage.replaceChildren(slideView(story.slides[i], { onNext: () => go(i + 1), toPractice, chapters }));
     const dash = (k) => h('i', { class: k < i ? 'done' : k === i ? 'on' : '' });
     // A story told in scenarios shows them on the bar: one group per scenario, named, the current one in bold.
@@ -212,7 +216,10 @@ export function storyPlayer(moduleKey, story, { toPractice } = {}) {
     bar.setAttribute('aria-valuenow', i + 1);
     count.textContent = `${i + 1} / ${N}`;
     back.disabled = i === 0; next.hidden = i === N - 1;
+    root.dispatchEvent(new CustomEvent('story:turn', { bubbles: true }));
   }
+  // The focus reader drives the slides through this (which page, how many, go to a page).
+  root.story = { get i() { return i; }, N, go };
   go(i);
   return root;
 }
