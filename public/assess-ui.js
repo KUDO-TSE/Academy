@@ -551,7 +551,8 @@ export async function challengeView() {
   let hall = hallCard(c.hall, c.standing);
   return h('div', { class: 'page wc-page stack' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Weekly Challenge'))),
-    h('div', { class: 'wc-grid' }, h('div', { class: 'wc-col' }, run, hall), standing));
+    // Actions first: this week's challenge across the top, then the standing (left) and the Hall of Fame (right).
+    run, h('div', { class: 'wc-grid wc-grid2' }, standing, hall));
 }
 
 /** The questions missed in the knowledge test, with the correct answer. */
