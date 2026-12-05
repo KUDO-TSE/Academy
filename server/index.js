@@ -25,6 +25,7 @@ import compression from 'compression';
 import { boardRouter } from './board.js';
 import { warmUp, resumePending } from './autoreview.js';
 import { sessionsRouter, loadFieldItems, failInterrupted } from './sessions.js';
+import { recordingsRouter, meRecapsRouter } from './recordings.js';
 import { collectiblesRouter } from './collectibles.js';
 import { recapRouter } from './recaps.js';
 import { releasesRouter, whatsNewRouter, loadContentEdits, loadReleaseHistory } from './releases.js';
@@ -206,6 +207,7 @@ export async function createApp() {
   app.use('/api/me', requireAuth, collectiblesRouter);
   app.use('/api/me', requireAuth, recapRouter);
   app.use('/api/me', requireAuth, whatsNewRouter);
+  app.use('/api/me', requireAuth, meRecapsRouter);
   app.use('/api/me', requireAuth, coachRouter);
   app.use('/api/me', requireAuth, meActivity);
   // Practice mode (Practice mode): the admin's scope, and what may change there.
@@ -214,6 +216,7 @@ export async function createApp() {
   app.use('/api/admin', requireAdmin, adminProgramme);
   app.use('/api/admin', requireAdmin, boardRouter);
   app.use('/api/admin', requireAdmin, sessionsRouter);
+  app.use('/api/admin', requireAdmin, recordingsRouter);
   app.use('/api/admin', requireAdmin, releasesRouter);
   app.use('/api/admin', requireAdmin, groupAdminRouter);
   app.use('/api/admin', requireAdmin, targetsRouter);

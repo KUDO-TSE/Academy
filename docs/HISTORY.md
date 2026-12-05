@@ -48,6 +48,10 @@ page and in `README.md`; when they disagree with this file, they win.
 ## Decisions to respect (and why)
 - **Plans are built automatically** from inputs (tests, 1:1s, recordings) and evolve; nothing reaches a trainee
   before an admin approves it. Self-serve tracks and Month 0 approve themselves.
+- **Recordings are drafted, then approved** (Nils, 5 Dec 2026): a product recording proposes course updates, a 1:1
+  or group session gets a recap with key takeaways. Claude drafts when `ANTHROPIC_API_KEY` is set, otherwise the
+  Academy's own rules do; an admin edits and approves before anything reaches a trainee. The Academy keeps no video
+  file: an admin pastes the link.
 - **Only tests move readiness.** Reading a lesson doesn't. Explain it recordings count, and the KUDO Trainer's score
   replaces the automatic one. Retakes are allowed for practice; the first scored attempt counts.
 - **Practice is checked by the system**, not by Jack. Jack only sees spot-checks, flags and trainee requests.

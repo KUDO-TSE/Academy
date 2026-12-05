@@ -491,3 +491,20 @@ UPDATE plans SET data = replace(replace(data::text, 'YouTube, Facebook and IBM',
 -- Q1 2027). A locked person can't sign in; with an opening date the lock lifts by itself that day (Paris time).
 ALTER TABLE users ADD COLUMN IF NOT EXISTS access_locked BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS opens_on DATE;
+
+-- ---- Recordings (v9, December 2026): product recordings teach the Academy, sessions get a recap for the people in them.
+-- A product recording (new release or feature demo) becomes a review like a release note: the admin applies the changes.
+ALTER TABLE sessions DROP CONSTRAINT IF EXISTS sessions_kind_check;
+ALTER TABLE sessions ADD CONSTRAINT sessions_kind_check CHECK (kind IN ('one_to_one','group','product'));
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS release_id INT REFERENCES releases(id) ON DELETE SET NULL;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS video_url TEXT;
+-- The recap: { summary, takeaways[], answers[{q,a}], next[], by: 'claude'|'academy'|'admin' }, sent in the app.
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS recap JSONB;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS recap_sent_at TIMESTAMPTZ;
+ALTER TABLE releases ADD COLUMN IF NOT EXISTS session_id INT;
+ALTER TABLE releases ADD COLUMN IF NOT EXISTS extras JSONB NOT NULL DEFAULT '{}';
+ALTER TABLE content_edits DROP CONSTRAINT IF EXISTS content_edits_kind_check;
+ALTER TABLE content_edits ADD CONSTRAINT content_edits_kind_check CHECK (kind IN ('line','retire','add','learn'));
+ALTER TABLE inputs ADD COLUMN IF NOT EXISTS session_id INT REFERENCES sessions(id) ON DELETE SET NULL;
+ALTER TABLE inputs ADD COLUMN IF NOT EXISTS recap JSONB;
+ALTER TABLE inputs ADD COLUMN IF NOT EXISTS seen_at TIMESTAMPTZ;

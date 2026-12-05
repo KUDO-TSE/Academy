@@ -49,7 +49,7 @@ export function docxText(buf) {
 /** Turn a transcript into utterances [{ s: speaker or null, t: text }], merging consecutive lines by the same speaker. */
 export function parseTranscript(name, buf) {
   const ext = path.extname(name || '').toLowerCase();
-  const text = ext === '.docx' ? docxText(buf) : buf.toString('utf8').replace(/^﻿/, '');
+  const text = ext === '.docx' ? docxText(buf) : buf.toString('utf8').replace(/^\ufeff/, '');
   const out = [];
   const push = (s, t) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (!t) return; const last = out[out.length - 1]; if (last && last.s === s) last.t += ` ${t}`; else out.push({ s, t }); };
   if (ext === '.vtt' || ext === '.srt' || /^WEBVTT/.test(text)) {
@@ -177,7 +177,7 @@ let chain = Promise.resolve();
 const enqueue = (id, file) => { chain = chain.then(() => processSession(id, file)).catch(() => {}); return chain; };
 
 export async function processSession(id, file) {
-  const r = await q('SELECT id,kind,host_name,user_ids,filename FROM sessions WHERE id=$1', [id]);
+  const r = await q('SELECT id,kind,title,happened_on,host_name,user_ids,filename,video_url,created_by FROM sessions WHERE id=$1', [id]);
   const s = r.rows[0]; if (!s) return;
   try {
     await q("UPDATE sessions SET status='processing', progress=0, error=NULL WHERE id=$1", [id]);
@@ -194,6 +194,14 @@ export async function processSession(id, file) {
     }
     transcript = brand(transcript); utts = utts.map((u) => ({ ...u, t: brand(u.t) }));
     if (transcript.length < 40) throw new Error('No speech or text found in this file.');
+    // A product recording teaches the Academy: it becomes a review of course changes (recordings.js).
+    if (s.kind === 'product') {
+      await q('UPDATE sessions SET progress=95, transcript=$2 WHERE id=$1', [id, transcript.slice(0, 2_000_000)]);
+      const { processProduct } = await import('./recordings.js');
+      await processProduct(s, transcript);
+      await q("UPDATE sessions SET status='ready', progress=100, utterances=$2, findings='[]', signals='[]', processed_at=now() WHERE id=$1", [id, JSON.stringify(utts.slice(0, 5000))]);
+      return;
+    }
     const vec = await embedder();
     const found = await analyse(extractQuestions(utts, s.host_name), { vec });
     // Recurring: the same question in earlier sessions.
@@ -233,21 +241,23 @@ export async function faqFor(moduleKey) {
 
 // ------------------------------------------------------------------ routes (admin)
 export const sessionsRouter = Router();
-const pub = (s) => ({ id: s.id, kind: s.kind, title: s.title, happened_on: s.happened_on, host_name: s.host_name, user_ids: s.user_ids, filename: s.filename, status: s.status, progress: s.progress, error: s.error, created_at: s.created_at, processed_at: s.processed_at, duration_s: s.duration_s });
+const pub = (s) => ({ id: s.id, kind: s.kind, title: s.title, happened_on: s.happened_on, host_name: s.host_name, user_ids: s.user_ids, filename: s.filename, status: s.status, progress: s.progress, error: s.error, created_at: s.created_at, processed_at: s.processed_at, duration_s: s.duration_s, release_id: s.release_id || null, video_url: s.video_url || null, recap: s.recap || null, recap_sent_at: s.recap_sent_at || null });
 const strip = (f) => { const { v, ...rest } = f; void v; return rest; };
 
 sessionsRouter.get('/sessions', async (_req, res, next) => {
   try {
-    const r = await q('SELECT s.*, (SELECT count(*) FROM jsonb_array_elements(s.findings) f) AS n, (SELECT count(*) FROM jsonb_array_elements(s.findings) f WHERE f->>\'status\'=\'open\' AND f->>\'coverage\'<>\'covered\') AS todo FROM sessions s ORDER BY happened_on DESC, id DESC');
+    const r = await q('SELECT s.*, (SELECT count(*) FROM jsonb_array_elements(s.findings) f) AS n, (SELECT count(*) FROM jsonb_array_elements(s.findings) f WHERE f->>\'status\'=\'open\' AND f->>\'coverage\'<>\'covered\') AS todo, (SELECT status FROM releases r WHERE r.id=s.release_id) AS rel_status FROM sessions s ORDER BY happened_on DESC, id DESC');
     const users = (await q('SELECT id,name FROM users')).rows; const nm = new Map(users.map((u) => [u.id, u.name]));
-    res.json({ sessions: r.rows.map((s) => ({ ...pub(s), questions: Number(s.n), toReview: Number(s.todo), people: (s.user_ids || []).map((i) => nm.get(i)).filter(Boolean) })) });
+    res.json({ sessions: r.rows.map((s) => ({ ...pub(s), questions: Number(s.n), toReview: Number(s.todo), people: (s.user_ids || []).map((i) => nm.get(i)).filter(Boolean), releaseStatus: s.rel_status || null })) });
   } catch (e) { next(e); }
 });
 
 sessionsRouter.post('/sessions', async (req, res, next) => {
   try {
     const b = req.body || {};
-    if (!['one_to_one', 'group'].includes(b.kind)) return bad(res, 'Choose 1:1 or group session.');
+    if (!['one_to_one', 'group', 'product'].includes(b.kind)) return bad(res, 'Choose what the recording is: a product recording, a 1:1 or a group session.');
+    const video = String(b.video_url || '').trim();
+    if (video && !/^https:\/\/\S+$/.test(video)) return bad(res, 'The video link must start with https://');
     const title = String(b.title || '').trim().slice(0, 200); if (!title) return bad(res, 'Give the session a title.');
     if (b.happened_on && !/^\d{4}-\d{2}-\d{2}$/.test(b.happened_on)) return bad(res, 'Date must be YYYY-MM-DD.');
     const ids = Array.isArray(b.user_ids) ? [...new Set(b.user_ids.map(Number).filter(Number.isInteger))].slice(0, 100) : [];
@@ -255,8 +265,8 @@ sessionsRouter.post('/sessions', async (req, res, next) => {
     const name = String(b.filename || '').slice(0, 200); const ext = path.extname(name).toLowerCase();
     if (![...TEXT_EXT, ...MEDIA_EXT].includes(ext)) return bad(res, `Use a transcript (${TEXT_EXT.join(', ')}) or a recording (${MEDIA_EXT.join(', ')}).`);
     const host = String(b.host_name || req.user.name || '').slice(0, 100);
-    const r = await q("INSERT INTO sessions (kind,title,happened_on,host_name,user_ids,filename,status,created_by) VALUES ($1,$2,COALESCE($3::date,CURRENT_DATE),$4,$5,$6,'uploaded',$7) RETURNING id",
-      [b.kind, title, b.happened_on || null, host, ids, name, req.user.id]);
+    const r = await q("INSERT INTO sessions (kind,title,happened_on,host_name,user_ids,filename,status,created_by,video_url) VALUES ($1,$2,COALESCE($3::date,CURRENT_DATE),$4,$5,$6,'uploaded',$7,$8) RETURNING id",
+      [b.kind, title, b.happened_on || null, host, b.kind === 'product' ? [] : ids, name, req.user.id, video || null]);
     await audit(req, 'session.create', String(r.rows[0].id), title);
     res.json({ id: r.rows[0].id });
   } catch (e) { next(e); }
@@ -292,7 +302,9 @@ sessionsRouter.get('/sessions/:id', async (req, res, next) => {
     const s = (await q('SELECT * FROM sessions WHERE id=$1', [Number(req.params.id)])).rows[0];
     if (!s) return res.status(404).json({ error: 'Not found.' });
     const users = (await q('SELECT id,name FROM users WHERE id = ANY($1)', [s.user_ids || []])).rows;
-    res.json({ ...pub(s), people: users, transcript: s.transcript, findings: (s.findings || []).map(strip), signals: s.signals || [], modules: MODULES.map((m) => ({ key: m.key, title: m.title, objectives: m.objectives })) });
+    const rel = s.release_id ? (await q('SELECT id,status,items,extras,applied_at FROM releases WHERE id=$1', [s.release_id])).rows[0] : null;
+    const release = rel ? { id: rel.id, status: rel.status, applied_at: rel.applied_at, items: (rel.items || []).length, modules: [...new Set((rel.items || []).flatMap((i) => i.modules))].map((k) => MODULE_BY_KEY[k]?.title || k), strong: (rel.items || []).reduce((t, i) => t + i.flags.filter((f) => f.strength === 'strong').length, 0), by: rel.extras?.by || 'academy' } : null;
+    res.json({ ...pub(s), release, people: users, transcript: s.transcript, findings: (s.findings || []).map(strip), signals: s.signals || [], modules: MODULES.map((m) => ({ key: m.key, title: m.title, objectives: m.objectives })) });
   } catch (e) { next(e); }
 });
 
@@ -366,7 +378,7 @@ sessionsRouter.delete('/field-notes/:id', async (req, res, next) => {
 // Across all sessions: what comes back, by module, and what the Academy does not cover yet.
 sessionsRouter.get('/sessions-insights', async (_req, res, next) => {
   try {
-    const rows = (await q("SELECT id,title,happened_on,findings FROM sessions WHERE status='ready'")).rows;
+    const rows = (await q("SELECT id,title,happened_on,findings FROM sessions WHERE status='ready' AND kind<>'product'")).rows;
     const all = rows.flatMap((s) => (s.findings || []).map((f) => ({ ...f, session: s.id, sessionTitle: s.title, on: s.happened_on })));
     const groups = [];
     for (const f of all) {
@@ -383,6 +395,8 @@ sessionsRouter.get('/sessions-insights', async (_req, res, next) => {
       open: all.filter((f) => f.status === 'open' && f.coverage !== 'covered').length,
       published: Number((await q("SELECT count(*) FROM field_notes WHERE status='published' AND kind IN ('faq','item')")).rows[0].count),
       byModule,
+      recapsToSend: Number((await q("SELECT count(*) FROM sessions WHERE status='ready' AND kind<>'product' AND cardinality(user_ids)>0 AND recap_sent_at IS NULL")).rows[0].count),
+      productToReview: Number((await q("SELECT count(*) FROM sessions s JOIN releases r ON r.id=s.release_id WHERE s.kind='product' AND r.status='review'")).rows[0].count),
       recurring: groups.filter((g) => g.sessions.size > 1).sort((a, b) => b.count - a.count).slice(0, 20).map((g) => ({ q: g.q, module: g.module, count: g.count, sessions: g.sessions.size, gap: g.gap, open: g.open, example: g.example })),
     });
   } catch (e) { next(e); }

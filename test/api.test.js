@@ -565,6 +565,82 @@ test('sessions: a transcript is analysed, and Jack turns questions into a FAQ en
 });
 
 
+test('recordings: a recap is drafted, edited and sent; a product recording proposes course updates, applied and undone', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const tr = client(); await tr('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
+  const tid = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
+  const wait = async (id) => { let s; for (let k = 0; k < 80; k++) { s = (await adm('GET', `/api/admin/sessions/${id}`)).json; if (s.status === 'ready' || s.status === 'failed') break; await new Promise((r) => setTimeout(r, 100)); } return s; };
+  // 1:1: recap drafted from the questions found, edited, sent to the trainee.
+  const vtt = `WEBVTT
+
+00:00:01.000 --> 00:00:05.000
+<v Jack Admin>What would you like to go over today?</v>
+
+00:00:06.000 --> 00:00:12.000
+<v Dana Four>Why does the KUDO bot wait in the Teams lobby even when the lobby is open to everyone?</v>
+
+00:00:13.000 --> 00:00:25.000
+<v Jack Admin>That is expected. Teams holds detected bots in the lobby, so the host opens People and admits the KUDO AI Translator.</v>
+`;
+  const cr = await adm('POST', '/api/admin/sessions', { kind: 'one_to_one', title: 'Recap 1:1', user_ids: [tid], filename: 'r.vtt', host_name: 'Jack Admin' });
+  await adm('PUT', `/api/admin/sessions/${cr.json.id}/file`, Buffer.from(vtt));
+  const s1 = await wait(cr.json.id); assert.equal(s1.status, 'ready', s1.error);
+  assert.equal((await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`)).status, 400, 'nothing to send before the recap is written');
+  const d = await adm('POST', `/api/admin/sessions/${s1.id}/recap/draft`);
+  assert.equal(d.status, 200); assert.equal(d.json.recap.by, 'academy');
+  assert.ok(d.json.recap.answers.some((a) => /lobby/.test(a.q) && /admits/.test(a.a)), 'their question, answered');
+  assert.ok(!d.json.recap.answers.some((a) => /go over/.test(a.q)), 'the host\'s own questions are left out');
+  const ed = await adm('PUT', `/api/admin/sessions/${s1.id}/recap`, { summary: 'We covered the Teams lobby.', takeaways: ['The host admits the KUDO bot from People.'], answers: d.json.recap.answers, next: ['Replay the Teams lesson.'] });
+  assert.equal(ed.status, 200); assert.ok(ed.json.recap.edited);
+  assert.equal((await tr('POST', `/api/admin/sessions/${s1.id}/recap/send`)).status, 403, 'trainees cannot send recaps');
+  assert.equal((await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`)).json.sent, 1);
+  let mine = (await tr('GET', '/api/me/session-recaps')).json.recaps;
+  assert.equal(mine.length, 1); assert.ok(mine[0].isNew); assert.deepEqual(mine[0].recap.takeaways, ['The host admits the KUDO bot from People.']);
+  await tr('POST', `/api/me/session-recaps/${mine[0].id}/seen`);
+  assert.ok(!(await tr('GET', '/api/me/session-recaps')).json.recaps[0].isNew);
+  // Sending again updates the same recap, it doesn't add a second one.
+  await adm('PUT', `/api/admin/sessions/${s1.id}/recap`, { summary: 'Updated.', takeaways: ['One.'], answers: [], next: [] });
+  await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`);
+  mine = (await tr('GET', '/api/me/session-recaps')).json.recaps; assert.equal(mine.length, 1); assert.equal(mine[0].recap.summary, 'Updated.'); assert.ok(mine[0].isNew);
+  // The profile at a glance shows the session and its recap.
+  assert.equal((await tr('GET', `/api/admin/trainees/${tid}/glance`)).status, 403);
+  const g = (await adm('GET', `/api/admin/trainees/${tid}/glance`)).json;
+  assert.ok(g.sessions.some((x) => x.id === s1.id && x.recap_sent_at), 'the session with its recap sent');
+  assert.ok(Array.isArray(g.todo) && 'levels' in g && 'readiness' in g);
+
+  // Product recording: items, proposed changes per course, applied, then undone.
+  const talk = 'Hi everyone, this is the walkthrough of the new release.\nFirst, the glossary. You can now import a glossary from a CSV file directly in the Glossary tab. The import shows a preview before anything is saved, and duplicates are flagged.\nSecond, captions. The captions panel now has a font size setting with three sizes. Participants pick the size from the captions menu.\nThanks, bye.';
+  assert.equal((await adm('POST', '/api/admin/sessions', { kind: 'product', title: 'Release walkthrough', filename: 'w.txt', video_url: 'ftp://nope' })).status, 400, 'the video link must be https');
+  const pr = await adm('POST', '/api/admin/sessions', { kind: 'product', title: 'Release walkthrough', filename: 'w.txt', video_url: 'https://player.vimeo.com/video/1' });
+  await adm('PUT', `/api/admin/sessions/${pr.json.id}/file`, Buffer.from(talk));
+  const s2 = await wait(pr.json.id); assert.equal(s2.status, 'ready', s2.error);
+  assert.ok(s2.release && s2.release.items >= 2, 'a review with the items it found');
+  const rel = (await adm('GET', `/api/admin/releases/${s2.release.id}`)).json;
+  assert.equal(rel.session_id, s2.id);
+  const gl = rel.items.find((i) => /glossary/i.test(i.title));
+  assert.ok(gl, 'the glossary change is an item'); assert.ok(gl.modules.includes('glossary'));
+  assert.ok(!rel.items.some((i) => /^(hi|thanks)/i.test(i.title)), 'greetings are not items');
+  assert.ok(gl.actions.add.on && gl.actions.add.module, 'a new lesson line is proposed');
+  const before = POOLS[gl.actions.add.module].length;
+  gl.actions.question = { on: true, module: gl.actions.add.module, q: 'Where do you import a glossary from a CSV file?', o: ['The Glossary tab', 'The Usage dashboard', 'The meeting chat', 'The Meet Now app'], a: 0, why: 'In the Glossary tab.' };
+  assert.equal((await adm('PUT', `/api/admin/releases/${rel.id}/items/${gl.id}`, { actions: gl.actions, modules: gl.modules, status: 'open' })).status, 200);
+  assert.equal((await adm('PUT', `/api/admin/releases/${rel.id}/extras`, { learn: { on: true, url: 'https://player.vimeo.com/video/1', title: 'Recording: release', mode: 'add', modules: ['glossary'] } })).status, 200);
+  const ap = (await adm('POST', `/api/admin/releases/${rel.id}/apply`)).json;
+  assert.ok(ap.done.added >= 1 && ap.done.questions === 1 && ap.done.videos === 1, JSON.stringify(ap.done));
+  let lesson = (await tr('GET', '/api/me/modules/glossary')).json;
+  assert.ok(lesson.learn.some((l) => l.url === 'https://player.vimeo.com/video/1'), 'the video is in Learn');
+  assert.ok(Object.values(lesson.updatedLines).some((u) => u.added), 'the new line is marked new');
+  assert.ok(lesson.sections.some((x) => x.points.some((p) => /CSV file/.test(p))));
+  assert.equal(POOLS[gl.actions.add.module].length, before + 1, 'the question joins the checks');
+  assert.equal((await adm('POST', `/api/admin/releases/${rel.id}/revert`)).status, 200);
+  lesson = (await tr('GET', '/api/me/modules/glossary')).json;
+  assert.ok(!lesson.learn.some((l) => l.url === 'https://player.vimeo.com/video/1'), 'undo removes the video');
+  assert.ok(!lesson.sections.some((x) => x.points.some((p) => /CSV file/.test(p))), 'and the new line');
+  assert.equal(POOLS[gl.actions.add.module].length, before, 'and the question');
+  await adm('DELETE', `/api/admin/releases/${rel.id}`);
+  await adm('DELETE', `/api/admin/sessions/${s1.id}`); await adm('DELETE', `/api/admin/sessions/${s2.id}`);
+});
+
 test('a role changed by hand sticks, even if the email is still in ADMIN_EMAILS', async () => {
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
   await q("INSERT INTO users (email,name,role,team,weight,password_hash,must_change_password) VALUES ('lock@test.local','Lock Test','admin','Admin',0,'x',TRUE)");

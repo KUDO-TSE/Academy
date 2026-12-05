@@ -198,6 +198,10 @@ export const ITEMS = [
     doneWhen: 'The note has a time for each of the 17 exercises.' },
 
   // ---------------------------------------------------------------- setup
+  { key: 'try-recordings', grp: 'setup', who: 'any', due: '2026-12-15', title: 'Try Session recordings once, with real files',
+    what: 'Session recordings now take three kinds: a product recording (the Academy proposes course updates, the video included), a 1:1 and a group session (questions asked, and a recap with key takeaways to send). Each trainee profile opens on At a glance.',
+    how: 'Upload one real Teams transcript of a 1:1 with a test trainee, draft the recap, edit it and send it; check it on their Home with View as a trainee. Then upload the transcript of a release walkthrough as a product recording, review the proposed changes and apply only what is right (Undo all changes puts everything back). Note anything unclear.',
+    doneWhen: 'A recap was sent and a product recording reviewed. What was unclear is in the note.' },
   { key: 'vimeo', grp: 'setup', who: 'any', due: '2026-12-09', title: 'Let the lesson videos play in the Academy',
     what: 'The six explainer videos on Vimeo (Teams, Zoom, Hybrid, Widget, RTMP, HLS) play inside their lessons. If Vimeo blocks them, trainees see "Because of its privacy settings, this video cannot be played here".',
     how: 'In Vimeo, set each video\'s Embed privacy to allow academy.kudo.ai (or Anywhere). Then open each lesson in View as a trainee and press play.', doneWhen: 'All six play in their lessons.',

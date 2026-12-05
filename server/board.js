@@ -108,8 +108,15 @@ export async function buildBoard() {
   }
 
   // Sessions: questions from recordings that the Academy does not cover yet, waiting for the KUDO Trainer's decision.
-  const sess = (await q("SELECT id,title,happened_on,findings FROM sessions WHERE status='ready'")).rows;
+  const sess = (await q("SELECT s.id,s.kind,s.title,s.happened_on,s.findings,s.user_ids,s.recap_sent_at,s.release_id,r.status AS rel_status FROM sessions s LEFT JOIN releases r ON r.id=s.release_id WHERE s.status='ready'")).rows;
   for (const se of sess) {
+    // A product recording: the course changes it proposes wait for review.
+    if (se.kind === 'product') {
+      if (se.release_id && se.rel_status === 'review') add({ key: `product:${se.id}`, type: 'content', title: 'Review the course changes from a product recording', person: se.title, detail: 'New lesson lines, FAQ, check questions and the video, drafted for each course it touches. Apply what is right.', minutes: 20, due: iso(today), urgency: 'this_week', link: `#release-${se.release_id}` });
+      continue;
+    }
+    // A recap the people in the session haven't received yet.
+    if ((se.user_ids || []).length && !se.recap_sent_at) add({ key: `recap:${se.id}`, type: 'learning', title: 'Send the session recap', person: se.title, detail: `Key takeaways and next steps for ${se.user_ids.length > 1 ? `the ${se.user_ids.length} people` : 'the trainee'} in the session. Draft it, check it, send it.`, minutes: 10, due: iso(today), urgency: 'this_week', link: `#session-${se.id}` });
     const open = (se.findings || []).filter((f) => f.status === 'open' && f.coverage !== 'covered');
     if (!open.length) continue;
     const gaps = open.filter((f) => f.coverage === 'gap').length;

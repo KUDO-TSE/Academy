@@ -192,7 +192,7 @@ function finalizingCard(data) {
 }
 
 // ------------------------------------------------------------------ Home and My courses (one view, two parts)
-export function programmeView(data, { readOnly = false, banner = null, part = 'home' } = {}) {
+export function programmeView(data, { readOnly = false, banner = null, part = 'home', recapsOf = null } = {}) {
   if (data.status === 'pending' || data.status === 'none') {
     return h('div', { class: 'page' }, banner,
       h('div', { class: 'page-head' }, h('div', null, h('h1', null, `Welcome, ${first(data.user?.name)}`), h('p', null, 'Your personal Academy program'))),
@@ -208,6 +208,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
     data.message ? h('div', { class: 'hero-msg card' }, h('b', null, 'From your KUDO Trainer: '), data.message) : null,
     readOnly ? null : weekRecapCard(api),
     readOnly ? null : wallTeaser(),
+    readOnly && !recapsOf ? null : sessionRecaps(recapsOf),
     data.shared?.length ? h('div', { class: 'card' }, h('h2', null, 'Notes from your KUDO Trainer sessions'), data.shared.map((n) => h('div', { class: 'note-box' }, h('b', null, n.title), h('div', null, n.text), h('div', { class: 'when' }, fmtDate(n.on))))) : null,
   ];
 
@@ -445,7 +446,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           videoBlock(m, admin),
           updatesBlock(m.updates, Object.keys(m.updatedLines || {}).length),
           lessonBody(m, () => [
-          m.sections.map((s, si) => { const rc = s.recap && m.didEssentials, first = m.sections.findIndex((x) => !(x.recap && m.didEssentials)); return h('details', { class: `les${rc ? ' les-recap' : ''}`, open: si === first || s.points.some((_, pi) => m.updatedLines?.[`${si}.${pi}`]) }, h('summary', null, h('h3', null, rc ? `Recap from KUDO essentials: ${s.title}` : s.title)), h('ul', null, s.points.map((p, pi) => { const u = m.updatedLines?.[`${si}.${pi}`]; return h('li', { class: u ? 'upd' : null }, p, u ? h('span', { class: 'upd-tag', title: `Changed with ${u.release || 'a release'}` }, 'Updated') : null); }))); }),
+          m.sections.map((s, si) => { const rc = s.recap && m.didEssentials, first = m.sections.findIndex((x) => !(x.recap && m.didEssentials)); return h('details', { class: `les${rc ? ' les-recap' : ''}`, open: si === first || s.points.some((_, pi) => m.updatedLines?.[`${si}.${pi}`]) }, h('summary', null, h('h3', null, rc ? `Recap from KUDO essentials: ${s.title}` : s.title)), h('ul', null, s.points.map((p, pi) => { const u = m.updatedLines?.[`${si}.${pi}`]; return h('li', { class: u ? 'upd' : null }, p, u ? h('span', { class: 'upd-tag', title: `${u.added ? 'Added' : 'Changed'} with ${u.release || 'a release'}` }, u.added ? 'New' : 'Updated') : null); }))); }),
           m.faq?.length ? h('div', { class: 'faq' }, h('h3', null, 'Asked in sessions'), m.faq.map((f) => h('details', null, h('summary', null, f.question), h('p', null, f.answer)))) : null,
           m.caseStudy ? h('div', { class: 'case' }, h('h3', null, 'Worked example'), h('p', null, m.caseStudy.example), h('p', { class: 'case-note' }, 'An illustrative case built from the course.')) : null,
           m.caseStudy?.mistakes?.length ? h('div', { class: 'mistakes' }, h('h3', null, 'Where people slip'), h('ul', null, m.caseStudy.mistakes.map((x) => h('li', null, h('span', { class: 'mk-x', 'aria-hidden': 'true' }, '✕'), h('span', null, x))))) : null
@@ -553,6 +554,29 @@ export async function missedView({ readOnly = false, rerender, planItems = [] })
 // ------------------------------------------------------------------ product changes
 const RKIND = { feature: 'New', fix: 'Fixed', known: 'Known issue', removed: 'Removed' };
 /** The lesson's recent product updates, above the lesson text. */
+/** Recaps your KUDO Trainer sent after a 1:1 or a group session: the newest opens by itself until you've read it. */
+function sessionRecaps(previewOf = null) {
+  const box = h('div', { hidden: true });
+  api('GET', previewOf ? `/api/admin/trainees/${previewOf}/session-recaps` : '/api/me/session-recaps').then(({ recaps }) => {
+    if (!recaps.length) return;
+    const list = (title, arr) => (arr.length ? h('div', { class: 'rcp-part' }, h('h4', null, title), h('ul', null, arr.map((t) => h('li', null, t)))) : null);
+    box.replaceChildren(h('section', { class: 'card rcp-card' }, h('h2', null, 'From your sessions'),
+      h('p', { class: 'sub keep' }, 'What your KUDO Trainer wants you to keep from each session.'),
+      ...recaps.slice(0, 5).map((r, i) => {
+        const d = h('details', { class: `rcp${r.isNew ? ' is-new' : ''}`, open: r.isNew || i === 0 },
+          h('summary', null, h('b', null, r.title), h('span', { class: 'muted small' }, `${fmtDate(r.happened_on)}${r.isNew ? ', new' : ''}`)),
+          r.recap.summary ? h('p', null, r.recap.summary) : null,
+          list('Key takeaways', r.recap.takeaways),
+          r.recap.answers.length ? h('div', { class: 'rcp-part' }, h('h4', null, 'Your questions'), ...r.recap.answers.map((a) => h('div', { class: 'rcp-qa' }, h('b', null, a.q), h('p', null, a.a)))) : null,
+          list('Next steps', r.recap.next));
+        if (r.isNew && !previewOf) api('POST', `/api/me/session-recaps/${r.id}/seen`).catch(() => {});
+        return d;
+      })));
+    box.hidden = false;
+  }).catch(() => {});
+  return box;
+}
+
 function updatesBlock(list, edited = 0) {
   if (!list?.length) return null;
   const IC = { feature: '✦', fix: '✓', known: '!', removed: '–' };

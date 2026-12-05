@@ -77,7 +77,7 @@ export async function loadContext(userId = null) {
     q(`SELECT qr.user_id, qr.round_id, qr.qnum, qr.correct, qu.scenario, qu.question, qu.answer
          FROM question_results qr JOIN questions qu ON qu.round_id=qr.round_id AND qu.qnum=qr.qnum`),
     q(`SELECT id,user_id,module_key,item_key,correct::float AS correct,total,knowledge::float AS knowledge,kind,counts,answers,created_at FROM quiz_attempts ${userId ? 'WHERE user_id=$1' : ''} ORDER BY created_at`, userId ? [userId] : undefined),
-    q(`SELECT id,user_id,kind,happened_on,title,link,signals,item_key,shared_summary,capstone,created_at FROM inputs ${userId ? 'WHERE user_id=$1' : ''} ORDER BY happened_on, id`, userId ? [userId] : undefined),
+    q(`SELECT id,user_id,kind,happened_on,title,link,signals,item_key,shared_summary,capstone,created_at,recap IS NOT NULL AS has_recap FROM inputs ${userId ? 'WHERE user_id=$1' : ''} ORDER BY happened_on, id`, userId ? [userId] : undefined),
     q(`SELECT user_id,item_key,status,note,signed_off_at,completed_at FROM plan_progress ${userId ? 'WHERE user_id=$1' : ''}`, userId ? [userId] : undefined),
     q('SELECT key, critical_steps FROM scenario_settings'),
     getSettings(),

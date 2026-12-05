@@ -1,5 +1,6 @@
 import * as P from './views-admin-programme.js';
 import { activityPanel } from './views-activity.js';
+import { tabGlance } from './views-glance.js';
 import { h, api, toast, modal, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, initials, importsHead, tipI, metaRow, inScope } from './ui.js';
 import { pairedBars, COLORS } from './charts.js';
 import { scoreRing } from './assess-ui.js';
@@ -175,14 +176,15 @@ export async function personView(id) {
   await meta();
   const d = await api('GET', `/api/admin/trainees/${id}`);
   const u = d.user;
-  let tab = sessionStorage.getItem('personTab') || 'programme'; sessionStorage.removeItem('personTab');
+  let tab = sessionStorage.getItem('personTab') || 'glance'; sessionStorage.removeItem('personTab');
   const body = h('div');
   const reload = () => { location.hash = `person-${id}`; window.dispatchEvent(new HashChangeEvent('hashchange')); };
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   // Each tab says in one line what it is for, so nobody has to guess.
-  const TAB = [['programme', 'Plan', 'calendar', 'Their 12 weeks: what is done, what is next, and the plan to approve.'],
+  const TAB = [['glance', 'At a glance', 'star', 'Where they stand, what you can do now, and what their sessions said.'],
+    ['programme', 'Plan', 'calendar', 'Their 12 weeks: what is done, what is next, and the plan to approve.'],
     ['inputs', '1:1s and inputs', 'chat', 'Log a 1:1, a session or an observation: the plan adapts to it.'],
-    ['results', 'Results', 'star', 'Every test they took, course by course.'],
+    ['results', 'Results', 'check', 'Every test they took, course by course.'],
     ['activity', 'Activity', 'clock', 'What they did in the Academy, day by day.'],
     ['coaching', 'Notes', 'pen', 'Your notes about them. Shared notes are visible to the trainee; private ones aren\'t.'],
     ['profile', 'Account', 'key', 'Name, team, region, sign-in and password.']];
@@ -191,7 +193,7 @@ export async function personView(id) {
     tabs.replaceChildren(...TAB.map(([k, l, ic]) => h('button', { role: 'tab', class: tab === k ? 'on' : '', 'aria-selected': String(tab === k), on: { click: () => { tab = k; draw(); } } }, aicon(ic, 16), l)));
     tabDesc.textContent = TAB.find((t) => t[0] === tab)?.[3] || '';
     const reloadTab = () => { sessionStorage.setItem('personTab', tab); reload(); };
-    body.replaceChildren(tab === 'programme' ? P.tabProgramme(id, reloadTab) : tab === 'inputs' ? P.tabInputs(id, reloadTab) : tab === 'activity' ? activityPanel(() => api('GET', `/api/admin/trainees/${id}/activity`), { admin: true }) : ({ results: tabResults, plan: tabPlan, targets: tabTargets, coaching: tabCoaching, profile: tabProfile })[tab](d, reload));
+    body.replaceChildren(tab === 'glance' ? tabGlance(id, (k) => { tab = k; draw(); window.scrollTo({ top: 0, behavior: 'smooth' }); }) : tab === 'programme' ? P.tabProgramme(id, reloadTab) : tab === 'inputs' ? P.tabInputs(id, reloadTab) : tab === 'activity' ? activityPanel(() => api('GET', `/api/admin/trainees/${id}/activity`), { admin: true }) : ({ results: tabResults, plan: tabPlan, targets: tabTargets, coaching: tabCoaching, profile: tabProfile })[tab](d, reload));
   };
   draw();
   return h('div', { class: 'page' },

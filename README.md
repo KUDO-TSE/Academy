@@ -176,18 +176,22 @@ A cycle starts with each knowledge test round (`rounds.kind = 'live'`): importin
 3. **No card at the first connection:** the First step card now comes with the first real step (About you, a check, a course step or a sandbox run).
 4. Seen tips are stored in `users.hints` (`POST /api/auth/hints` with `{key}`, `{off}` or `{reset}`). **Show me around again** in the menu starts over with the introduction.
 
-## Sessions: the Academy learns from 1:1 and group sessions
+## Session recordings: product recordings, 1:1s and group sessions
 
-Admin menu, **Sessions** (`server/sessions.js`, `public/views-sessions.js`).
+Admin menu, **Session recordings** (`server/sessions.js`, `server/recordings.js`, `public/views-sessions.js`). The admin first says what the recording is, then uploads a Teams transcript (.vtt, .docx; best: instant, knows who spoke) or a recording (.mp4, .m4a, .mp3, .wav, .webm, .mov, up to `SESSION_MAX_MB`, default 500). Recordings are transcribed with the free Whisper model, then deleted. The transcript is kept until the recording is deleted. "Waiting for you" on top lists the reviews and recaps still to do.
 
-- **Upload** a Teams transcript (.vtt, .docx; best: instant, knows who spoke) or a recording (.mp4, .m4a, .mp3, .wav, .webm, .mov, up to `SESSION_MAX_MB`, default 500). Files are streamed to disk; recordings are transcribed with the same free Whisper model, in 10-minute windows (about a third of real time on the current server), then deleted. The transcript is kept until the session is deleted.
-- **Analysis**: questions (with who asked and the answer that followed), mapped to a module with sentence embeddings plus module names, and compared with what the Academy already teaches and asks (lessons, objectives, check questions, published FAQ): covered, partly covered or not covered. Questions that came up in earlier sessions are marked. For a 1:1, level signals are suggested from what the trainee said, and can be added to their inputs in one click.
-- **Improve the content**: on each question, the KUDO Trainer can publish a lesson FAQ entry ("Asked in sessions", no names) or a new check question (four options, his wording). New questions join the module checks immediately (`registerItem`) and are marked "From a session" on the Curriculum page. Both can be withdrawn. The board shows a task per session with questions to review.
-- No language model writes content: the Academy finds and sorts; the KUDO Trainer decides and words it.
+- **Product recording** (a new release or a feature demo). The Academy lists what the video shows (by Claude when `ANTHROPIC_API_KEY` is set, otherwise from the sentences that announce a change) and turns it into a review like a release note (`createReleaseFrom` in `server/releases.js`, linked by `releases.session_id`). For each item it proposes, per course: What's new, **a new lesson line** at the end of the closest section (ticked when nothing contradicts it, marked "New" for trainees), rewrites of lines it makes wrong, a FAQ entry, **a check question** (drafted by Claude, off until ticked), questions to retire, and the **stories and Practice exercises to check** (those live in the code: "Copy a request for Claude"). **The video**: the admin pastes where it lives (SharePoint, Vimeo: the Academy keeps no video file) and adds it to the Learn resources of each course, or makes it the course video (the previous one comes back on undo). Apply, and "Undo all changes" restores everything.
+- **1:1 and group session.** Questions asked (who asked, the answer that followed), mapped to a course and compared with what the Academy teaches: covered, partly, not covered; recurring questions across sessions are marked. On each question the admin can publish a lesson FAQ entry ("Asked in sessions", no names) or a new check question. For a 1:1, level signals are suggested from what the trainee said and can be added to their inputs in one click.
+- **Recap with key takeaways.** "Draft the recap" writes a summary, key takeaways, their questions answered and next steps (Claude when the key is set, otherwise from the questions found; the host's own questions are left out). The admin edits every line and sends it: each person in the session finds it on Home under "From your sessions" (`GET /api/me/session-recaps`, stored on `inputs.recap`), with a dot until read. Sending again updates it.
+- **Drafts, never published by themselves**: Claude and the Academy draft; an admin edits and approves before anything reaches a trainee (decision of 5 Dec 2026).
+
+## A trainee at a glance
+
+The first tab of each trainee's profile (`public/views-glance.js`, `GET /api/admin/trainees/:id/glance`): one sentence on where they stand (week, pace, readiness against their target), plan steps done, last sign-in and test, readiness week by week, **What you can do now** (approve their plan, sign off practice, send a recap, the plan steps that need a KUDO Trainer, a 1:1 when behind pace, sign-in details), their strong and weak courses as bars (today, start, target), every recorded session with its recap status and what it said, and their next steps. Every KUDO Trainer sees the same: nothing is tied to one admin.
 
 ## Release notes: the Academy keeps up with the product
 
-Imports has three tabs: Results & rosters (CSV), Sessions and Release notes. An admin pastes a KUDO release note (or uploads .txt, .md or .docx). The Academy:
+Imports has three tabs: Results & rosters (CSV), Session recordings and Release notes. An admin pastes a KUDO release note (or uploads .txt, .md or .docx). The Academy:
 
 1. splits it into items (new feature, fix, known issue) under the note's own headings;
 2. maps each item to the modules it concerns: product names in the title first (Teams, Glossary, segmenter...), then closeness in meaning to what each module teaches;

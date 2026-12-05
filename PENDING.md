@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-62 open items in the code.
+63 open items in the code.
 
 ## Recordings to make
 
@@ -91,6 +91,10 @@ Settings and files outside the Academy.
   The short KUDO video of the attendee journey (scan the QR code, choose a language, captions, caption settings, audio on and off) that Nils shared on 4 Dec. The course text now follows it; trainees should see it next to the Onsite lesson, and it's the video to send attendees before an onsite event.
   How: Courses, Onsite events and the Mobile Link, the video link field: paste the Vimeo link from the 4 Dec message.
   Done when: The video plays in the Onsite course.
+- **Try Session recordings once, with real files** (Any admin, due 2026-12-15)
+  Session recordings now take three kinds: a product recording (the Academy proposes course updates, the video included), a 1:1 and a group session (questions asked, and a recap with key takeaways to send). Each trainee profile opens on At a glance.
+  How: Upload one real Teams transcript of a 1:1 with a test trainee, draft the recap, edit it and send it; check it on their Home with View as a trainee. Then upload the transcript of a release walkthrough as a product recording, review the proposed changes and apply only what is right (Undo all changes puts everything back). Note anything unclear.
+  Done when: A recap was sent and a product recording reviewed. What was unclear is in the note.
 - **Connect a Teams channel for the Monday summary** (Nils or Jack, due 2026-12-16)
   Every Monday at 8:00 Paris time the Academy can post what it needs from the admins this week: plans to approve, messages, reviews, who's behind, last week's challenge. It's built and previewed on Today (Monday summary); it only needs a channel.
   How: In the admins' Teams channel, add the Workflows template "Post to a channel when a webhook request is received" and copy its link. In Railway, add it to academy-tracker as DIGEST_WEBHOOK_URL. A Slack incoming webhook works too.

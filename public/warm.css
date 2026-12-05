@@ -4119,3 +4119,70 @@ body.warm .pf-tag{color:var(--coat-ink);font-weight:700}
 body.warm .pf-acts{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:640px){body.warm .pf-card{grid-template-columns:1fr;padding:22px 20px;text-align:left}body.warm .pf-dog{width:110px;justify-self:center}}
 @media (prefers-reduced-motion:reduce){body.warm .pf-dog,body.warm .pf-now .pf-dot{animation:none}}
+
+/* ---- Session recordings (v9): three kinds, waiting list, recap editor */
+body.warm.adm .rec-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 14px}
+body.warm.adm .rec-kind{display:grid;gap:4px;justify-items:start;text-align:left;padding:12px;border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--bg-panel);color:var(--ink-900);cursor:pointer;font:inherit}
+body.warm.adm .rec-kind span{font-size:12.5px;color:var(--ink-500);line-height:1.35}
+body.warm.adm .rec-kind.on{border-color:var(--primary);background:var(--primary-50);box-shadow:0 0 0 2px var(--primary-100)}
+body.warm.adm .rec-kind:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+body.warm.adm .rec-people{max-height:190px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 8px;margin-top:6px;display:grid;gap:2px}
+body.warm.adm .rec-person{display:flex;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+body.warm.adm .rec-how{margin:0;padding-left:18px;display:grid;gap:10px;line-height:1.5}
+body.warm.adm .rec-todo ul{list-style:none;margin:8px 0 0;padding:0;display:grid}
+body.warm.adm .rec-todo li{display:grid;grid-template-columns:150px 1fr auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--border-soft)}
+body.warm.adm .rec-k{font-size:12.5px;color:var(--ink-500)}
+body.warm.adm .rec-next{font-weight:600;font-size:13.5px;white-space:nowrap}
+body.warm.adm .rec-next.todo{color:var(--primary-600)}
+body.warm.adm .rec-next.done{color:var(--c-2f7a45)}
+body.warm.adm .rec-next.warn{color:var(--coral-ink)}
+body.warm.adm .rec-hero{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+body.warm.adm .rec-hero>div{flex:1;min-width:260px}
+body.warm.adm .rec-recap{margin-top:16px;border-left:4px solid var(--primary)}
+body.warm.adm .rec-recap-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+body.warm.adm .rec-qa{display:grid;gap:10px}
+body.warm.adm .rec-qa-row{display:grid;gap:6px;padding:10px;border:1px solid var(--border-soft);border-radius:var(--radius-sm)}
+body.warm.adm .rec-qa-row .btn{justify-self:start}
+@media (max-width:700px){body.warm.adm .rec-kinds{grid-template-columns:1fr}body.warm.adm .rec-todo li{grid-template-columns:1fr;gap:2px}}
+
+/* ---- A trainee at a glance */
+body.warm.adm .gl-hero{display:grid;grid-template-columns:auto 1fr minmax(200px,280px);gap:22px;align-items:center}
+body.warm.adm .gl-hero-t{display:grid;gap:10px}
+body.warm.adm .gl-head{font-size:19px;font-weight:600;line-height:1.4;margin:0;color:var(--ink-900)}
+body.warm.adm .gl-plan{display:grid;gap:4px;font-size:13.5px;color:var(--ink-700)}
+body.warm.adm .gl-planbar{height:10px;border-radius:6px;background:var(--bg-sunken);overflow:hidden}
+body.warm.adm .gl-planbar i{display:block;height:100%;background:var(--primary);border-radius:6px}
+body.warm.adm .gl-dos{display:grid;gap:8px}
+body.warm.adm .gl-do{display:block;text-align:left;font:inherit;font-weight:600;padding:11px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);border-left:4px solid var(--ink-400);background:var(--bg-panel);color:var(--ink-900);cursor:pointer;text-decoration:none}
+body.warm.adm .gl-do:hover{background:var(--primary-50)}
+body.warm.adm .gl-do.t-coral{border-left-color:var(--coral)}
+body.warm.adm .gl-do.t-amber{border-left-color:var(--amber)}
+body.warm.adm .gl-do.t-blue{border-left-color:var(--kudo-blue)}
+body.warm.adm .gl-bar{display:grid;grid-template-columns:minmax(90px,140px) 1fr 54px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+body.warm.adm .gl-bl small{color:var(--ink-500)}
+body.warm.adm .gl-track{position:relative;height:12px;border-radius:6px;background:var(--bg-sunken)}
+body.warm.adm .gl-track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--coral)}
+body.warm.adm .gl-track i.mid{background:var(--amber)}
+body.warm.adm .gl-track i.ok{background:var(--c-2f7a45)}
+body.warm.adm .gl-tg{position:absolute;top:-4px;bottom:-4px;width:2.5px;background:var(--ink-900);border-radius:2px}
+body.warm.adm .gl-base{position:absolute;top:2px;bottom:2px;width:2px;background:rgba(255,255,255,.85);border-radius:2px}
+body.warm.adm .gl-v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+body.warm.adm .gl-sess{list-style:none;margin:8px 0 0;padding:0}
+body.warm.adm .gl-sess li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--border-soft)}
+body.warm.adm .gl-rc{font-size:12.5px;font-weight:600;white-space:nowrap}
+body.warm.adm .gl-rc.done{color:var(--c-2f7a45)}
+body.warm.adm .gl-rc.todo{color:var(--coral-ink)}
+body.warm.adm .gl-next{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}
+@media (max-width:900px){body.warm.adm .gl-hero{grid-template-columns:auto 1fr}body.warm.adm .gl-traj,body.warm.adm .gl-hero>div:last-child:not(.gl-hero-t){grid-column:1/-1}}
+@media (max-width:560px){body.warm.adm .gl-hero{grid-template-columns:1fr;justify-items:start}body.warm.adm .gl-sess li{flex-direction:column;gap:4px}}
+
+/* ---- Trainee: recaps from sessions */
+.rcp-card .rcp{border-top:1px solid var(--border-soft);padding:10px 0}
+.rcp-card .rcp summary{display:flex;gap:10px;align-items:baseline;cursor:pointer;flex-wrap:wrap}
+.rcp-card .rcp.is-new summary b::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-right:8px;vertical-align:middle}
+.rcp-part h4{margin:12px 0 4px;font-size:14px}
+.rcp-part ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.rcp-qa{padding:6px 0}
+.rcp-qa p{margin:2px 0 0}
+body.warm.adm input[type=url]{width:100%}
+body.warm.adm .rec-qa>.btn{justify-self:start}

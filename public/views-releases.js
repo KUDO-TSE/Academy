@@ -75,18 +75,47 @@ export async function releaseView(id) {
   const applyBtn = h('button', { class: 'btn primary', type: 'button' });
   const tally = () => {
     let n = 0;
-    for (const it of r.items) { if (it.status !== 'open') continue; const a = it.actions; n += (a.whatsnew.on ? 1 : 0) + (a.faq.on ? 1 : 0) + a.edits.filter((e) => e.on).length + a.retire.filter((e) => e.on).length; }
+    for (const it of r.items) { if (it.status !== 'open') continue; const a = it.actions; n += (a.whatsnew.on ? 1 : 0) + (a.faq.on ? 1 : 0) + (a.add?.on ? 1 : 0) + (a.question?.on ? 1 : 0) + a.edits.filter((e) => e.on).length + a.retire.filter((e) => e.on).length; }
+    if (r.extras?.learn?.on) n += (r.extras.learn.modules || []).length;
     applyBtn.textContent = n ? `Apply ${n} change${n > 1 ? 's' : ''}` : 'Nothing ticked'; applyBtn.disabled = !n;
     count.textContent = `${r.items.filter((i) => i.status === 'open').length} items to apply`;
   };
   applyBtn.addEventListener('click', async () => {
     applyBtn.disabled = true;
-    try { const { done } = await api('POST', `/api/admin/releases/${id}/apply`); toast(`Applied: ${done.whatsnew} news, ${done.faq} FAQ, ${done.edits} lines rewritten, ${done.retired} questions retired`); location.reload(); }
+    try { const { done } = await api('POST', `/api/admin/releases/${id}/apply`); toast(`Applied: ${[[done.whatsnew, 'news'], [done.added, 'new lesson lines'], [done.edits, 'lines rewritten'], [done.faq, 'FAQ'], [done.questions, 'new questions'], [done.videos, 'videos'], [done.retired, 'questions retired']].filter(([n]) => n).map(([n, l]) => `${n} ${l}`).join(', ') || 'nothing'}`); location.reload(); }
     catch (e) { toast(e.message, true); applyBtn.disabled = false; }
   });
 
   const save = (it) => { clearTimeout(it._t); it._t = setTimeout(() => api('PUT', `/api/admin/releases/${id}/items/${it.id}`, { actions: it.actions, modules: it.modules, status: it.status }).catch((e) => toast(e.message, true)), 400); tally(); };
 
+  // A new line at the end of a lesson section: what the lessons don't say yet.
+  const addTick = (it, a, ro, tick) => {
+    const mod = h('select', { disabled: ro, 'aria-label': 'Course' }, r.modules.map((m) => h('option', { value: m.key, selected: m.key === a.add.module }, m.title)));
+    const sec = h('select', { disabled: ro, 'aria-label': 'Section' });
+    const fillSec = () => { const m = r.modules.find((x) => x.key === mod.value); sec.replaceChildren(...(m?.sections || []).map((t, i) => h('option', { value: i, selected: i === Number(a.add.section) }, t))); };
+    mod.addEventListener('change', () => { a.add.module = mod.value; a.add.section = 0; fillSec(); save(it); }); fillSec();
+    if (!a.add.module) a.add.module = mod.value;
+    sec.addEventListener('change', () => { a.add.section = Number(sec.value); save(it); });
+    const ta = h('textarea', { disabled: ro, rows: 2, on: { input: (e) => { a.add.text = e.target.value; save(it); } } }); ta.value = a.add.text || '';
+    return tick(a.add, h('span', null, h('b', null, 'Add it to the lesson. '), h('span', { class: 'muted' }, 'A new line at the end of a section, marked as new for trainees')), [field('Course', mod), field('Section', sec), field('Line', ta)]);
+  };
+  // A new check question about the change.
+  const questionTick = (it, a, ro, tick) => {
+    const qn = a.question;
+    const mod = h('select', { disabled: ro, 'aria-label': 'Course', on: { change: (e) => { qn.module = e.target.value; save(it); } } }, r.modules.map((m) => h('option', { value: m.key, selected: m.key === qn.module }, m.title)));
+    if (!qn.module) qn.module = mod.value;
+    const qq = h('textarea', { disabled: ro, rows: 2, placeholder: 'The question', on: { input: (e) => { qn.q = e.target.value; save(it); } } }); qq.value = qn.q || '';
+    const opts = [0, 1, 2, 3].map((i) => h('div', { class: 'row', style: 'gap:8px;margin-bottom:6px' },
+      h('input', { type: 'radio', name: `ok-${it.id}`, checked: qn.a === i, disabled: ro, 'aria-label': `Option ${i + 1} is right`, on: { change: () => { qn.a = i; save(it); } } }),
+      h('input', { type: 'text', disabled: ro, value: qn.o[i] || '', placeholder: i === qn.a ? 'The right answer' : 'A wrong answer someone could believe', on: { input: (e) => { qn.o[i] = e.target.value; save(it); } } })));
+    const why = h('textarea', { disabled: ro, rows: 2, on: { input: (e) => { qn.why = e.target.value; save(it); } } }); why.value = qn.why || '';
+    return tick(qn, h('span', null, h('b', null, 'Add a check question. '), h('span', { class: 'muted' }, qn.q ? 'Drafted for you: check the wrong answers are believable' : 'Write it: it joins the course checks')), [field('Course', mod), field('Question', qq), h('div', { class: 'f' }, h('span', { class: 'l' }, 'Options (pick the right one)'), ...opts), field('Why (shown after answering)', why)]);
+  };
+  // Stories and Practice exercises are in the code: copy a ready request for Claude.
+  const checkRow = (it, c) => h('div', { class: 'rl-flag' },
+    h('div', { class: 'rl-fh' }, h('span', { class: 'chip grey' }, c.kind === 'story' ? 'Story' : 'Practice'), h('span', { class: 'muted small' }, `${modTitle(c.module)}, ${c.where}`)),
+    h('blockquote', { class: 'rl-orig' }, c.text),
+    h('button', { class: 'btn sm', type: 'button', on: { click: () => { navigator.clipboard?.writeText(`In the ${modTitle(c.module)} course, check ${c.kind === 'story' ? 'the story' : 'the Practice exercise'} against this change and update it if needed.\nChange: ${it.title}. ${it.body}\nWhere: ${c.where}: "${c.text}"`); toast('Copied. Paste it to Claude, or on the Launch page.'); } } }, 'Copy a request for Claude'));
   const itemCard = (it) => {
     const a = it.actions, ro = applied || it.status !== 'open';
     const [kl, kc] = KIND[it.kind] || KIND.feature;
@@ -131,9 +160,13 @@ export async function releaseView(id) {
       it.status === 'skipped' ? null : h('div', { class: 'rl-acts' },
         h('div', { class: 'rl-sub' }, 'Proposed changes'),
         tick(a.whatsnew, h('span', null, h('b', null, 'Publish in What\'s new. '), h('span', { class: 'muted' }, it.modules.length ? `Trainees see it on their program and at the top of the ${it.modules.map(modTitle).join(', ')} lesson${it.modules.length > 1 ? 's' : ''}` : 'Trainees see it on their program'))),
+        a.add ? addTick(it, a, ro, tick) : null,
         tick(a.faq, h('span', null, h('b', null, 'Add a lesson FAQ entry')), [field('Lesson', faqMod), field('Question', faqQ), field('Answer', faqA)]),
+        a.question ? questionTick(it, a, ro, tick) : null,
         flags.length ? h('div', { class: 'rl-sub', style: 'margin-top:14px' }, `What the Academy says today (${flags.length})`) : h('p', { class: 'muted small', style: 'margin:10px 0 0' }, 'Nothing in the lessons or questions contradicts this change.'),
-        ...flags));
+        ...flags,
+        (it.checks || []).length ? h('div', { class: 'rl-sub', style: 'margin-top:14px' }, 'Stories and Practice to check') : null,
+        ...(it.checks || []).map((c) => checkRow(it, c))));
     return card;
   };
 
@@ -143,8 +176,8 @@ export async function releaseView(id) {
   const stat = (k, v, s) => h('div', { class: 'jm-fact' }, h('span', { class: 'jm-fk' }, k), h('b', null, v), s ? h('span', { class: 'jm-fs' }, s) : null);
   tally();
   return h('div', { class: 'page rl-page' },
-    h('a', { href: '#releases', class: 'muted small' }, 'Back to release notes'),
-    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, r.title), h('p', null, `Released ${fmtDate(r.released_on)}${applied ? `, applied ${fmtDate(r.applied_at)}` : ', not applied yet'}`)),
+    r.session_id ? h('a', { href: `#session-${r.session_id}`, class: 'muted small' }, 'Back to the recording') : h('a', { href: '#releases', class: 'muted small' }, 'Back to release notes'),
+    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, r.title), h('p', null, `${r.session_id ? 'From a product recording, ' : 'Released '}${fmtDate(r.released_on)}${applied ? `, applied ${fmtDate(r.applied_at)}` : ', not applied yet'}`)),
       h('div', { class: 'row' }, applied ? h('button', { class: 'btn', on: { click: async () => { if (!confirm('Undo every change this release made? News and FAQ entries are withdrawn, lines go back to what they said and questions return to the pool.')) return; await api('POST', `/api/admin/releases/${id}/revert`); toast('Changes undone'); location.reload(); } } }, 'Undo all changes')
         : h('button', { class: 'btn', on: { click: async () => { if (!confirm('Delete this import?')) return; try { await api('DELETE', `/api/admin/releases/${id}`); location.hash = 'releases'; } catch (e) { toast(e.message, true); } } } }, 'Delete import'))),
     h('div', { class: 'jm-head' },
@@ -152,7 +185,7 @@ export async function releaseView(id) {
       stat('Modules concerned', String(touched.length), touched.slice(0, 3).map(modTitle).join(', ') + (touched.length > 3 ? '…' : '')),
       stat('Likely out of date', String(strong), strong ? 'Lines or questions that contradict the note' : 'Nothing contradicts the note'),
       stat('Worth a check', String(flagged.length - strong), 'Close to what changed')),
-    newsEditor(r, applied),
+    r.session_id ? videoCard(r, applied, modTitle, tally) : newsEditor(r, applied),
     ...r.items.map(itemCard),
     applied ? null : h('div', { class: 'rl-bar' }, h('span', { class: 'muted' }, count, '. Nothing reaches trainees until you apply.'), applyBtn));
 }
@@ -177,4 +210,24 @@ function showBtn(r) {
   let on = !!r.in_news;
   const b = h('button', { class: 'btn', type: 'button', on: { click: async () => { try { await api('PUT', `/api/admin/releases/${r.id}/news/visible`, { on: !on }); on = !on; b.textContent = on ? 'Hide from KUDO News' : 'Show in KUDO News'; toast(on ? 'Shown in KUDO News. Its lesson changes still wait for you.' : 'Hidden from KUDO News'); } catch (e) { toast(e.message, true); } } } }, on ? 'Hide from KUDO News' : 'Show in KUDO News');
   return b;
+}
+
+// A product recording: the video itself, as a Learn resource or as the course video.
+function videoCard(r, applied, modTitle, tally) {
+  const l = r.extras.learn || (r.extras.learn = { on: false, url: '', title: `Recording: ${r.title}`, mode: 'add', modules: [] });
+  const touched = [...new Set(r.items.flatMap((i) => i.modules))];
+  if (!l.modules?.length) l.modules = touched.slice(0, 4);
+  const save = () => { clearTimeout(l._t); l._t = setTimeout(() => api('PUT', `/api/admin/releases/${r.id}/extras`, { learn: l }).then((x) => { l.on = x.extras.learn.on; box.checked = l.on; tally(); }).catch((e) => toast(e.message, true)), 400); tally(); };
+  const box = h('input', { type: 'checkbox', checked: !!l.on, disabled: applied, on: { change: () => { l.on = box.checked; save(); } } });
+  const url = h('input', { type: 'url', value: l.url || '', disabled: applied, placeholder: 'https://…', on: { input: (e) => { l.url = e.target.value.trim(); save(); } } });
+  const ttl = h('input', { type: 'text', value: l.title || '', disabled: applied, on: { input: (e) => { l.title = e.target.value; save(); } } });
+  const mode = h('select', { disabled: applied, on: { change: (e) => { l.mode = e.target.value; hint.textContent = HINT[l.mode]; save(); } } },
+    h('option', { value: 'add', selected: l.mode !== 'course' }, 'Add it to the Learn resources'), h('option', { value: 'course', selected: l.mode === 'course' }, 'Make it the course video (replaces the current one)'));
+  const HINT = { add: 'It shows first in Learn, next to the explainer videos.', course: 'Use a player link (Vimeo) so it plays in the lesson. The previous video comes back if you undo.' };
+  const hint = h('span', { class: 'hint' }, HINT[l.mode === 'course' ? 'course' : 'add']);
+  const mods = h('div', { class: 'row', style: 'gap:10px;flex-wrap:wrap' }, (touched.length ? touched : r.modules.map((m) => m.key)).map((k) => h('label', { class: 'rl-tick' },
+    h('input', { type: 'checkbox', disabled: applied, checked: l.modules.includes(k), on: { change: (e) => { l.modules = e.target.checked ? [...new Set([...l.modules, k])] : l.modules.filter((x) => x !== k); save(); } } }), h('span', null, modTitle(k)))));
+  return h('section', { class: 'card rl-item' }, h('div', { class: 'rl-ih' }, h('div', null, h('h3', null, 'The video'))),
+    h('div', { class: 'rl-act' }, h('label', { class: 'rl-tick' }, box, h('span', null, h('b', null, 'Use this recording in the courses. '), h('span', { class: 'muted' }, 'Trainees open it from the lesson'))),
+      h('div', { class: 'rl-extra' }, h('label', { class: 'f' }, h('span', { class: 'l' }, 'Link'), url), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Title'), ttl), h('label', { class: 'f' }, h('span', { class: 'l' }, 'How'), mode, hint), h('div', { class: 'f' }, h('span', { class: 'l' }, 'Courses'), mods))));
 }

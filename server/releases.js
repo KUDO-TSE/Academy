@@ -8,7 +8,7 @@
 import { Router } from 'express';
 import { q, audit } from './db.js';
 import { MODULES, MODULE_BY_KEY } from './curriculum.js';
-import { POOLS, itemById } from './assess.js';
+import { POOLS, itemById, registerItem, unregisterItem } from './assess.js';
 import { embedder, brand } from './autoreview.js';
 import { words, jac, cos, nameBoost, docxText, resetCorpus } from './sessions.js';
 import { releasesFromDocx } from './release-bundle.js';
@@ -23,7 +23,7 @@ const sectionOf = (line) => { if (line.length > 60 || /[.:]$/.test(line) && !/:$
 
 /** Split a release note into items: "* Title: description" bullets under section headings. */
 export function parseRelease(text) {
-  const lines = String(text || '').replace(/\r/g, '').split('\n').map((l) => l.replace(/ /g, ' ').trimEnd());
+  const lines = String(text || '').replace(/\r/g, '').split('\n').map((l) => l.replace(/\u00a0/g, ' ').trimEnd());
   const items = []; let kind = 'feature', cur = null;
   const push = () => { if (cur && cur.text.trim().length >= 20) items.push(cur); cur = null; };
   for (const raw of lines) {
@@ -147,14 +147,26 @@ export async function analyseRelease(items, { vec = null } = {}) {
 }
 
 /** The changes the Academy proposes for each item; the admin can edit and untick any of them. */
-export function proposeActions(item) {
+export function proposeActions(item, { fromRecording = false } = {}) {
   const main = item.modules[0] || null;
+  const strong = item.flags.some((f) => f.strength === 'strong');
+  const dq = item.draftQuestion;
   return {
     whatsnew: { on: true },
-    faq: { on: !!main && item.kind === 'feature', module: main, question: faqQuestion(item), answer: item.body },
+    faq: { on: !!main && item.kind === 'feature' && !fromRecording, module: main, question: faqQuestion(item), answer: item.body },
+    // Something the lessons don't say yet: a new line at the end of the closest section (from a recording, ticked when nothing contradicts it).
+    add: { on: fromRecording && !!main && item.kind === 'feature' && !strong, module: main, section: main ? bestSection(main, `${item.title}. ${item.body}`) : 0, text: item.lessonLine || item.body },
+    question: { on: false, module: main, q: dq?.q || '', o: dq?.o?.length === 4 ? dq.o : ['', '', '', ''], a: Number.isInteger(dq?.a) ? dq.a : 0, why: dq?.why || item.body },
     edits: item.flags.filter((f) => f.kind === 'line').map((f) => ({ ref: f.ref, on: false, text: f.suggestion || f.text })),
     retire: item.flags.filter((f) => f.kind === 'question').map((f) => ({ ref: f.ref, on: false })),
   };
+}
+/** The lesson section a new line fits best: the one whose lines share the most words with it. */
+export function bestSection(moduleKey, text) {
+  const m = MODULE_BY_KEY[moduleKey]; if (!m) return 0;
+  const tw = words(text); let best = 0, bs = -1;
+  m.sections.forEach((s, i) => { const sc = Math.max(0, ...s.points.map((p) => jac(tw, words(p)))) + jac(tw, words(s.title)) * 0.5; if (sc > bs) { bs = sc; best = i; } });
+  return best;
 }
 const faqQuestion = (it) => `${it.title.replace(/\.$/, '')}: what changed?`;
 
@@ -170,12 +182,24 @@ export const EDITED = new Map(); // ref -> { release, title, at }
 function setLine(ref, text) { const s = lineSlot(ref); if (!s) return false; if (!ORIGINAL.has(ref)) ORIGINAL.set(ref, s.get()); s.set(text); return true; }
 function restoreLine(ref) { const s = lineSlot(ref); if (s && ORIGINAL.has(ref)) s.set(ORIGINAL.get(ref)); EDITED.delete(ref); }
 function setRetired(ref, on) { const it = itemById(ref.slice(2)); if (it) it.retired = on; }
+// Lines added at the end of a section, and Learn links (a recording), in the order they were added: removed in reverse.
+const ADDED = [];
+function addLine(moduleKey, section, text) { const s = MODULE_BY_KEY[moduleKey]?.sections[section]; if (!s) return null; s.points.push(text); ADDED.push({ arr: s.points, val: text }); return `L:${moduleKey}:${section}:${s.points.length - 1}`; }
+function addLearn(moduleKey, link) { const m = MODULE_BY_KEY[moduleKey]; if (!m) return false; const l = { ...link, added: true }; m.learn.unshift(l); ADDED.push({ arr: m.learn, val: l }); return true; }
+function removeAdded() { while (ADDED.length) { const { arr, val } = ADDED.pop(); const i = arr.lastIndexOf(val); if (i >= 0) arr.splice(i, 1); } }
+const learnOf = (text) => { try { const j = JSON.parse(text); return j && j.url && !j.course ? { type: 'video', title: String(j.title || 'Recording'), url: String(j.url), note: j.note ? String(j.note) : 'Recorded by your KUDO Trainer' } : null; } catch { return null; } };
 
 /** Load the applied edits into the live content (at start-up and after each change). */
 export async function loadContentEdits() {
   for (const ref of [...EDITED.keys()]) restoreLine(ref);
+  removeAdded();
   for (const x of Object.values(POOLS).flat()) if (x.retired) x.retired = false;
   const r = await q("SELECT e.ref,e.kind,e.text,e.release_id,e.created_at,r.title FROM content_edits e LEFT JOIN releases r ON r.id=e.release_id WHERE e.active ORDER BY e.id");
+  // Added lines first, so that a later rewrite of an added line finds it.
+  for (const e of r.rows) {
+    if (e.kind === 'add') { const [, key, sec] = e.ref.split(':'); const ref = addLine(key, Number(sec), e.text); if (ref) EDITED.set(ref, { release: e.title, at: e.created_at, added: true }); }
+    if (e.kind === 'learn') { const [, key] = e.ref.split(':'); const l = learnOf(e.text); if (l) addLearn(key, l); }
+  }
   for (const e of r.rows) {
     if (e.kind === 'line' && setLine(e.ref, e.text)) EDITED.set(e.ref, { release: e.title, at: e.created_at });
     if (e.kind === 'retire') setRetired(e.ref, true);
@@ -196,8 +220,8 @@ export async function updatesFor(moduleKey, days = 120) {
 
 // ------------------------------------------------------------------ routes (admin)
 export const releasesRouter = Router();
-const pub = (r) => ({ id: r.id, title: r.title, in_news: !!r.in_news || r.status === 'applied', version: r.version || versionOf(r.title), summary: r.summary || null, summary_by: r.summary_by || null, released_on: r.released_on, status: r.status, created_at: r.created_at, applied_at: r.applied_at, items: r.items });
-const modList = () => MODULES.map((m) => ({ key: m.key, title: m.title }));
+const pub = (r) => ({ id: r.id, session_id: r.session_id || null, extras: r.extras || {}, title: r.title, in_news: !!r.in_news || r.status === 'applied', version: r.version || versionOf(r.title), summary: r.summary || null, summary_by: r.summary_by || null, released_on: r.released_on, status: r.status, created_at: r.created_at, applied_at: r.applied_at, items: r.items });
+const modList = () => MODULES.map((m) => ({ key: m.key, title: m.title, sections: m.sections.map((s) => s.title) }));
 
 releasesRouter.get('/releases', async (_req, res, next) => {
   try {
@@ -243,11 +267,26 @@ releasesRouter.put('/releases/:id/items/:item', async (req, res, next) => {
     res.json({ ok: true, item: it });
   } catch (e) { next(e); }
 });
+// The recording link offered as a Learn resource: on or off, title, link, courses.
+releasesRouter.put('/releases/:id/extras', async (req, res, next) => {
+  try {
+    const r = (await q('SELECT extras FROM releases WHERE id=$1', [Number(req.params.id)])).rows[0];
+    if (!r) return res.status(404).json({ error: 'Not found.' });
+    const l = req.body?.learn || {}, url = String(l.url || '').trim();
+    if (url && !/^https:\/\/\S+$/.test(url)) return bad(res, 'The link must start with https://');
+    const extras = { ...(r.extras || {}), learn: { on: !!l.on && !!url, url, mode: l.mode === 'course' ? 'course' : 'add', title: String(l.title || '').slice(0, 160), note: String(l.note || '').slice(0, 200) || null, modules: (Array.isArray(l.modules) ? l.modules : []).filter((k) => MODULE_BY_KEY[k]).slice(0, 4) } };
+    await q('UPDATE releases SET extras=$2 WHERE id=$1', [Number(req.params.id), JSON.stringify(extras)]);
+    res.json({ ok: true, extras });
+  } catch (e) { next(e); }
+});
 function cleanActions(a, it) {
   const refs = new Set(it.flags.map((f) => f.ref));
   return {
     whatsnew: { on: !!a.whatsnew?.on },
     faq: { on: !!a.faq?.on && !!MODULE_BY_KEY[a.faq?.module], module: MODULE_BY_KEY[a.faq?.module] ? a.faq.module : null, question: String(a.faq?.question || '').slice(0, 400), answer: String(a.faq?.answer || '').slice(0, 1500) },
+    add: (() => { const m = MODULE_BY_KEY[a.add?.module]; const sec = Number(a.add?.section) || 0; return { on: !!a.add?.on && !!m, module: m ? m.key : null, section: m && m.sections[sec] ? sec : 0, text: String(a.add?.text || '').slice(0, 1000) }; })(),
+    question: { on: !!a.question?.on && !!MODULE_BY_KEY[a.question?.module], module: MODULE_BY_KEY[a.question?.module] ? a.question.module : null, q: String(a.question?.q || '').slice(0, 400),
+      o: [0, 1, 2, 3].map((i) => String(a.question?.o?.[i] || '').slice(0, 200)), a: [0, 1, 2, 3].includes(Number(a.question?.a)) ? Number(a.question.a) : 0, why: String(a.question?.why || '').slice(0, 1500) },
     edits: (a.edits || []).filter((e) => refs.has(e.ref)).map((e) => ({ ref: e.ref, on: !!e.on, text: String(e.text || '').slice(0, 1000) })),
     retire: (a.retire || []).filter((e) => refs.has(e.ref)).map((e) => ({ ref: e.ref, on: !!e.on })),
   };
@@ -259,7 +298,7 @@ releasesRouter.post('/releases/:id/apply', async (req, res, next) => {
     const id = Number(req.params.id);
     const r = (await q('SELECT * FROM releases WHERE id=$1', [id])).rows[0];
     if (!r) return res.status(404).json({ error: 'Not found.' });
-    const done = { whatsnew: 0, faq: 0, edits: 0, retired: 0 };
+    const done = { whatsnew: 0, faq: 0, edits: 0, retired: 0, added: 0, questions: 0, videos: 0 };
     for (const it of r.items) {
       if (it.status !== 'open') continue;
       const a = it.actions;
@@ -272,12 +311,32 @@ releasesRouter.post('/releases/:id/apply', async (req, res, next) => {
         await q("INSERT INTO content_edits (ref,kind,text,original,release_id,created_by) VALUES ($1,'line',$2,$3,$4,$5)", [e.ref, brand(e.text.trim()), ORIGINAL.get(e.ref) ?? slot.get(), id, req.user.id]); done.edits++;
       }
       for (const x of a.retire || []) { if (!x.on || !itemById(x.ref.slice(2))) continue; await q("INSERT INTO content_edits (ref,kind,release_id,created_by) VALUES ($1,'retire',$2,$3)", [x.ref, id, req.user.id]); done.retired++; }
+      if (a.add?.on && a.add.module && a.add.text.trim().length >= 8 && MODULE_BY_KEY[a.add.module]?.sections[a.add.section]) {
+        await q("INSERT INTO content_edits (ref,kind,text,release_id,created_by) VALUES ($1,'add',$2,$3,$4)", [`A:${a.add.module}:${a.add.section}`, brand(a.add.text.trim()), id, req.user.id]); done.added++;
+      }
+      const qn = a.question;
+      if (qn?.on && qn.module && qn.q.trim().length >= 8 && qn.o.every((o) => o.trim())) {
+        const ins = await q("INSERT INTO field_notes (module_key,kind,question,answer,item,release_id,finding_id,status,created_by,published_at) VALUES ($1,'item',$2,$3,$4,$5,$6,'published',$7,now()) RETURNING id",
+          [qn.module, brand(qn.q.trim()), brand(qn.why || ''), JSON.stringify({ o: qn.o.map((o) => brand(o.trim())), a: qn.a, why: brand(qn.why || '') }), id, it.id, req.user.id]);
+        registerItem({ id: `${qn.module}.f${ins.rows[0].id}`, module: qn.module, q: brand(qn.q.trim()), o: qn.o.map((o) => brand(o.trim())), a: qn.a, why: brand(qn.why || ''), lvl: 'apply' }); done.questions++;
+      }
       it.status = 'applied';
+    }
+    // A recording: its link joins the Learn resources of the courses it concerns.
+    const lk = r.extras?.learn;
+    if (lk?.on && /^https:\/\//.test(lk.url || '')) {
+      // As a Learn resource, or as the course video itself (the previous link is kept to undo it).
+      const vids = lk.mode === 'course' ? ((await q("SELECT value FROM app_settings WHERE key='videos'")).rows[0]?.value || {}) : null;
+      for (const k of (lk.modules || []).filter((x) => MODULE_BY_KEY[x])) {
+        await q("INSERT INTO content_edits (ref,kind,text,original,release_id,created_by) VALUES ($1,'learn',$2,$3,$4,$5)", [`V:${k}`, JSON.stringify({ title: brand(lk.title || r.title), url: lk.url, note: lk.note || null, course: lk.mode === 'course' }), vids ? (vids[k] ?? '') : null, id, req.user.id]); done.videos++;
+        if (vids) vids[k] = lk.url;
+      }
+      if (vids) { await q("INSERT INTO app_settings (key,value) VALUES ('videos',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [vids]); (await import('./programme.js')).syncVideoGaps().catch(() => {}); }
     }
     await q("UPDATE releases SET items=$2, status='applied', applied_at=now(), in_news=true WHERE id=$1", [id, JSON.stringify(r.items)]);
     await loadContentEdits();
     if (!r.summary) draftSummary(id).catch(() => {});
-    await audit(req, 'release.apply', String(id), `${done.whatsnew} news · ${done.faq} FAQ · ${done.edits} lines · ${done.retired} retired`);
+    await audit(req, 'release.apply', String(id), `${done.whatsnew} news · ${done.faq} FAQ · ${done.edits} lines · ${done.added} added · ${done.questions} questions · ${done.videos} videos · ${done.retired} retired`);
     res.json({ ok: true, done });
   } catch (e) { next(e); }
 });
@@ -288,7 +347,16 @@ releasesRouter.post('/releases/:id/revert', async (req, res, next) => {
     const id = Number(req.params.id);
     const r = (await q('SELECT items FROM releases WHERE id=$1', [id])).rows[0];
     if (!r) return res.status(404).json({ error: 'Not found.' });
+    for (const n of (await q("SELECT id,module_key FROM field_notes WHERE release_id=$1 AND kind='item' AND status='published'", [id])).rows) unregisterItem(`${n.module_key}.f${n.id}`);
     await q("UPDATE field_notes SET status='withdrawn' WHERE release_id=$1", [id]);
+    // Course videos this release replaced go back to their previous link.
+    const swapped = (await q("SELECT ref,text,original FROM content_edits WHERE release_id=$1 AND kind='learn' AND active AND original IS NOT NULL", [id])).rows;
+    if (swapped.length) {
+      const vids = (await q("SELECT value FROM app_settings WHERE key='videos'")).rows[0]?.value || {};
+      for (const e of swapped) { const k = e.ref.split(':')[1]; if (e.original) vids[k] = e.original; else delete vids[k]; }
+      await q("INSERT INTO app_settings (key,value) VALUES ('videos',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [vids]);
+      (await import('./programme.js')).syncVideoGaps().catch(() => {});
+    }
     await q('UPDATE content_edits SET active=false WHERE release_id=$1', [id]);
     for (const it of r.items) if (it.status === 'applied') it.status = 'open';
     await q("UPDATE releases SET items=$2, status='review', applied_at=NULL WHERE id=$1", [id, JSON.stringify(r.items)]);
@@ -418,11 +486,16 @@ whatsNewRouter.get('/news', async (_req, res, next) => {
 // ------------------------------------------------------------------ creating releases (one note, a Word bundle, the history)
 /** Parse a release note, map it to the modules and propose the changes. Saved for review; null when nothing parses. */
 export async function createRelease({ title, version = null, released_on = null, text, userId = null, inNews = false }) {
-  const parsed = parseRelease(text);
+  return createReleaseFrom({ title, version, released_on, raw: text, parsed: parseRelease(text), userId, inNews });
+}
+/** Same, from items already split (a product recording). extras: { learn } for a recording link. */
+export async function createReleaseFrom({ title, version = null, released_on = null, raw, parsed, userId = null, inNews = false, sessionId = null, extras = {} }) {
   if (!parsed.length) return null;
   const vec = process.env.AUTO_REVIEW === 'off' ? null : await embedder().catch(() => null);
-  const items = (await analyseRelease(parsed, { vec })).map((it) => ({ ...it, actions: proposeActions(it), status: 'open' }));
-  const r = await q("INSERT INTO releases (title,version,released_on,raw,items,status,created_by,in_news) VALUES ($1,$2,COALESCE($3::date,CURRENT_DATE),$4,$5,'review',$6,$7) RETURNING id", [title, version || versionOf(title), released_on, text, JSON.stringify(items), userId, inNews]);
+  const { codeChecks } = await import('./recordings.js');
+  const items = (await analyseRelease(parsed, { vec })).map((it) => ({ ...it, actions: proposeActions(it, { fromRecording: !!sessionId }), checks: codeChecks(it), status: 'open' }));
+  if (sessionId && extras.learn) extras.learn.modules = [...new Set(items.flatMap((i) => i.modules))].slice(0, 4);
+  const r = await q("INSERT INTO releases (title,version,released_on,raw,items,status,created_by,in_news,session_id,extras) VALUES ($1,$2,COALESCE($3::date,CURRENT_DATE),$4,$5,'review',$6,$7,$8,$9) RETURNING id", [title, version || (sessionId ? null : versionOf(title)), released_on, raw, JSON.stringify(items), userId, inNews, sessionId, JSON.stringify(extras)]);
   return { id: r.rows[0].id, items: items.length };
 }
 
