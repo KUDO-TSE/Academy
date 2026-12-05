@@ -4488,30 +4488,18 @@ body.warm .wc2-fine svg{flex:none;margin-top:2px;color:var(--coat-ink)}
   body.warm .wc2-go .btn{flex:1 1 100%;justify-content:center}
 }
 
-/* ---- Podium faces (5 Dec 2026): KUDOG's collar. Each photo is framed by a brown leather dog collar with cream
-   stitching on both edges, eight metal studs and a buckle at the bottom, in the place's metal. */
-body.warm .pz-stage .pz-who.pz-face{background:none;border:0;box-shadow:none;padding:0;max-width:36%;min-width:0;margin-top:-1%;gap:7px}
+/* ---- Podium faces (5 Dec 2026): the photo first. Large, a thin white edge, a fine line in the place's metal and a
+   light glow of the same colour around it. Nothing on the photo itself. */
+body.warm .pz-stage .pz-who.pz-face{background:none;border:0;box-shadow:none;padding:0;max-width:36%;min-width:0;margin-top:-1%;gap:8px}
 body.warm .pz-stage .pz-who.pz-face::before,body.warm .pz-stage .pz-who.pz-face::after{display:none}
-body.warm .pz-face{--m1:#FFF4C9;--m2:#F2C94C;--m3:#B8860B;--m4:#7A5306}
-body.warm .pz-face.r2{--m1:#FFFFFF;--m2:#D9DEE4;--m3:#9AA4AF;--m4:#5E6873}
-body.warm .pz-face.r3{--m1:#FFE3C6;--m2:#DE9A5C;--m3:#A9652F;--m4:#6B3A14}
-body.warm .pz-face .pz-collar{--band:10px;--w:clamp(62px,17.5cqw,78px);position:relative;display:block;width:var(--w);aspect-ratio:1;border-radius:50%;padding:var(--band);
-  background:radial-gradient(circle at 50% 30%,#A8602A,#7E4318 55%,#5E3010);box-shadow:inset 0 1px 1px rgba(255,220,180,.45),inset 0 -2px 3px rgba(40,15,0,.5),0 6px 12px -5px rgba(70,35,8,.6)}
-body.warm .pz-face.r1 .pz-collar{--band:11px;--w:clamp(72px,20.5cqw,90px)}
-/* stitching on the outer and inner edge of the leather */
-body.warm .pz-face .pz-collar::before,body.warm .pz-face .pz-collar::after{content:"";position:absolute;border-radius:50%;border:1.5px dashed rgba(255,232,198,.75);pointer-events:none}
-body.warm .pz-face .pz-collar::before{inset:2.5px}
-body.warm .pz-face .pz-collar::after{inset:calc(var(--band) - 4px)}
-/* the photo, set inside the collar */
-body.warm .pz-stage .pz-who.pz-face .pz-av,body.warm .pz-stage .pz-who.pz-face.r1 .pz-av{position:relative;width:100%;height:100%;margin:0;border:0;border-radius:50%;z-index:1;
-  box-shadow:0 0 0 1.5px #3E1F08,inset 0 2px 4px rgba(0,0,0,.3);font-size:clamp(15px,4.2cqw,20px);background:radial-gradient(circle at 35% 30%,#FFF3E2,#F3D3AE);color:#6B3A14}
+body.warm .pz-face{--metal:#E3B341;--glow:rgba(255,206,92,.55)}
+body.warm .pz-face.r2{--metal:#AEB7C1;--glow:rgba(205,216,228,.7)}
+body.warm .pz-face.r3{--metal:#C98547;--glow:rgba(232,160,98,.5)}
+body.warm .pz-face .pz-glow{display:block;width:clamp(62px,18cqw,80px);aspect-ratio:1;border-radius:50%}
+body.warm .pz-face.r1 .pz-glow{width:clamp(74px,22cqw,96px)}
+body.warm .pz-stage .pz-who.pz-face .pz-av,body.warm .pz-stage .pz-who.pz-face.r1 .pz-av{position:relative;width:100%;height:100%;margin:0;border:3px solid #FFFDF9;border-radius:50%;
+  box-shadow:0 0 0 1.5px var(--metal),0 0 16px 4px var(--glow),0 8px 14px -8px rgba(80,45,10,.45);
+  font-size:clamp(16px,4.6cqw,22px);background:radial-gradient(circle at 35% 30%,#FFF6EA,#F3D9B8);color:#7A4A1C}
 body.warm .pz-face .pz-av img{border-radius:50%}
-/* studs, around the band */
-body.warm .pz-face .pz-stud{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;z-index:2;
-  transform:rotate(var(--a)) translateY(calc(var(--band) / 2 - var(--w) / 2));background:radial-gradient(circle at 35% 30%,var(--m1),var(--m2) 45%,var(--m3) 80%);box-shadow:0 1px 1px rgba(30,10,0,.55)}
-/* the buckle at the bottom: a metal frame with its prong */
-body.warm .pz-face .pz-buckle{position:absolute;left:50%;bottom:-3px;width:16px;height:13px;margin-left:-8px;border-radius:3px;z-index:3;border:2.5px solid var(--m3);background:rgba(94,48,16,.9);
-  box-shadow:inset 0 1px 0 var(--m1),0 1px 2px rgba(30,10,0,.5)}
-body.warm .pz-face .pz-buckle::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:2.5px;margin-left:-1.25px;background:linear-gradient(var(--m1),var(--m3));border-radius:2px}
-body.warm .pz-stage .pz-face .pz-n{font-size:clamp(12px,3.2cqw,14px);font-weight:900;color:#3A2210;background:rgba(255,253,249,.95);padding:2px 9px;border-radius:99px;box-shadow:0 0 0 1.5px var(--m2),0 4px 10px -6px rgba(90,55,10,.5);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.warm .pz-stage .pz-face .pz-you{position:absolute;left:100%;top:4%;margin-left:-4px;font-family:var(--hand);font-size:clamp(15px,4.4cqw,19px);font-weight:700;color:#B2361F;transform:rotate(-8deg);white-space:nowrap}
+body.warm .pz-stage .pz-face .pz-n{font-size:clamp(12px,3.2cqw,14px);font-weight:900;color:#3A2210;background:rgba(255,253,249,.95);padding:2px 10px;border-radius:99px;box-shadow:0 4px 10px -6px rgba(90,55,10,.5);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.warm .pz-stage .pz-face .pz-you{position:absolute;left:100%;top:2%;margin-left:-6px;font-family:var(--hand);font-size:clamp(15px,4.4cqw,19px);font-weight:700;color:#B2361F;transform:rotate(-8deg);white-space:nowrap}
