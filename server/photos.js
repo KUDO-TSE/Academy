@@ -25,11 +25,12 @@ async function readBody(req) {
 // ------------------------------------------------------------------ everyone signed in
 export const photosRouter = Router(); // mounted at /api/photos
 export const mePhotoRouter = Router(); // mounted at /api/me
-// A test account that stands for a real colleague (name-test@, like the showcase accounts) shows that colleague's
-// real photo, from BambooHR: same face, so the demo looks like the real thing. Only when their photo isn't hidden.
+// A test account that stands for a real colleague shows that colleague's real photo, from BambooHR: the showcase
+// accounts (name-test@) and each tester's own test trainee (demo.name@). Same face, so the demo looks like the real
+// thing. Only when their photo isn't hidden; fictional test trainees (demo.halfway...) keep their initials.
 const TEST_FACES = `SELECT t.id AS tid, r.id AS rid FROM users t JOIN users r ON r.active AND NOT r.is_demo
-  AND split_part(lower(r.email),'@',1) = regexp_replace(split_part(lower(t.email),'@',1), '-test$', '')
-  WHERE t.is_demo AND split_part(lower(t.email),'@',1) LIKE '%-test'`;
+  AND split_part(lower(r.email),'@',1) = regexp_replace(regexp_replace(split_part(lower(t.email),'@',1), '-test$', ''), '^demo\\.', '')
+  WHERE t.is_demo AND (split_part(lower(t.email),'@',1) LIKE '%-test' OR split_part(lower(t.email),'@',1) LIKE 'demo.%')`;
 // Which people have a photo you may see, with a version for the cache: one call when the app opens.
 photosRouter.get('/', async (req, res, next) => {
   try {

@@ -779,6 +779,9 @@ test('photos: uploaded by an admin, hidden by the trainee; BambooHR needs its ke
   assert.equal((await adm('GET', '/api/photos')).json.photos[twin], (await adm('GET', '/api/photos')).json.photos[tid], 'the test account lists the real photo');
   assert.equal((await adm('GET', `/api/photos/${twin}`)).status, 200);
   await q('DELETE FROM users WHERE id=$1', [twin]);
+  const own = (await q("INSERT INTO users (email,name,role,is_trainee,is_demo,password_hash) VALUES ('demo.dana@test.local','Test Trainee (Dana)','trainee',TRUE,TRUE,'x') RETURNING id")).rows[0].id;
+  assert.ok((await adm('GET', '/api/photos')).json.photos[own], 'a tester\'s own test trainee shows their photo');
+  await q('DELETE FROM users WHERE id=$1', [own]);
   const st = (await adm('GET', '/api/admin/photos/status')).json; assert.equal(st.connected, false); assert.ok(st.uploaded >= 1);
   assert.equal((await adm('POST', '/api/admin/photos/sync')).status, 400, 'BambooHR needs its two variables');
   assert.equal((await adm('DELETE', `/api/admin/users/${tid}/photo`)).status, 200);
