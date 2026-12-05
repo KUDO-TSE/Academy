@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-66 open items in the code.
+68 open items in the code.
 
 ## Recordings to make
 
@@ -286,6 +286,14 @@ The rest of KUDO joins in Q1, each department with a track fitted to its role. S
 - **KUDO essentials for everyone, in the CEO's words** (Claude builds it, due 2027-02-01)
   Waits for: Fardad (CEO): the KUDO identity everyone shares.
   The shared lines, the three things nobody gets wrong, and what stays out, built into KUDO essentials and KUDOG's knowledge, so every track starts from the same identity.
+- **A read-only view for department heads** (Claude builds it, due 2027-02-01)
+  When the other departments join, each department head sees their own team's progress (who started, courses done, test results, who is falling behind) without being an Academy admin. Only their department's people, read only: no AI drafts, no other teams, no admin pages, no changes. Idea from the 5 Dec market review (TalentLMS sells it as Group Supervisor).
+  How: An admin gives the view to a person for one or more departments, under Users & access. The department head signs in as usual and finds a "My team" page. Every view is in the Activity log. Test accounts and the practice team never show. Nils or Jack decide who gets it (a note on this item is enough).
+  Done when: A department head can follow their team, sees nothing else, and the KUDO Trainer can give or take the view back in one step.
+- **An accessibility check before the other departments join** (Claude builds it, due 2027-02-01)
+  A full check of the trainee and admin pages against WCAG 2.2 AA, the common standard for accessible websites: color contrast, everything usable with the keyboard alone, screen reader labels, captions or transcripts for videos and recordings, text that still works at 200% zoom, and the sandboxes and book reader on a phone. The Academy already respects reduced motion and labels its icons; this closes the remaining gaps. Idea from the 5 Dec market review (TalentLMS shows an accessibility certification).
+  How: Claude runs automated checks on every page, then goes through the main journeys with the keyboard and a screen reader, fixes what it finds, and lists anything that needs a person (for example captions on outside videos).
+  Done when: Every page passes the automated check, the main journeys work with the keyboard and a screen reader, and what is left is listed in the note.
 - **The Marketing track, fine-tuned** (Claude builds it, due 2027-02-15)
   Waits for: Chloe (Marketing): what the Marketing track needs.
   Positioning and claims in the lessons, a client story for a marketer, test questions on what may and may not be said, and the outcomes Chloe set.
