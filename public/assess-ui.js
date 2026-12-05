@@ -322,12 +322,15 @@ export function podiumViz(rows = []) {
   const who = (rank) => {
     const c = STANDS[rank], x = rows.find((y) => y.rank === rank);
     if (!x) return h('div', { class: `pz-who r${rank} free`, style: `left:${c.x}%;top:${c.top}%` }, h('em', null, 'Free spot'));
-    // The trainee's photo is the visual: a large round portrait in its medal ring with a soft glow, the name under it.
-    // Scores and times are in the table below.
+    // Each winner's photo is framed by a dog collar like KUDOG's: brown leather with cream stitching, metal studs and a
+    // buckle in the place's metal (gold, silver, bronze). The name sits under it. Scores and times are in the table below.
     return h('div', { class: `pz-who pz-face r${rank} ${x.you ? 'is-you' : ''}`, style: `left:${c.x}%;top:${c.top}%;animation-delay:${rank * 0.6}s`, title: `${x.name}: ${Math.round(x.correct)}/${x.total}, ${clock(x.seconds)}` },
-      h('span', { class: 'pz-ring', 'aria-hidden': 'true' },
-        h('span', { class: `pz-av ${PHOTOS.map[x.uid] ? 'has-photo' : ''}` }, ini(x.name), PHOTOS.map[x.uid] ? h('img', { src: `/api/photos/${x.uid}?v=${PHOTOS.map[x.uid]}`, alt: '', loading: 'lazy' }) : null)),
-      h('b', { class: 'pz-n' }, x.you ? `${x.name.split(' ')[0]} (you)` : x.name));
+      h('span', { class: 'pz-collar', 'aria-hidden': 'true' },
+        h('span', { class: `pz-av ${PHOTOS.map[x.uid] ? 'has-photo' : ''}` }, ini(x.name), PHOTOS.map[x.uid] ? h('img', { src: `/api/photos/${x.uid}?v=${PHOTOS.map[x.uid]}`, alt: '', loading: 'lazy' }) : null),
+        ...[30, 75, 105, 150, 210, 255, 285, 330].map((a) => h('i', { class: 'pz-stud', style: `--a:${a}deg` })),
+        h('i', { class: 'pz-buckle' })),
+      h('b', { class: 'pz-n' }, x.name),
+      x.you ? h('span', { class: 'pz-you' }, 'You!') : null);
   };
   const label = `This week's top three, live: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
   return h('div', { class: 'pz pz-stage', role: 'img', 'aria-label': label },
