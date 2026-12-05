@@ -4462,12 +4462,6 @@ body.warm .fm-ask:focus-visible{outline:3px solid var(--coat);outline-offset:2px
   body.warm .bk-page .st-split-when{display:inline;margin-right:5px}
 }
 @media (max-width:760px){body.warm .bk-page .st-split-cols:has(>:only-child){grid-template-columns:1fr}}
-/* The top three show their photo on the podium: a little larger than the initials badge, same metal ring. */
-body.warm .pz-stage .pz-av.has-photo{width:42px;height:42px;margin-top:-21px;border-width:3px}
-body.warm .pz-stage .pz-who.r1 .pz-av.has-photo{width:50px;height:50px;margin-top:-25px}
-body.warm .pz-stage .pz-who.r1 .pz-av.has-photo{border-color:#E8BD4A}
-body.warm .pz-stage .pz-who.r2 .pz-av.has-photo{border-color:#C6CDD5}
-body.warm .pz-stage .pz-who.r3 .pz-av.has-photo{border-color:#D59A62}
 
 /* ---- Weekly challenge card (5 Dec 2026): one clear order, quiet facts, one KUDOG line. */
 body.warm .wc2 .wc2-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
@@ -4494,16 +4488,20 @@ body.warm .wc2-fine svg{flex:none;margin-top:2px;color:var(--coat-ink)}
   body.warm .wc2-go .btn{flex:1 1 100%;justify-content:center}
 }
 
-/* ---- Podium player cards (5 Dec 2026), matched to the kennel-style crates: a cream plaque with the crate's red lid
-   trim and two brass studs, a honey-wood edge, the medal-ringed photo on top. */
-body.warm .pz-stage .pz-who{background:linear-gradient(180deg,#FFF9EF,#FBEBD3);border:2px solid #C98A3E;border-top:5px solid #C8372D;border-radius:10px;padding:0 12px 8px;box-shadow:0 2px 0 #A8692A,0 12px 20px -12px rgba(90,50,10,.6);gap:3px}
-body.warm .pz-stage .pz-who::before{content:"";position:absolute;left:5px;right:5px;top:-5px;height:5px;pointer-events:none;background:radial-gradient(circle at 4px 50%,#F2D27A 0 1.8px,#B8862E 2.4px,transparent 2.8px) left/12px 100% no-repeat,radial-gradient(circle at 8px 50%,#F2D27A 0 1.8px,#B8862E 2.4px,transparent 2.8px) right/12px 100% no-repeat}
-body.warm .pz-stage .pz-who::after{bottom:-7px;width:11px;height:11px;margin-left:-5.5px;background:#FBEBD3;border-right:2px solid #C98A3E;border-bottom:2px solid #C98A3E;border-radius:0 0 3px 0}
-body.warm .pz-stage .pz-who.is-you{background:linear-gradient(180deg,#FFF3E2,#FFE0BA)}
-body.warm .pz-stage .pz-who.is-you::after{background:#FFE0BA}
-body.warm .pz-stage .pz-who .pz-n{color:#3A2210}
-body.warm .pz-stage .pz-you{color:#B2361F}
-body.warm .pz-stage .pz-f{background:rgba(201,138,62,.16);color:#6B3F12}
-body.warm .pz-stage .pz-av{border-color:#FFF9EF;box-shadow:0 0 0 2px #C98A3E,0 3px 8px -3px rgba(90,55,10,.5)}
-body.warm .pz-stage .pz-who.free{border:0;background:none;box-shadow:none}
-body.warm .pz-stage .pz-who.free::before{display:none}
+/* ---- Podium faces (5 Dec 2026): no card, just the trainee's photo, larger, in a metal ring with a soft glowing halo,
+   and the name in a small pill under it. */
+body.warm .pz-stage .pz-who.pz-face{background:none;border:0;box-shadow:none;padding:0;gap:6px;max-width:34%;min-width:0;margin-top:-1%}
+body.warm .pz-stage .pz-who.pz-face::before,body.warm .pz-stage .pz-who.pz-face::after{display:none}
+body.warm .pz-face .pz-ring{--metal:#E8BD4A;--glow:rgba(244,196,72,.65);position:relative;display:grid;place-items:center;width:clamp(52px,15cqw,68px);aspect-ratio:1;border-radius:50%;padding:4px;
+  background:conic-gradient(from 210deg,#FFF3C4,var(--metal),#B07F18,var(--metal),#FFF3C4);box-shadow:0 0 0 3px rgba(255,253,249,.95),0 0 18px 6px var(--glow),0 8px 14px -6px rgba(90,55,10,.55)}
+body.warm .pz-face.r1 .pz-ring{width:clamp(64px,19cqw,86px)}
+body.warm .pz-face.r2 .pz-ring{--metal:#C6CDD5;--glow:rgba(200,210,222,.75);background:conic-gradient(from 210deg,#FFFFFF,#C6CDD5,#8D97A2,#C6CDD5,#FFFFFF)}
+body.warm .pz-face.r3 .pz-ring{--metal:#D59A62;--glow:rgba(222,150,90,.6);background:conic-gradient(from 210deg,#FCE0C2,#D59A62,#9C5E2B,#D59A62,#FCE0C2)}
+/* the halo breathes gently */
+body.warm .pz-face .pz-ring::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(circle,transparent 58%,var(--glow) 66%,transparent 74%);animation:pz-halo 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes pz-halo{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+body.warm .pz-stage .pz-who.pz-face .pz-av,body.warm .pz-stage .pz-who.pz-face.r1 .pz-av{width:100%;height:100%;margin:0;border:2px solid #FFFDF9;box-shadow:none;font-size:clamp(15px,4.4cqw,20px)}
+body.warm .pz-face .pz-av.has-photo{width:100%;height:100%;margin:0;border-width:2px;border-color:#FFFDF9}
+body.warm .pz-stage .pz-face .pz-n{font-size:clamp(12px,3.2cqw,14px);font-weight:900;color:#3A2210;background:rgba(255,253,249,.94);padding:2px 9px;border-radius:99px;box-shadow:0 4px 10px -6px rgba(90,55,10,.5);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.warm .pz-stage .pz-face.is-you .pz-n{background:#FDE7CF;color:#8A4A12}
+@media (prefers-reduced-motion:reduce){body.warm .pz-face .pz-ring::before{animation:none}}

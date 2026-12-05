@@ -316,20 +316,18 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
 // week's top three floating just above their stand, bobbing gently. Stand tops measured on the render, in percent.
 const STANDS = { 1: { x: 50.4, top: 37.6 }, 2: { x: 19.6, top: 50.1 }, 3: { x: 79.1, top: 57.8 } };
 export function podiumViz(rows = []) {
-  // Each of the top three gets a small player card above their stand: a round badge with their initials in the stand's
-  // metal, the name, then the score and the time as two quiet facts. Yours says "You" in KUDOG's hand.
+  // Each of the top three floats above their crate as a large round photo (initials when there is none) in the
+  // stand's metal, with their name under it.
   const ini = (n) => n.replace(/\(.*\)/, '').trim().split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-  const tick = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const clk = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 5.6v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
   const who = (rank) => {
     const c = STANDS[rank], x = rows.find((y) => y.rank === rank);
     if (!x) return h('div', { class: `pz-who r${rank} free`, style: `left:${c.x}%;top:${c.top}%` }, h('em', null, 'Free spot'));
-    const fact = (ic, t, lab) => h('span', { class: 'pz-f', title: lab }, svg(ic), t);
-    return h('div', { class: `pz-who r${rank} ${x.you ? 'is-you' : ''}`, style: `left:${c.x}%;top:${c.top}%;animation-delay:${rank * 0.6}s` },
-      h('span', { class: `pz-av ${PHOTOS.map[x.uid] ? 'has-photo' : ''}`, 'aria-hidden': 'true' }, ini(x.name), PHOTOS.map[x.uid] ? h('img', { src: `/api/photos/${x.uid}?v=${PHOTOS.map[x.uid]}`, alt: '', loading: 'lazy' }) : null),
-      h('b', { class: 'pz-n' }, x.name),
-      x.you ? h('span', { class: 'pz-you' }, 'You!') : null,
-      h('span', { class: 'pz-fs' }, fact(tick, `${Math.round(x.correct)}/${x.total}`, 'Correct answers'), fact(clk, clock(x.seconds), 'Time')));
+    // The trainee's photo is the visual: a large round portrait in its medal ring with a soft glow, the name under it.
+    // Scores and times are in the table below.
+    return h('div', { class: `pz-who pz-face r${rank} ${x.you ? 'is-you' : ''}`, style: `left:${c.x}%;top:${c.top}%;animation-delay:${rank * 0.6}s`, title: `${x.name}: ${Math.round(x.correct)}/${x.total}, ${clock(x.seconds)}` },
+      h('span', { class: 'pz-ring', 'aria-hidden': 'true' },
+        h('span', { class: `pz-av ${PHOTOS.map[x.uid] ? 'has-photo' : ''}` }, ini(x.name), PHOTOS.map[x.uid] ? h('img', { src: `/api/photos/${x.uid}?v=${PHOTOS.map[x.uid]}`, alt: '', loading: 'lazy' }) : null)),
+      h('b', { class: 'pz-n' }, x.you ? `${x.name.split(' ')[0]} (you)` : x.name));
   };
   const label = `This week's top three, live: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
   return h('div', { class: 'pz pz-stage', role: 'img', 'aria-label': label },
