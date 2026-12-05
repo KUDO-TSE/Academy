@@ -118,7 +118,7 @@ export const Q1_ITEMS = [
     what: 'Franck\'s corrections in the course, the questionnaire hand-over rule in every track, and the retention rule built into the Academy.' },
   { key: 'c-q1-legal', grp: 'q1', who: 'claude', due: '2027-02-15', title: 'A Legal track, and Legal\'s limits in every course', waits: ['brief-annabelle'],
     what: 'A new Legal track (or a Legal course for everyone), and the never-promise list checked against every lesson and KUDOG\'s answers.' },
-  { key: 'c-q1-dept-view', grp: 'q1', who: 'claude', due: '2027-02-01', title: 'A read-only view for department heads',
+  { key: 'c-q1-dept-view', grp: 'q1', who: 'claude', due: '2027-02-01', title: 'A read-only view for department heads', waits: ['q1-required'],
     what: 'When the other departments join, each department head sees their own team\'s progress (who started, courses done, test results, who is falling behind) without being an Academy admin. Only their department\'s people, read only: no AI drafts, no other teams, no admin pages, no changes. Idea from the 5 Dec market review (TalentLMS sells it as Group Supervisor).',
     how: 'An admin gives the view to a person for one or more departments, under Users & access. The department head signs in as usual and finds a "My team" page. Every view is in the Activity log. Test accounts and the practice team never show. Nils or Jack decide who gets it (a note on this item is enough).',
     doneWhen: 'A department head can follow their team, sees nothing else, and the KUDO Trainer can give or take the view back in one step.' },

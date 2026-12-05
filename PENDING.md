@@ -287,6 +287,7 @@ The rest of KUDO joins in Q1, each department with a track fitted to its role. S
   Waits for: Fardad (CEO): the KUDO identity everyone shares.
   The shared lines, the three things nobody gets wrong, and what stays out, built into KUDO essentials and KUDOG's knowledge, so every track starts from the same identity.
 - **A read-only view for department heads** (Claude builds it, due 2027-02-01)
+  Waits for: Required or optional for the other departments, and how much time?.
   When the other departments join, each department head sees their own team's progress (who started, courses done, test results, who is falling behind) without being an Academy admin. Only their department's people, read only: no AI drafts, no other teams, no admin pages, no changes. Idea from the 5 Dec market review (TalentLMS sells it as Group Supervisor).
   How: An admin gives the view to a person for one or more departments, under Users & access. The department head signs in as usual and finds a "My team" page. Every view is in the Activity log. Test accounts and the practice team never show. Nils or Jack decide who gets it (a note on this item is enough).
   Done when: A department head can follow their team, sees nothing else, and the KUDO Trainer can give or take the view back in one step.
