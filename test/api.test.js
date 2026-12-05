@@ -704,6 +704,14 @@ test('reports: an executive summary PDF for one trainee, a team or everyone, adm
   assert.equal((await get({ kind: 'team', team: 'No such team at all' })).status, 400, 'nobody matches');
   assert.equal((await get({ kind: 'nobody' })).status, 400);
   assert.ok((await q("SELECT count(*)::int AS n FROM audit_log WHERE action='report.pdf'")).rows[0].n >= 3, 'each report is in the activity log');
+  // The monthly report for the all-hands: a zip with the slides and the script.
+  const m = new Date().toISOString().slice(0, 7);
+  assert.equal((await tr('GET', `/api/admin/reports/monthly?month=${m}`)).status, 403);
+  const z = await adm('GET', `/api/admin/reports/monthly?month=${m}&slides=3`);
+  assert.equal(z.status, 200); assert.equal(z.text.slice(0, 2), 'PK', 'a zip');
+  assert.ok(z.text.includes('all-hands.pptx') && z.text.includes('script.txt'), 'slides and script inside');
+  assert.equal((await adm('GET', '/api/admin/reports/monthly?month=2026-13')).status, 400);
+  assert.equal((await adm('GET', '/api/admin/reports/monthly?month=2099-01')).status, 400, 'not a future month');
 });
 
 test('a role changed by hand sticks, even if the email is still in ADMIN_EMAILS', async () => {

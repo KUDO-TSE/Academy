@@ -27,6 +27,7 @@ import { warmUp, resumePending } from './autoreview.js';
 import { sessionsRouter, loadFieldItems, failInterrupted } from './sessions.js';
 import { recordingsRouter, meRecapsRouter } from './recordings.js';
 import { reportsRouter } from './reports.js';
+import { monthlyRouter } from './monthly.js';
 import { collectiblesRouter } from './collectibles.js';
 import { recapRouter } from './recaps.js';
 import { releasesRouter, whatsNewRouter, loadContentEdits, loadReleaseHistory } from './releases.js';
@@ -219,6 +220,7 @@ export async function createApp() {
   app.use('/api/admin', requireAdmin, sessionsRouter);
   app.use('/api/admin', requireAdmin, recordingsRouter);
   app.use('/api/admin', requireAdmin, reportsRouter);
+  app.use('/api/admin', requireAdmin, monthlyRouter);
   app.use('/api/admin', requireAdmin, releasesRouter);
   app.use('/api/admin', requireAdmin, groupAdminRouter);
   app.use('/api/admin', requireAdmin, targetsRouter);

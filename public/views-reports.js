@@ -8,16 +8,16 @@ const PRESETS = [
 ];
 
 /** Download the PDF; on a refusal, show the reason instead. */
-async function download(params, btn) {
-  const label = btn.textContent; btn.disabled = true; btn.textContent = 'Preparing the PDF…';
+async function download(params, btn, url = '/api/admin/reports/pdf', what = 'PDF') {
+  const label = btn.textContent; btn.disabled = true; btn.textContent = `Preparing the ${what}…`;
   try {
-    const r = await fetch(`/api/admin/reports/pdf?${new URLSearchParams(params)}`, { credentials: 'same-origin', headers: { 'X-Requested-With': 'academy' } });
+    const r = await fetch(`${url}?${new URLSearchParams(params)}`, { credentials: 'same-origin', headers: { 'X-Requested-With': 'academy' } });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'The report could not be prepared.'); }
     const blob = await r.blob();
     const name = decodeURIComponent((r.headers.get('content-disposition') || '').match(/filename\*=UTF-8''([^;]+)/)?.[1] || 'KUDO Academy report.pdf');
     const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-    toast('Report downloaded');
+    toast(`${what === 'PDF' ? 'Report' : 'Slides and script'} downloaded`);
   } catch (e) { toast(e.message, true); } finally { btn.disabled = false; btn.textContent = label; }
 }
 
@@ -55,8 +55,27 @@ export async function reportsView() {
     else if (period.value !== 'start') { params.from = iso(new Date(today.getTime() - Number(period.value) * 864e5)); params.to = iso(today); }
     download(params, go);
   });
+  // The monthly report for the all-hands: 1 to 3 slides and the script.
+  const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - i, 1)); return [d.toISOString().slice(0, 7), d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }) + (i === 0 ? ' (so far)' : '')]; });
+  const month = h('select', { 'aria-label': 'Month' }, months.map(([v, l], i) => h('option', { value: v, selected: i === (today.getUTCDate() <= 7 ? 1 : 0) }, l)));
+  const mTrack = h('select', { 'aria-label': 'Program' }, h('option', { value: 'all' }, 'All programs'), o.tracks.map((t) => h('option', { value: t.key }, t.label)));
+  let slides = 3;
+  const slideBox = h('div', { class: 'row', style: 'gap:6px', role: 'radiogroup', 'aria-label': 'Number of slides' });
+  const SL = { 1: 'Where the Academy stands, the focus and shout-outs, on one slide.', 2: 'Adds course by course, the strongest, the focus and shout-outs.', 3: 'Adds what the Academy learned this month and what\'s next.' };
+  const slideHint = h('span', { class: 'hint' });
+  const drawSlides = () => { slideBox.replaceChildren(...[1, 2, 3].map((n) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(slides === n), class: `rec-chip ${slides === n ? 'on' : ''}`, on: { click: () => { slides = n; drawSlides(); } } }, `${n} slide${n > 1 ? 's' : ''}`))); slideHint.textContent = SL[slides]; };
+  drawSlides();
+  const shout = h('input', { type: 'checkbox', checked: true });
+  const goM = h('button', { class: 'btn primary', type: 'button' }, 'Download the slides and script');
+  goM.addEventListener('click', () => download({ month: month.value, track: mTrack.value, slides, shoutouts: shout.checked ? 'on' : 'off' }, goM, '/api/admin/reports/monthly', 'slides'));
+  const monthly = h('section', { class: 'card rec-up', style: 'margin-top:16px' }, h('h2', null, 'Monthly report for the all-hands'),
+    h('p', { class: 'rec-status' }, 'A PowerPoint file with the script in the speaker notes, and the script on its own, in one zip.'),
+    h('div', { class: 'grid g2', style: 'gap:12px' }, h('label', { class: 'f' }, h('span', { class: 'l' }, 'Month'), month), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Program'), mTrack)),
+    h('div', { class: 'f' }, h('span', { class: 'l' }, 'Slides'), slideBox, slideHint),
+    h('label', { class: 'tm-check', style: 'margin:4px 0 14px' }, shout, 'Shout-outs: first names of the people who progressed most and the Weekly Challenge champions (good news only, never anyone behind)'),
+    goM);
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Reports'), h('p', null, 'An executive summary as a PDF: where things stand, the figures and dated examples behind it, and what to do next, with dates and success metrics.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Reports'), h('p', null, 'An executive summary as a PDF, and the monthly slides for the all-hands with their script.'))),
     h('div', { class: 'grid g-8-4' },
       h('section', { class: 'card rec-up' }, h('h2', null, 'Prepare a report'),
         h('p', { class: 'rec-status' }, 'Who is it about?'), who, pick,
@@ -69,5 +88,6 @@ export async function reportsView() {
           h('li', null, h('b', null, 'Figures: '), 'readiness against target and how it moved in the period, plan steps, tests and practice, week by week and course by course.'),
           h('li', null, h('b', null, 'Evidence: '), 'dated tests, practice runs and session questions that explain the figures.'),
           h('li', null, h('b', null, 'What to do next: '), 'suggestions for the KUDO Trainer, each with a date and a success metric.')),
-        h('p', { class: 'muted small' }, 'Test accounts never count, unless you are in Practice mode. The PDF holds people\'s results: it is internal and confidential, so share it only inside KUDO.'))));
+        h('p', { class: 'muted small' }, 'Test accounts never count, unless you are in Practice mode. The PDF holds people\'s results: it is internal and confidential, so share it only inside KUDO.'))),
+    monthly);
 }

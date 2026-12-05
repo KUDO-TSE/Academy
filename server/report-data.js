@@ -207,7 +207,7 @@ export async function buildReport(scope) {
   const data = { kind, title, range, track: scope.track && scope.track !== 'all' ? TRACKS[scope.track]?.label : 'All programs', people, group, generated: Date.now() };
   // The summary: Claude writes it from these figures when the key is set; otherwise (or on failure) the Academy does.
   data.summary = summaryBuiltIn(kind, data); data.summaryBy = 'academy';
-  if (claudeOn()) {
+  if (claudeOn() && scope.summary !== false) {
     const facts = kind === 'person' ? { person: { ...people[0], weekly: undefined, suggestions: undefined } } : { group: { ...group, actions: undefined }, people: people.map((p) => ({ name: p.name, status: p.status, readiness: p.readiness, pace: p.progress?.pace, tests: p.activity.tests })) };
     const j = await claudeJSON(`You write the executive summary of a training report for the managers of KUDO's training Academy. ${STYLE} Use only the figures given. No advice beyond what the figures show.`,
       `Period: ${fmtDay(from)} to ${fmtDay(to)}. Program: ${data.track}. Write 4 to 6 short sentences: where things stand, what moved in the period, the main risk, what matters next. Return JSON only: {"summary":"..."}.\n\nFigures:\n${JSON.stringify(facts).slice(0, 60000)}`, { maxTokens: 800, timeout: 45000 });

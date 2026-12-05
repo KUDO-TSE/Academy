@@ -197,6 +197,8 @@ Admin menu, **Reports** (`public/views-reports.js`, `server/reports.js`, `server
 - **What to do next**: suggestions for the KUDO Trainer, each with a date and a success metric (approve the plan, catch-up 1:1, check in, coach on the two biggest gaps, sign off practice, send recaps; for a group: approvals, 1:1s with people at risk, a group session on a weak course). A group report then has one page per person.
 - **Summary**: written by Claude from the figures only when the key is set, otherwise by the Academy; the PDF says which.
 
+**Monthly report for the all-hands** (same page, `server/monthly.js`): pick the month (the current one says "so far"), the program and 1, 2 or 3 slides; a zip holds a PowerPoint (pptxgenjs, 16:9, KUDO colors, waving KUDOG) with the script in the speaker notes, and the script as a text file. Slide 1: where the Academy stands (active people, tests and exercises, average readiness and its change, people at target; never a zero as a headline). Slide 2: course by course (green at target, orange under), the strongest, the next focus, shout-outs. Slide 3: what the Academy learned this month (updates applied, new lesson lines, videos, FAQ and questions from sessions, recaps) and what's next. With one slide, the focus and shout-outs go on it. Shout-outs (optional) only name people for good news: the biggest progress (5 points or more) and the Weekly Challenge champions, first names only. The script is written by Claude from the figures when the key is set, otherwise by the Academy. Logged as `report.monthly`.
+
 Read-only, admins only, logged in the activity log (`report.pdf`). Test accounts never count, except in Practice mode. Every page says "Internal and confidential".
 
 ## A trainee at a glance
