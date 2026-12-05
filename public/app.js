@@ -6,6 +6,7 @@ import { programmeView, statusBar, moduleRoute, missedView } from './views-progr
 import { surveyView, challengeView } from './assess-ui.js';
 import { boardView } from './views-board.js';
 import { sessionsView, sessionView } from './views-sessions.js';
+import { reportsView } from './views-reports.js';
 import { releasesView, releaseView } from './views-releases.js';
 import { collectionView, revealNew } from './collectibles.js';
 import { refresherView } from './refresher.js';
@@ -31,7 +32,7 @@ const NAV_TRAINEE = [['programme', 'Home', 'home'], ['SEP', 'Learn'], ['training
 const NAV_ME = [['me-programme', 'Home', 'home'], ['me-training', 'My Courses', 'plan'], ['me-results', 'My Results', 'chart'], ['me-progress', 'My Progress', 'trend'], ['me-challenge', 'My Weekly Challenge', 'cup'], ['me-collection', 'My Collection', 'star'], ['me-wall', 'Team wall', 'team'], ['me-activity', 'My Activities', 'log']];
 // Admin menu: Today first (Jack's to-dos), then People, Content and Admin. Overview, Priorities, Feedback, Imports and
 // Logic notes were folded into Team, Courses and Users & access; their old addresses still open the page they live in.
-const NAV_ADMIN = [['board', 'Today', 'board'], ['launch', 'Launch', 'flag'], ['SEP', 'People'], ['team', 'Team', 'team'], ['programme', 'Plans', 'plan'], ['targets', 'Targets', 'target'], ['weekly-challenge', 'Weekly Challenge', 'cup'], ['reviews', 'Reviews', 'inbox'], ['SEP', 'Content'], ['curriculum', 'Courses', 'book'], ['releases', 'KUDO News', 'news'], ['sessions', 'Session recordings', 'upload'], ['SEP', 'Admin'], ['users', 'Users & access', 'key'], ['try', 'View as a trainee', 'user'], ['practice', 'Practice mode', 'team'], ['audit', 'Activity log', 'log']];
+const NAV_ADMIN = [['board', 'Today', 'board'], ['launch', 'Launch', 'flag'], ['SEP', 'People'], ['team', 'Team', 'team'], ['programme', 'Plans', 'plan'], ['targets', 'Targets', 'target'], ['weekly-challenge', 'Weekly Challenge', 'cup'], ['reviews', 'Reviews', 'inbox'], ['reports', 'Reports', 'report'], ['SEP', 'Content'], ['curriculum', 'Courses', 'book'], ['releases', 'KUDO News', 'news'], ['sessions', 'Session recordings', 'upload'], ['SEP', 'Admin'], ['users', 'Users & access', 'key'], ['try', 'View as a trainee', 'user'], ['practice', 'Practice mode', 'team'], ['audit', 'Activity log', 'log']];
 // Old addresses and pages without a menu entry light up the menu item they belong to.
 const NAV_PARENT = { overview: 'team', priorities: 'team', logic: 'team', feedback: 'curriculum', news: 'releases', imports: 'users' };
 
@@ -166,7 +167,7 @@ function shell() {
 
 // ------------------------------------------------------------ Router
 const TRAINEE_ROUTES = { programme: null, training: null, collection: null, wall: () => wallView(), about: () => aboutView(), results: resultsView, progress: progressView, news: () => newsView(), activity: () => activityView() };
-const ADMIN_ROUTES = { practice: () => P.practiceView(me), launch: () => launchView(me), targets: () => targetsView(), 'weekly-challenge': () => challengeAdminView(), try: () => P.tryView(me), board: boardView, overview: A.teamView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: releasesView, activity: () => activityView() };
+const ADMIN_ROUTES = { practice: () => P.practiceView(me), launch: () => launchView(me), targets: () => targetsView(), 'weekly-challenge': () => challengeAdminView(), try: () => P.tryView(me), board: boardView, overview: A.teamView, team: A.teamView, priorities: A.prioritiesView, programme: P.programmeOverview, reviews: P.reviewsView, sessions: sessionsView, reports: reportsView, releases: releasesView, feedback: P.feedbackView, curriculum: () => P.curriculumView(), imports: A.importView, users: A.usersView, audit: A.auditView, logic: A.logicView, news: releasesView, activity: () => activityView() };
 const isTraineeDyn = (r) => r.startsWith('module-') || r.startsWith('sandbox-') || r.startsWith('refresh-') || r === 'missed' || r === 'survey' || r === 'challenge';
 const isAdminDyn = (r) => r.startsWith('session-') || r.startsWith('release-') || r.startsWith('person-') || r.startsWith('preview') || r.startsWith('pview-') || r.startsWith('curriculum-');
 

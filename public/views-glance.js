@@ -2,6 +2,7 @@
 // and weak courses, and what their sessions said. Everything in words: no legend to decode.
 import { h, api, fmtDate, metaRow } from './ui.js';
 import { scoreRing } from './assess-ui.js';
+import { reportFor } from './views-reports.js';
 
 const PACE = { on: 'on pace', close: 'slightly behind', behind: 'behind pace' };
 const KINDS = { one_to_one: '1:1', group: 'Group session' };
@@ -56,7 +57,7 @@ export function tabGlance(personId, goTab) {
         p ? h('div', { class: 'gl-plan' }, h('div', { class: 'gl-planbar', role: 'img', 'aria-label': `${p.done} of ${p.total} plan steps done` }, h('i', { style: `width:${p.pct}%` })), h('span', null, `${p.done} of ${p.total} plan steps done`)) : null,
         h('p', { class: 'muted small', style: 'margin:0' }, metaRow([g.user.last_login_at ? `Last sign-in ${ago(g.user.last_login_at)}` : 'Hasn\'t signed in yet', g.lastActivity ? `last test or exercise ${ago(g.lastActivity)}` : null, g.lastTest ? `knowledge test: ${g.lastTest.label}` : 'no knowledge test yet']))),
       trajectory(g.trajectory, tgt));
-    const todo = h('section', { class: 'card' }, h('h2', null, 'What you can do now'),
+    const todo = h('section', { class: 'card' }, h('div', { class: 'row spread' }, h('h2', null, 'What you can do now'), h('button', { class: 'btn sm', type: 'button', on: { click: () => reportFor(personId) } }, 'Executive summary (PDF)')),
       g.todo.length ? h('div', { class: 'gl-dos' }, g.todo.map(go)) : h('p', { class: 'muted' }, `Nothing waits for you. ${first} is on track.`));
     const strongGaps = h('div', { class: 'grid g2' },
       h('section', { class: 'card' }, h('h2', null, 'Strong'), g.strong.length ? g.strong.map(courseBar) : h('p', { class: 'muted' }, 'No course at target yet.')),

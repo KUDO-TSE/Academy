@@ -685,6 +685,27 @@ test('recordings: a recap is drafted, edited and sent; a product recording propo
   assert.equal((await adm('DELETE', `/api/admin/sessions/${s2.id}`)).status, 200);
 });
 
+test('reports: an executive summary PDF for one trainee, a team or everyone, admins only', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const tr = client(); await tr('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
+  const tid = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
+  assert.equal((await tr('GET', '/api/admin/reports/options')).status, 403);
+  assert.equal((await tr('GET', `/api/admin/reports/pdf?kind=person&userId=${tid}`)).status, 403, 'trainees cannot get reports');
+  const o = (await adm('GET', '/api/admin/reports/options')).json;
+  assert.ok(o.people.some((p) => p.id === tid) && Array.isArray(o.teams) && o.tracks.some((t) => t.key === 'client'));
+  const get = async (qs) => { const r = await adm('GET', `/api/admin/reports/pdf?${new URLSearchParams(qs)}`); return { status: r.status, head: r.text.slice(0, 5) }; };
+  const one = await get({ kind: 'person', userId: tid, from: '2026-01-01' });
+  assert.equal(one.status, 200); assert.equal(one.head, '%PDF-');
+  const team = o.teams[0];
+  assert.equal((await get({ kind: 'team', team })).status, 200);
+  assert.equal((await get({ kind: 'all', track: 'client' })).status, 200);
+  assert.equal((await get({ kind: 'all', from: '2026-12-10', to: '2026-12-01' })).status, 400, 'the start date must come first');
+  assert.equal((await get({ kind: 'all', from: '10/12/2026' })).status, 400, 'dates are checked');
+  assert.equal((await get({ kind: 'team', team: 'No such team at all' })).status, 400, 'nobody matches');
+  assert.equal((await get({ kind: 'nobody' })).status, 400);
+  assert.ok((await q("SELECT count(*)::int AS n FROM audit_log WHERE action='report.pdf'")).rows[0].n >= 3, 'each report is in the activity log');
+});
+
 test('a role changed by hand sticks, even if the email is still in ADMIN_EMAILS', async () => {
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
   await q("INSERT INTO users (email,name,role,team,weight,password_hash,must_change_password) VALUES ('lock@test.local','Lock Test','admin','Admin',0,'x',TRUE)");

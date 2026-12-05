@@ -58,6 +58,7 @@ const QUESTIONS = [
       [b('Spot-checks: '), 'flagged recordings, the ones a trainee asks you to look at, and a 20% random sample. Your review replaces the automatic score.'],
       [b('Messages '), 'trainees send you through KUDOG, on Today.'],
       [b('Session recordings: '), 'a product recording proposes course updates (lesson lines, FAQ, check questions, the video) that you apply; a 1:1 or group session gives the questions asked and a recap to edit and send to the people in it.'],
+      [b('Reports: '), 'an executive summary as a PDF for one trainee, a team or everyone, over any period, with the evidence and dated suggestions.'],
       [b('Each trainee at a glance: '), 'open someone on Team: where they stand, what you can do now, and what their sessions said.'],
       [b('The facts: '), 'you know the product best. Any fact that changes goes on this page or to Claude, and the courses follow.']]),
     h('p', { class: 'cu-note' }, 'Your time per client-facing trainee, over 12 weeks: about 2 hours. Kick-off 30 min (week 1), coaching 30 min on up to two weak focus courses, mid-point 20 min (week 6), capstone 30 min (week 11), plus a few minutes per spot-check. The peaks are week 1 and week 11.'),
