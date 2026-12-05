@@ -522,6 +522,7 @@ export async function challengeView() {
     const r = info.run || { correct: result?.correct, total: result?.total, seconds: null };
     const top = info.standing?.place?.rank;
     const st0 = info.standing || c.standing;
+    run.className = 'card wc-run wc-done';
     run.replaceChildren(h('h2', null, 'This week\'s challenge'),
       st0.final ? countdown('Next week\'s challenge starts in', st0.nextOpensAt) : countdown('Results are final in', st0.closesAt),
       kudogNote(info.standing?.final ? `Results are final! Next challenge on ${next}.` : top === 1 ? `Top of the board! Hold on to it until ${closes}.` : top && top <= 3 ? 'On the podium! Keep an eye on the board.' : `Done for this week, good human! Next one on ${next}.`),
@@ -529,6 +530,7 @@ export async function challengeView() {
       ...(result ? [h('details', { class: 'wc-answers' }, h('summary', null, 'See your answers'), resultView({ ...result, passed: true, counts: false }, result.items, { baseline: true }))] : []));
   };
   const showRun = async () => {
+    run.className = 'card wc-run';
     run.replaceChildren(h('div', { class: 'muted' }, 'Loading the questions…'));
     let s;
     try { s = await api('POST', '/api/me/challenge/start'); } catch (e) { run.replaceChildren(h('div', { class: 'err' }, e.message)); return; }
@@ -545,6 +547,7 @@ export async function challengeView() {
 
   if (c.doneThisWeek) showDone(c);
   else if (!c.open) {
+    run.className = 'card wc-run wc-done';
     run.replaceChildren(h('h2', null, 'This week\'s challenge'), countdown('Next week\'s challenge starts in', c.standing.nextOpensAt),
       kudogNote(`This week's challenge is closed: the results are final. The next one opens on ${next}.`),
       quickLearns ? h('p', { class: 'wc-hint' }, 'Meanwhile, a few Quick Learns:') : null, quickLearns);
@@ -564,7 +567,7 @@ export async function challengeView() {
       h('div', { class: 'wc2-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'), ql),
       h('p', { class: 'wc2-fine' }, svg('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 5.6v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'),
         h('span', null, `The clock starts when the questions show. One run a week. Results are final on ${closes}.`)));
-    run.classList.add('wc2');
+    run.className = 'card wc-run wc2';
   }
   let hall = hallCard(c.hall, c.standing);
   return h('div', { class: 'page wc-page stack' },

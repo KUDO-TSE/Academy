@@ -4530,3 +4530,23 @@ body.warm .hof-scene .hof-say::after{content:"";position:absolute;right:22%;bott
 body.warm .hof-scene .hof-say.pop{animation:hof-pop .28s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes hof-pop{from{opacity:0;transform:translateY(6px) scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body.warm .hof-scene .hof-say.pop{animation:none}}
+/* Done or closed (5 Dec 2026): read across, not down. The title and the countdown on the left; KUDOG's line and the
+   three figures on the right; the answers (or Quick Learns) below, full width. */
+@media (min-width:1001px){
+  body.warm .wc-run.wc-done{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:40px;row-gap:6px;align-items:center}
+  body.warm .wc-run.wc-done>h2{grid-column:1;grid-row:1;margin:0}
+  body.warm .wc-run.wc-done>.cd{grid-column:1;grid-row:2 / span 2;margin:0;align-self:start}
+  body.warm .wc-run.wc-done>.kd-note{grid-column:2;grid-row:1;margin:0}
+  body.warm .wc-run.wc-done>.wc-figs{grid-column:2;grid-row:2;margin:0}
+  body.warm .wc-run.wc-done>.wc-hint{grid-column:2;grid-row:2;margin:0}
+  body.warm .wc-run.wc-done>.kd-link{grid-column:2;grid-row:3;margin:0}
+  body.warm .wc-run.wc-done>details{grid-column:1 / -1;margin-top:14px}
+}
+@media (min-width:1001px){
+  body.warm .wc-run.wc-done>.wc-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #F0E3D2;border-radius:16px;background:#FFFCF8;align-self:stretch}
+  body.warm .wc-run.wc-done>.wc-figs .wc-fig{padding:14px 20px;border-left:1px solid #F0E3D2;display:grid;gap:4px;align-content:center}
+  body.warm .wc-run.wc-done>.wc-figs .wc-fig:first-child{border-left:0}
+  body.warm .wc-run.wc-done>.wc-figs .wc-fig b{font-family:var(--round);font-size:26px;line-height:1.1}
+  body.warm .wc-run.wc-done>.wc-figs .wc-fig span{font-size:13px}
+  body.warm .wc-run.wc-done>.cd{grid-row:2}
+}
