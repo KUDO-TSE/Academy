@@ -25,17 +25,28 @@ async function readBody(req) {
 // ------------------------------------------------------------------ everyone signed in
 export const photosRouter = Router(); // mounted at /api/photos
 export const mePhotoRouter = Router(); // mounted at /api/me
+// A test account that stands for a real colleague (name-test@, like the showcase accounts) shows that colleague's
+// real photo, from BambooHR: same face, so the demo looks like the real thing. Only when their photo isn't hidden.
+const TEST_FACES = `SELECT t.id AS tid, r.id AS rid FROM users t JOIN users r ON r.active AND NOT r.is_demo
+  AND split_part(lower(r.email),'@',1) = regexp_replace(split_part(lower(t.email),'@',1), '-test$', '')
+  WHERE t.is_demo AND split_part(lower(t.email),'@',1) LIKE '%-test'`;
 // Which people have a photo you may see, with a version for the cache: one call when the app opens.
 photosRouter.get('/', async (req, res, next) => {
   try {
     // Someone who left (deactivated) no longer shows a face to the team; admins still see it.
     const r = await q('SELECT p.user_id, extract(epoch from p.updated_at)::bigint AS v FROM user_photos p JOIN users u ON u.id=p.user_id WHERE u.id=$1 OR (NOT u.photo_hidden AND (u.active OR $2))', [req.user.id, req.user.role === 'admin']);
-    res.json({ photos: Object.fromEntries(r.rows.map((x) => [x.user_id, Number(x.v)])) });
+    const map = Object.fromEntries(r.rows.map((x) => [x.user_id, Number(x.v)]));
+    for (const a of (await q(TEST_FACES)).rows) if (map[a.rid] && !map[a.tid]) map[a.tid] = map[a.rid];
+    res.json({ photos: map });
   } catch (e) { next(e); }
 });
 photosRouter.get('/:id', async (req, res, next) => {
   try {
-    const id = Number(req.params.id);
+    let id = Number(req.params.id);
+    if (!(await q('SELECT 1 FROM user_photos WHERE user_id=$1', [id])).rowCount) {
+      const a = (await q(`SELECT rid FROM (${TEST_FACES}) f WHERE tid=$1`, [id])).rows[0];
+      if (a) id = a.rid;
+    }
     const r = (await q('SELECT p.data,p.mime,p.updated_at,u.photo_hidden,u.active FROM user_photos p JOIN users u ON u.id=p.user_id WHERE p.user_id=$1', [id])).rows[0];
     if (!r || (id !== req.user.id && (r.photo_hidden || (!r.active && req.user.role !== 'admin')))) return res.status(404).end();
     res.setHeader('Content-Type', r.mime);

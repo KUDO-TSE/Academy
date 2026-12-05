@@ -97,11 +97,12 @@ export async function finishRun(uid, g, week = weekOf()) {
 /** The ranked rows of a week: real trainees only, or, for a test account's own view, test accounts too. */
 export async function ranked(week, { withTests = false, league = 'client' } = {}) {
   // The name is the person who played: on a test account an admin stepped into, the admin's own name.
-  const r = await q(`SELECT r.user_id, COALESCE(p.name, u.name) AS name, u.is_demo, r.correct, r.total, r.seconds, r.finished_at
+  // The name shown is the player's when an admin played for a test account, so the photo is the player's too.
+  const r = await q(`SELECT r.user_id, COALESCE(r.played_by, r.user_id) AS face, COALESCE(p.name, u.name) AS name, u.is_demo, r.correct, r.total, r.seconds, r.finished_at
     FROM challenge_runs r JOIN users u ON u.id=r.user_id LEFT JOIN users p ON p.id=r.played_by
     WHERE r.week=$1 AND r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo) AND r.league=$3
     ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC`, [week, withTests, league]);
-  return r.rows.map((x, i) => ({ rank: i + 1, userId: x.user_id, name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds }));
+  return r.rows.map((x, i) => ({ rank: i + 1, userId: x.user_id, face: x.face, name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds }));
 }
 const isTestUser = async (uid) => !!(await q('SELECT is_demo FROM users WHERE id=$1', [uid])).rows[0]?.is_demo;
 
@@ -113,7 +114,7 @@ export async function standing(uid) {
   const [rows, lastRows] = await Promise.all([ranked(week, { withTests, league }), last === week ? null : ranked(last, { withTests, league })]);
   // The account id goes out only for the top three, so the podium can show their photo (a hidden photo stays hidden:
   // the photo list a trainee gets leaves it out). The rest of the table stays names only.
-  const strip = ({ userId, ...x }) => ({ ...x, you: userId === uid, ...(x.rank <= 3 ? { uid: userId } : {}) });
+  const strip = ({ userId, face, ...x }) => ({ ...x, you: userId === uid, ...(x.rank <= 3 ? { uid: face } : {}) });
   const out = { week, open, final: !open, league, testView: withTests || undefined, closesAt: closesAt(week).toISOString(), nextOpensAt: opensAt(addDays(week, 7)).toISOString(),
     rows: rows.map(strip), podium: (lastRows || rows).slice(0, 3).map(strip), podiumWeek: last };
   const me = rows.find((x) => x.userId === uid);
@@ -124,8 +125,8 @@ export async function standing(uid) {
 /** Hall of Fame: the podium of every week whose results are final, newest first. */
 export async function hallOfFame(uid) {
   const withTests = await isTestUser(uid);
-  const r = await q(`SELECT to_char(week,'YYYY-MM-DD') AS week, user_id, name, is_demo, correct, total, seconds, rnk FROM (
-      SELECT r.week, r.user_id, COALESCE(p.name, u.name) AS name, u.is_demo, r.correct, r.total, r.seconds,
+  const r = await q(`SELECT to_char(week,'YYYY-MM-DD') AS week, user_id, face, name, is_demo, correct, total, seconds, rnk FROM (
+      SELECT r.week, r.user_id, COALESCE(r.played_by, r.user_id) AS face, COALESCE(p.name, u.name) AS name, u.is_demo, r.correct, r.total, r.seconds,
              row_number() OVER (PARTITION BY r.week ORDER BY r.correct DESC, r.seconds ASC, r.finished_at ASC) rnk
       FROM challenge_runs r JOIN users u ON u.id=r.user_id LEFT JOIN users p ON p.id=r.played_by
       WHERE r.finished_at IS NOT NULL AND ($2 OR NOT u.is_demo) AND r.week <= $1 AND r.league=$3) x
@@ -134,7 +135,7 @@ export async function hallOfFame(uid) {
   for (const x of r.rows) {
     const w = x.week;
     if (!weeks.has(w)) weeks.set(w, []);
-    weeks.get(w).push({ rank: Number(x.rnk), uid: x.user_id, name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds, you: x.user_id === uid });
+    weeks.get(w).push({ rank: Number(x.rnk), uid: x.face, name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds, you: x.user_id === uid });
   }
   return [...weeks].map(([week, podium]) => ({ week, podium }));
 }
