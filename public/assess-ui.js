@@ -334,7 +334,7 @@ export function podiumViz(rows = []) {
   };
   const label = `This week's top three, live: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
   return h('div', { class: 'pz pz-stage', role: 'img', 'aria-label': label },
-    h('img', { class: 'pz-img', src: '/hall/podium.webp?v=3', alt: '' }), who(2), who(1), who(3));
+    h('img', { class: 'pz-img', src: '/hall/podium.webp?v=4', alt: '' }), who(2), who(1), who(3));
 }
 // A small medal for the list: the gold bone medal of the Hall of Fame, in gold, silver or bronze, its place engraved.
 const rankMedal = (r) => h('span', { class: `wc-pl ro p${r}`, 'aria-label': ord(r) }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('b', null, String(r)));
