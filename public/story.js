@@ -44,6 +44,8 @@ function slideView(s, { onNext, toPractice, chapters = [] }) {
     } } }, o.t)));
     return h('div', { class: 'st-slide decide' }, h('div', { class: 'st-tag' }, s.tag), h('blockquote', { class: 'st-quote sm' }, `“${s.quote}”`), h('h3', { class: 'st-title' }, s.question), opts, out);
   }
+  // A page of the focus-mode book built by the course page (what changed, the video, a key point, the worked example...).
+  if (s.kind === 'page') return h('div', { class: `st-slide bk-own ${s.cls || ''}` }, ...s.render().filter(Boolean));
   // The client story: the problem we solve, why KUDO fits, the line to open with, each idea explained in the
   // client's words (with what is behind it), the questions clients ask, and when to bring someone in.
   const kd = (t) => h('p', { class: 'st-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, t));
@@ -219,6 +221,67 @@ export function storyPlayer(moduleKey, story, { toPractice } = {}) {
     root.dispatchEvent(new CustomEvent('story:turn', { bubbles: true }));
   }
   // The focus reader drives the slides through this (which page, how many, go to a page).
+  root.story = { get i() { return i; }, N, go };
+  go(i);
+  return root;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Focus mode's Learn: the course as a book. Every page is drawn on a sheet that fits the reader, with nothing to
+// scroll: the page is zoomed to the largest size that fits (between MIN and MAX), and fitted again when the window
+// changes or something on the page opens (an answer revealed, a tab picked). Below MIN (a long page on a small phone)
+// the sheet scrolls rather than hide anything. The reader's footer turns the pages through root.story.
+const MIN = 0.7, MAX = 1.18;
+export function bookPlayer(bookKey, story, { toPractice, tools } = {}) {
+  const N = story.slides.length;
+  const chapters = story.chapters || [];
+  const key = `academy.book.${bookKey}`;
+  let i = (() => { try { return Math.min(Number(localStorage.getItem(key)) || 0, N - 1); } catch { return 0; } })();
+  const page = h('div', { class: 'bk-page' });
+  const stage = h('div', { class: 'bk-stage' }, page);
+  const bar = h('div', { class: 'st-progress chaptered bk-bar', role: 'group', 'aria-label': 'Pages of this lesson' });
+  const root = h('div', { class: 'book', 'aria-roledescription': 'book' }, h('div', { class: 'bk-top' }, bar, tools || null), stage);
+  // The bar groups the pages: one group per scenario of the story, one per page the course page added (named).
+  const groups = [];
+  story.slides.forEach((x, k) => {
+    const gk = x.ch != null ? `c${x.ch}` : x.label ? `x${k}` : 'plain';
+    const last = groups[groups.length - 1];
+    if (last && last.gk === gk) last.idx.push(k);
+    else groups.push({ gk, idx: [k], label: x.ch != null ? `${x.ch + 1}. ${chapters[x.ch]?.t || ''}` : x.label || '' });
+  });
+  let raf = 0;
+  const fit = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const cs = getComputedStyle(stage);
+      const avail = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (avail <= 0) return;
+      stage.classList.remove('bk-over');
+      const tall = (z) => { page.style.zoom = String(z); return page.getBoundingClientRect().height > avail + 1; };
+      let lo, hi;
+      if (!tall(1)) { lo = 1; hi = MAX; if (!tall(MAX)) { lo = MAX; hi = MAX; } }
+      else { lo = MIN; hi = 1; if (tall(MIN)) { page.style.zoom = String(MIN); stage.classList.add('bk-over'); return; } }
+      for (let n = 0; n < 7 && hi - lo > 0.01; n++) { const mid = (lo + hi) / 2; if (tall(mid)) hi = mid; else lo = mid; }
+      page.style.zoom = String(lo);
+    });
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(fit).observe(stage);
+  new MutationObserver(fit).observe(page, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'class', 'open', 'aria-selected'] });
+  page.addEventListener('load', fit, true);
+  function go(n) {
+    const to = Math.max(0, Math.min(N - 1, n)), dir = to > i ? 'fwd' : to < i ? 'back' : '';
+    i = to; try { localStorage.setItem(key, String(i)); } catch { /* not kept */ }
+    stage.className = `bk-stage${dir ? ` turn-${dir}` : ''}`;
+    page.replaceChildren(slideView(story.slides[i], { onNext: () => go(i + 1), toPractice, chapters }));
+    stage.scrollTop = 0;
+    const dash = (k) => h('i', { class: k < i ? 'done' : k === i ? 'on' : '' });
+    bar.replaceChildren(...groups.map((g) => (g.label
+      ? h('button', { type: 'button', class: `st-pchap${g.idx.includes(i) ? ' on' : ''}`, title: g.label, on: { click: () => go(g.idx[0]) } },
+        h('span', { class: 'st-pdash' }, g.idx.map(dash)), h('span', { class: 'st-plabel' }, g.label))
+      : h('span', { class: 'st-pchap bk-plain' }, h('span', { class: 'st-pdash' }, g.idx.map(dash))))));
+    fit();
+    root.dispatchEvent(new CustomEvent('story:turn', { bubbles: true }));
+  }
   root.story = { get i() { return i; }, N, go };
   go(i);
   return root;

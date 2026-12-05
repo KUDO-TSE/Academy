@@ -4286,7 +4286,6 @@ body.warm .st-stage.turn-back>*{animation:fm-page-b .32s cubic-bezier(.2,.8,.2,1
 @keyframes fm-in{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes fm-fade{from{background:rgba(46,34,24,0)}to{background:rgba(46,34,24,.52)}}
 /* KUDOG's button stays reachable above the reader's footer. */
-html.fm-open .co-fab{bottom:118px}
 /* The course page's cover card: where you are and one button to open the step. */
 body.warm .fm-cover{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:30px 32px;border-radius:24px}
 body.warm .fm-cover-k{font:800 13.5px/1 var(--round);letter-spacing:.06em;text-transform:uppercase;color:var(--coat-ink)}
@@ -4326,3 +4325,140 @@ body.warm details.upd-box>summary{list-style:none;cursor:pointer;display:flex;al
 body.warm details.upd-box>summary::-webkit-details-marker{display:none}
 body.warm details.upd-box>summary:focus-visible{outline:3px solid var(--coat);outline-offset:3px;border-radius:12px}
 body.warm details.upd-box:not([open]){padding-top:10px;padding-bottom:10px}
+
+/* Focus mode, Step 1 as a book (5 Dec 2026): the reader does not scroll; one page at a time sits on a paper sheet
+   that fills it, zoomed by bookPlayer to the largest size that fits. */
+body.warm .fm .fm-body.is-book{overflow:hidden;display:flex;flex-direction:column;padding:16px 28px 18px}
+body.warm .fm .fm-body.is-book .lesson-card:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1060px;padding:0}
+body.warm .fm .lesson-card .bk-box{flex:1;min-height:0;display:flex;flex-direction:column}
+body.warm .book{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;outline:none}
+body.warm .bk-top{display:flex;align-items:center;gap:16px;min-height:44px}
+body.warm .bk-top .bk-bar{flex:1;min-width:0;margin:0}
+body.warm .bk-plain{flex:1}
+body.warm .bk-switch{flex:none;margin:0}
+body.warm .bk-switch button{min-height:36px;padding:0 15px;font-size:14px}
+body.warm .bk-stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:safe center;overflow:hidden;padding:34px 48px;border-radius:26px;background:#fff;
+  box-shadow:0 1px 0 #F1E5D5,0 22px 44px -28px rgba(110,62,20,.45),inset 0 0 0 1px #F3E8DA}
+/* A soft fold on the left edge: the page of a book. */
+body.warm .bk-stage::before{content:'';position:absolute;left:0;top:18px;bottom:18px;width:14px;border-radius:0 10px 10px 0;background:linear-gradient(90deg,rgba(180,120,60,.10),rgba(180,120,60,0));pointer-events:none}
+body.warm .bk-stage.bk-over{overflow:auto;justify-content:flex-start}
+body.warm .bk-page{flex:none;width:100%}
+body.warm .bk-page>.st-slide{flex:none;justify-content:flex-start;animation:none}
+body.warm .bk-stage.turn-fwd>.bk-page{animation:fm-page-f .32s cubic-bezier(.2,.8,.2,1) both}
+body.warm .bk-stage.turn-back>.bk-page{animation:fm-page-b .32s cubic-bezier(.2,.8,.2,1) both}
+body.warm .bk-page .st-k{font-size:14px;letter-spacing:.05em;text-transform:uppercase}
+body.warm .bk-page .st-title{font-size:30px;line-height:1.18;letter-spacing:-.01em;margin:2px 0 6px}
+body.warm .bk-page .st-say,body.warm .bk-page p{font-size:17.5px;line-height:1.55}
+/* What changed in KUDO */
+body.warm .bk-news-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+body.warm .bk-news-list li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:18px;background:#FBF6EF}
+body.warm .bk-news-list p{margin:4px 0 2px;font-size:16px}
+body.warm .bk-news-list small{color:var(--ink-3);font-weight:700}
+body.warm .bk-news-k{flex:none;padding:5px 11px;border-radius:99px;background:var(--coat-tint);color:var(--coat-ink);font:800 13px/1.2 var(--round)}
+body.warm .bk-news-list .k-fix .bk-news-k{background:#E9F3DE;color:#3F6420}
+body.warm .bk-news-list .k-known .bk-news-k{background:#FDEBDD;color:#9A3F12}
+/* Key points: one numbered card per line of the section, two columns when it has many. */
+body.warm .bk-points{list-style:none;counter-reset:bp;margin:8px 0 0;padding:0;display:grid;gap:10px}
+body.warm .bk-points.two{grid-template-columns:1fr 1fr}
+body.warm .bk-points li{counter-increment:bp;position:relative;padding:14px 16px 14px 56px;border-radius:18px;background:#FBF6EF;font-size:17px;line-height:1.5}
+body.warm .bk-points li::before{content:counter(bp);position:absolute;left:14px;top:12px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--coat);color:#2E1A08;font:900 14px/1 var(--round)}
+body.warm .bk-points li.upd{box-shadow:inset 0 0 0 2px #F2C28F}
+body.warm .bk-points .upd-tag{margin-left:8px}
+body.warm .bk-case-p{padding:18px 22px;border-radius:20px;background:#FBF6EF}
+body.warm .bk-note{color:var(--ink-3);font-size:15px !important}
+body.warm .bk-slips{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+body.warm .bk-slips li{display:flex;gap:12px;align-items:flex-start;padding:13px 16px;border-radius:18px;background:#FDF1EA;font-size:17px;line-height:1.5}
+body.warm .bk-slips .mk-x{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#E7865B;color:#fff;font-size:13px;font-weight:900}
+body.warm .bk-video .vid-pair{margin-top:6px}
+@media (max-width:760px){
+  body.warm .fm .fm-body.is-book{padding:8px 10px 10px}
+  body.warm .bk-top{flex-wrap:wrap;gap:8px}
+  body.warm .bk-top .bk-bar{flex-basis:100%}
+  body.warm .bk-top .st-plabel{display:none}
+  body.warm .bk-stage{padding:20px 18px;border-radius:20px}
+  body.warm .bk-page .st-title{font-size:24px}
+  body.warm .bk-points.two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){body.warm .bk-stage.turn-fwd>.bk-page,body.warm .bk-stage.turn-back>.bk-page{animation:none}}
+/* The book on laptop screens: a slimmer reader frame, and long lists in two columns on the wide sheet. */
+body.warm .fm{padding:clamp(8px,2.4vh,22px)}
+body.warm .fm-head{padding:10px 14px 10px 22px}
+body.warm .fm-title{flex-direction:row;align-items:center;gap:14px}
+body.warm .fm-title small{max-width:240px;flex:none}
+body.warm .fm-step{min-height:34px}
+body.warm .fm-dot{width:26px;height:26px}
+body.warm .fm-close{min-height:40px}
+body.warm .fm-foot{padding:9px 16px}
+body.warm .fm-foot .btn{min-height:46px}
+body.warm .fm .fm-body.is-book{padding:10px 22px 12px}
+body.warm .book{gap:8px}
+body.warm .bk-top{min-height:36px}
+body.warm .bk-stage{padding:26px 42px}
+@media (min-width:761px){
+  body.warm .bk-page .st-qa,body.warm .bk-page .st-check-list,body.warm .bk-page .st-traps,body.warm .bk-page .st-pains,body.warm .bk-page .bk-slips{grid-template-columns:1fr 1fr;align-items:start}
+  body.warm .bk-page .st-dl{grid-template-columns:minmax(110px,170px) 1fr minmax(110px,170px) 1fr}
+  body.warm .bk-page .st-lens-panel{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
+  body.warm .bk-page .st-lens-panel>.st-behind{grid-column:2;grid-row:1 / span 3;margin:0}
+  body.warm .bk-page .st-lens-panel>:not(.st-behind){grid-column:1}
+}
+@media (max-width:1100px) and (min-width:761px){body.warm .fm-title small{display:none}}
+@media (max-width:760px){
+  body.warm .fm{padding:0}
+  body.warm .fm-head{padding:8px 8px 8px 12px}
+  body.warm .fm-title small{display:none}
+  body.warm .fm-foot{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+  body.warm .fm-foot .btn{min-height:44px;padding:0 14px}
+  body.warm .fm-where{font-size:14px}
+  body.warm .fm .fm-body.is-book{padding:6px 8px 8px}
+  body.warm .bk-top{min-height:0}
+  body.warm .bk-stage{padding:16px 14px;border-radius:18px}
+  body.warm .bk-stage::before{display:none}
+  body.warm .bk-page .st-title{font-size:22px}
+  body.warm .bk-page .st-say,body.warm .bk-page p,body.warm .bk-points li,body.warm .bk-slips li{font-size:16px}
+  body.warm .bk-points li{padding:11px 12px 11px 48px}
+  body.warm .bk-points li::before{left:10px;top:10px}
+}
+body.warm .bk-points.two{align-items:start}
+@media (min-width:761px){
+  /* A guided walk on the sheet: the steps, then what to do beside the screen it happens on. */
+  body.warm .bk-page .st-walk-grid{grid-template-columns:minmax(170px,.55fr) 2fr}
+  body.warm .bk-page .st-walk-detail{grid-template-columns:1fr 1.05fr;column-gap:18px;align-items:start}
+  body.warm .bk-page .st-walk-detail>*{grid-column:1}
+  body.warm .bk-page .st-walk-detail>.st-mock{grid-column:2;grid-row:1 / span 3}
+  body.warm .bk-page .st-walk-detail>.st-walk-nav{grid-column:1 / -1}
+  body.warm .bk-page .st-split-col ol{gap:5px}
+  body.warm .bk-page .st-split-col{padding:13px 16px}
+  body.warm .bk-page .st-qa>li{padding:12px 14px}
+}
+@media (min-width:761px){
+  body.warm .bk-page .st-walk-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  body.warm .bk-page .st-walk-list{display:flex;flex-wrap:wrap;gap:6px}
+  body.warm .bk-page .st-walk-list>li{flex:none}
+  body.warm .bk-page .st-walk-step{width:auto;padding:5px 12px 5px 6px;border-radius:99px;background:#FBF6EF}
+  body.warm .bk-page .st-split-when{display:inline;margin-right:6px;font-size:13px}
+}
+/* Ask KUDOG sits in the reader's header while a step is open; the floating button steps aside. */
+html.fm-open .co-fab{display:none}
+body.warm .fm-head-r{display:flex;align-items:center;gap:8px;flex:none}
+body.warm .fm-ask{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px 0 4px;border:0;border-radius:99px;background:#2E2A27;color:#fff;font:800 14.5px/1 var(--round);cursor:pointer}
+body.warm .fm-ask img{width:32px;height:32px;border-radius:50%;background:#FFF4E6}
+body.warm .fm-ask:focus-visible{outline:3px solid var(--coat);outline-offset:2px}
+@media (max-width:760px){body.warm .fm-ask span{display:none}body.warm .fm-ask{padding:0 4px}}
+@media (min-width:761px){
+  body.warm .bk-page .st-qa>li{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:6px}
+  body.warm .bk-page .st-qa>li>.st-q{flex:1 1 55%}
+  body.warm .bk-page .st-qa>li>.st-more{flex:none;margin:0}
+  body.warm .bk-page .st-qa>li>:not(.st-q):not(.st-more){flex-basis:100%}
+}
+@media (max-width:760px){
+  body.warm .bk-top{flex-wrap:nowrap;gap:8px}
+  body.warm .bk-top .bk-bar{flex:1 1 auto}
+  body.warm .bk-switch button{min-height:32px;padding:0 10px;font-size:12.5px}
+  body.warm .fm-step{min-height:32px}
+  body.warm .fm-dot{width:24px;height:24px}
+  body.warm .fm-close,body.warm .fm-ask{min-height:36px}
+  body.warm .fm-ask img{width:28px;height:28px}
+  body.warm .bk-page .st-qa>li,body.warm .bk-page .st-split-col{padding:11px 12px}
+  body.warm .bk-page .st-split-when{display:inline;margin-right:5px}
+}
+@media (max-width:760px){body.warm .bk-page .st-split-cols:has(>:only-child){grid-template-columns:1fr}}

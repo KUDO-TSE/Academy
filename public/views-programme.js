@@ -1,7 +1,7 @@
 import { h, api, toast, fmtDate, svg, tipI, metaRow, mark, firstName } from './ui.js';
 import { monthPlan, isStarted, courseLabel, COURSE_KINDS, weekRecapCard, homeHub } from './home.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
-import { storyPlayer } from './story.js';
+import { storyPlayer, bookPlayer } from './story.js';
 import { recapBanner, revealRecap } from './recap.js';
 import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, kudogNote, scoreRing } from './assess-ui.js';
 import { wallTeaser } from './wall.js';
@@ -268,6 +268,72 @@ function lessonBody(m, onePage, toPractice) {
   return box;
 }
 
+// Step 1 in focus mode: the whole lesson as pages of one book, nothing stacked around it and nothing to scroll.
+// Two ways to read it, kept per browser: The story (the slides) or Key points (one page per section of the lesson).
+// Both carry, as pages of their own: what changed in KUDO (when it did), the course video, then, at the end, the
+// worked example and where people slip (Key points) and the questions asked in sessions.
+function learnBook(m, toPractice) {
+  const box = h('div', { class: 'bk-box' });
+  let mode = (() => { try { return localStorage.getItem('academy.lessonView') || 'story'; } catch { return 'story'; } })();
+  if (!m.story) mode = 'page';
+  const pg = (label, cls, render) => ({ kind: 'page', label, cls, render });
+  const kd = (t) => h('p', { class: 'st-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, t));
+  const RK = { feature: 'New', fix: 'Fixed', known: 'Known issue', removed: 'Removed' };
+  const before = [
+    m.updates?.length ? pg('What changed', 'bk-news', () => [h('span', { class: 'st-k' }, 'Before you start'), h('h3', { class: 'st-title' }, 'What changed in KUDO'),
+      h('ul', { class: 'bk-news-list' }, m.updates.map((u) => h('li', { class: `k-${u.kind}` }, h('span', { class: 'bk-news-k' }, RK[u.kind] || 'Changed'),
+        h('div', null, h('b', null, u.title), h('p', null, u.body), h('small', null, fmtDate(u.released_on)))))),
+      Object.keys(m.updatedLines || {}).length ? kd('The lines marked Updated in this course already include these changes!') : null]) : null,
+    videoBlock(m, false) ? pg('Video', 'bk-video', () => [h('span', { class: 'st-k' }, 'Watch first'), h('h3', { class: 'st-title' }, 'The video for this course'),
+      kd('A few minutes to see it for real. Then turn the page!'), videoBlock(m, false)]) : null,
+  ].filter(Boolean);
+  const faq = m.faq?.length ? { kind: 'asks', label: 'Questions asked', k: 'Asked in sessions', title: 'What trainees asked', intro: 'Answer each one in your head first, then see the answer.', ansLabel: 'The answer', items: m.faq.map((f) => ({ q: f.question, a: f.answer })) } : null;
+  const keyPages = () => {
+    // A long section goes over two pages or more, so each page fits: cut by the amount of text (and six lines at
+    // most) on a computer, by three lines on a phone.
+    const phone = matchMedia('(max-width:760px)').matches;
+    const cut = (points) => { const parts = [[]]; let len = 0;
+      points.forEach((pt, pi) => { const cur = parts[parts.length - 1];
+        if (cur.length && (phone ? cur.length >= 3 : cur.length >= 6 || len + pt.length > 900)) { parts.push([]); len = 0; }
+        parts[parts.length - 1].push(pi); len += pt.length; });
+      return parts; };
+    const secs = m.sections.map((sec, si) => ({ sec, si }));
+    const out = secs.flatMap(({ sec, si }, n) => {
+      const parts = cut(sec.points);
+      return parts.map((idx, part) => pg(null, 'bk-sec', () => [
+        h('span', { class: 'st-k' }, `${sec.recap && m.didEssentials ? 'A recap from KUDO essentials' : `Key point ${n + 1} of ${secs.length}`}${parts.length > 1 ? `, part ${part + 1} of ${parts.length}` : ''}`),
+        h('h3', { class: 'st-title' }, sec.title),
+        h('ol', { class: `bk-points${!phone && idx.length > 2 ? ' two' : ''}`, start: idx[0] + 1, style: `counter-reset:bp ${idx[0]}` }, idx.map((pi) => { const pt = sec.points[pi], u = m.updatedLines?.[`${si}.${pi}`];
+          return h('li', { class: u ? 'upd' : null }, h('span', null, pt), u ? h('span', { class: 'upd-tag', title: `${u.added ? 'Added' : 'Changed'} with ${u.release || 'a release'}` }, u.added ? 'New' : 'Updated') : null); }))]));
+    });
+    if (m.caseStudy?.example) out.push(pg('Worked example', 'bk-case', () => [h('span', { class: 'st-k' }, 'Worked example'), h('h3', { class: 'st-title' }, 'How it plays out'),
+      h('p', { class: 'bk-case-p' }, m.caseStudy.example), h('p', { class: 'bk-note' }, 'An illustrative case built from the course.')]));
+    if (m.caseStudy?.mistakes?.length) out.push(pg('Where people slip', 'bk-slip', () => [h('span', { class: 'st-k' }, 'Watch out'), h('h3', { class: 'st-title' }, 'Where people slip'),
+      h('ul', { class: 'bk-slips' }, m.caseStudy.mistakes.map((x) => h('li', null, h('span', { class: 'mk-x', 'aria-hidden': 'true' }, '✕'), h('span', null, x))))]));
+    return out;
+  };
+  // On a phone, a long list (questions, a checklist, the words to know) goes over two pages or more, so each fits.
+  const LISTS = { asks: ['items', 4], probe: ['items', 4], checklist: ['items', 5], words: ['terms', 5], traps: ['points', 5] };
+  const phoneCut = (slides) => (!matchMedia('(max-width:760px)').matches ? slides : slides.flatMap((x) => {
+    // Who does what: one person per page on a phone.
+    if (x.kind === 'split' && x.cols?.length > 1) return x.cols.map((c, j) => ({ ...x, cols: [c], say: j ? null : x.say }));
+    const [field, per] = LISTS[x.kind] || [];
+    if (!field || !(x[field]?.length > per)) return [x];
+    const n = Math.ceil(x[field].length / per);
+    return Array.from({ length: n }, (_, j) => ({ ...x, [field]: x[field].slice(j * per, (j + 1) * per), title: `${x.title || ''}${x.title ? ` (${j + 1} of ${n})` : ''}` || undefined }));
+  }));
+  const draw = () => {
+    const pages = phoneCut([...before, ...(mode === 'story' ? m.story.slides : keyPages()), faq].filter(Boolean));
+    const tools = m.story ? h('div', { class: 'st-switch bk-switch', role: 'group', 'aria-label': 'How to read this lesson' },
+      h('button', { type: 'button', class: mode === 'story' ? 'on' : '', 'aria-pressed': String(mode === 'story'), on: { click: () => set('story') } }, 'The story'),
+      h('button', { type: 'button', class: mode === 'page' ? 'on' : '', 'aria-pressed': String(mode === 'page'), on: { click: () => set('page') } }, 'Key points')) : null;
+    box.replaceChildren(bookPlayer(`${m.key}.${mode}`, { slides: pages, chapters: m.story?.chapters }, { toPractice, tools }));
+  };
+  const set = (v) => { if (v === mode) return; mode = v; try { localStorage.setItem('academy.lessonView', v); } catch { /* not kept */ } draw(); box.dispatchEvent(new CustomEvent('story:turn', { bubbles: true })); };
+  draw();
+  return box;
+}
+
 // ------------------------------------------------------------------ module / lesson page
 // The five steps of a module, in the order the plan gives them. "Prove it" (the scored check) comes last.
 const STEP_ORDER = ['lesson', 'practice', 'scenario', 'explain', 'check'];
@@ -454,7 +520,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const lessonItem = itemOf('lesson'), practiceItem = itemOf('practice');
   const lessonMark = h('div', null, lessonItem ? markBtn(lessonItem, 'I have worked through the lesson') : null);
   const practiceDone = stepDone('practice');
-  const lessonCard = has.lesson ? stepCard('lesson', 'lesson-card', stepHead('lesson', 'Learn'),
+  const lessonCard = has.lesson && focusOn ? stepCard('lesson', 'lesson-card is-book', stepHead('lesson', 'Learn'), learnBook(m, () => goTo('practice')))
+    : has.lesson ? stepCard('lesson', 'lesson-card', stepHead('lesson', 'Learn'),
           videoBlock(m, admin),
           updatesBlock(m.updates, Object.keys(m.updatedLines || {}).length),
           lessonBody(m, () => [
@@ -490,7 +557,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   // step. Escape, Close or a click on the shaded page goes back to the course page, where a cover card says where
   // you are. The step cards live in the reader, so nothing typed is lost when it closes.
   let fm = null, opener = null;
-  const storyOf = () => (shownStep === 'lesson' ? steps.lesson?.card?.querySelector('.story')?.story || null : null);
+  const storyOf = () => (shownStep === 'lesson' ? steps.lesson?.card?.querySelector('.book')?.story || null : null);
   const atStart = () => { const st = storyOf(); return kinds.indexOf(shownStep) === 0 && (!st || st.i === 0); };
   const lessonOpen = () => { const it = itemOf('lesson'); return !!it && !it.done; };
   const markLesson = async () => {
@@ -515,6 +582,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     fm.chapters.replaceChildren(...kinds.map((kk) => { const s2 = stateOf(kk);
       return h('li', null, h('button', { type: 'button', class: `fm-step ${s2}${kk === k ? ' on' : ''}`, 'aria-current': kk === k ? 'step' : null, on: { click: () => goTo(kk, { flash: false }) } },
         h('span', { class: 'fm-dot', 'aria-hidden': 'true' }, s2 === 'done' ? check() : String(num(kk))), h('span', { class: 'fm-n' }, STEP_NAME[kk]), h('span', { class: 'sr' }, `, ${STATE_CHIP[s2][1]}`))); }));
+    fm.body.classList.toggle('is-book', k === 'lesson');
     fm.where.textContent = st ? `${STEP_NAME[k]}, page ${st.i + 1} of ${st.N}` : `Step ${idx + 1} of ${kinds.length}: ${STEP_NAME[k]}`;
     fm.back.disabled = atStart();
     fm.start.hidden = atStart();
@@ -563,7 +631,10 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     const panel = h('div', { class: 'fm-panel', role: 'dialog', 'aria-label': `${m.title}, focus mode` },
       h('header', { class: 'fm-head' },
         h('div', { class: 'fm-title' }, h('small', null, m.title), chapters),
-        h('button', { type: 'button', class: 'fm-close', on: { click: closeFocus } }, svg('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'), h('span', null, 'Close'))),
+        h('div', { class: 'fm-head-r' },
+          // KUDOG's chat, from the reader: the same panel as his floating button (hidden while a step is open).
+          document.querySelector('.co-fab') || document.body.dataset.admin !== '1' ? h('button', { type: 'button', class: 'fm-ask', on: { click: () => document.querySelector('.co-fab')?.click() } }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'Ask KUDOG')) : null,
+        h('button', { type: 'button', class: 'fm-close', on: { click: closeFocus } }, svg('<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'), h('span', null, 'Close')))),
       body,
       h('footer', { class: 'fm-foot' }, back, h('div', { class: 'fm-mid' }, where, start), next));
     const ov = h('div', { class: 'fm', hidden: true, on: { mousedown: (e) => { if (e.target === ov) closeFocus(); } } }, panel);
