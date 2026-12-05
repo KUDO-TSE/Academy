@@ -311,9 +311,10 @@ export function feedbackCard(moduleKey, { onDone } = {}) {
 // ------------------------------------------------------------------ the podium: the week's top three, always on show
 /** This week's live standing, top three: three columns of light between two metal discs (gold, silver, bronze),
  *  the name floating in the light while the week is open. Warm stage, KUDO orange light, places engraved in the metal. */
-// ---- This week's live standing: the rendered podium (public/hall/podium.webp: painted wooden blocks with tufts of grass and daisies), each of this
+// ---- This week's live standing: the rendered podium (public/hall/podium.webp, made in Canva on 5 Dec 2026 in the style of the
+// Hall of Fame kennel: honey-wood crates with red trim and brass studs, gold bone tags 1-2-3, grass and daisies), each of this
 // week's top three floating just above their stand, bobbing gently. Stand tops measured on the render, in percent.
-const STANDS = { 1: { x: 50.3, top: 31.4 }, 2: { x: 21.0, top: 40.2 }, 3: { x: 76.0, top: 52.0 } };
+const STANDS = { 1: { x: 50.4, top: 37.6 }, 2: { x: 19.6, top: 50.1 }, 3: { x: 79.1, top: 57.8 } };
 export function podiumViz(rows = []) {
   // Each of the top three gets a small player card above their stand: a round badge with their initials in the stand's
   // metal, the name, then the score and the time as two quiet facts. Yours says "You" in KUDOG's hand.
@@ -332,7 +333,7 @@ export function podiumViz(rows = []) {
   };
   const label = `This week's top three, live: ${[1, 2, 3].map((r) => { const x = rows.find((y) => y.rank === r); return `${ord(r)}, ${x ? `${x.name}, ${Math.round(x.correct)} of ${x.total}` : 'free'}`; }).join('; ')}`;
   return h('div', { class: 'pz pz-stage', role: 'img', 'aria-label': label },
-    h('img', { class: 'pz-img', src: '/hall/podium.webp?v=2', alt: '' }), who(2), who(1), who(3));
+    h('img', { class: 'pz-img', src: '/hall/podium.webp?v=3', alt: '' }), who(2), who(1), who(3));
 }
 // A small medal for the list: the gold bone medal of the Hall of Fame, in gold, silver or bronze, its place engraved.
 const rankMedal = (r) => h('span', { class: `wc-pl ro p${r}`, 'aria-label': ord(r) }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('b', null, String(r)));
