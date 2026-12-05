@@ -28,6 +28,14 @@ function trajectory(points, target) {
   return h('div', null, el, h('p', { class: 'muted small', style: 'margin:2px 0 0' }, `Week by week since the plan started. The dotted line is the ${target}% target.`));
 }
 
+/** Where the recap of a session stands for this trainee: sent, opened, or still to do. */
+function recapState(s) {
+  const [cls, text] = s.status === 'failed' ? ['todo', 'Analysis failed'] : s.status !== 'ready' ? ['', 'Being analyzed']
+    : s.received ? (s.seen_at ? ['done', `Recap read ${fmtDate(s.seen_at)}`] : ['wait', 'Recap sent, not opened yet'])
+      : s.recap_sent_at ? ['', 'Recap not sent to them'] : s.recap_skipped_at ? ['', 'No recap needed'] : s.has_recap ? ['todo', 'Recap drafted, not sent'] : ['todo', 'No recap yet'];
+  return h('span', { class: `gl-rc ${cls}` }, text);
+}
+
 export function tabGlance(personId, goTab) {
   const box = h('div', { class: 'stack gl' }, h('div', { class: 'muted' }, 'Loading…'));
   (async () => {
@@ -59,8 +67,9 @@ export function tabGlance(personId, goTab) {
       g.sessions.length ? h('ul', { class: 'gl-sess' }, g.sessions.map((s) => h('li', null,
         h('div', null, h('a', { href: `#session-${s.id}` }, h('b', null, s.title)), h('div', { class: 'muted small' }, metaRow([KINDS[s.kind] || 'Recording', fmtDate(s.happened_on), s.questions ? `${s.questions} question${s.questions > 1 ? 's' : ''} asked` : null, s.gaps ? `${s.gaps} not covered by the courses` : null])),
           s.signals?.length ? h('div', { class: 'small', style: 'margin-top:4px' }, 'What it said: ', s.signals.map((x) => `${x.label} ${RATING[x.rating] || x.rating}`).join(', ')) : null),
-        h('span', { class: `gl-rc ${s.recap_sent_at ? 'done' : 'todo'}` }, s.status !== 'ready' ? 'Being analyzed' : s.recap_sent_at ? `Recap sent ${fmtDate(s.recap_sent_at)}` : s.has_recap ? 'Recap drafted, not sent' : 'No recap yet'))))
+        recapState(s))))
         : h('p', { class: 'muted' }, `No recorded session with ${first} yet. Upload a 1:1 on Session recordings: you get their questions, a recap to send and what it says about their level.`));
+    if (g.sessionsTotal > g.sessions.length) sessions.append(h('p', { class: 'muted small' }, `The ${g.sessions.length} most recent of ${g.sessionsTotal}. All of them are on `, h('a', { href: '#sessions' }, 'Session recordings'), '.'));
     const next = g.theirNext.length ? h('section', { class: 'card' }, h('h2', null, `${first}'s next steps`), h('ol', { class: 'gl-next' }, g.theirNext.map((t) => h('li', null, t.title, t.week ? h('span', { class: 'muted small' }, ` week ${t.week}`) : null)))) : null;
     box.replaceChildren(hero, h('div', { class: 'grid g-8-4' }, h('div', { class: 'stack' }, todo, strongGaps, all), h('div', { class: 'stack' }, sessions, next)));
   })().catch((e) => box.replaceChildren(h('div', { class: 'card warn-card' }, e.message)));

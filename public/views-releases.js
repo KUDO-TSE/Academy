@@ -96,8 +96,13 @@ export async function releaseView(id) {
     mod.addEventListener('change', () => { a.add.module = mod.value; a.add.section = 0; fillSec(); save(it); }); fillSec();
     if (!a.add.module) a.add.module = mod.value;
     sec.addEventListener('change', () => { a.add.section = Number(sec.value); save(it); });
-    const ta = h('textarea', { disabled: ro, rows: 2, on: { input: (e) => { a.add.text = e.target.value; save(it); } } }); ta.value = a.add.text || '';
-    return tick(a.add, h('span', null, h('b', null, 'Add it to the lesson. '), h('span', { class: 'muted' }, 'A new line at the end of a section, marked as new for trainees')), [field('Course', mod), field('Section', sec), field('Line', ta)]);
+    // Where it lands: the last lines of the section, then the new one, as trainees will read it.
+    const ctx = h('div', { class: 'rl-ctx', 'aria-live': 'polite' });
+    const drawCtx = () => { const m = r.modules.find((x) => x.key === a.add.module); const tail = m?.tails?.[Number(a.add.section)] || [];
+      ctx.replaceChildren(h('span', { class: 'muted small' }, 'In the lesson it reads:'), h('ul', null, ...tail.map((t) => h('li', { class: 'muted' }, t)), h('li', { class: 'rl-new' }, a.add.text || '(your new line)', h('span', { class: 'upd-tag' }, 'New')))); };
+    const ta = h('textarea', { disabled: ro, rows: 2, on: { input: (e) => { a.add.text = e.target.value; drawCtx(); save(it); } } }); ta.value = a.add.text || '';
+    mod.addEventListener('change', drawCtx); sec.addEventListener('change', drawCtx); drawCtx();
+    return tick(a.add, h('span', null, h('b', null, 'Add it to the lesson. '), h('span', { class: 'muted' }, 'A new line at the end of a section, marked as new for trainees')), [field('Course', mod), field('Section', sec), field('Line', ta), ctx]);
   };
   // A new check question about the change.
   const questionTick = (it, a, ro, tick) => {
@@ -176,7 +181,7 @@ export async function releaseView(id) {
   const stat = (k, v, s) => h('div', { class: 'jm-fact' }, h('span', { class: 'jm-fk' }, k), h('b', null, v), s ? h('span', { class: 'jm-fs' }, s) : null);
   tally();
   return h('div', { class: 'page rl-page' },
-    r.session_id ? h('a', { href: `#session-${r.session_id}`, class: 'muted small' }, 'Back to the recording') : h('a', { href: '#releases', class: 'muted small' }, 'Back to release notes'),
+    r.session_id ? (r.recording_exists ? h('a', { href: `#session-${r.session_id}`, class: 'muted small' }, 'Back to the recording') : h('a', { href: '#sessions', class: 'muted small' }, 'Back to Session recordings (the recording was deleted)')) : h('a', { href: '#releases', class: 'muted small' }, 'Back to release notes'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null, h('h1', null, r.title), h('p', null, `${r.session_id ? 'From a product recording, ' : 'Released '}${fmtDate(r.released_on)}${applied ? `, applied ${fmtDate(r.applied_at)}` : ', not applied yet'}`)),
       h('div', { class: 'row' }, applied ? h('button', { class: 'btn', on: { click: async () => { if (!confirm('Undo every change this release made? News and FAQ entries are withdrawn, lines go back to what they said and questions return to the pool.')) return; await api('POST', `/api/admin/releases/${id}/revert`); toast('Changes undone'); location.reload(); } } }, 'Undo all changes')
         : h('button', { class: 'btn', on: { click: async () => { if (!confirm('Delete this import?')) return; try { await api('DELETE', `/api/admin/releases/${id}`); location.hash = 'releases'; } catch (e) { toast(e.message, true); } } } }, 'Delete import'))),
@@ -185,7 +190,8 @@ export async function releaseView(id) {
       stat('Modules concerned', String(touched.length), touched.slice(0, 3).map(modTitle).join(', ') + (touched.length > 3 ? '…' : '')),
       stat('Likely out of date', String(strong), strong ? 'Lines or questions that contradict the note' : 'Nothing contradicts the note'),
       stat('Worth a check', String(flagged.length - strong), 'Close to what changed')),
-    r.session_id ? videoCard(r, applied, modTitle, tally) : newsEditor(r, applied),
+    newsEditor(r, applied),
+    r.session_id ? videoCard(r, applied, modTitle, tally) : null,
     ...r.items.map(itemCard),
     applied ? null : h('div', { class: 'rl-bar' }, h('span', { class: 'muted' }, count, '. Nothing reaches trainees until you apply.'), applyBtn));
 }
@@ -200,6 +206,7 @@ function newsEditor(r, applied) {
   const draft = async (e) => { const b = e.currentTarget; b.disabled = true; try { const x = await api('POST', `/api/admin/releases/${r.id}/news/draft`); summary.value = x.summary; by.textContent = x.ai ? 'Drafted by Claude: check it, then save' : 'Drafted from the note: check it, then save'; } catch (err) { toast(err.message, true); } b.disabled = false; };
   return h('section', { class: 'card' },
     h('div', { class: 'row spread' }, h('div', null, h('h2', null, 'KUDO News'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, applied || r.in_news ? 'What trainees read about this release, under KUDO News.' : 'Shown under KUDO News once you apply this release, or show it now with the button below.')), by),
+    r.session_id && !applied ? h('p', { class: 'hint keep', style: 'margin-top:8px' }, r.summary_by === 'admin' ? 'Saved by an admin: it goes out when you apply.' : 'From a recording: read this summary and save it before you apply, or untick "Publish in What\'s new" on every item.') : null,
     h('div', { class: 'form-row', style: 'display:grid;gap:12px;margin-top:12px' },
       h('label', { class: 'f' }, h('span', { class: 'l' }, 'Version'), version),
       h('label', { class: 'f' }, h('span', { class: 'l' }, 'Executive summary (two or three short paragraphs, a blank line between them)'), summary)),

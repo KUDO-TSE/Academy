@@ -569,7 +569,14 @@ function sessionRecaps(previewOf = null) {
           list('Key takeaways', r.recap.takeaways),
           r.recap.answers.length ? h('div', { class: 'rcp-part' }, h('h4', null, 'Your questions'), ...r.recap.answers.map((a) => h('div', { class: 'rcp-qa' }, h('b', null, a.q), h('p', null, a.a)))) : null,
           list('Next steps', r.recap.next));
-        if (r.isNew && !previewOf) api('POST', `/api/me/session-recaps/${r.id}/seen`).catch(() => {});
+        // Read means opened and on screen: not just loaded somewhere below the fold.
+        if (r.isNew && !previewOf) {
+          let done = false;
+          const mark = () => { if (done || !d.open) return; done = true; api('POST', `/api/me/session-recaps/${r.id}/seen`).catch(() => {}); };
+          d.addEventListener('toggle', () => { if (d.open && seenIo == null) mark(); });
+          const seenIo = 'IntersectionObserver' in window ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { mark(); if (done) seenIo.disconnect(); } }, { threshold: 0.5 }) : null;
+          if (seenIo) { seenIo.observe(d); d.addEventListener('toggle', () => { if (d.open) { seenIo.unobserve(d); seenIo.observe(d); } }); } else mark();
+        }
         return d;
       })));
     box.hidden = false;

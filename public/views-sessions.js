@@ -48,7 +48,8 @@ function nextStep(s) {
   if (s.status === 'processing' || s.status === 'uploaded') return h('span', { class: 'muted small' }, s.status === 'uploaded' ? 'Waiting for the file' : `Analyzing, ${s.progress || 0}%`);
   if (s.status === 'failed') return h('a', { href: `#session-${s.id}`, class: 'rec-next warn' }, 'Failed: see why');
   if (s.kind === 'product') return s.releaseStatus === 'applied' ? h('span', { class: 'rec-next done' }, 'Courses updated') : s.release_id ? h('a', { href: `#release-${s.release_id}`, class: 'rec-next todo' }, 'Review the course changes') : h('span', { class: 'muted small' }, 'Nothing to review');
-  if (!(s.user_ids || []).length) return h('a', { href: `#session-${s.id}`, class: 'rec-next' }, 'Open');
+  if (!(s.user_ids || []).length) return h('a', { href: `#session-${s.id}`, class: 'rec-next' }, 'Say who took part');
+  if (s.recap_skipped_at && !s.recap_sent_at) return h('span', { class: 'muted small' }, 'No recap needed');
   return s.recap_sent_at ? h('span', { class: 'rec-next done' }, `Recap sent ${fmtDate(s.recap_sent_at)}`) : h('a', { href: `#session-${s.id}`, class: 'rec-next todo' }, s.recap ? 'Send the recap' : 'Write the recap');
 }
 
@@ -102,8 +103,9 @@ export async function sessionsView() {
   });
 
   const todoProduct = list.sessions.filter((s) => s.kind === 'product' && s.releaseStatus === 'review');
-  const todoRecap = list.sessions.filter((s) => s.kind !== 'product' && s.status === 'ready' && (s.user_ids || []).length && !s.recap_sent_at);
-  const todo = [...todoProduct, ...todoRecap];
+  const todoRecap = list.sessions.filter((s) => s.kind !== 'product' && s.status === 'ready' && (s.user_ids || []).length && !s.recap_sent_at && !s.recap_skipped_at && !s.testOnly);
+  const todoFailed = list.sessions.filter((s) => s.status === 'failed');
+  const todo = [...todoFailed, ...todoProduct, ...todoRecap];
   const label = (k) => KINDS.find((x) => x[0] === k)?.[1] || k;
   return h('div', { class: 'page rec-page' },
     ...importsHead('sessions', 'Upload a product recording, a 1:1 or a group session. The Academy learns new features and proposes course updates, finds the questions people asked, and drafts a recap for the people in the session. Nothing reaches trainees until you approve it.'),
@@ -129,10 +131,28 @@ export async function sessionsView() {
       h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Question', 'Course', 'Times', 'Sessions', ''].map((x) => h('th', null, x)))),
         h('tbody', null, ins.recurring.map((r) => h('tr', null, h('td', null, r.q), h('td', null, r.module), h('td', { class: 'num' }, r.count), h('td', { class: 'num' }, r.sessions),
           h('td', null, r.gap ? 'Not covered yet. ' : '', h('a', { href: `#session-${r.example.session}` }, 'Open')))))))) : null,
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'All recordings'),
-      list.sessions.length ? h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Recording', 'Date', 'Who', 'Next step'].map((x) => h('th', null, x)))),
-        h('tbody', null, list.sessions.map((s) => h('tr', null, h('td', null, h('a', { href: `#session-${s.id}` }, s.title), h('div', { class: 'muted small' }, label(s.kind))), h('td', null, fmtDate(s.happened_on)),
-          h('td', null, s.kind === 'product' ? 'Everyone' : s.people.join(', ') || 'Nobody yet'), h('td', null, nextStep(s))))))) : h('div', { class: 'muted' }, 'No recording yet. Add the first one above.')));
+    allRecordings(list.sessions, label));
+}
+
+/** Every recording, with filters by kind and by what's left to do, and a name search. */
+function allRecordings(rows, label) {
+  let kind = '', todo = false, q = '';
+  const body = h('div');
+  const pending = (s) => s.status === 'failed' || (s.kind === 'product' ? s.releaseStatus === 'review' : s.status === 'ready' && (s.user_ids || []).length && !s.recap_sent_at && !s.recap_skipped_at);
+  const draw = () => {
+    const shown = rows.filter((s) => (!kind || s.kind === kind) && (!todo || pending(s)) && (!q || `${s.title} ${s.people.join(' ')}`.toLowerCase().includes(q)));
+    body.replaceChildren(shown.length ? h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' }, h('thead', null, h('tr', null, ['Recording', 'Date', 'Who', 'Next step'].map((x) => h('th', null, x)))),
+      h('tbody', null, shown.map((s) => h('tr', null, h('td', null, h('a', { href: `#session-${s.id}` }, s.title), h('div', { class: 'muted small' }, label(s.kind), s.testOnly ? ', test accounts only' : '')), h('td', null, fmtDate(s.happened_on)),
+        h('td', null, s.kind === 'product' ? 'Everyone' : s.people.length ? h('span', null, ...s.people.flatMap((n, i) => [i ? ', ' : '', h('a', { href: `#person-${s.peopleIds[i]}` }, n)])) : 'Nobody yet'), h('td', null, nextStep(s)))))))
+      : h('div', { class: 'muted' }, rows.length ? 'Nothing matches.' : 'No recording yet. Add the first one above.'));
+  };
+  const chip = (k, l) => h('button', { type: 'button', class: `rec-chip ${kind === k ? 'on' : ''}`, 'aria-pressed': String(kind === k), on: { click: (e) => { kind = k; e.currentTarget.parentElement.querySelectorAll('.rec-chip').forEach((b) => { const on = b === e.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); draw(); } } }, l);
+  draw();
+  return h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'All recordings'),
+    h('div', { class: 'rec-filters' }, h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, chip('', 'All'), chip('product', 'Product'), chip('one_to_one', '1:1'), chip('group', 'Group')),
+      h('label', { class: 'tm-check' }, h('input', { type: 'checkbox', on: { change: (e) => { todo = e.target.checked; draw(); } } }), 'Only what\'s left to do'),
+      h('input', { type: 'search', placeholder: 'Search a title or a name', 'aria-label': 'Search a title or a name', on: { input: (e) => { q = e.target.value.toLowerCase(); draw(); } } })),
+    body);
 }
 
 // ------------------------------------------------------------------ one session
@@ -171,7 +191,6 @@ function itemForm(f, s, done) {
 
 export async function sessionView(id) {
   const s = await api('GET', `/api/admin/sessions/${id}`);
-  confirmDelete.hidden = true;
   if (s.kind === 'product') return productView(s);
   const box = h('div', { class: 'page' });
   const reload = () => window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -204,9 +223,8 @@ export async function sessionView(id) {
 
   box.append(...[
     h('div', { class: 'page-head' }, h('div', null, h('a', { href: '#sessions', class: 'muted small' }, 'Back to Session recordings'), h('h1', null, s.title),
-      h('p', null, metaRow([KIND[s.kind], fmtDate(s.happened_on), s.people.length ? s.people.map((p) => p.name).join(', ') : null, s.duration_s ? `${Math.round(s.duration_s / 60)} min` : null]))),
-    h('button', { class: 'btn', on: { click: async () => { if (!confirmDelete.hidden) { try { await api('DELETE', `/api/admin/sessions/${s.id}`); toast('Deleted'); location.hash = 'sessions'; } catch (e) { toast(e.message, true); } } else confirmDelete.hidden = false; } } }, 'Delete session')),
-    confirmDelete,
+      h('p', null, metaRow([KIND[s.kind], fmtDate(s.happened_on), s.people.length ? h('span', null, ...s.people.flatMap((p, i) => [i ? ', ' : '', h('a', { href: `#person-${p.id}` }, p.name)])) : 'Nobody picked yet', s.duration_s ? `${Math.round(s.duration_s / 60)} min` : null]))),
+    h('div', { class: 'row', style: 'gap:8px' }, s.kind === 'product' ? null : h('button', { class: 'btn', on: { click: () => peopleFlow(s, () => window.dispatchEvent(new HashChangeEvent('hashchange'))) } }, 'Who took part'), h('button', { class: 'btn', on: { click: () => deleteFlow(s) } }, 'Delete session'))),
     s.status === 'processing' || s.status === 'uploaded' ? h('div', { class: 'card' }, h('div', { class: 'processing' }, h('span', { class: 'spin' }), `Analysing… ${s.progress || 0}%. This page refreshes by itself.`), h('div', { class: 'ph-bar' }, h('i', { style: `width:${s.progress || 0}%` }))) : null,
     s.status === 'failed' ? h('div', { class: 'card warn-card' }, h('b', null, 'The analysis failed. '), s.error) : null,
     s.status === 'ready' ? h('div', { class: 'grid g4' },
@@ -229,19 +247,59 @@ function productView(s) {
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('a', { href: '#sessions', class: 'muted small' }, 'Back to Session recordings'), h('h1', null, s.title),
       h('p', null, metaRow(['Product recording', fmtDate(s.happened_on), s.duration_s ? `${Math.round(s.duration_s / 60)} min` : null]))),
-    h('button', { class: 'btn', on: { click: async () => { if (!confirmDelete.hidden) { try { await api('DELETE', `/api/admin/sessions/${s.id}`); toast('Deleted'); location.hash = 'sessions'; } catch (e) { toast(e.message, true); } } else confirmDelete.hidden = false; } } }, 'Delete recording')),
-    confirmDelete,
+    h('div', { class: 'row', style: 'gap:8px' }, s.kind === 'product' ? null : h('button', { class: 'btn', on: { click: () => peopleFlow(s, () => window.dispatchEvent(new HashChangeEvent('hashchange'))) } }, 'Who took part'), h('button', { class: 'btn', on: { click: () => deleteFlow(s) } }, 'Delete recording'))),
     s.status === 'processing' || s.status === 'uploaded' ? h('div', { class: 'card' }, h('div', { class: 'processing' }, h('span', { class: 'spin' }), `Reading the recording… ${s.progress || 0}%. This page refreshes by itself.`), h('div', { class: 'ph-bar' }, h('i', { style: `width:${s.progress || 0}%` }))) : null,
     s.status === 'failed' ? h('div', { class: 'card warn-card' }, h('b', null, 'The analysis failed. '), s.error) : null,
     r ? h('section', { class: 'card rec-hero' },
       h('div', null, h('h2', null, r.status === 'applied' ? 'The courses are updated' : `${r.items} thing${r.items > 1 ? 's' : ''} the Academy learned from this recording`),
         h('p', null, r.status === 'applied' ? `Applied ${fmtDate(r.applied_at)}. You can open the review to see or undo what changed.`
           : `It concerns ${r.modules.join(', ') || 'no course yet'}. ${r.strong ? `${r.strong} lesson line${r.strong > 1 ? 's or questions look' : ' or question looks'} out of date. ` : ''}For each item the Academy drafted what to change in the course: Learn (lesson lines, FAQ, the video), Practice and stories to check, and the checks (new questions, questions to retire). Nothing changes until you apply.`),
-        r.by === 'academy' ? h('p', { class: 'muted small' }, 'Drafted by the Academy\'s own rules. With Claude switched on (a key added in Railway), the drafts are richer: lesson lines and check questions are written for you.') : null),
+        r.fallback ? h('p', { class: 'muted small' }, 'Claude couldn\'t read this recording, so the Academy\'s own rules drafted the changes. They are simpler: check each one.') : r.by === 'academy' ? h('p', { class: 'muted small' }, 'Drafted by the Academy\'s own rules. With Claude switched on (a key added in Railway), the drafts are richer: lesson lines and check questions are written for you.') : null),
       h('a', { class: 'btn primary', href: `#release-${r.id}` }, r.status === 'applied' ? 'Open the review' : 'Review and apply the changes')) : null,
     s.status === 'ready' || s.status === 'failed' ? h('section', { class: 'card' }, h('h2', null, 'The video'),
       h('p', { class: 'sub' }, 'Paste where the video lives. In the review you can add it to the Learn resources of each course it concerns, or make it the course video.'), h('div', { class: 'row', style: 'gap:8px' }, link, saveLink)) : null,
     s.transcript ? h('details', { class: 'card', style: 'margin-top:16px' }, h('summary', null, 'Transcript'), h('div', { class: 'pre', style: 'max-height:420px;overflow:auto' }, s.transcript)) : null);
+}
+
+/** Delete a recording: the admin decides what happens to a sent recap and to a course review still waiting. */
+function deleteFlow(s) {
+  const sent = (s.recipients || []).filter((p) => p.received).length;
+  const rev = s.release && s.release.status === 'review';
+  const recaps = h('select', { 'aria-label': 'The recap' }, h('option', { value: 'withdraw' }, 'Take it back from their Home'), h('option', { value: 'keep' }, 'Leave it on their Home'));
+  const review = h('select', { 'aria-label': 'The course review' }, h('option', { value: 'delete' }, 'Delete it too'), h('option', { value: 'keep' }, 'Keep it, to review later'));
+  modal(`Delete "${s.title}"?`, h('div', null,
+    h('p', null, 'The transcript and the questions found are deleted. FAQ entries and check questions already added to the Academy stay.'),
+    sent ? h('label', { class: 'f' }, h('span', { class: 'l' }, `The recap ${sent} ${sent > 1 ? 'people have' : 'person has'} received`), recaps) : null,
+    rev ? h('label', { class: 'f' }, h('span', { class: 'l' }, 'The course review it proposed (not applied yet)'), review) : null,
+    s.release && s.release.status === 'applied' ? h('p', { class: 'muted small' }, 'The course changes it applied stay. You can still undo them from KUDO News.') : null),
+  { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn danger', on: { click: async () => {
+    const qs = new URLSearchParams(); if (sent) qs.set('recaps', recaps.value); if (rev) qs.set('review', review.value);
+    try { await api('DELETE', `/api/admin/sessions/${s.id}?${qs}`); close(); toast('Deleted'); location.hash = 'sessions'; } catch (e) { toast(e.message, true); }
+  } } }, 'Delete')] });
+}
+
+/** Change who took part. Someone taken off loses the recap they received. */
+function peopleFlow(s, reload) {
+  api('GET', '/api/admin/trainees').then((all) => {
+    const picked = new Set(s.people.map((p) => p.id));
+    const one = s.kind === 'one_to_one';
+    const list = h('div', { class: 'rec-people', style: 'max-height:320px' }, all.map((p) => h('label', { class: 'rec-person' },
+      h('input', { type: one ? 'radio' : 'checkbox', name: 'who', checked: picked.has(p.id), on: { change: (e) => { if (one) picked.clear(); if (e.target.checked) picked.add(p.id); else picked.delete(p.id); } } }), p.name)));
+    modal('Who took part', h('div', null, h('p', { class: 'muted small' }, 'Someone you take off loses the recap they received, if one was sent.'), list),
+      { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => {
+        try { const r = await api('PUT', `/api/admin/sessions/${s.id}/people`, { user_ids: [...picked] }); close(); toast(r.removed ? `Saved. The recap was taken back from ${r.removed} ${r.removed > 1 ? 'people' : 'person'}.` : 'Saved'); reload(); } catch (e) { toast(e.message, true); }
+      } } }, 'Save')] });
+  }).catch((e) => toast(e.message, true));
+}
+
+/** What the trainee will see, from the text in the editor right now. */
+function recapPreview(body, title, date) {
+  const list = (t, arr) => (arr.length ? h('div', { class: 'rcp-part' }, h('h4', null, t), h('ul', null, arr.map((x) => h('li', null, x)))) : null);
+  return h('div', { class: 'rcp-card rcp-preview' }, h('p', { class: 'muted small' }, 'This is what they see on Home, under "From your sessions".'),
+    h('div', { class: 'rcp is-new' }, h('p', null, h('b', null, title), h('span', { class: 'muted small' }, ` ${fmtDate(date)}, new`)),
+      body.summary ? h('p', null, body.summary) : null, list('Key takeaways', body.takeaways),
+      body.answers.length ? h('div', { class: 'rcp-part' }, h('h4', null, 'Your questions'), ...body.answers.map((a) => h('div', { class: 'rcp-qa' }, h('b', null, a.q), h('p', null, a.a)))) : null,
+      list('Next steps', body.next)));
 }
 
 // ------------------------------------------------------------------ the recap of a 1:1 or group session
@@ -249,11 +307,29 @@ function recapCard(s, reload) {
   if (s.status !== 'ready') return null;
   const box = h('section', { class: 'card rec-recap' });
   const who = s.people.map((p) => p.name.split(' ')[0]);
+  let since = s.recap_updated_at || null;
+  const conflict = (e) => { toast(e.message, true); };
+  const status = () => {
+    const parts = [];
+    if (s.recap_sent_at) parts.push(`Sent ${fmtDate(s.recap_sent_at)}${s.recap_sent_by ? ` by ${s.recap_sent_by}` : ''}.`);
+    if (s.recap_updated_at && s.recap_updated_by) parts.push(`Last changed ${fmtDate(s.recap_updated_at)} by ${s.recap_updated_by}.`);
+    return parts.join(' ');
+  };
+  // Who received it and who has opened it.
+  const readList = () => ((s.recipients || []).some((p) => p.received) ? h('ul', { class: 'rec-read' }, s.recipients.map((p) => h('li', null,
+    h('a', { href: `#person-${p.id}` }, p.name), h('span', { class: p.seen_at ? 'ok' : p.received ? 'wait' : 'muted' }, p.seen_at ? `Read ${fmtDate(p.seen_at)}` : p.received ? 'Not opened yet' : 'Not sent to them')))) : null);
+  const draftBtn = (label, cls = 'btn') => h('button', { class: cls, type: 'button', on: { click: async (e) => {
+    if (s.recap?.edited && !window.confirm('Draft again? Your edits to this recap are replaced by a new draft.')) return;
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Drafting…';
+    try { const r = await api('POST', `/api/admin/sessions/${s.id}/recap/draft`, { since }); s.recap = r.recap; since = r.recap_updated_at; s.recap_skipped_at = null; draw(r.recap); }
+    catch (err) { conflict(err); b.disabled = false; b.textContent = label; }
+  } } }, label);
+  const skipBtn = () => h('button', { class: 'btn', type: 'button', on: { click: async () => { try { await api('POST', `/api/admin/sessions/${s.id}/recap/skip`, { skip: !s.recap_skipped_at }); toast(s.recap_skipped_at ? 'It asks for a recap again' : 'Marked as not needed: it leaves Today'); reload(); } catch (e) { toast(e.message, true); } } } }, s.recap_skipped_at ? 'A recap is needed after all' : 'No recap needed');
   const draw = (recap) => {
     if (!recap) {
       box.replaceChildren(h('div', { class: 'rec-recap-h' }, h('div', null, h('h2', null, 'Recap for ', who.length ? who.join(', ') : 'the people in the session'),
-        h('p', { class: 'sub keep' }, 'Key takeaways, the answers to their questions and the next steps, drafted from the session. You edit it, then send it: they find it on their program.')),
-      h('button', { class: 'btn primary', type: 'button', on: { click: async (e) => { e.target.disabled = true; e.target.textContent = 'Drafting…'; try { const { recap: r } = await api('POST', `/api/admin/sessions/${s.id}/recap/draft`); s.recap = r; draw(r); } catch (err) { toast(err.message, true); e.target.disabled = false; e.target.textContent = 'Draft the recap'; } } } }, 'Draft the recap')));
+        h('p', { class: 'rec-status' }, s.recap_skipped_at ? `Marked as not needed ${fmtDate(s.recap_skipped_at)}.` : 'Key takeaways, the answers to their questions and the next steps, drafted from the session. You edit it, check the preview, then send it: they find it on Home.')),
+      h('div', { class: 'row', style: 'gap:8px' }, skipBtn(), draftBtn('Draft the recap', 'btn primary'))));
       return;
     }
     const sum = h('textarea', { rows: 2, 'aria-label': 'Summary' }); sum.value = recap.summary || '';
@@ -269,29 +345,45 @@ function recapCard(s, reload) {
     h('button', { class: 'btn sm', type: 'button', on: { click: () => { answers.push({ q: '', a: '' }); drawQa(); } } }, 'Add a question'));
     drawQa();
     const lines = (ta) => ta.value.split('\n').map((x) => x.replace(/^[-•*]\s*/, '').trim()).filter(Boolean);
-    const body = () => ({ summary: sum.value, takeaways: lines(tk), next: lines(nx), answers: answers.filter((a) => a.q.trim() && a.a.trim()) });
-    const save = async (quiet = false) => { const { recap: r } = await api('PUT', `/api/admin/sessions/${s.id}/recap`, body()); s.recap = r; if (!quiet) toast('Recap saved'); return r; };
-    const canSend = s.people.length > 0;
-    box.replaceChildren(
+    const body = () => ({ summary: sum.value.trim(), takeaways: lines(tk), next: lines(nx), answers: answers.filter((a) => a.q.trim() && a.a.trim()) });
+    const save = async (quiet = false) => { const r = await api('PUT', `/api/admin/sessions/${s.id}/recap`, { ...body(), since }); s.recap = r.recap; since = r.recap_updated_at; if (!quiet) toast('Recap saved'); return r; };
+    // Recipients: everyone ticked by default.
+    // After people were added, only those who haven't received it are ticked; otherwise everyone.
+    const fresh = (s.recipients || []).filter((p) => !p.received).map((p) => p.id);
+    const to = new Set(fresh.length && fresh.length < s.people.length ? fresh : s.people.map((p) => p.id));
+    const send = () => {
+      if (!s.people.length) return;
+      const ticks = h('div', { class: 'rec-people' }, s.people.map((p) => h('label', { class: 'rec-person' }, h('input', { type: 'checkbox', checked: to.has(p.id), on: { change: (e) => { if (e.target.checked) to.add(p.id); else to.delete(p.id); } } }), p.name)));
+      modal(s.recap_sent_at ? 'Send the updated recap' : 'Send the recap', h('div', null, recapPreview(body(), s.title, s.happened_on),
+        h('div', { class: 'f', style: 'margin-top:14px' }, h('span', { class: 'l' }, 'Send it to'), ticks),
+        s.kind === 'group' ? h('p', { class: 'muted small' }, 'Everyone you tick sees every line. Check there are no names and nothing personal.') : null),
+      { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Back to editing'), h('button', { class: 'btn primary', on: { click: async () => {
+        try { await save(true); const { sent } = await api('POST', `/api/admin/sessions/${s.id}/recap/send`, { to: [...to], since }); close(); toast(`Sent to ${sent} ${sent > 1 ? 'people' : 'person'}. They find it on Home.`); reload(); } catch (e) { conflict(e); }
+      } } }, 'Send')] });
+    };
+    const withdraw = s.recap_sent_at ? h('button', { class: 'btn', type: 'button', on: { click: () => modal('Take the recap back?', h('p', null, 'It disappears from their Home. Your draft stays here, so you can fix it and send it again.'),
+      { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn danger', on: { click: async () => { try { const r = await api('POST', `/api/admin/sessions/${s.id}/recap/withdraw`); close(); toast(`Taken back from ${r.withdrawn} ${r.withdrawn === 1 ? 'person' : 'people'}`); reload(); } catch (e) { toast(e.message, true); } } } }, 'Take it back')] }) } }, 'Take it back') : null;
+    const origin = recap.fallback ? 'Claude couldn\'t draft this one, so the Academy\'s own rules did. Try "Draft again" in a moment.' : `Drafted ${recap.by === 'claude' ? 'with Claude' : 'by the Academy\'s own rules'}${recap.edited ? ', then edited' : ''}. Check every line before you send it.`;
+    box.replaceChildren(...[
       h('div', { class: 'rec-recap-h' }, h('div', null, h('h2', null, 'Recap for ', who.join(', ') || 'the people in the session'),
-        h('p', { class: 'sub keep' }, s.recap_sent_at ? `Sent ${fmtDate(s.recap_sent_at)}. Edit and send again to update what they see.` : `Drafted ${recap.by === 'claude' ? 'with Claude' : 'by the Academy'} from the session. Check every line before you send it.`))),
+        h('p', { class: 'rec-status' }, origin), status() ? h('p', { class: 'rec-status' }, status()) : null)),
+      readList(),
+      s.kind === 'group' ? h('p', { class: 'hint keep' }, 'Everyone in the session sees this. Remove names and anything personal.') : null,
       h('label', { class: 'f' }, h('span', { class: 'l' }, 'In a sentence'), sum),
       h('label', { class: 'f' }, h('span', { class: 'l' }, 'Key takeaways'), tk),
       h('div', { class: 'f' }, h('span', { class: 'l' }, 'Their questions, answered'), qa),
       h('label', { class: 'f' }, h('span', { class: 'l' }, 'Next steps'), nx),
       h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' },
-        h('button', { class: 'btn', type: 'button', on: { click: () => save().catch((e) => toast(e.message, true)) } }, 'Save'),
-        h('button', { class: 'btn', type: 'button', on: { click: async () => { try { const { recap: r } = await api('POST', `/api/admin/sessions/${s.id}/recap/draft`); s.recap = r; draw(r); toast('Drafted again'); } catch (e) { toast(e.message, true); } } } }, 'Draft again'),
-        h('button', { class: 'btn primary', type: 'button', disabled: !canSend, on: { click: async () => {
-          try { await save(true); const { sent } = await api('POST', `/api/admin/sessions/${s.id}/recap/send`); toast(`Sent to ${sent} ${sent > 1 ? 'people' : 'person'}. They find it on their program.`); reload(); } catch (e) { toast(e.message, true); }
-        } } }, s.recap_sent_at ? 'Send the update' : `Send to ${who.length > 2 ? `${who.length} people` : who.join(' and ') || 'nobody'}`),
-        canSend ? null : h('span', { class: 'muted small' }, 'Nobody was picked for this session, so there is nobody to send it to.')));
+        h('button', { class: 'btn', type: 'button', on: { click: () => save().catch(conflict) } }, 'Save'),
+        draftBtn('Draft again'),
+        withdraw,
+        h('button', { class: 'btn primary', type: 'button', disabled: !s.people.length, on: { click: send } }, s.recap_sent_at ? 'Preview and send the update' : 'Preview and send'),
+        s.people.length ? null : h('span', { class: 'muted small' }, 'Nobody was picked for this session. Use "Who took part" above.'))].filter(Boolean));
   };
   draw(s.recap);
   return box;
 }
 
-const confirmDelete = h('div', { class: 'card warn-card', hidden: true }, 'Click "Delete session" again to delete it, with its transcript and findings. Content already added to the Academy stays.');
 
 // What sessions added to the Academy (FAQ entries and check questions), with a way to withdraw each one.
 function publishedCard() {

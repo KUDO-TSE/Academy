@@ -593,7 +593,9 @@ test('recordings: a recap is drafted, edited and sent; a product recording propo
   const ed = await adm('PUT', `/api/admin/sessions/${s1.id}/recap`, { summary: 'We covered the Teams lobby.', takeaways: ['The host admits the KUDO bot from People.'], answers: d.json.recap.answers, next: ['Replay the Teams lesson.'] });
   assert.equal(ed.status, 200); assert.ok(ed.json.recap.edited);
   assert.equal((await tr('POST', `/api/admin/sessions/${s1.id}/recap/send`)).status, 403, 'trainees cannot send recaps');
-  assert.equal((await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`)).json.sent, 1);
+  assert.equal((await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`, { since: '2000-01-01T00:00:00Z' })).status, 409, 'a stale copy never overwrites a colleague\'s edits');
+  assert.equal((await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`, { to: [] })).status, 400, 'at least one person');
+  assert.equal((await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`, { since: ed.json.recap_updated_at })).json.sent, 1);
   let mine = (await tr('GET', '/api/me/session-recaps')).json.recaps;
   assert.equal(mine.length, 1); assert.ok(mine[0].isNew); assert.deepEqual(mine[0].recap.takeaways, ['The host admits the KUDO bot from People.']);
   await tr('POST', `/api/me/session-recaps/${mine[0].id}/seen`);
@@ -602,10 +604,27 @@ test('recordings: a recap is drafted, edited and sent; a product recording propo
   await adm('PUT', `/api/admin/sessions/${s1.id}/recap`, { summary: 'Updated.', takeaways: ['One.'], answers: [], next: [] });
   await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`);
   mine = (await tr('GET', '/api/me/session-recaps')).json.recaps; assert.equal(mine.length, 1); assert.equal(mine[0].recap.summary, 'Updated.'); assert.ok(mine[0].isNew);
+  // Admins see who received it and whether it was read, and who sent it.
+  let det = (await adm('GET', `/api/admin/sessions/${s1.id}`)).json;
+  assert.equal(det.recipients[0].received, true); assert.ok(det.recap_sent_by, 'who sent it');
   // The profile at a glance shows the session and its recap.
   assert.equal((await tr('GET', `/api/admin/trainees/${tid}/glance`)).status, 403);
   const g = (await adm('GET', `/api/admin/trainees/${tid}/glance`)).json;
-  assert.ok(g.sessions.some((x) => x.id === s1.id && x.recap_sent_at), 'the session with its recap sent');
+  assert.ok(g.sessions.some((x) => x.id === s1.id && x.recap_sent_at && x.received), 'the session with its recap sent to them');
+  // Taking it back removes it from their Home; the draft stays.
+  assert.equal((await adm('POST', `/api/admin/sessions/${s1.id}/recap/withdraw`)).json.withdrawn, 1);
+  assert.equal((await tr('GET', '/api/me/session-recaps')).json.recaps.length, 0);
+  det = (await adm('GET', `/api/admin/sessions/${s1.id}`)).json; assert.ok(det.recap && !det.recap_sent_at);
+  // "No recap needed" takes it off the to-do counts; sending again clears it.
+  const before0 = (await adm('GET', '/api/admin/sessions-insights')).json.recapsToSend;
+  await adm('POST', `/api/admin/sessions/${s1.id}/recap/skip`);
+  assert.equal((await adm('GET', '/api/admin/sessions-insights')).json.recapsToSend, before0 - 1);
+  await adm('POST', `/api/admin/sessions/${s1.id}/recap/skip`, { skip: false });
+  // Who took part can be fixed; a 1:1 keeps exactly one trainee.
+  assert.equal((await adm('PUT', `/api/admin/sessions/${s1.id}/people`, { user_ids: [] })).status, 400);
+  assert.equal((await adm('PUT', `/api/admin/sessions/${s1.id}/people`, { user_ids: [tid] })).status, 200);
+  await adm('POST', `/api/admin/sessions/${s1.id}/recap/send`);
+  assert.equal((await adm('DELETE', `/api/admin/sessions/${s1.id}`)).status, 409, 'deleting asks what happens to the sent recap');
   assert.ok(Array.isArray(g.todo) && 'levels' in g && 'readiness' in g);
 
   // Product recording: items, proposed changes per course, applied, then undone.
@@ -625,7 +644,12 @@ test('recordings: a recap is drafted, edited and sent; a product recording propo
   gl.actions.question = { on: true, module: gl.actions.add.module, q: 'Where do you import a glossary from a CSV file?', o: ['The Glossary tab', 'The Usage dashboard', 'The meeting chat', 'The Meet Now app'], a: 0, why: 'In the Glossary tab.' };
   assert.equal((await adm('PUT', `/api/admin/releases/${rel.id}/items/${gl.id}`, { actions: gl.actions, modules: gl.modules, status: 'open' })).status, 200);
   assert.equal((await adm('PUT', `/api/admin/releases/${rel.id}/extras`, { learn: { on: true, url: 'https://player.vimeo.com/video/1', title: 'Recording: release', mode: 'add', modules: ['glossary'] } })).status, 200);
-  const ap = (await adm('POST', `/api/admin/releases/${rel.id}/apply`)).json;
+  assert.equal((await adm('POST', `/api/admin/releases/${rel.id}/apply`)).status, 400, 'KUDO News needs a summary an admin has saved');
+  assert.equal((await adm('PUT', `/api/admin/releases/${rel.id}/news`, { version: '', summary: 'Glossary import from a CSV file, and a font size for captions.' })).status, 200);
+  const [ap1, ap2] = await Promise.all([adm('POST', `/api/admin/releases/${rel.id}/apply`), adm('POST', `/api/admin/releases/${rel.id}/apply`)]);
+  assert.deepEqual([ap1.status, ap2.status].sort(), [200, 409], 'only one apply goes through');
+  const ap = (ap1.status === 200 ? ap1 : ap2).json;
+  assert.ok((await tr('GET', '/api/me/news')).json.releases.some((x) => x.id === rel.id), 'in KUDO News once applied');
   assert.ok(ap.done.added >= 1 && ap.done.questions === 1 && ap.done.videos === 1, JSON.stringify(ap.done));
   let lesson = (await tr('GET', '/api/me/modules/glossary')).json;
   assert.ok(lesson.learn.some((l) => l.url === 'https://player.vimeo.com/video/1'), 'the video is in Learn');
@@ -633,12 +657,32 @@ test('recordings: a recap is drafted, edited and sent; a product recording propo
   assert.ok(lesson.sections.some((x) => x.points.some((p) => /CSV file/.test(p))));
   assert.equal(POOLS[gl.actions.add.module].length, before + 1, 'the question joins the checks');
   assert.equal((await adm('POST', `/api/admin/releases/${rel.id}/revert`)).status, 200);
+  assert.ok(!(await tr('GET', '/api/me/news')).json.releases.some((x) => x.id === rel.id), 'undo takes it out of KUDO News');
+  // Applied with every What's new unticked: the unsaved summary never reaches KUDO News.
+  const fresh = (await adm('GET', `/api/admin/releases/${rel.id}`)).json;
+  for (const it of fresh.items) { it.actions.whatsnew.on = false; await adm('PUT', `/api/admin/releases/${rel.id}/items/${it.id}`, { actions: it.actions, modules: it.modules, status: 'open' }); }
+  await q("UPDATE releases SET summary_by='auto' WHERE id=$1", [rel.id]);
+  assert.equal((await adm('POST', `/api/admin/releases/${rel.id}/apply`)).status, 200);
+  assert.ok(!(await tr('GET', '/api/me/news')).json.releases.some((x) => x.id === rel.id), 'nothing in KUDO News');
+  await adm('POST', `/api/admin/releases/${rel.id}/revert`);
   lesson = (await tr('GET', '/api/me/modules/glossary')).json;
   assert.ok(!lesson.learn.some((l) => l.url === 'https://player.vimeo.com/video/1'), 'undo removes the video');
   assert.ok(!lesson.sections.some((x) => x.points.some((p) => /CSV file/.test(p))), 'and the new line');
   assert.equal(POOLS[gl.actions.add.module].length, before, 'and the question');
   await adm('DELETE', `/api/admin/releases/${rel.id}`);
-  await adm('DELETE', `/api/admin/sessions/${s1.id}`); await adm('DELETE', `/api/admin/sessions/${s2.id}`);
+  assert.equal((await adm('DELETE', `/api/admin/sessions/${s1.id}?recaps=withdraw`)).status, 200);
+  assert.equal((await tr('GET', '/api/me/session-recaps')).json.recaps.length, 0, 'withdrawn with the session');
+  // A review kept after its recording is deleted stays a recording review.
+  const pr2 = await adm('POST', '/api/admin/sessions', { kind: 'product', title: 'Second walkthrough', filename: 'w2.txt' });
+  await adm('PUT', `/api/admin/sessions/${pr2.json.id}/file`, Buffer.from(talk));
+  const s3 = await wait(pr2.json.id); assert.equal(s3.status, 'ready', s3.error);
+  assert.equal((await adm('DELETE', `/api/admin/sessions/${s3.id}`)).status, 409, 'deleting asks about the review');
+  assert.equal((await adm('DELETE', `/api/admin/sessions/${s3.id}?review=keep`)).status, 200);
+  const kept = (await adm('GET', `/api/admin/releases/${s3.release.id}`)).json;
+  assert.equal(kept.session_id, s3.id); assert.equal(kept.recording_exists, false);
+  assert.equal((await adm('POST', `/api/admin/releases/${kept.id}/apply`)).status, 400, 'still needs a saved summary');
+  await adm('DELETE', `/api/admin/releases/${kept.id}`);
+  assert.equal((await adm('DELETE', `/api/admin/sessions/${s2.id}`)).status, 200);
 });
 
 test('a role changed by hand sticks, even if the email is still in ADMIN_EMAILS', async () => {

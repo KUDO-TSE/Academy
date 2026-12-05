@@ -241,14 +241,14 @@ export async function faqFor(moduleKey) {
 
 // ------------------------------------------------------------------ routes (admin)
 export const sessionsRouter = Router();
-const pub = (s) => ({ id: s.id, kind: s.kind, title: s.title, happened_on: s.happened_on, host_name: s.host_name, user_ids: s.user_ids, filename: s.filename, status: s.status, progress: s.progress, error: s.error, created_at: s.created_at, processed_at: s.processed_at, duration_s: s.duration_s, release_id: s.release_id || null, video_url: s.video_url || null, recap: s.recap || null, recap_sent_at: s.recap_sent_at || null });
+const pub = (s) => ({ id: s.id, kind: s.kind, title: s.title, happened_on: s.happened_on, host_name: s.host_name, user_ids: s.user_ids, filename: s.filename, status: s.status, progress: s.progress, error: s.error, created_at: s.created_at, processed_at: s.processed_at, duration_s: s.duration_s, release_id: s.release_id || null, video_url: s.video_url || null, recap: s.recap || null, recap_sent_at: s.recap_sent_at || null, recap_skipped_at: s.recap_skipped_at || null });
 const strip = (f) => { const { v, ...rest } = f; void v; return rest; };
 
 sessionsRouter.get('/sessions', async (_req, res, next) => {
   try {
     const r = await q('SELECT s.*, (SELECT count(*) FROM jsonb_array_elements(s.findings) f) AS n, (SELECT count(*) FROM jsonb_array_elements(s.findings) f WHERE f->>\'status\'=\'open\' AND f->>\'coverage\'<>\'covered\') AS todo, (SELECT status FROM releases r WHERE r.id=s.release_id) AS rel_status FROM sessions s ORDER BY happened_on DESC, id DESC');
-    const users = (await q('SELECT id,name FROM users')).rows; const nm = new Map(users.map((u) => [u.id, u.name]));
-    res.json({ sessions: r.rows.map((s) => ({ ...pub(s), questions: Number(s.n), toReview: Number(s.todo), people: (s.user_ids || []).map((i) => nm.get(i)).filter(Boolean), releaseStatus: s.rel_status || null })) });
+    const users = (await q('SELECT id,name,is_demo FROM users')).rows; const nm = new Map(users.map((u) => [u.id, u.name])), demo = new Set(users.filter((u) => u.is_demo).map((u) => u.id));
+    res.json({ sessions: r.rows.map((s) => ({ ...pub(s), questions: Number(s.n), toReview: Number(s.todo), people: (s.user_ids || []).map((i) => nm.get(i)).filter(Boolean), peopleIds: (s.user_ids || []).filter((i) => nm.has(i)), testOnly: (s.user_ids || []).length > 0 && s.user_ids.every((i) => demo.has(i)), releaseStatus: s.rel_status || null })) });
   } catch (e) { next(e); }
 });
 
@@ -303,16 +303,26 @@ sessionsRouter.get('/sessions/:id', async (req, res, next) => {
     if (!s) return res.status(404).json({ error: 'Not found.' });
     const users = (await q('SELECT id,name FROM users WHERE id = ANY($1)', [s.user_ids || []])).rows;
     const rel = s.release_id ? (await q('SELECT id,status,items,extras,applied_at FROM releases WHERE id=$1', [s.release_id])).rows[0] : null;
-    const release = rel ? { id: rel.id, status: rel.status, applied_at: rel.applied_at, items: (rel.items || []).length, modules: [...new Set((rel.items || []).flatMap((i) => i.modules))].map((k) => MODULE_BY_KEY[k]?.title || k), strong: (rel.items || []).reduce((t, i) => t + i.flags.filter((f) => f.strength === 'strong').length, 0), by: rel.extras?.by || 'academy' } : null;
-    res.json({ ...pub(s), release, people: users, transcript: s.transcript, findings: (s.findings || []).map(strip), signals: s.signals || [], modules: MODULES.map((m) => ({ key: m.key, title: m.title, objectives: m.objectives })) });
+    const recipients = (await q('SELECT u.id,u.name,i.recap IS NOT NULL AS received,i.seen_at FROM users u LEFT JOIN inputs i ON i.user_id=u.id AND i.session_id=$2 WHERE u.id = ANY($1) ORDER BY u.name', [s.user_ids || [], s.id])).rows;
+    const nameOf = async (uid) => (uid ? (await q('SELECT name FROM users WHERE id=$1', [uid])).rows[0]?.name || null : null);
+    const release = rel ? { id: rel.id, status: rel.status, applied_at: rel.applied_at, fallback: !!rel.extras?.fallback, items: (rel.items || []).length, modules: [...new Set((rel.items || []).flatMap((i) => i.modules))].map((k) => MODULE_BY_KEY[k]?.title || k), strong: (rel.items || []).reduce((t, i) => t + i.flags.filter((f) => f.strength === 'strong').length, 0), by: rel.extras?.by || 'academy' } : null;
+    res.json({ ...pub(s), release, people: users, recipients, recap_updated_at: s.recap_updated_at, recap_updated_by: await nameOf(s.recap_updated_by), recap_sent_by: await nameOf(s.recap_sent_by), recap_skipped_at: s.recap_skipped_at, transcript: s.transcript, findings: (s.findings || []).map(strip), signals: s.signals || [], modules: MODULES.map((m) => ({ key: m.key, title: m.title, objectives: m.objectives })) });
   } catch (e) { next(e); }
 });
 
 sessionsRouter.delete('/sessions/:id', async (req, res, next) => {
   try {
-    const r = await q('DELETE FROM sessions WHERE id=$1 RETURNING title', [Number(req.params.id)]);
-    if (!r.rowCount) return res.status(404).json({ error: 'Not found.' });
-    await audit(req, 'session.delete', String(req.params.id), r.rows[0].title);
+    const id = Number(req.params.id), recaps = req.query.recaps, review = req.query.review;
+    const s = (await q('SELECT s.id,s.release_id,r.status AS rel_status,(SELECT count(*)::int FROM inputs i WHERE i.session_id=s.id AND i.recap IS NOT NULL) AS sent FROM sessions s LEFT JOIN releases r ON r.id=s.release_id WHERE s.id=$1', [id])).rows[0];
+    if (!s) return res.status(404).json({ error: 'Not found.' });
+    // Deleting never decides for the admin what happens to what already left the page.
+    if (s.sent && !['withdraw', 'keep'].includes(recaps)) return res.status(409).json({ error: 'Say whether the recap stays on their Home.', needs: 'recaps' });
+    if (s.release_id && s.rel_status === 'review' && !['delete', 'keep'].includes(review)) return res.status(409).json({ error: 'Say whether to keep the course review.', needs: 'review' });
+    if (s.sent && recaps === 'withdraw') { const { withdrawRecaps } = await import('./recordings.js'); await withdrawRecaps(id); }
+    if (s.release_id && s.rel_status === 'review' && review === 'delete') await q('DELETE FROM releases WHERE id=$1 AND status=$2', [s.release_id, 'review']);
+    // A kept review keeps its link to the recording: it stays a recording review (summary check, Today, the video).
+    const r = await q('DELETE FROM sessions WHERE id=$1 RETURNING title', [id]);
+    await audit(req, 'session.delete', String(id), `${r.rows[0].title}${s.sent ? ` · recaps ${recaps}` : ''}${s.release_id ? ` · review ${review || 'kept'}` : ''}`);
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -395,8 +405,10 @@ sessionsRouter.get('/sessions-insights', async (_req, res, next) => {
       open: all.filter((f) => f.status === 'open' && f.coverage !== 'covered').length,
       published: Number((await q("SELECT count(*) FROM field_notes WHERE status='published' AND kind IN ('faq','item')")).rows[0].count),
       byModule,
-      recapsToSend: Number((await q("SELECT count(*) FROM sessions WHERE status='ready' AND kind<>'product' AND cardinality(user_ids)>0 AND recap_sent_at IS NULL")).rows[0].count),
-      productToReview: Number((await q("SELECT count(*) FROM sessions s JOIN releases r ON r.id=s.release_id WHERE s.kind='product' AND r.status='review'")).rows[0].count),
+      // Test accounts never count: a session only with test trainees asks for nothing.
+      recapsToSend: Number((await q("SELECT count(*) FROM sessions s WHERE s.status='ready' AND s.kind<>'product' AND cardinality(s.user_ids)>0 AND s.recap_sent_at IS NULL AND s.recap_skipped_at IS NULL AND EXISTS (SELECT 1 FROM users u WHERE u.id = ANY(s.user_ids) AND NOT u.is_demo)")).rows[0].count),
+      productToReview: Number((await q("SELECT count(*) FROM releases WHERE session_id IS NOT NULL AND status='review'")).rows[0].count),
+      failed: Number((await q("SELECT count(*) FROM sessions WHERE status='failed'")).rows[0].count),
       recurring: groups.filter((g) => g.sessions.size > 1).sort((a, b) => b.count - a.count).slice(0, 20).map((g) => ({ q: g.q, module: g.module, count: g.count, sessions: g.sessions.size, gap: g.gap, open: g.open, example: g.example })),
     });
   } catch (e) { next(e); }

@@ -108,15 +108,20 @@ export async function buildBoard() {
   }
 
   // Sessions: questions from recordings that the Academy does not cover yet, waiting for the KUDO Trainer's decision.
-  const sess = (await q("SELECT s.id,s.kind,s.title,s.happened_on,s.findings,s.user_ids,s.recap_sent_at,s.release_id,r.status AS rel_status FROM sessions s LEFT JOIN releases r ON r.id=s.release_id WHERE s.status='ready'")).rows;
+  const sess = (await q("SELECT id,kind,title,happened_on,findings,user_ids,recap_sent_at,recap_skipped_at FROM sessions WHERE status='ready'")).rows;
+  // Product recordings: the course changes they propose wait for review (even if the recording itself was deleted).
+  for (const r of (await q("SELECT id,title FROM releases WHERE session_id IS NOT NULL AND status='review'")).rows) {
+    add({ key: `product:${r.id}`, type: 'content', title: 'Review the course changes from a product recording', person: r.title, detail: 'New lesson lines, FAQ, check questions and the video, drafted for each course it touches. Apply what is right.', minutes: 20, due: iso(today), urgency: 'this_week', link: `#release-${r.id}` });
+  }
+  // Recordings that failed: say so, with the reason one click away.
+  for (const f of (await q("SELECT id,title,error FROM sessions WHERE status='failed' AND created_at > now() - interval '14 days'")).rows) {
+    add({ key: `recfail:${f.id}`, type: 'content', title: 'A recording couldn\'t be analyzed', person: f.title, detail: f.error || 'Open it to see why, then upload it again.', minutes: 5, due: iso(today), urgency: 'this_week', link: `#session-${f.id}` });
+  }
   for (const se of sess) {
-    // A product recording: the course changes it proposes wait for review.
-    if (se.kind === 'product') {
-      if (se.release_id && se.rel_status === 'review') add({ key: `product:${se.id}`, type: 'content', title: 'Review the course changes from a product recording', person: se.title, detail: 'New lesson lines, FAQ, check questions and the video, drafted for each course it touches. Apply what is right.', minutes: 20, due: iso(today), urgency: 'this_week', link: `#release-${se.release_id}` });
-      continue;
-    }
-    // A recap the people in the session haven't received yet.
-    if ((se.user_ids || []).length && !se.recap_sent_at) add({ key: `recap:${se.id}`, type: 'learning', title: 'Send the session recap', person: se.title, detail: `Key takeaways and next steps for ${se.user_ids.length > 1 ? `the ${se.user_ids.length} people` : 'the trainee'} in the session. Draft it, check it, send it.`, minutes: 10, due: iso(today), urgency: 'this_week', link: `#session-${se.id}` });
+    if (se.kind === 'product') continue;
+    // A recap the people in the session haven't received yet ("No recap needed" clears it). Test accounts never count.
+    const ppl = (se.user_ids || []).map((i) => users.get(i)).filter(Boolean);
+    if (ppl.length && !se.recap_sent_at && !se.recap_skipped_at) add({ key: `recap:${se.id}`, type: 'learning', title: 'Send the session recap', person: se.title, demo: ppl.every((u) => u.is_demo), detail: `Key takeaways and next steps for ${ppl.length > 1 ? `the ${ppl.length} people` : ppl[0].name} in the session. Draft it, check it, send it, or mark it as not needed.`, minutes: 10, due: iso(today), urgency: 'this_week', link: `#session-${se.id}` });
     const open = (se.findings || []).filter((f) => f.status === 'open' && f.coverage !== 'covered');
     if (!open.length) continue;
     const gaps = open.filter((f) => f.coverage === 'gap').length;

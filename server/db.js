@@ -15,6 +15,16 @@ export const pool = new Pool({
 
 // Team-level queries read the test trainees instead of the real team while an admin is in practice mode (scope.js).
 export const q = (text, params) => pool.query(scopeText(text), params);
+/** Several writes that succeed or fail together, on one connection: fn receives a q-like function. */
+export async function tx(fn) {
+  const c = await pool.connect();
+  try {
+    await c.query('BEGIN');
+    const out = await fn((text, params) => c.query(scopeText(text), params));
+    await c.query('COMMIT');
+    return out;
+  } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); }
+}
 
 export async function migrate() {
   const sql = fs.readFileSync(path.join(here, 'schema.sql'), 'utf8');

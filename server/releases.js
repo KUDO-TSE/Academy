@@ -6,7 +6,7 @@
 //  4. it drafts the changes: a "What's new" entry, a lesson FAQ entry, rewritten lesson lines and questions to retire.
 // The admin reviews, edits and applies. Applied changes reach trainees at once and can be undone per release.
 import { Router } from 'express';
-import { q, audit } from './db.js';
+import { q, tx, audit } from './db.js';
 import { MODULES, MODULE_BY_KEY } from './curriculum.js';
 import { POOLS, itemById, registerItem, unregisterItem } from './assess.js';
 import { embedder, brand } from './autoreview.js';
@@ -152,7 +152,8 @@ export function proposeActions(item, { fromRecording = false } = {}) {
   const strong = item.flags.some((f) => f.strength === 'strong');
   const dq = item.draftQuestion;
   return {
-    whatsnew: { on: true },
+    // From a recording, fixes and known issues stay out of What's new until an admin ticks them.
+    whatsnew: { on: !fromRecording || ['feature', 'removed'].includes(item.kind) },
     faq: { on: !!main && item.kind === 'feature' && !fromRecording, module: main, question: faqQuestion(item), answer: item.body },
     // Something the lessons don't say yet: a new line at the end of the closest section (from a recording, ticked when nothing contradicts it).
     add: { on: fromRecording && !!main && item.kind === 'feature' && !strong, module: main, section: main ? bestSection(main, `${item.title}. ${item.body}`) : 0, text: item.lessonLine || item.body },
@@ -220,8 +221,8 @@ export async function updatesFor(moduleKey, days = 120) {
 
 // ------------------------------------------------------------------ routes (admin)
 export const releasesRouter = Router();
-const pub = (r) => ({ id: r.id, session_id: r.session_id || null, extras: r.extras || {}, title: r.title, in_news: !!r.in_news || r.status === 'applied', version: r.version || versionOf(r.title), summary: r.summary || null, summary_by: r.summary_by || null, released_on: r.released_on, status: r.status, created_at: r.created_at, applied_at: r.applied_at, items: r.items });
-const modList = () => MODULES.map((m) => ({ key: m.key, title: m.title, sections: m.sections.map((s) => s.title) }));
+const pub = (r) => ({ id: r.id, session_id: r.session_id || null, extras: r.extras || {}, title: r.title, in_news: !!r.in_news || (r.status === 'applied' && !r.session_id), version: r.version || versionOf(r.title), summary: r.summary || null, summary_by: r.summary_by || null, released_on: r.released_on, status: r.status, created_at: r.created_at, applied_at: r.applied_at, items: r.items });
+const modList = () => MODULES.map((m) => ({ key: m.key, title: m.title, sections: m.sections.map((s) => s.title), tails: m.sections.map((s) => s.points.slice(-2)) }));
 
 releasesRouter.get('/releases', async (_req, res, next) => {
   try {
@@ -249,7 +250,8 @@ releasesRouter.get('/releases/:id', async (req, res, next) => {
   try {
     const r = (await q('SELECT * FROM releases WHERE id=$1', [Number(req.params.id)])).rows[0];
     if (!r) return res.status(404).json({ error: 'Not found.' });
-    res.json({ ...pub(r), modules: modList() });
+    const recording = r.session_id ? (await q('SELECT 1 FROM sessions WHERE id=$1', [r.session_id])).rowCount > 0 : false;
+    res.json({ ...pub(r), recording_exists: recording, modules: modList() });
   } catch (e) { next(e); }
 });
 
@@ -258,6 +260,7 @@ releasesRouter.put('/releases/:id/items/:item', async (req, res, next) => {
   try {
     const r = (await q('SELECT items,status FROM releases WHERE id=$1', [Number(req.params.id)])).rows[0];
     if (!r) return res.status(404).json({ error: 'Not found.' });
+    if (r.status !== 'review') return res.status(409).json({ error: 'Already applied: undo it first to change it.' });
     const it = r.items.find((x) => x.id === Number(req.params.item)); if (!it) return res.status(404).json({ error: 'Not found.' });
     const b = req.body || {};
     if (Array.isArray(b.modules)) it.modules = [...new Set(b.modules.filter((k) => MODULE_BY_KEY[k]))].slice(0, 3);
@@ -270,12 +273,14 @@ releasesRouter.put('/releases/:id/items/:item', async (req, res, next) => {
 // The recording link offered as a Learn resource: on or off, title, link, courses.
 releasesRouter.put('/releases/:id/extras', async (req, res, next) => {
   try {
-    const r = (await q('SELECT extras FROM releases WHERE id=$1', [Number(req.params.id)])).rows[0];
+    const r = (await q('SELECT extras,status FROM releases WHERE id=$1', [Number(req.params.id)])).rows[0];
     if (!r) return res.status(404).json({ error: 'Not found.' });
     const l = req.body?.learn || {}, url = String(l.url || '').trim();
     if (url && !/^https:\/\/\S+$/.test(url)) return bad(res, 'The link must start with https://');
     const extras = { ...(r.extras || {}), learn: { on: !!l.on && !!url, url, mode: l.mode === 'course' ? 'course' : 'add', title: String(l.title || '').slice(0, 160), note: String(l.note || '').slice(0, 200) || null, modules: (Array.isArray(l.modules) ? l.modules : []).filter((k) => MODULE_BY_KEY[k]).slice(0, 4) } };
+    if (r.status && r.status !== 'review') return res.status(409).json({ error: 'Already applied: undo it first to change the video.' });
     await q('UPDATE releases SET extras=$2 WHERE id=$1', [Number(req.params.id), JSON.stringify(extras)]);
+    await audit(req, 'release.extras', String(req.params.id), `${extras.learn.on ? 'video on' : 'video off'} · ${extras.learn.mode}`);
     res.json({ ok: true, extras });
   } catch (e) { next(e); }
 });
@@ -296,29 +301,40 @@ function cleanActions(a, it) {
 releasesRouter.post('/releases/:id/apply', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const r = (await q('SELECT * FROM releases WHERE id=$1', [id])).rows[0];
-    if (!r) return res.status(404).json({ error: 'Not found.' });
+    const cur = (await q('SELECT status,session_id,summary_by,items FROM releases WHERE id=$1', [id])).rows[0];
+    if (!cur) return res.status(404).json({ error: 'Not found.' });
+    if (cur.status !== 'review') return res.status(409).json({ error: 'This review was already applied, maybe by another KUDO Trainer. Reload the page.' });
+    // From a recording, KUDO News goes out only with a summary an admin has read and saved.
+    const newsOn = (cur.items || []).some((i) => i.status === 'open' && i.actions?.whatsnew?.on);
+    if (cur.session_id && newsOn && cur.summary_by !== 'admin') return bad(res, 'Check the KUDO News summary and save it first, or untick "Publish in What\'s new" on every item.');
+    // Only one apply at a time: the first one takes the release, a second one (another tab, another admin) is refused.
+    const r = (await q("UPDATE releases SET status='applying' WHERE id=$1 AND status='review' RETURNING *", [id])).rows[0];
+    if (!r) return res.status(409).json({ error: 'This review is being applied by another KUDO Trainer. Reload the page in a moment.' });
     const done = { whatsnew: 0, faq: 0, edits: 0, retired: 0, added: 0, questions: 0, videos: 0 };
+    // One transaction: if anything fails, nothing of this apply stays and the review goes back to waiting.
+    const toRegister = []; let swapped = false;
+    try {
+    await tx(async (t) => {
     for (const it of r.items) {
       if (it.status !== 'open') continue;
       const a = it.actions;
-      if (a.whatsnew?.on) { await q("INSERT INTO field_notes (module_key,kind,question,answer,item,release_id,finding_id,status,created_by,published_at) VALUES ($1,'update',$2,$3,$4,$5,$6,'published',$7,now())", [it.modules[0] || 'general', brand(it.title), brand(it.body), JSON.stringify({ modules: it.modules, kind: it.kind }), id, it.id, req.user.id]); done.whatsnew++; }
-      if (a.faq?.on && a.faq.module && a.faq.question.length >= 8 && a.faq.answer.length >= 8) { await q("INSERT INTO field_notes (module_key,kind,question,answer,release_id,finding_id,status,created_by,published_at) VALUES ($1,'faq',$2,$3,$4,$5,'published',$6,now())", [a.faq.module, brand(a.faq.question), brand(a.faq.answer), id, it.id, req.user.id]); done.faq++; }
+      if (a.whatsnew?.on) { await t("INSERT INTO field_notes (module_key,kind,question,answer,item,release_id,finding_id,status,created_by,published_at) VALUES ($1,'update',$2,$3,$4,$5,$6,'published',$7,now())", [it.modules[0] || 'general', brand(it.title), brand(it.body), JSON.stringify({ modules: it.modules, kind: it.kind }), id, it.id, req.user.id]); done.whatsnew++; }
+      if (a.faq?.on && a.faq.module && a.faq.question.length >= 8 && a.faq.answer.length >= 8) { await t("INSERT INTO field_notes (module_key,kind,question,answer,release_id,finding_id,status,created_by,published_at) VALUES ($1,'faq',$2,$3,$4,$5,'published',$6,now())", [a.faq.module, brand(a.faq.question), brand(a.faq.answer), id, it.id, req.user.id]); done.faq++; }
       for (const e of a.edits || []) {
         if (!e.on || !e.text.trim()) continue;
         const slot = lineSlot(e.ref); if (!slot || slot.get() === e.text.trim()) continue;
-        await q('UPDATE content_edits SET active=false WHERE ref=$1 AND active', [e.ref]);
-        await q("INSERT INTO content_edits (ref,kind,text,original,release_id,created_by) VALUES ($1,'line',$2,$3,$4,$5)", [e.ref, brand(e.text.trim()), ORIGINAL.get(e.ref) ?? slot.get(), id, req.user.id]); done.edits++;
+        await t('UPDATE content_edits SET active=false WHERE ref=$1 AND active', [e.ref]);
+        await t("INSERT INTO content_edits (ref,kind,text,original,release_id,created_by) VALUES ($1,'line',$2,$3,$4,$5)", [e.ref, brand(e.text.trim()), ORIGINAL.get(e.ref) ?? slot.get(), id, req.user.id]); done.edits++;
       }
-      for (const x of a.retire || []) { if (!x.on || !itemById(x.ref.slice(2))) continue; await q("INSERT INTO content_edits (ref,kind,release_id,created_by) VALUES ($1,'retire',$2,$3)", [x.ref, id, req.user.id]); done.retired++; }
+      for (const x of a.retire || []) { if (!x.on || !itemById(x.ref.slice(2))) continue; await t("INSERT INTO content_edits (ref,kind,release_id,created_by) VALUES ($1,'retire',$2,$3)", [x.ref, id, req.user.id]); done.retired++; }
       if (a.add?.on && a.add.module && a.add.text.trim().length >= 8 && MODULE_BY_KEY[a.add.module]?.sections[a.add.section]) {
-        await q("INSERT INTO content_edits (ref,kind,text,release_id,created_by) VALUES ($1,'add',$2,$3,$4)", [`A:${a.add.module}:${a.add.section}`, brand(a.add.text.trim()), id, req.user.id]); done.added++;
+        await t("INSERT INTO content_edits (ref,kind,text,release_id,created_by) VALUES ($1,'add',$2,$3,$4)", [`A:${a.add.module}:${a.add.section}`, brand(a.add.text.trim()), id, req.user.id]); done.added++;
       }
       const qn = a.question;
       if (qn?.on && qn.module && qn.q.trim().length >= 8 && qn.o.every((o) => o.trim())) {
-        const ins = await q("INSERT INTO field_notes (module_key,kind,question,answer,item,release_id,finding_id,status,created_by,published_at) VALUES ($1,'item',$2,$3,$4,$5,$6,'published',$7,now()) RETURNING id",
+        const ins = await t("INSERT INTO field_notes (module_key,kind,question,answer,item,release_id,finding_id,status,created_by,published_at) VALUES ($1,'item',$2,$3,$4,$5,$6,'published',$7,now()) RETURNING id",
           [qn.module, brand(qn.q.trim()), brand(qn.why || ''), JSON.stringify({ o: qn.o.map((o) => brand(o.trim())), a: qn.a, why: brand(qn.why || '') }), id, it.id, req.user.id]);
-        registerItem({ id: `${qn.module}.f${ins.rows[0].id}`, module: qn.module, q: brand(qn.q.trim()), o: qn.o.map((o) => brand(o.trim())), a: qn.a, why: brand(qn.why || ''), lvl: 'apply' }); done.questions++;
+        toRegister.push({ id: `${qn.module}.f${ins.rows[0].id}`, module: qn.module, q: brand(qn.q.trim()), o: qn.o.map((o) => brand(o.trim())), a: qn.a, why: brand(qn.why || ''), lvl: 'apply' }); done.questions++;
       }
       it.status = 'applied';
     }
@@ -326,14 +342,19 @@ releasesRouter.post('/releases/:id/apply', async (req, res, next) => {
     const lk = r.extras?.learn;
     if (lk?.on && /^https:\/\//.test(lk.url || '')) {
       // As a Learn resource, or as the course video itself (the previous link is kept to undo it).
-      const vids = lk.mode === 'course' ? ((await q("SELECT value FROM app_settings WHERE key='videos'")).rows[0]?.value || {}) : null;
+      const vids = lk.mode === 'course' ? ((await t("SELECT value FROM app_settings WHERE key='videos'")).rows[0]?.value || {}) : null;
       for (const k of (lk.modules || []).filter((x) => MODULE_BY_KEY[x])) {
-        await q("INSERT INTO content_edits (ref,kind,text,original,release_id,created_by) VALUES ($1,'learn',$2,$3,$4,$5)", [`V:${k}`, JSON.stringify({ title: brand(lk.title || r.title), url: lk.url, note: lk.note || null, course: lk.mode === 'course' }), vids ? (vids[k] ?? '') : null, id, req.user.id]); done.videos++;
+        await t("INSERT INTO content_edits (ref,kind,text,original,release_id,created_by) VALUES ($1,'learn',$2,$3,$4,$5)", [`V:${k}`, JSON.stringify({ title: brand(lk.title || r.title), url: lk.url, note: lk.note || null, course: lk.mode === 'course' }), vids ? (vids[k] ?? '') : null, id, req.user.id]); done.videos++;
         if (vids) vids[k] = lk.url;
       }
-      if (vids) { await q("INSERT INTO app_settings (key,value) VALUES ('videos',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [vids]); (await import('./programme.js')).syncVideoGaps().catch(() => {}); }
+      if (vids) { await t("INSERT INTO app_settings (key,value) VALUES ('videos',$1) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value", [vids]); swapped = true; }
     }
-    await q("UPDATE releases SET items=$2, status='applied', applied_at=now(), in_news=true WHERE id=$1", [id, JSON.stringify(r.items)]);
+    const inNews = !r.session_id || r.items.some((i) => i.status === 'applied' && i.actions?.whatsnew?.on);
+    await t("UPDATE releases SET items=$2, status='applied', applied_at=now(), in_news=$3 WHERE id=$1", [id, JSON.stringify(r.items), inNews]);
+    });
+    } catch (e) { await q("UPDATE releases SET status='review' WHERE id=$1 AND status='applying'", [id]).catch(() => {}); throw e; }
+    for (const x of toRegister) registerItem(x);
+    if (swapped) (await import('./programme.js')).syncVideoGaps().catch(() => {});
     await loadContentEdits();
     if (!r.summary) draftSummary(id).catch(() => {});
     await audit(req, 'release.apply', String(id), `${done.whatsnew} news · ${done.faq} FAQ · ${done.edits} lines · ${done.added} added · ${done.questions} questions · ${done.videos} videos · ${done.retired} retired`);
@@ -345,12 +366,14 @@ releasesRouter.post('/releases/:id/apply', async (req, res, next) => {
 releasesRouter.post('/releases/:id/revert', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const r = (await q('SELECT items FROM releases WHERE id=$1', [id])).rows[0];
+    const r = (await q('SELECT items,status FROM releases WHERE id=$1', [id])).rows[0];
     if (!r) return res.status(404).json({ error: 'Not found.' });
+    if (r.status === 'applying') return res.status(409).json({ error: 'This review is being applied right now. Reload the page in a moment.' });
     for (const n of (await q("SELECT id,module_key FROM field_notes WHERE release_id=$1 AND kind='item' AND status='published'", [id])).rows) unregisterItem(`${n.module_key}.f${n.id}`);
     await q("UPDATE field_notes SET status='withdrawn' WHERE release_id=$1", [id]);
     // Course videos this release replaced go back to their previous link.
-    const swapped = (await q("SELECT ref,text,original FROM content_edits WHERE release_id=$1 AND kind='learn' AND active AND original IS NOT NULL", [id])).rows;
+    // The earliest row per course holds the link from before this release.
+    const swapped = (await q("SELECT DISTINCT ON (ref) ref,original FROM content_edits WHERE release_id=$1 AND kind='learn' AND active AND original IS NOT NULL ORDER BY ref, id", [id])).rows;
     if (swapped.length) {
       const vids = (await q("SELECT value FROM app_settings WHERE key='videos'")).rows[0]?.value || {};
       for (const e of swapped) { const k = e.ref.split(':')[1]; if (e.original) vids[k] = e.original; else delete vids[k]; }
@@ -359,7 +382,8 @@ releasesRouter.post('/releases/:id/revert', async (req, res, next) => {
     }
     await q('UPDATE content_edits SET active=false WHERE release_id=$1', [id]);
     for (const it of r.items) if (it.status === 'applied') it.status = 'open';
-    await q("UPDATE releases SET items=$2, status='review', applied_at=NULL WHERE id=$1", [id, JSON.stringify(r.items)]);
+    // Out of KUDO News too, as the confirmation promises. An admin's own summary is kept for next time.
+    await q("UPDATE releases SET items=$2, status='review', applied_at=NULL, in_news=false WHERE id=$1", [id, JSON.stringify(r.items)]);
     await loadContentEdits();
     await audit(req, 'release.revert', String(id), '');
     res.json({ ok: true });
@@ -473,10 +497,10 @@ releasesRouter.post('/releases/:id/news/draft', async (req, res, next) => {
 const drafting = new Set();
 whatsNewRouter.get('/news', async (_req, res, next) => {
   try {
-    const rows = (await q("SELECT * FROM releases WHERE status='applied' OR in_news ORDER BY released_on DESC, id DESC LIMIT 80")).rows;
+    const rows = (await q("SELECT * FROM releases WHERE (status='applied' AND session_id IS NULL) OR in_news ORDER BY released_on DESC, id DESC LIMIT 80")).rows;
     res.json({ releases: rows.map((r) => {
       if (!r.summary && !drafting.has(r.id)) { drafting.add(r.id); draftSummary(r.id).catch(() => {}).finally(() => drafting.delete(r.id)); }
-      const items = (r.items || []).filter((i) => i.status !== 'skipped');
+      const items = (r.items || []).filter((i) => i.status !== 'skipped' && i.actions?.whatsnew?.on !== false);
       return { id: r.id, version: r.version || versionOf(r.title), title: brand(r.title), released_on: ymd(r.released_on), summary: r.summary || builtInSummary(r),
         items: items.map((i) => ({ kind: i.kind, title: brand(i.title), body: brand(i.body), modules: (i.modules || []).filter((k) => MODULE_BY_KEY[k]).map((k) => ({ key: k, title: MODULE_BY_KEY[k].title })) })) };
     }) });
@@ -496,6 +520,7 @@ export async function createReleaseFrom({ title, version = null, released_on = n
   const items = (await analyseRelease(parsed, { vec })).map((it) => ({ ...it, actions: proposeActions(it, { fromRecording: !!sessionId }), checks: codeChecks(it), status: 'open' }));
   if (sessionId && extras.learn) extras.learn.modules = [...new Set(items.flatMap((i) => i.modules))].slice(0, 4);
   const r = await q("INSERT INTO releases (title,version,released_on,raw,items,status,created_by,in_news,session_id,extras) VALUES ($1,$2,COALESCE($3::date,CURRENT_DATE),$4,$5,'review',$6,$7,$8,$9) RETURNING id", [title, version || (sessionId ? null : versionOf(title)), released_on, raw, JSON.stringify(items), userId, inNews, sessionId, JSON.stringify(extras)]);
+  if (sessionId) draftSummary(r.rows[0].id).catch(() => {});
   return { id: r.rows[0].id, items: items.length };
 }
 

@@ -86,11 +86,12 @@ ${transcript.slice(0, 120000)}`, { maxTokens: 6000, timeout: 120000 });
 
 /** Process a product recording once its transcript is ready: it becomes a review, linked to the session. */
 export async function processProduct(s, transcript) {
-  const items = (await productItemsClaude(transcript, s.title)) || productItemsBuiltIn(transcript);
+  const fromClaude = await productItemsClaude(transcript, s.title);
+  const items = fromClaude || productItemsBuiltIn(transcript);
   if (!items.length) throw new Error('No product change found in this recording. Check it is a release or feature recording, or paste the release note under KUDO News.');
   const made = await createReleaseFrom({
     title: s.title, released_on: s.happened_on ? localDay(s.happened_on) : null, raw: transcript.slice(0, 200000), parsed: items, userId: s.created_by, sessionId: s.id,
-    extras: { by: items[0].draftQuestion !== undefined ? 'claude' : 'academy', learn: { on: !!s.video_url, url: s.video_url || '', title: `Recording: ${s.title}`, mode: 'add', modules: [] } },
+    extras: { by: fromClaude ? 'claude' : 'academy', fallback: !fromClaude && claudeOn(), learn: { on: !!s.video_url, url: s.video_url || '', title: `Recording: ${s.title}`, mode: 'add', modules: [] } },
   });
   await q('UPDATE sessions SET release_id=$2 WHERE id=$1', [s.id, made.id]);
   return made;
@@ -110,19 +111,25 @@ export function codeChecks(item) {
 }
 
 // ------------------------------------------------------------------ session recaps
+/** In a group recap everyone reads every line: names of the people in the session are taken out. */
+function anonymize(text, people) {
+  let t = String(text || '');
+  for (const p of people) for (const n of [p.name, String(p.name).split(' ')[0]].filter((x) => x && x.length > 2)) t = t.replace(new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi'), 'someone');
+  return t;
+}
 /** The Academy's own recap from what the analysis found. */
-function recapBuiltIn(s) {
+function recapBuiltIn(s, people = []) {
   // Their questions only: the host's own questions ("what would you like to go over?") aren't part of the recap.
   const f = (s.findings || []).filter((x) => x.status !== 'dismissed' && x.role !== 'host');
+  const clean = (t) => (s.kind === 'group' ? anonymize(t, people) : t);
   const mods = [...new Set(f.map((x) => x.module))].map((k) => MODULE_BY_KEY[k]?.title).filter(Boolean);
-  const answers = f.filter((x) => x.answer && x.answer.length > 20).slice(0, 6).map((x) => ({ q: x.q, a: firstSentences(x.answer, 2) }));
+  const answers = f.filter((x) => x.answer && x.answer.length > 20).slice(0, 6).map((x) => ({ q: clean(x.q), a: clean(firstSentences(x.answer, 2)) }));
   const takeaways = [];
   const gist = (t) => { const ss = sentences(String(t).replace(/^(no|yes|so|right|okay|ok|well)[.,!]?\s+/i, '')); let out = ''; for (const x of ss) { out = out ? `${out} ${x}` : x; if (out.length >= 50) break; } return out; };
-  for (const x of f.filter((y) => y.answer && y.answer.length > 20).slice(0, 4)) takeaways.push(gist(x.answer));
-  for (const x of (s.signals || []).filter((y) => y.rating === 'solid')) takeaways.push(`You're solid on ${x.label || x.scenario}.`);
+  for (const x of f.filter((y) => y.answer && y.answer.length > 20).slice(0, 4)) takeaways.push(clean(gist(x.answer)));
+  // Level signals stay out: they're suggestions until an admin adds them to the trainee's inputs.
   const next = [];
   for (const k of [...new Set(f.filter((x) => x.coverage !== 'covered').map((x) => x.module))].slice(0, 3)) if (MODULE_BY_KEY[k]) next.push(`Go back over the ${MODULE_BY_KEY[k].title} lesson in the Academy.`);
-  for (const x of (s.signals || []).filter((y) => y.rating === 'gap').slice(0, 2)) next.push(`Practice ${x.label || x.scenario} before our next session.`);
   return {
     summary: mods.length ? `We talked about ${mods.slice(0, 4).join(', ')}${mods.length > 4 ? ' and more' : ''}.` : 'Thanks for the session.',
     takeaways: takeaways.filter(Boolean).slice(0, 6), answers, next: next.slice(0, 4), by: 'academy',
@@ -130,10 +137,11 @@ function recapBuiltIn(s) {
 }
 
 async function recapClaude(s, people) {
-  const f = (s.findings || []).filter((x) => x.status !== 'dismissed').map((x) => `Q: ${x.q}\nA: ${x.answer || '(no answer found)'}`).join('\n\n');
-  const j = await claudeJSON(`You are a KUDO Trainer writing a short recap for ${people.length === 1 ? 'the trainee' : 'the trainees'} after a ${s.kind === 'one_to_one' ? '1:1' : 'group'} training session. Speak to them as "you". Warm and clear. ${STYLE}`,
+  const group = s.kind === 'group';
+  const f = (s.findings || []).filter((x) => x.status !== 'dismissed' && x.role !== 'host').map((x) => `Q: ${x.q}\nA: ${x.answer || '(no answer found)'}`).join('\n\n');
+  const j = await claudeJSON(`You are a KUDO Trainer writing a short recap for ${group ? 'the trainees' : 'the trainee'} after a ${group ? 'group' : '1:1'} training session. Speak to them as "you". Warm and clear. ${STYLE}`,
     `Session: "${s.title}". Write the recap. Return JSON only: {"summary":"one or two sentences","takeaways":["3 to 6 key takeaways, one sentence each"],"answers":[{"q":"a question asked","a":"the answer given, in two sentences at most"}],"next":["2 to 4 next steps for them"]}.
-Use only what was said. Answers: only questions that got a clear answer, at most 6. No names of people outside the session.
+Use only what was said. Answers: only questions that got a clear answer, at most 6. ${group ? 'Everyone in the session reads this recap: use no names at all, and rephrase each question neutrally so nobody can tell who asked it. Leave out anything personal.' : 'No names of people outside the session.'}
 
 Questions found:
 ${f.slice(0, 20000)}
@@ -141,8 +149,9 @@ ${f.slice(0, 20000)}
 Transcript:
 ${String(s.transcript || '').slice(0, 80000)}`, { maxTokens: 2500, timeout: 90000 });
   if (!j || !Array.isArray(j.takeaways)) return null;
-  const arr = (a, n, m) => (Array.isArray(a) ? a : []).map((x) => brand(clip(String(x || ''), m))).filter(Boolean).slice(0, n);
-  return { summary: brand(clip(j.summary, 500)), takeaways: arr(j.takeaways, 6, 300), answers: (Array.isArray(j.answers) ? j.answers : []).filter((x) => x?.q && x?.a).slice(0, 6).map((x) => ({ q: brand(clip(x.q, 300)), a: brand(clip(x.a, 500)) })), next: arr(j.next, 4, 240), by: 'claude' };
+  const tidy = (t, m) => { const x = brand(clip(String(t || ''), m)); return group ? anonymize(x, people) : x; };
+  const arr = (a, n, m) => (Array.isArray(a) ? a : []).map((x) => tidy(x, m)).filter(Boolean).slice(0, n);
+  return { summary: tidy(j.summary, 500), takeaways: arr(j.takeaways, 6, 300), answers: (Array.isArray(j.answers) ? j.answers : []).filter((x) => x?.q && x?.a).slice(0, 6).map((x) => ({ q: tidy(x.q, 300), a: tidy(x.a, 500) })), next: arr(j.next, 4, 240), by: 'claude' };
 }
 
 /** The recap as one plain text, for the trainee's program and the 1:1 history. */
@@ -153,66 +162,130 @@ const cleanRecap = (b) => {
   const list = (a, n, m) => (Array.isArray(a) ? a : []).map((x) => brand(String(x || '').trim().slice(0, m))).filter(Boolean).slice(0, n);
   return { summary: brand(String(b.summary || '').trim().slice(0, 800)), takeaways: list(b.takeaways, 8, 400), answers: (Array.isArray(b.answers) ? b.answers : []).map((x) => ({ q: brand(String(x?.q || '').trim().slice(0, 300)), a: brand(String(x?.a || '').trim().slice(0, 700)) })).filter((x) => x.q && x.a).slice(0, 8), next: list(b.next, 6, 300) };
 };
+/** Two KUDO Trainers on the same recap: a stale copy never overwrites a colleague's edits. */
+const stale = (s, since) => !!(s.recap_updated_at && since && new Date(s.recap_updated_at).getTime() > new Date(since).getTime() + 999);
+const STALE = 'Another KUDO Trainer changed this recap since you opened it. Reload the page to see their version.';
 
 // ------------------------------------------------------------------ routes (admin)
 export const recordingsRouter = Router();
+const sessionOf = async (id) => (await q('SELECT * FROM sessions WHERE id=$1', [Number(id)])).rows[0];
 
 recordingsRouter.post('/sessions/:id/recap/draft', async (req, res, next) => {
   try {
-    const s = (await q('SELECT * FROM sessions WHERE id=$1', [Number(req.params.id)])).rows[0];
+    const s = await sessionOf(req.params.id);
     if (!s) return res.status(404).json({ error: 'Not found.' });
     if (s.kind === 'product') return bad(res, 'A product recording has no recap: review its proposed course changes instead.');
     if (s.status !== 'ready') return bad(res, 'The analysis isn\'t finished yet.');
+    if (stale(s, req.body?.since)) return res.status(409).json({ error: STALE });
     const people = (await q('SELECT id,name FROM users WHERE id = ANY($1)', [s.user_ids || []])).rows;
-    const recap = (await recapClaude(s, people)) || recapBuiltIn(s);
-    await q('UPDATE sessions SET recap=$2 WHERE id=$1', [s.id, JSON.stringify(recap)]);
-    res.json({ recap });
+    const fromClaude = await recapClaude(s, people);
+    const recap = fromClaude || recapBuiltIn(s, people);
+    // The key is set but Claude didn't answer: say so, so the admin knows why the draft is simpler.
+    if (!fromClaude && claudeOn()) recap.fallback = true;
+    const at = (await q('UPDATE sessions SET recap=$2, recap_updated_at=now(), recap_updated_by=$3, recap_skipped_at=NULL WHERE id=$1 RETURNING recap_updated_at', [s.id, JSON.stringify(recap), req.user.id])).rows[0].recap_updated_at;
+    await audit(req, 'session.recap.draft', String(s.id), recap.by);
+    res.json({ recap, recap_updated_at: at });
   } catch (e) { next(e); }
 });
 
 recordingsRouter.put('/sessions/:id/recap', async (req, res, next) => {
   try {
-    const s = (await q('SELECT id,recap FROM sessions WHERE id=$1', [Number(req.params.id)])).rows[0];
+    const s = await sessionOf(req.params.id);
     if (!s) return res.status(404).json({ error: 'Not found.' });
+    if (stale(s, req.body?.since)) return res.status(409).json({ error: STALE });
     const recap = { ...cleanRecap(req.body || {}), by: s.recap?.by || 'admin', edited: true };
-    await q('UPDATE sessions SET recap=$2 WHERE id=$1', [s.id, JSON.stringify(recap)]);
-    res.json({ recap });
+    const at = (await q('UPDATE sessions SET recap=$2, recap_updated_at=now(), recap_updated_by=$3 WHERE id=$1 RETURNING recap_updated_at', [s.id, JSON.stringify(recap), req.user.id])).rows[0].recap_updated_at;
+    await audit(req, 'session.recap.edit', String(s.id), '');
+    res.json({ recap, recap_updated_at: at });
   } catch (e) { next(e); }
 });
 
-// Send: each person in the session finds it on their program ("From your sessions"). Sending again updates it.
+// Send to the people the admin ticks (all by default). Each finds it on Home ("From your sessions"). Sending again updates it.
 recordingsRouter.post('/sessions/:id/recap/send', async (req, res, next) => {
   try {
-    const s = (await q('SELECT * FROM sessions WHERE id=$1', [Number(req.params.id)])).rows[0];
+    const s = await sessionOf(req.params.id);
     if (!s) return res.status(404).json({ error: 'Not found.' });
     if (!s.recap || !(s.recap.takeaways?.length || s.recap.summary)) return bad(res, 'Write the recap first.');
     if (!(s.user_ids || []).length) return bad(res, 'Say who took part first: nobody would receive it.');
-    const recap = { ...s.recap, ...cleanRecap(s.recap) }, text = recapText(recap);
+    if (stale(s, req.body?.since)) return res.status(409).json({ error: STALE });
+    const asked = Array.isArray(req.body?.to) ? req.body.to.map(Number) : s.user_ids;
+    const to = s.user_ids.filter((u) => asked.includes(u));
+    if (!to.length) return bad(res, 'Tick at least one person to send it to.');
+    const recap = { ...cleanRecap(s.recap), by: s.recap.by }, text = recapText(recap);
     let n = 0;
-    for (const uid of s.user_ids) {
+    for (const uid of to) {
       const ex = (await q('SELECT id FROM inputs WHERE user_id=$1 AND session_id=$2', [uid, s.id])).rows[0];
-      if (ex) await q('UPDATE inputs SET shared_summary=$2, recap=$3, seen_at=NULL WHERE id=$1', [ex.id, text, JSON.stringify(recap)]);
+      if (ex) await q('UPDATE inputs SET shared_summary=$2, recap=$3, seen_at=NULL, author_id=$4 WHERE id=$1', [ex.id, text, JSON.stringify(recap), req.user.id]);
       else await q(`INSERT INTO inputs (user_id,author_id,kind,happened_on,title,body,shared_summary,recap,session_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-        [uid, req.user.id, s.kind === 'one_to_one' ? 'one_to_one' : 'other', localDay(s.happened_on), clip(s.title, 200), `Recap sent from Session recordings.`, text, JSON.stringify(recap), s.id]);
+        [uid, req.user.id, s.kind === 'one_to_one' ? 'one_to_one' : 'other', localDay(s.happened_on), clip(s.title, 200), 'Recap sent from Session recordings.', text, JSON.stringify(recap), s.id]);
       n++;
     }
-    await q('UPDATE sessions SET recap_sent_at=now() WHERE id=$1', [s.id]);
-    await audit(req, 'session.recap.send', String(s.id), `${n} people`);
+    await q('UPDATE sessions SET recap_sent_at=now(), recap_sent_by=$2, recap_skipped_at=NULL WHERE id=$1', [s.id, req.user.id]);
+    await audit(req, 'session.recap.send', String(s.id), `${n} of ${s.user_ids.length} people`);
     res.json({ ok: true, sent: n });
   } catch (e) { next(e); }
 });
 
-// The video link of a product recording (pasted: the file itself isn't kept).
+/** Take a sent recap back from everyone's Home. The draft stays, to fix and send again. */
+export async function withdrawRecaps(sessionId) {
+  const r = await q('UPDATE inputs SET recap=NULL, shared_summary=NULL WHERE session_id=$1 AND recap IS NOT NULL', [sessionId]);
+  await q('UPDATE sessions SET recap_sent_at=NULL, recap_sent_by=NULL WHERE id=$1', [sessionId]);
+  return r.rowCount;
+}
+recordingsRouter.post('/sessions/:id/recap/withdraw', async (req, res, next) => {
+  try {
+    const s = await sessionOf(req.params.id);
+    if (!s) return res.status(404).json({ error: 'Not found.' });
+    const n = await withdrawRecaps(s.id);
+    await audit(req, 'session.recap.withdraw', String(s.id), `${n} people`);
+    res.json({ ok: true, withdrawn: n });
+  } catch (e) { next(e); }
+});
+
+// "No recap needed": the session leaves Today and the waiting list. Undone by drafting or with skip=false.
+recordingsRouter.post('/sessions/:id/recap/skip', async (req, res, next) => {
+  try {
+    const on = req.body?.skip !== false;
+    const r = await q(`UPDATE sessions SET recap_skipped_at=${on ? 'now()' : 'NULL'} WHERE id=$1 AND kind<>'product' RETURNING id`, [Number(req.params.id)]);
+    if (!r.rowCount) return res.status(404).json({ error: 'Not found.' });
+    await audit(req, on ? 'session.recap.skip' : 'session.recap.unskip', String(req.params.id), '');
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
+// Who took part, fixed after the upload. Someone taken off keeps nothing: their sent recap is withdrawn.
+recordingsRouter.put('/sessions/:id/people', async (req, res, next) => {
+  try {
+    const s = await sessionOf(req.params.id);
+    if (!s) return res.status(404).json({ error: 'Not found.' });
+    if (s.kind === 'product') return bad(res, 'A product recording is for everyone: there is nobody to pick.');
+    const ids = Array.isArray(req.body?.user_ids) ? [...new Set(req.body.user_ids.map(Number).filter(Number.isInteger))].slice(0, 100) : [];
+    if (s.kind === 'one_to_one' && ids.length !== 1) return bad(res, 'A 1:1 is with one trainee: choose who.');
+    const known = (await q('SELECT id FROM users WHERE id = ANY($1)', [ids])).rows.map((x) => x.id);
+    if (known.length !== ids.length) return bad(res, 'Someone in that list no longer exists.');
+    const gone = (s.user_ids || []).filter((u) => !ids.includes(u));
+    if (gone.length) await q('UPDATE inputs SET recap=NULL, shared_summary=NULL WHERE session_id=$1 AND user_id = ANY($2)', [s.id, gone]);
+    // Someone added after a send hasn't received it: the session asks for a send again (only they're new to it).
+    const added = ids.filter((u) => !(s.user_ids || []).includes(u));
+    await q(`UPDATE sessions SET user_ids=$2${added.length && s.recap_sent_at ? ', recap_sent_at=NULL' : ''} WHERE id=$1`, [s.id, ids]);
+    await audit(req, 'session.people', String(s.id), `${ids.length} people${gone.length ? `, ${gone.length} removed` : ''}`);
+    res.json({ ok: true, removed: gone.length, added: added.length });
+  } catch (e) { next(e); }
+});
+
+// The video link of a product recording (pasted: the file itself isn't kept). Whether the video goes into the
+// courses is decided on the review, so saving the link never ticks it on by itself.
 recordingsRouter.put('/sessions/:id/video', async (req, res, next) => {
   try {
     const url = String(req.body?.url || '').trim();
     if (url && !/^https:\/\/\S+$/.test(url)) return bad(res, 'The link must start with https://');
-    const s = (await q('UPDATE sessions SET video_url=$2 WHERE id=$1 RETURNING release_id,title', [Number(req.params.id), url || null])).rows[0];
-    if (!s) return res.status(404).json({ error: 'Not found.' });
-    if (s.release_id) {
-      const r = (await q('SELECT extras FROM releases WHERE id=$1', [s.release_id])).rows[0];
-      if (r) { const ex = r.extras || {}; ex.learn = { ...(ex.learn || { title: `Recording: ${s.title}`, mode: 'add', modules: [] }), url, on: !!url }; await q('UPDATE releases SET extras=$2 WHERE id=$1', [s.release_id, JSON.stringify(ex)]); }
-    }
+    const cur = await sessionOf(req.params.id);
+    if (!cur) return res.status(404).json({ error: 'Not found.' });
+    const r = cur.release_id ? (await q('SELECT extras,status FROM releases WHERE id=$1', [cur.release_id])).rows[0] : null;
+    if (r && r.status !== 'review') return res.status(409).json({ error: 'The course changes are already applied: undo them on the review first, then change the link.' });
+    await q('UPDATE sessions SET video_url=$2 WHERE id=$1', [cur.id, url || null]);
+    if (r) { const ex = r.extras || {}; ex.learn = { ...(ex.learn || { title: `Recording: ${cur.title}`, mode: 'add', modules: [], on: false }), url, on: !!url && !!ex.learn?.on }; await q('UPDATE releases SET extras=$2 WHERE id=$1', [cur.release_id, JSON.stringify(ex)]); }
+    await audit(req, 'session.video', String(cur.id), url ? 'link set' : 'link removed');
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
@@ -222,30 +295,34 @@ recordingsRouter.get('/trainees/:id/glance', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return bad(res, 'Invalid id.');
-    await refreshPlan(id).catch(() => {});
     const ctx = await loadContext(id);
     const u = ctx.users.find((x) => x.id === id); if (!u) return res.status(404).json({ error: 'Not found.' });
     const acct = (await q('SELECT last_login_at,track,stage FROM users WHERE id=$1', [id])).rows[0] || {};
-    const plans = (await q("SELECT id,version,status,data,started_on,approved_at FROM plans WHERE user_id=$1 AND status IN ('draft','approved') ORDER BY version DESC", [id])).rows;
+    const planQ = () => q("SELECT id,version,status,data,started_on,approved_at FROM plans WHERE user_id=$1 AND status IN ('draft','approved') ORDER BY version DESC", [id]);
+    let plans = (await planQ()).rows;
+    // A profile view only builds a plan when there is none yet; the Plan tab and the Team page keep plans current.
+    if (!plans.length) { await refreshPlan(id).catch(() => {}); plans = (await planQ()).rows; }
     const approved = plans.find((p) => p.status === 'approved'), draft = plans.find((p) => p.status === 'draft');
     const st = approved ? liveState(u, approved, ctx) : draft ? liveState(u, { ...draft, started_on: null }, ctx) : null;
     const levels = (st?.levels || []).map((l) => ({ scenario: l.scenario, label: l.label, short: l.short, now: l.now, baseline: l.baseline, target: l.target, focus: l.focus }));
     const withData = levels.filter((l) => l.now != null);
     const strong = withData.filter((l) => l.now >= l.target).sort((a, b) => b.now - a.now);
     const gaps = withData.filter((l) => l.now < l.target).sort((a, b) => (a.now - a.target) - (b.now - b.target));
-    const awaiting = st ? st.items.filter((i) => i.kind === 'practice' && i.done && !i.signed_off).map((i) => i.title) : [];
-    const sessions = (await q(`SELECT id,kind,title,happened_on,status,recap IS NOT NULL AS has_recap,recap_sent_at,
-        (SELECT count(*) FROM jsonb_array_elements(findings) f)::int AS questions,
-        (SELECT count(*) FROM jsonb_array_elements(findings) f WHERE f->>'coverage'='gap')::int AS gaps, signals
-      FROM sessions WHERE $1 = ANY(user_ids) ORDER BY happened_on DESC, id DESC LIMIT 8`, [id])).rows;
+    const awaiting = st ? st.items.filter((i) => i.signoff && i.done && !i.signed_off).map((i) => i.title) : [];
+    const sessions = (await q(`SELECT s.id,s.kind,s.title,s.happened_on,s.status,s.recap IS NOT NULL AS has_recap,s.recap_sent_at,s.recap_skipped_at,
+        (SELECT count(*) FROM jsonb_array_elements(s.findings) f)::int AS questions,
+        (SELECT count(*) FROM jsonb_array_elements(s.findings) f WHERE f->>'coverage'='gap')::int AS gaps, s.signals,
+        i.recap IS NOT NULL AS received, i.seen_at, count(*) OVER () AS total
+      FROM sessions s LEFT JOIN inputs i ON i.session_id=s.id AND i.user_id=$1
+      WHERE $1 = ANY(s.user_ids) ORDER BY s.happened_on DESC, s.id DESC LIMIT 8`, [id])).rows;
     const inputs = (await q(`SELECT id,kind,happened_on,title,signals,session_id,recap IS NOT NULL AS recap,seen_at FROM inputs WHERE user_id=$1 ORDER BY happened_on DESC, id DESC LIMIT 12`, [id])).rows;
-    const lastAct = (await q('SELECT max(created_at) AS at FROM attempts WHERE user_id=$1', [id]).catch(() => ({ rows: [{}] }))).rows[0]?.at || null;
+    const lastAct = (await q('SELECT greatest((SELECT max(created_at) FROM quiz_attempts WHERE user_id=$1), (SELECT max(created_at) FROM submissions WHERE user_id=$1)) AS at', [id]).catch(() => ({ rows: [{}] }))).rows[0]?.at || null;
     const lastLive = ctx.latestRound ? ctx.latestRound(id, 'live') : null;
     // What a KUDO Trainer can do now, most useful first.
     const todo = [];
     if (draft) todo.push({ what: approved ? 'Approve the changes to their plan' : 'Approve their plan so their 12 weeks can start', tab: 'programme', tone: 'coral' });
     if (awaiting.length) todo.push({ what: `Sign off ${awaiting.length} practice task${awaiting.length > 1 ? 's' : ''}: ${clip(awaiting.join(', '), 120)}`, tab: 'programme', tone: 'amber' });
-    for (const s of sessions.filter((x) => x.kind !== 'product' && x.status === 'ready' && !x.recap_sent_at).slice(0, 2)) todo.push({ what: `Send the recap of "${clip(s.title, 60)}"`, href: `#session-${s.id}`, tone: 'blue' });
+    for (const s of sessions.filter((x) => x.kind !== 'product' && x.status === 'ready' && !x.recap_sent_at && !x.recap_skipped_at).slice(0, 2)) todo.push({ what: `Send the recap of "${clip(s.title, 60)}"`, href: `#session-${s.id}`, tone: 'blue' });
     for (const i of (st?.jackNext || [])) todo.push({ what: `Their plan needs you for: ${i.title.replace(/ with your KUDO Trainer/i, '')}`, tab: 'programme', tone: 'blue' });
     if (st?.progress?.pace === 'behind') todo.push({ what: 'They are behind pace: plan a short 1:1 to unblock them', tab: 'inputs', tone: 'coral' });
     if (!acct.last_login_at) todo.push({ what: 'They haven\'t signed in yet: send them their sign-in details', tab: 'profile', tone: 'grey' });
@@ -256,7 +333,7 @@ recordingsRouter.get('/trainees/:id/glance', async (req, res, next) => {
       progress: st?.progress || null, readiness: st?.readiness || null, target: levels.length ? Math.round(levels.reduce((t, l) => t + l.target, 0) / levels.length) : null,
       trajectory: st?.trajectory || [], levels, strong: strong.slice(0, 4), gaps: gaps.slice(0, 4),
       theirNext: (st?.next || []).map((i) => ({ title: i.title, week: i.week })), todo: todo.slice(0, 6), awaiting,
-      sessions: sessions.map((s) => ({ ...s, signals: (s.signals || []).map((x) => ({ scenario: x.scenario, rating: x.rating, label: SCENARIOS.find((c) => c.key === x.scenario)?.short || x.scenario })) })),
+      sessionsTotal: Number(sessions[0]?.total || 0), sessions: sessions.map((s) => ({ ...s, total: undefined, signals: (s.signals || []).map((x) => ({ scenario: x.scenario, rating: x.rating, label: SCENARIOS.find((c) => c.key === x.scenario)?.short || x.scenario })) })),
       inputs, lastActivity: lastAct, lastTest: lastLive ? { label: lastLive.label, taken_on: lastLive.taken_on } : null,
     });
   } catch (e) { next(e); }

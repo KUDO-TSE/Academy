@@ -508,3 +508,17 @@ ALTER TABLE content_edits ADD CONSTRAINT content_edits_kind_check CHECK (kind IN
 ALTER TABLE inputs ADD COLUMN IF NOT EXISTS session_id INT REFERENCES sessions(id) ON DELETE SET NULL;
 ALTER TABLE inputs ADD COLUMN IF NOT EXISTS recap JSONB;
 ALTER TABLE inputs ADD COLUMN IF NOT EXISTS seen_at TIMESTAMPTZ;
+-- Audit of the recordings (v9.1): who sent a recap, edits that can't overwrite a colleague's, "no recap needed",
+-- and a release that only one KUDO Trainer can apply at a time.
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS recap_sent_by INT REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS recap_updated_at TIMESTAMPTZ;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS recap_updated_by INT REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE sessions ADD COLUMN IF NOT EXISTS recap_skipped_at TIMESTAMPTZ;
+-- Sessions analyzed before recaps existed (5 Dec 2026) don't ask for one.
+-- Once only (a flag in app_settings), so a session marked as needing a recap again is never skipped by a restart.
+UPDATE sessions SET recap_skipped_at=now() WHERE recap IS NULL AND recap_sent_at IS NULL AND recap_skipped_at IS NULL AND processed_at < '2026-12-05T08:45:00Z'
+  AND NOT EXISTS (SELECT 1 FROM app_settings WHERE key='recap_backfill_v91');
+INSERT INTO app_settings (key,value) VALUES ('recap_backfill_v91','{"at":"2026-12-05"}') ON CONFLICT (key) DO NOTHING;
+ALTER TABLE releases DROP CONSTRAINT IF EXISTS releases_status_check;
+ALTER TABLE releases ADD CONSTRAINT releases_status_check CHECK (status IN ('review','applying','applied'));
+UPDATE releases SET status='review' WHERE status='applying' AND applied_at IS NULL;
