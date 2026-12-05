@@ -210,11 +210,12 @@ function alphaLayer() {
 // chains several emotions in a row. While the trainee types he leans in to listen (listen()). Every clip starts and ends on the very same image
 // (sitting, facing you), so the switch is a straight cut: nothing is ever blended on screen.
 const SPEED = 0.85, REST_MS = 4200;
-export function kudogFilm({ label = 'Pet KUDOG', onPet, cls = '', first = null, greet = false } = {}) {
+// onTap: replaces petting. A click calls it and KUDOG doesn't move (he keeps breathing).
+export function kudogFilm({ label = 'Pet KUDOG', onPet, onTap, cls = '', first = null, greet = false } = {}) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches || typeof HTMLVideoElement === 'undefined';
   const layers = still ? [] : [alphaLayer(), alphaLayer()];
   const poster = h('img', { class: 'kf-poster', src: `${FILM}${first === 'rest' ? 'rest' : 'sit'}.webp`, alt: '' });
-  const el = h('button', { type: 'button', class: `kd kd-film ${cls}`, 'aria-label': label, title: label, on: { click: () => { mood('pet'); onPet?.(); } } }, h('span', { class: 'kf-body' }, poster, ...layers.map((l) => l.c)));
+  const el = h('button', { type: 'button', class: `kd kd-film ${cls}`, 'aria-label': label, title: label, on: { click: () => { if (onTap) { onTap(); return; } mood('pet'); onPet?.(); } } }, h('span', { class: 'kf-body' }, poster, ...layers.map((l) => l.c)));
   let front = 0, clip = null, cur = 'idle', running = false, token = 0, busy = false, want = null, restUntil = 0, restTimer = 0, waiters = [];
   const free = () => !busy && !want && performance.now() >= restUntil;
   const flush = () => { if (!free()) return; const w = waiters; waiters = []; w.forEach((f) => f()); };

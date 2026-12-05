@@ -399,7 +399,7 @@ function missedCount(data) {
 export const HALL_HOOKS_AT = [[35.2, 39.6, 14, 7], [25.6, 39.8, 12.5, 0], [45.0, 39.5, 12.5, 0],
   ...[48.8, 59.0, 69.0].flatMap((y) => [[70.0, y, 10.5, 0], [77.9, y, 10.5, 3.2], [85.0, y, 10.5, 0]])];
 export const HALL_HOOKS = HALL_HOOKS_AT.length;
-function hallStage(winners) {
+function hallStage(winners, { free = 0, mine = 0 } = {}) {
   const medal = (w, k) => {
     const [x, y, wd, drop] = HALL_HOOKS_AT[k];
     const [first, ...rest] = w.name.split(' ');
@@ -408,8 +408,26 @@ function hallStage(winners) {
       h('span', { class: 'hm-tag' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('span', { class: 'hm-name' }, h('b', { class: 'eng' }, first), rest.length ? h('b', { class: 'eng' }, rest.join(' ')) : null)),
       h('span', { class: 'hm-pop', role: 'tooltip' }, h('img', { src: '/hall/medal-tag.webp', alt: '' }), h('b', { class: 'eng' }, w.name)));
   };
-  // KUDOG sits by his kennel, breathing; click him and he waves.
-  const dog = kudogFilm({ label: 'KUDOG, keeper of the Hall of Fame', cls: 'hof-dog', first: 'sit' });
+  // KUDOG sits by his kennel, breathing. Click him and he says a short line in a speech bubble (he doesn't move).
+  const lines = [
+    'Your knowledge makes me so proud!',
+    'KUDO to my humans!',
+    free > 0 ? `${free === 1 ? 'Still one place' : `Still ${free} places`} on my kennel. What about you?` : 'Every nail is taken… for now!',
+    'Every right answer is a treat for me. Woof!',
+    'Champions get their name on my kennel. Forever!',
+    'Practice today, podium on Sunday!',
+    'I keep the names of the best humans right here.',
+    mine ? `Your name is on my kennel${mine > 1 ? ` ${mine} times` : ''}. Best human ever!` : 'One day your name hangs here. I can feel it!',
+  ];
+  const bubble = h('p', { class: 'hof-say', role: 'status', 'aria-live': 'polite', hidden: true });
+  let last = -1, hideT = 0;
+  const speak = () => {
+    let i; do { i = Math.floor(Math.random() * lines.length); } while (lines.length > 1 && i === last);
+    last = i; bubble.textContent = lines[i]; bubble.hidden = false;
+    bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
+    clearTimeout(hideT); hideT = setTimeout(() => { bubble.hidden = true; }, 4500);
+  };
+  const dog = kudogFilm({ label: 'KUDOG, keeper of the Hall of Fame. Click him to hear what he says.', cls: 'hof-dog', first: 'sit', onTap: speak });
   setTimeout(() => dog.start(), 0);
   // Every name fits on its bone tag: each line starts at the tag's size and shrinks until it fits, whatever the
   // name's length and the kennel's size (refitted when the kennel is resized).
@@ -423,7 +441,7 @@ function hallStage(winners) {
   });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => fit()).observe(stage);
   document.fonts?.ready.then(fit);
-  return h('div', { class: 'hof-scene' }, stage, dog.el);
+  return h('div', { class: 'hof-scene' }, stage, dog.el, bubble);
 }
 function champMedal(w) {
   return h('div', { class: 'hof-champ' },
@@ -450,7 +468,7 @@ function hallCard(hall = [], st = {}) {
   return h('section', { class: 'card wc-hall' },
     h('h2', null, 'Hall of Fame'),
     h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal nailed to KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
-    h('div', { class: 'hf-wrap' }, hallStage(shown)),
+    h('div', { class: 'hf-wrap' }, hallStage(shown, { free, mine })),
     shown[0] ? champMedal(shown[0]) : null,
     kudogNote(say),
     earlier.length ? h('details', { class: 'hf-earlier' }, h('summary', null, `Earlier champions (${earlier.length})`),
