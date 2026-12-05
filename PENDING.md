@@ -91,10 +91,10 @@ Settings and files outside the Academy.
   The short KUDO video of the attendee journey (scan the QR code, choose a language, captions, caption settings, audio on and off) that Nils shared on 4 Dec. The course text now follows it; trainees should see it next to the Onsite lesson, and it's the video to send attendees before an onsite event.
   How: Courses, Onsite events and the Mobile Link, the video link field: paste the Vimeo link from the 4 Dec message.
   Done when: The video plays in the Onsite course.
-- **Connect BambooHR so trainees' photos come in by themselves** (Any admin, due 2026-12-12)
-  The Academy shows each person's photo from KUDO's BambooHR org chart, matched on the work email. It needs a read-only BambooHR API key; nobody pastes keys into the code.
-  How: In BambooHR, a user who can see the directory creates an API key (profile menu, API Keys). In Railway, service academy-tracker, Variables: add BAMBOO_SUBDOMAIN (the part before .bamboohr.com) and BAMBOO_API_KEY. Then Users & access, Photos: Bring the photos from BambooHR.
-  Done when: Users & access says most people have a photo from BambooHR.
+- **Bring trainees' photos from the BambooHR org chart, through the browser** (Nils or Jack, due 2026-12-12)
+  The Academy shows each person's photo next to their name. Decision of 5 Dec: no BambooHR API key for now; Claude collects the photos from the org chart in Nils's browser and uploads them in the Academy.
+  How: With Nils's computer on, Chrome open and Claude in Chrome signed in, ask Claude: "bring the trainees' photos from BambooHR". Claude opens the org chart, matches each Academy person by name and work email, and uploads each photo on their profile (Account tab, Photo). People without a photo in BambooHR keep their initials. New hires need the same step later (or the API key, if that decision changes).
+  Done when: Users & access, Photos, says most people have a photo.
 - **Try Session recordings once, with real files** (Any admin, due 2026-12-15)
   Session recordings now take three kinds: a product recording (the Academy proposes course updates, the video included), a 1:1 and a group session (questions asked, and a recap with key takeaways to send). Each trainee profile opens on At a glance.
   How: Upload one real Teams transcript of a 1:1 with a test trainee, draft the recap, edit it and send it; check it on their Home with View as a trainee. Then upload the transcript of a release walkthrough as a product recording, review the proposed changes and apply only what is right (Undo all changes puts everything back). Note anything unclear.
