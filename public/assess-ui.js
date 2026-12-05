@@ -366,16 +366,18 @@ function standingCard(initial) {
 
     ].filter(Boolean));
   };
+  // Redrawn only when something changed, so the podium doesn't jump or reload its photos every 30 seconds.
+  let lastKey = JSON.stringify(initial);
   draw(initial);
   const timer = setInterval(async () => {
     if (!card.isConnected) { clearInterval(timer); return; }
-    try { draw(await api('GET', '/api/me/challenge/standing', undefined, { background: true })); } catch { /* keep the last one */ }
+    try { const st = await api('GET', '/api/me/challenge/standing', undefined, { background: true }); const k = JSON.stringify(st); if (k !== lastKey) { lastKey = k; draw(st); } } catch { /* keep the last one */ }
   }, 30000);
   return card;
 }
 
 // Dates of the challenge, on Paris time (it opens on Monday and closes on Sunday at 8:00).
-const pday = (iso) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso));
+const pday = (iso) => new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso));
 
 /** The questions missed in the initial assessment, counted for the Quick Learns link. */
 function missedCount(data) {
@@ -412,32 +414,37 @@ function hallStage(winners, { free = 0, mine = 0 } = {}) {
   const lines = [
     'Your knowledge makes me so proud!',
     'KUDO to my humans!',
-    free > 0 ? `${free === 1 ? 'Still one place' : `Still ${free} places`} on my kennel. What about you?` : 'Every nail is taken… for now!',
+    free > 0 ? `${free === 1 ? 'Still one free spot' : `Still ${free} free spots`} on my kennel. One could be yours!` : 'Every spot is taken… for now!',
     'Every right answer is a treat for me. Woof!',
-    'Champions get their name on my kennel. Forever!',
-    'Practice today, podium on Sunday!',
+    'Champions get their name on my kennel. For good!',
+    'Play this week, podium on Sunday!',
     'I keep the names of the best humans right here.',
     mine ? `Your name is on my kennel${mine > 1 ? ` ${mine} times` : ''}. Best human ever!` : 'One day your name hangs here. I can feel it!',
   ];
-  const bubble = h('p', { class: 'hof-say', role: 'status', 'aria-live': 'polite', hidden: true });
+  // Kept in the page (hidden by a class) so screen readers announce each new line; the text lands on the next frame.
+  const bubble = h('p', { class: 'hof-say is-off', role: 'status' });
+  const hide = () => { bubble.classList.add('is-off'); bubble.textContent = ''; document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') hide(); };
   let last = -1, hideT = 0;
   const speak = () => {
     let i; do { i = Math.floor(Math.random() * lines.length); } while (lines.length > 1 && i === last);
-    last = i; bubble.textContent = lines[i]; bubble.hidden = false;
-    bubble.classList.remove('pop'); void bubble.offsetWidth; bubble.classList.add('pop');
-    clearTimeout(hideT); hideT = setTimeout(() => { bubble.hidden = true; }, 4500);
+    last = i; bubble.classList.remove('pop', 'is-off'); bubble.textContent = '';
+    requestAnimationFrame(() => { bubble.textContent = lines[i]; void bubble.offsetWidth; bubble.classList.add('pop'); });
+    document.addEventListener('keydown', onKey);
+    clearTimeout(hideT); hideT = setTimeout(hide, 8000);
   };
-  const dog = kudogFilm({ label: 'KUDOG, keeper of the Hall of Fame. Click him to hear what he says.', cls: 'hof-dog', first: 'sit', onTap: speak });
+  bubble.addEventListener('click', hide);
+  const dog = kudogFilm({ label: 'KUDOG, keeper of the Hall of Fame. Select him to hear what he says.', cls: 'hof-dog', first: 'sit', onTap: speak });
   setTimeout(() => dog.start(), 0);
   // Every name fits on its bone tag: each line starts at the tag's size and shrinks until it fits, whatever the
   // name's length and the kennel's size (refitted when the kennel is resized).
   const stage = h('div', { class: 'hof-stage' }, h('img', { class: 'hof-img', src: '/hall/kennel.webp', alt: '' }), ...winners.slice(0, HALL_HOOKS).map(medal));
   const fit = () => stage.querySelectorAll('.hm-name').forEach((box) => {
-    const lines = [...box.querySelectorAll('b')];
-    lines.forEach((b) => { b.style.fontSize = ''; });
+    const rows = [...box.querySelectorAll('b')];
+    rows.forEach((b) => { b.style.fontSize = ''; });
     const w = box.clientWidth; if (!w) return;
-    let size = parseFloat(getComputedStyle(lines[0]).fontSize);
-    while (size > 4 && lines.some((b) => b.scrollWidth > w + 0.5)) { size -= 0.25; lines.forEach((b) => { b.style.fontSize = `${size}px`; }); }
+    let size = parseFloat(getComputedStyle(rows[0]).fontSize);
+    while (size > 4 && rows.some((b) => b.scrollWidth > w + 0.5)) { size -= 0.25; rows.forEach((b) => { b.style.fontSize = `${size}px`; }); }
   });
   if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => fit()).observe(stage);
   document.fonts?.ready.then(fit);
@@ -463,11 +470,11 @@ function hallCard(hall = [], st = {}) {
   const mine = winners.filter((w) => w.you).length, free = Math.max(0, HALL_HOOKS - winners.length);
   const say = mine ? `Your name is on my kennel${mine > 1 ? ` ${mine} times` : ''}, for good. I'm so proud of you! Woof!`
     : !winners.length ? 'No champion yet. The very first name on my kennel could be yours.'
-      : free > 0 ? `${free === 1 ? 'One free nail' : `${free} free nails`} on my kennel, waiting for a name. Will it be yours this Sunday?`
-        : 'Every nail is taken… for now. Win this week and you take the place of honour!';
+      : free > 0 ? `${free === 1 ? 'One free spot' : `${free} free spots`} on my kennel, waiting for a name. Will it be yours this Sunday?`
+        : 'Every spot is taken… for now. Win this week and you take the place of honor!';
   return h('section', { class: 'card wc-hall' },
     h('h2', null, 'Hall of Fame'),
-    h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal nailed to KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
+    h('p', { class: 'sub' }, 'Every weekly champion gets a gold bone medal hung on KUDOG\'s kennel, for good. Results are final on Sunday at 8:00 (Paris time).'),
     h('div', { class: 'hf-wrap' }, hallStage(shown, { free, mine })),
     shown[0] ? champMedal(shown[0]) : null,
     kudogNote(say),
@@ -502,7 +509,7 @@ export async function challengeView() {
   const place = (st) => (st?.place ? `${ord(st.place.rank)} of ${st.place.of}` : '–');
   const figs = (x) => h('div', { class: 'wc-figs' }, ...x);
   const replaceStanding = (st) => { const s2 = standingCard(st); standing.replaceWith(s2); standing = s2; };
-  const next = pday(c.standing.nextOpensAt), closes = `${pday(c.standing.closesAt)} at 8:00`;
+  const next = pday(c.standing.nextOpensAt), closes = `${pday(c.standing.closesAt)}, at 8:00`;
 
   // Quick Learns: the questions missed in the initial assessment, a short reminder before the challenge.
   const missed = missedCount(data);
@@ -513,7 +520,7 @@ export async function challengeView() {
     const r = info.run, st = info.standing || {}, rank = st.place?.rank ?? 1, of = st.place?.of ?? Math.max(1, (st.rows || []).length);
     kudogSays({ title: 'Congratulations!', mood: rank <= 3 ? 'excited' : 'happy',
       say: [rank === 1 ? 'Top of the board! Woof!' : rank <= 3 ? 'You\'re on the podium!' : 'Well played, good human!',
-        `Your place can still change until ${closes}, when the results are final. Come back on ${next} for the next challenge.`],
+        `Your place can still change until ${closes} (Paris time), when the results are final. Come back on ${next} for the next challenge.`],
       body: h('div', { class: 'wc-figs wc-congrats' }, fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig('Your place right now', `${ord(rank)} of ${of}`, 'hl')),
       actions: (close) => [h('button', { class: 'btn continue', on: { click: close } }, 'See the standing')] });
   };
@@ -558,15 +565,15 @@ export async function challengeView() {
     const ql = missed && !c.started ? h('button', { type: 'button', class: 'btn wc2-ql', on: { click: () => modal('Quick Learns', h('div', { class: 'ql-body' }, questionsToReview(data)), { cls: 'wide ql-modal' }) } },
       `Warm up first: ${missed} Quick Learn${missed > 1 ? 's' : ''}`) : null;
     run.replaceChildren(
-      h('div', { class: 'wc2-head' }, h('h2', null, 'This week\'s challenge'), countdown('Ends in', c.standing.closesAt)),
+      h('div', { class: 'wc2-head' }, h('h2', null, 'This week\'s challenge'), countdown('Closes in', c.standing.closesAt)),
       kudogNote(c.started ? 'You started this one: your clock is still running!' : 'Same questions for everyone. Ready, steady, woof!'),
       h('div', { class: 'wc2-facts' },
         fact(String(c.n), c.league === 'everyone' ? 'questions on KUDO essentials' : 'questions, one per course'),
         fact(c.weeksSoFar ? `${c.weeksActive} of ${c.weeksSoFar}` : String(c.weeksActive), 'weeks you took part'),
-        fact(String(players), players === 1 ? 'trainee played this week' : 'trainees played this week')),
+        fact(String(players), players === 1 ? 'trainee took part this week' : 'trainees took part this week')),
       h('div', { class: 'wc2-go' }, h('button', { type: 'button', class: 'btn continue', on: { click: showRun } }, c.started ? 'Back to my questions' : 'Start the challenge'), ql),
       h('p', { class: 'wc2-fine' }, svg('<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 5.6v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'),
-        h('span', null, `The clock starts when the questions show. One run a week. Results are final on ${closes}.`)));
+        h('span', null, `The clock starts when the questions show. One run a week. Results are final on ${closes} (Paris time), and the top three get a card in My Collection.`)));
     run.className = 'card wc-run wc2';
   }
   let hall = hallCard(c.hall, c.standing);

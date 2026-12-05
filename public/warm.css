@@ -1154,12 +1154,6 @@ body.warm .wc-hall-list{list-style:none;margin:12px 0 0;padding:0;display:grid}
 body.warm .wc-hall-list>li{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #F1E9DF}
 body.warm .wc-hall-list>li:first-child{border-top:0}
 body.warm .wc-hall-wk{font-family:var(--hand);font-size:21px;color:var(--coat-ink);font-weight:600}
-body.warm .wc-hall-pod{display:flex;flex-wrap:wrap;gap:8px 22px}
-body.warm .wc-hall-p{display:inline-flex;align-items:center;gap:8px}
-body.warm .wc-hall-p b{font-weight:800;color:var(--ink)}
-body.warm .wc-hall-p.r1 b{font-size:17px;font-weight:900}
-body.warm .wc-hall-p small{font-size:12.5px;color:var(--ink-3)}
-body.warm .wc-hall-p.is-you{background:var(--coat-tint);border-radius:99px;padding:2px 10px 2px 2px}
 @media (max-width:640px){body.warm .wc-hall-list>li{grid-template-columns:1fr;gap:6px}}
 body.warm .wc-hall-wk{white-space:nowrap}body.warm .wc-hall-list>li{grid-template-columns:200px 1fr}
 body.warm .wc-congrats{flex-wrap:nowrap}body.warm .wc-congrats .wc-fig b{font-size:22px;white-space:nowrap}
@@ -1226,23 +1220,9 @@ body.warm .month-plan .mp-node{border:0 !important}
 
 /* The podium: second, first, third on their steps, a trophy each; a free step invites to play. */
 body.warm .pz{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:6px;margin:14px 0 0;max-width:340px}
-body.warm .pz-spot{display:grid;justify-items:center;gap:1px;text-align:center;min-width:0}
-body.warm .pz-spot svg{display:block;filter:drop-shadow(0 2px 2px rgba(138,74,18,.18))}
-body.warm .pz-spot.r1 svg{width:38px;height:38px}
-body.warm .pz-spot.free svg{filter:none}
-body.warm .pz-name{font-size:13.5px;font-weight:900;color:var(--ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
-body.warm .pz-spot.free .pz-name{font-family:var(--hand);font-size:17px;font-weight:600;color:var(--coat-ink)}
 body.warm .pz-sc{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
-body.warm .pz-step{width:100%;display:grid;place-items:center;margin-top:6px;border-radius:12px 12px 4px 4px;font-weight:900;font-size:15px;color:#fff}
-body.warm .pz-spot.r1 .pz-step{height:46px;background:linear-gradient(180deg,#E8BD4A,#C8921B)}
-body.warm .pz-spot.r2 .pz-step{height:32px;background:linear-gradient(180deg,#C6CDD5,#9AA4AF)}
-body.warm .pz-spot.r3 .pz-step{height:22px;background:linear-gradient(180deg,#D59A62,#AE6E37)}
-body.warm .pz-spot.free .pz-step{background:#F1E9DF;color:var(--ink-3)}
-body.warm .pz-spot.is-you .pz-name{color:var(--coat-ink)}
 body.warm .challenge .pz{margin:12px auto 0}
 body.warm .wc-standing .pz{margin:14px auto 6px}
-body.warm .pz-spot svg{width:34px;height:34px}
-body.warm .pz-spot.r1 svg{width:44px;height:44px}
 
 /* My Courses: the focus areas as a slim band above the program (the program is the heart of the page).
    Left: the title and KUDOG's line; right: the three areas side by side. */
@@ -1301,39 +1281,17 @@ body.warm .month-plan .key-l{font-size:12px}
 @media (max-width:640px){body.warm .month-plan .lg-row.is-done>.cl-done{display:none}}
 
 /* My Weekly Challenge: the run and the Hall of Fame stacked on the left, the standing on the right. */
-body.warm .wc-col{display:grid;gap:24px;align-content:start}
-body.warm .wc-col>.card{margin:0}
 /* Hall of Fame: a perpetual plaque. A warm wooden board, a crest, and one brass nameplate per weekly champion. */
 body.warm .hof-board{margin-top:14px;border-radius:18px;padding:16px 16px 18px;background:linear-gradient(160deg,#9A6534 0%,#7A4A22 55%,#6A3F1C 100%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.08),inset 0 -6px 14px rgba(0,0,0,.18)}
 body.warm .hof-crest{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;color:#F6E3B0}
 body.warm .hof-crest svg{width:30px;height:30px}
 body.warm .hof-crest span{font-family:var(--hand);font-size:22px;font-weight:600;letter-spacing:.01em}
-body.warm .hof-plates{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:360px;overflow:auto}
-body.warm .hof-plate{position:relative;display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:1px;padding:9px 16px;border-radius:8px;
-  background:linear-gradient(180deg,#F1D88E 0%,#D9B45A 48%,#C69A3E 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 3px rgba(0,0,0,.25);color:#3F2A0C}
-body.warm .hof-plate::before,body.warm .hof-plate::after{content:"";position:absolute;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#8C6A2A;box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
-body.warm .hof-plate::before{left:6px} body.warm .hof-plate::after{right:6px}
-body.warm .hof-wk{grid-column:1 / -1;font-size:11.5px;font-weight:700;color:#6B4A16;letter-spacing:.02em}
-body.warm .hof-name{font-size:16px;font-weight:900;color:#3F2A0C}
-body.warm .hof-sc{align-self:end;font-size:12px;font-weight:700;color:#6B4A16;font-variant-numeric:tabular-nums}
-body.warm .hof-plate.is-you{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 2px #FFF3D0,0 2px 3px rgba(0,0,0,.25)}
-body.warm .hof-plate.blank{background:none;border:1.5px dashed rgba(246,227,176,.55);box-shadow:none;color:#F6E3B0}
-body.warm .hof-plate.blank::before,body.warm .hof-plate.blank::after{display:none}
-body.warm .hof-plate.blank .hof-wk,body.warm .hof-plate.blank .hof-sc{color:rgba(246,227,176,.85)}
-body.warm .hof-plate.blank .hof-name{font-family:var(--hand);font-size:20px;font-weight:600;color:#F6E3B0}
 /* The two columns end together: the Hall of Fame takes the room left beside the standing (its plates scroll). */
 @media (min-width:1001px){
   body.warm .wc-grid{align-items:stretch}
-  body.warm .wc-col{display:flex;flex-direction:column;gap:24px}
-  body.warm .wc-col>.wc-hall{flex:1 1 auto;display:flex;flex-direction:column;min-height:300px}
   body.warm .wc-hall .hof-board{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-  body.warm .wc-hall .hof-plates{flex:1 1 0;min-height:0;max-height:none}
   body.warm .wc-standing{position:static}
 }
-body.warm .hof-plate{padding:7px 16px}
-body.warm .hof-name{font-size:15px}
-@media (min-width:1001px){body.warm .wc-col>.wc-hall{min-height:440px}}
-body.warm .hof-plates{scrollbar-width:thin;scrollbar-color:rgba(246,227,176,.5) transparent;padding-right:4px}
 
 /* ---------- Hall of Fame: KUDOG's kennel ----------
    A wooden kennel with a roof sign; gold bone medals hang on its front (newest first), a blank bone waits for this
@@ -1344,20 +1302,7 @@ body.warm .kn-roof{position:relative;height:64px;margin:0 -6px;display:grid;plac
 body.warm .kn-roof span{font-family:var(--hand);font-size:22px;font-weight:600;color:#FFE9C2;line-height:1}
 body.warm .kn-wall{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:16px 14px 0;border-radius:0 0 14px 14px;
   background:repeating-linear-gradient(180deg,#B9773D 0 26px,#A9692F 26px 28px);box-shadow:inset 0 -8px 12px rgba(0,0,0,.12)}
-body.warm .hof-bones{list-style:none;margin:0;padding:0 0 8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 14px;align-content:start;
-  flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:rgba(255,233,194,.6) transparent}
-body.warm .hof-bone{position:relative;filter:drop-shadow(0 3px 2px rgba(60,30,5,.35));padding-top:10px}
 /* the nail it hangs from */
-body.warm .hof-bone::before{content:"";position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#5A3615;box-shadow:inset 0 1px 1px rgba(255,255,255,.25)}
-body.warm .hof-in{display:grid;justify-items:center;align-content:center;gap:0;height:60px;padding:0 30px;text-align:center;
-  background:linear-gradient(180deg,#F6DE8F 0%,#E2B94F 45%,#C9993A 100%);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64'%3E%3Ccircle cx='20' cy='17' r='15'/%3E%3Ccircle cx='20' cy='47' r='15'/%3E%3Ccircle cx='200' cy='17' r='15'/%3E%3Ccircle cx='200' cy='47' r='15'/%3E%3Crect x='18' y='12' width='184' height='40' rx='6'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64'%3E%3Ccircle cx='20' cy='17' r='15'/%3E%3Ccircle cx='20' cy='47' r='15'/%3E%3Ccircle cx='200' cy='17' r='15'/%3E%3Ccircle cx='200' cy='47' r='15'/%3E%3Crect x='18' y='12' width='184' height='40' rx='6'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-body.warm .hof-name{font-size:14.5px;font-weight:900;color:#3F2A0C;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.warm .hof-wk{font-size:10.5px;font-weight:700;color:#6B4A16;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-body.warm .hof-bone.is-you .hof-in{background:linear-gradient(180deg,#FFF0B8 0%,#EBC55A 45%,#D3A43F 100%)}
-body.warm .hof-bone.blank{filter:none}
-body.warm .hof-bone.blank .hof-in{background:rgba(255,233,194,.22)}
-body.warm .hof-bone.blank .hof-name{font-family:var(--hand);font-size:19px;font-weight:600;color:#FFE9C2}
-body.warm .hof-bone.blank .hof-wk{color:rgba(255,233,194,.9)}
 /* the door, with KUDOG looking out */
 body.warm .kn-door{align-self:center;width:96px;height:70px;margin-top:6px;border-radius:48px 48px 0 0;background:#3A2210;display:grid;place-items:end center;overflow:hidden}
 body.warm .kn-door img{width:62px;height:62px;object-fit:cover;object-position:50% 25%;border-radius:50% 50% 0 0;margin-bottom:-4px}
@@ -1381,7 +1326,6 @@ body.warm .kn-wall{position:relative;z-index:1;border-radius:0;padding:26px 22px
     repeating-linear-gradient(87deg,rgba(255,235,200,.05) 0 3px,transparent 3px 9px,rgba(80,45,15,.06) 9px 11px,transparent 11px 17px),
     linear-gradient(180deg,#C98A4B,#B5763A 60%,#A86B33);
   box-shadow:inset 9px 0 0 #8E5A2B,inset -9px 0 0 #7E4E24,inset 11px 0 0 rgba(255,220,170,.25)}
-body.warm .hof-bones{padding:0 4px 10px}
 /* The front: an arched door with a trim, KUDOG looking out, his bowl beside it. */
 body.warm .kn-front{position:relative;display:flex;justify-content:center;align-items:flex-end;margin-top:8px;height:96px}
 body.warm .kn-door{position:relative;width:112px;height:92px;border-radius:56px 56px 0 0;padding:7px 7px 0;background:linear-gradient(180deg,#E3B77E,#C3925A);box-shadow:0 -1px 0 rgba(255,240,210,.6) inset,0 3px 6px rgba(50,20,5,.3)}
@@ -1391,9 +1335,6 @@ body.warm .kn-bowl{position:absolute;bottom:2px;right:14%;width:58px;height:29px
 /* Plinth and ground shadow */
 body.warm .kn-base{position:relative;height:14px;margin:0 -2px;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#6A4120,#4E2F15);box-shadow:0 10px 14px -6px rgba(60,30,10,.45)}
 body.warm .kn-base::after{content:"";position:absolute;left:6%;right:6%;bottom:-14px;height:12px;border-radius:50%;background:radial-gradient(ellipse at 50% 50%,rgba(70,40,15,.28),transparent 70%)}
-body.warm .hof-bones{min-height:160px}
-@media (min-width:1001px){body.warm .wc-col>.wc-hall{min-height:610px}}
-body.warm .hof-bones{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px 12px}body.warm .hof-in{padding:0 26px}
 
 /* ---------- Hall of Fame v3: the kennel scene, then a wall of the kennel's wood with the bone medals ---------- */
 body.warm .kennel{padding:0;margin-top:6px}
@@ -1403,11 +1344,6 @@ body.warm .kn-wall{flex:1 1 auto;margin-top:6px;border-radius:14px;padding:18px 
     repeating-linear-gradient(180deg,transparent 0 30px,#C59460 30px 32px,rgba(255,240,215,.5) 32px 33px),
     repeating-linear-gradient(92deg,rgba(255,240,215,.08) 0 4px,transparent 4px 13px,rgba(150,95,45,.07) 13px 15px,transparent 15px 23px),
     linear-gradient(180deg,#EBC796,#DFB37E)}
-body.warm .hof-bone::before{background:#8A5A2E}
-body.warm .hof-bone.blank .hof-in{background:rgba(255,250,240,.55)}
-body.warm .hof-bone.blank .hof-name{color:#8A4A12}
-body.warm .hof-bone.blank .hof-wk{color:#8A5A2E}
-body.warm .hof-bones{scrollbar-color:rgba(138,90,46,.5) transparent}
 
 /* KUDOG as a vector cartoon puppy (kudog-art.js): the drawing fills its button, nothing clips his ears or tail. */
 .kd-art{overflow:visible}
@@ -1593,30 +1529,16 @@ body.warm .ps-gain .bg-none{font-family:var(--hand);font-size:19px;color:var(--c
 /* ---- Rendered scenes (public/hall/): the weekly standing's light columns and the Hall of Fame kennel. Live content
    (names, medals, places) sits on top of the renders, positioned in percent of the picture. */
 /* Engraving on gold: a dark cut, multiplied into the metal, with a bright edge under it. */
-body.warm .eng,body.warm .hm-ini,body.warm .wc-pl.ro b,body.warm .pz-rank{color:#6A4206;mix-blend-mode:multiply;text-shadow:0 1px 0 rgba(255,244,190,.95),0 -1px 0 rgba(70,40,0,.35);font-family:Nunito,system-ui,sans-serif;font-weight:900;letter-spacing:.01em}
+body.warm .eng,body.warm .hm-ini,body.warm .wc-pl.ro b{color:#6A4206;mix-blend-mode:multiply;text-shadow:0 1px 0 rgba(255,244,190,.95),0 -1px 0 rgba(70,40,0,.35);font-family:Nunito,system-ui,sans-serif;font-weight:900;letter-spacing:.01em}
 
 /* Weekly standing */
 body.warm .wc-standing .pz.pz-stage{position:relative;display:block!important;max-width:440px;margin:6px auto 4px;aspect-ratio:513/417}
 body.warm .pz-stage .pz-img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;pointer-events:none}
-body.warm .pz-col{position:absolute;transform:translateX(-50%);display:block}
-body.warm .pz-col.free::before{content:"";position:absolute;inset:0 6%;background:rgba(255,250,244,.62);border-radius:4px}
 body.warm .pz-who{position:absolute;left:50%;transform:translate(-50%,-50%);width:150%;display:grid;justify-items:center;text-align:center;gap:1px;z-index:1}
 body.warm .pz-who b{font-size:clamp(12px,3.4cqw,16px);font-weight:900;color:#3B2306;line-height:1.1;text-shadow:0 0 6px rgba(255,248,230,.95),0 0 2px #FFF6E4;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.warm .pz-col.r1 .pz-who b{font-size:clamp(13px,3.8cqw,18px)}
-body.warm .pz-col.is-you .pz-who b{color:#8A4A12}
 body.warm .pz-who span{font-size:11.5px;font-weight:800;color:#6A3A08;text-shadow:0 0 5px rgba(255,248,230,.95);font-variant-numeric:tabular-nums}
 body.warm .pz-who em{font-family:var(--hand);font-style:normal;font-size:20px;font-weight:600;color:#8A4A12}
 body.warm .pz-stage{container-type:inline-size}
-body.warm .pz-rank{position:absolute;transform:translate(-50%,-50%);font-size:clamp(14px,5cqw,22px);opacity:.9}
-body.warm .pz-rank.r2{color:#4C5560;text-shadow:0 1px 0 rgba(255,255,255,.9),0 -1px 0 rgba(30,35,40,.35)}
-body.warm .pz-rank.r3{color:#5C2F12}
-body.warm .pz-sparks{position:absolute;inset:0 18%;overflow:hidden}
-body.warm .pz-spark{position:absolute;bottom:4%;width:4px;height:4px;border-radius:50%;background:#FFF3C8;box-shadow:0 0 6px 2px rgba(255,214,120,.9);opacity:0;animation:pz-up 4.2s cubic-bezier(.3,.6,.4,1) infinite}
-body.warm .pz-col.free .pz-spark{display:none}
-@keyframes pz-up{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:1}80%{opacity:.8}100%{transform:translateY(-220%) scale(1);opacity:0}}
-body.warm .pz-sparks{height:100%}
-body.warm .pz-spark{bottom:2%}
-@keyframes pz-up{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}85%{opacity:.9}100%{transform:translateY(calc(-1 * var(--h,160px))) scale(1);opacity:0}}
 /* The list: the medal in gold, silver or bronze, the place engraved on it. */
 body.warm .wc-pl.ro{position:relative;width:40px;height:31px;display:grid;place-items:center;background:none!important;box-shadow:none!important;border-radius:0}
 body.warm .wc-pl.ro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(90,55,10,.35))}
@@ -1659,7 +1581,7 @@ body.warm .hof-champ-t{display:grid;gap:2px}
 body.warm .hof-champ-t span:first-child{font-family:var(--hand);font-size:20px;color:var(--coat-ink)}
 body.warm .hof-champ-t b{font-size:20px;font-weight:900;color:var(--ink)}
 body.warm .hof-champ-t span:last-child{font-size:13px;color:var(--ink-3)}
-@media (prefers-reduced-motion:reduce){body.warm .hm,body.warm .pz-spark{animation:none}body.warm .pz-spark{display:none}}
+@media (prefers-reduced-motion:reduce){body.warm .hm{animation:none}}
 
 /* KUDOG sits by his kennel (Hall of Fame). */
 body.warm .hof-scene{position:relative;margin:4px 0 0}
@@ -1694,10 +1616,6 @@ body.warm .pz-stage .pz-who.r1 .pz-n{font-size:clamp(14px,3.9cqw,18px)}
 body.warm .pz-stage .pz-you{font-family:var(--hand);font-size:18px;line-height:.9;color:var(--coat-ink);margin-top:-2px}
 body.warm .pz-stage .pz-who.is-you{background:#FFF3E4}
 body.warm .pz-stage .pz-who.is-you::after{background:#FFF3E4}
-body.warm .pz-stage .pz-fs{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}
-body.warm .pz-stage .pz-f{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;background:#F6EEE4;color:#6E4A26;font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
-body.warm .pz-stage .pz-f:first-child{background:#EAF4DC;color:#4E7A1C}
-body.warm .pz-stage .pz-f svg{flex:none}
 
 /* ---- Module track (views-trainee.js mtrack) and the cards built on it: My Starting Point (My Results) and
    My modules (My Progress). Same rows, hover and handwriting as the course rows. */
@@ -1835,7 +1753,6 @@ body.warm .ac-pills button{font-size:13px}
 @media (max-width:520px){
   body.warm .wc-standing .pz.pz-stage{margin-top:44px}
   body.warm .pz-stage .pz-who{min-width:0;max-width:33%;padding:0 8px 7px}
-  body.warm .pz-stage .pz-f{padding:1px 5px;font-size:10.5px}
   body.warm .wc-table li{grid-template-columns:34px minmax(0,1fr) 40px 42px;gap:8px;padding:9px 8px}
   body.warm .wc-table li .wc-bar{display:none}
   body.warm .wc-table .wc-name{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
@@ -4210,7 +4127,7 @@ body.warm.adm .rec-status{margin:4px 0 0;color:var(--ink-500);font-size:14px;lin
 .avatar.has-photo{color:transparent}
 .pz-av{position:relative;overflow:hidden}
 .pz-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.pz-av.has-photo{color:transparent}
+.pz-av.has-photo,body.warm .pz-stage .pz-who.pz-face .pz-av.has-photo{color:transparent}
 body.warm.adm .kt-row{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--border-soft)}
 body.warm.adm .kt-h{margin:16px 0 4px;font-size:15px}
 /* KPIs (v11) */
@@ -4512,15 +4429,13 @@ body.warm .wc-grid.wc-grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);al
 body.warm .wc-grid.wc-grid2>.card{margin:0}
 body.warm .wc-grid.wc-grid2>.wc-hall{min-height:0;display:flex;flex-direction:column}
 @media (max-width:1000px){body.warm .wc-grid.wc-grid2{grid-template-columns:minmax(0,1fr)}}
+/* Wide screen: the content reads in the natural order, top left to bottom left, and the action follows it on the left
+   edge where the eye and the keyboard arrive (never alone at the far right). The countdown, information only, sits at
+   the right of the title; the rules sit next to the buttons. */
 @media (min-width:1001px){
-  body.warm .wc-run.wc2{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head head" "note go" "facts go" "fine fine";column-gap:32px;align-items:center}
-  body.warm .wc-run.wc2>.wc2-head{grid-area:head}
-  body.warm .wc-run.wc2>.kd-note{grid-area:note}
-  body.warm .wc-run.wc2>.wc2-facts{grid-area:facts;max-width:640px}
-  body.warm .wc-run.wc2>.wc2-go{grid-area:go;margin:0;flex-direction:column;align-items:stretch;justify-content:center}
-  body.warm .wc-run.wc2>.wc2-go .btn{min-width:220px;justify-content:center}
-  body.warm .wc-run.wc2>.wc2-fine{grid-area:fine}
   body.warm .wc-run.wc2 .wc2-head{align-items:center}
+  body.warm .wc-run.wc2>.wc2-go{margin-top:18px}
+  body.warm .wc-run.wc2>.wc2-go .btn{min-width:200px;justify-content:center}
 }
 /* KUDOG's speech bubble by his kennel (5 Dec 2026): clicking him shows a short line in his handwriting; he doesn't move. */
 body.warm .hof-dog{cursor:pointer}
@@ -4535,18 +4450,42 @@ body.warm .hof-scene .hof-say.pop{animation:hof-pop .28s cubic-bezier(.2,.9,.3,1
 @media (min-width:1001px){
   body.warm .wc-run.wc-done{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:40px;row-gap:6px;align-items:center}
   body.warm .wc-run.wc-done>h2{grid-column:1;grid-row:1;margin:0}
-  body.warm .wc-run.wc-done>.cd{grid-column:1;grid-row:2 / span 2;margin:0;align-self:start}
+  body.warm .wc-run.wc-done>.cd{grid-column:1;grid-row:2;margin:0;align-self:start}
   body.warm .wc-run.wc-done>.kd-note{grid-column:2;grid-row:1;margin:0}
   body.warm .wc-run.wc-done>.wc-figs{grid-column:2;grid-row:2;margin:0}
   body.warm .wc-run.wc-done>.wc-hint{grid-column:2;grid-row:2;margin:0}
   body.warm .wc-run.wc-done>.kd-link{grid-column:2;grid-row:3;margin:0}
   body.warm .wc-run.wc-done>details{grid-column:1 / -1;margin-top:14px}
-}
-@media (min-width:1001px){
   body.warm .wc-run.wc-done>.wc-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #F0E3D2;border-radius:16px;background:#FFFCF8;align-self:stretch}
   body.warm .wc-run.wc-done>.wc-figs .wc-fig{padding:14px 20px;border-left:1px solid #F0E3D2;display:grid;gap:4px;align-content:center}
   body.warm .wc-run.wc-done>.wc-figs .wc-fig:first-child{border-left:0}
   body.warm .wc-run.wc-done>.wc-figs .wc-fig b{font-family:var(--round);font-size:26px;line-height:1.1}
   body.warm .wc-run.wc-done>.wc-figs .wc-fig span{font-size:13px}
-  body.warm .wc-run.wc-done>.cd{grid-row:2}
+}
+/* Review fixes (6 Dec 2026, design): */
+/* the rules line stays small under the facts */
+body.warm .wc-run p.wc2-fine{font-size:14px;line-height:1.45}
+/* one countdown style in every state: the compact chips */
+body.warm .wc-run.wc-done .cd-row{gap:6px;flex-wrap:nowrap}
+body.warm .wc-run.wc-done .cd-u{min-width:0;padding:6px 8px 5px;border-radius:10px;grid-auto-flow:column;align-items:baseline;gap:2px}
+body.warm .wc-run.wc-done .cd-u b{font-size:18px}
+body.warm .wc-run.wc-done .cd-u small{margin:0;font-size:12px}
+body.warm .wc-run.wc-done .cd-l{font-size:13px}
+body.warm .wc2 .wc2-head .cd-u small{font-size:12px}
+/* the floating Ask KUDOG button never covers the end of the page or the focused element */
+body.warm .wc-page{padding-bottom:96px}
+html{scroll-padding-bottom:96px}
+/* people without a photo: the initials take their place's metal, so 2nd and 3rd don't blend into the glow */
+body.warm .pz-stage .pz-who.pz-face.r2 .pz-av{background:radial-gradient(circle at 35% 30%,#F1F3F6,#DCE2E8);color:#47515C}
+body.warm .pz-stage .pz-who.pz-face.r3 .pz-av{background:radial-gradient(circle at 35% 30%,#FBE9D8,#EBC9A6);color:#6B3A14}
+/* KUDOG's bubble: tail toward his head on narrow cards too */
+@media (max-width:600px){body.warm .hof-scene .hof-say::after{right:18%}}
+/* newest medal on a phone: medal above, text centered under it */
+@media (max-width:420px){body.warm .hof-champ{flex-direction:column;text-align:center;gap:6px}body.warm .hof-big{flex-basis:auto;width:96px}}
+body.warm .hof-scene .hof-say.is-off{opacity:0;pointer-events:none;visibility:visible}
+/* the countdown never spills out of its card on a phone: label on its own line, four boxes across the width */
+@media (max-width:600px){
+  body.warm .wc2 .wc2-head .cd,body.warm .wc-run.wc-done .cd{flex-wrap:wrap;width:100%}
+  body.warm .wc2 .wc2-head .cd-row,body.warm .wc-run.wc-done .cd-row{width:100%}
+  body.warm .wc2 .wc2-head .cd-u,body.warm .wc-run.wc-done .cd-u{flex:1;justify-content:center}
 }

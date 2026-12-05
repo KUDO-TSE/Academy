@@ -28,9 +28,12 @@ export const mePhotoRouter = Router(); // mounted at /api/me
 // A test account that stands for a real colleague shows that colleague's real photo, from BambooHR: the showcase
 // accounts (name-test@) and each tester's own test trainee (demo.name@). Same face, so the demo looks like the real
 // thing. Only when their photo isn't hidden; fictional test trainees (demo.halfway...) keep their initials.
-const TEST_FACES = `SELECT t.id AS tid, r.id AS rid FROM users t JOIN users r ON r.active AND NOT r.is_demo
+// One colleague per test account: when two accounts share the name (kudo.ai and kudoway.com), the one with a photo wins.
+const TEST_FACES = `SELECT DISTINCT ON (t.id) t.id AS tid, r.id AS rid FROM users t JOIN users r ON r.active AND NOT r.is_demo
   AND split_part(lower(r.email),'@',1) = regexp_replace(regexp_replace(split_part(lower(t.email),'@',1), '-test$', ''), '^demo\\.', '')
-  WHERE t.is_demo AND (split_part(lower(t.email),'@',1) LIKE '%-test' OR split_part(lower(t.email),'@',1) LIKE 'demo.%')`;
+  LEFT JOIN user_photos ph ON ph.user_id = r.id
+  WHERE t.is_demo AND (split_part(lower(t.email),'@',1) LIKE '%-test' OR split_part(lower(t.email),'@',1) LIKE 'demo.%')
+  ORDER BY t.id, (ph.user_id IS NOT NULL) DESC, r.id`;
 // Which people have a photo you may see, with a version for the cache: one call when the app opens.
 photosRouter.get('/', async (req, res, next) => {
   try {
@@ -44,7 +47,9 @@ photosRouter.get('/', async (req, res, next) => {
 photosRouter.get('/:id', async (req, res, next) => {
   try {
     let id = Number(req.params.id);
-    if (!(await q('SELECT 1 FROM user_photos WHERE user_id=$1', [id])).rowCount) {
+    if (!Number.isInteger(id)) return res.status(404).end();
+    // A test account without its own photo shows its colleague's (looked up only for test accounts).
+    if (!(await q('SELECT 1 FROM user_photos WHERE user_id=$1', [id])).rowCount && (await q('SELECT 1 FROM users WHERE id=$1 AND is_demo', [id])).rowCount) {
       const a = (await q(`SELECT rid FROM (${TEST_FACES}) f WHERE tid=$1`, [id])).rows[0];
       if (a) id = a.rid;
     }

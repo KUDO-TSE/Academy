@@ -778,7 +778,15 @@ test('photos: uploaded by an admin, hidden by the trainee; BambooHR needs its ke
   const twin = (await q("INSERT INTO users (email,name,role,is_trainee,is_demo,password_hash) VALUES ('dana-test@test.local','Dana (test)','trainee',TRUE,TRUE,'x') RETURNING id")).rows[0].id;
   assert.equal((await adm('GET', '/api/photos')).json.photos[twin], (await adm('GET', '/api/photos')).json.photos[tid], 'the test account lists the real photo');
   assert.equal((await adm('GET', `/api/photos/${twin}`)).status, 200);
-  await q('DELETE FROM users WHERE id=$1', [twin]);
+  // Hidden by the colleague: the test account doesn't show it either.
+  await tr('PUT', '/api/me/photo-hidden', { hidden: true });
+  assert.ok(!(await adm('GET', '/api/photos')).json.photos[twin], 'a hidden photo stays hidden through the test account');
+  assert.equal((await adm('GET', `/api/photos/${twin}`)).status, 404);
+  await tr('PUT', '/api/me/photo-hidden', { hidden: false });
+  assert.equal((await adm('GET', '/api/photos/not-a-number')).status, 404, 'a bad id is a 404, not an error');
+  const fictional = (await q("INSERT INTO users (email,name,role,is_trainee,is_demo,password_hash) VALUES ('demo.halfway.zed@test.local','Zed (test)','trainee',TRUE,TRUE,'x') RETURNING id")).rows[0].id;
+  assert.ok(!(await adm('GET', '/api/photos')).json.photos[fictional], 'a fictional test trainee keeps its initials');
+  await q('DELETE FROM users WHERE id IN ($1,$2)', [twin, fictional]);
   const own = (await q("INSERT INTO users (email,name,role,is_trainee,is_demo,password_hash) VALUES ('demo.dana@test.local','Test Trainee (Dana)','trainee',TRUE,TRUE,'x') RETURNING id")).rows[0].id;
   assert.ok((await adm('GET', '/api/photos')).json.photos[own], 'a tester\'s own test trainee shows their photo');
   await q('DELETE FROM users WHERE id=$1', [own]);
