@@ -82,6 +82,20 @@ export function modal(title, bodyEl, { actions, cls = '', onClose } = {}) {
 
 export const pct = (v, d = 0) => (v == null ? 'None' : `${Number(v).toFixed(d)}%`);
 export const initials = (n) => String(n || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
+// Photos (BambooHR or uploaded): which people have one you may see, loaded once when the app opens.
+export const PHOTOS = { map: {} };
+export async function loadPhotos() { try { PHOTOS.map = (await api('GET', '/api/photos')).photos || {}; } catch { PHOTOS.map = {}; } }
+/** A person's round avatar: their photo when there is one, otherwise their initials. */
+export function avatar(id, name, { cls = '', style } = {}) {
+  const v = PHOTOS.map[id];
+  const el = h('span', { class: `avatar ${v ? 'has-photo' : ''} ${cls}`.replace(/\s+/g, ' ').trim(), style, title: name || '' }, initials(name));
+  if (v) {
+    const img = h('img', { src: `/api/photos/${id}?v=${v}`, alt: '', loading: 'lazy', decoding: 'async' });
+    img.addEventListener('error', () => { img.remove(); el.classList.remove('has-photo'); });
+    el.append(img);
+  }
+  return el;
+}
 export const fmtDate = (d) => {
   if (!d) return '';
   const x = new Date(String(d).length === 10 ? d + 'T00:00:00' : d);

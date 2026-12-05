@@ -132,7 +132,7 @@ export async function hallOfFame(uid) {
   for (const x of r.rows) {
     const w = x.week;
     if (!weeks.has(w)) weeks.set(w, []);
-    weeks.get(w).push({ rank: Number(x.rnk), name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds, you: x.user_id === uid });
+    weeks.get(w).push({ rank: Number(x.rnk), uid: x.user_id, name: shortName(x.name), test: x.is_demo || undefined, correct: Number(x.correct), total: x.total, seconds: x.seconds, you: x.user_id === uid });
   }
   return [...weeks].map(([week, podium]) => ({ week, podium }));
 }

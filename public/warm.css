@@ -4203,3 +4203,10 @@ body.warm.adm .rcp-preview{border:1px solid var(--border);border-radius:var(--ra
 body.warm.adm .gl-rc.wait{color:var(--coral-ink)}
 .rcp-card .rcp-qa b{display:block}
 body.warm.adm .rec-status{margin:4px 0 0;color:var(--ink-500);font-size:14px;line-height:1.45}
+/* Photos (v10): the photo fills the round avatar; initials stay underneath if it can't load. */
+.avatar{position:relative;overflow:hidden}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.avatar.has-photo{color:transparent}
+.pz-av{position:relative;overflow:hidden}
+.pz-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.pz-av.has-photo{color:transparent}

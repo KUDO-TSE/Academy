@@ -1,4 +1,4 @@
-import { h, api, toast, modal, icon, initials, quiet, firstName } from './ui.js';
+import { h, api, toast, modal, icon, quiet, firstName, avatar, loadPhotos, PHOTOS } from './ui.js';
 import { resultsView, progressView } from './views-trainee.js';
 import * as A from './views-admin.js';
 import * as P from './views-admin-programme.js';
@@ -38,6 +38,7 @@ const NAV_PARENT = { overview: 'team', priorities: 'team', logic: 'team', feedba
 
 async function boot() {
   try { me = (await api('GET', '/api/auth/me')).user; } catch { me = null; }
+  if (me && !me.mustChange) await loadPhotos();
   globalThis.__academyPractice = !!me?.practice;
   render();
 }
@@ -128,6 +129,19 @@ function changePasswordModal() {
 async function logout() { try { await api('POST', '/api/auth/logout'); } catch { /* already out */ } me = null; sessionStorage.clear(); location.hash = ''; render(); }
 
 // ------------------------------------------------------------ Shell
+/** Show or hide my photo to everyone else (it comes from KUDO's org chart). */
+function photoPrivacyModal() {
+  api('GET', '/api/me/photo').then(({ hidden }) => {
+    const box = h('input', { type: 'checkbox', checked: !hidden });
+    modal('My photo', h('div', null, h('div', { class: 'row', style: 'gap:14px;margin-bottom:12px' }, avatar(me.id, me.name, { style: 'width:64px;height:64px' }),
+      h('p', { style: 'margin:0' }, 'Your photo comes from KUDO\'s org chart. It shows next to your name in the Academy, for example in the Weekly Challenge standings.')),
+      h('label', { class: 'tm-check' }, box, 'Show my photo to the others')),
+    { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => {
+      try { await api('PUT', '/api/me/photo-hidden', { hidden: !box.checked }); toast(box.checked ? 'Your photo is shown' : 'Your photo is hidden: only you see it'); close(); } catch (e) { toast(e.message, true); }
+    } } }, 'Save')] });
+  }).catch((e) => toast(e.message, true));
+}
+
 function shell() {
   // Launch sits at the top until the reveal (17 Dec 2026); after it, it moves to the end of the Admin group.
   const launched = Date.now() >= Date.UTC(2026, 11, 18);
@@ -144,8 +158,9 @@ function shell() {
       : null);
   // Admins replay the guided tour from the account menu: it's used once, so it doesn't take a place in the menu.
   const menu = h('div', { class: 'menu', hidden: true }, me.role === 'admin' && !me.actingAs ? h('button', { type: 'button', class: 'tour-link', on: { click: () => { menu.hidden = true; document.body.classList.remove('nav-open'); runTour(); } } }, 'Guided tour') : null,
+    PHOTOS.map[me.id] ? h('button', { type: 'button', on: { click: () => { menu.hidden = true; photoPrivacyModal(); } } }, 'My photo') : null,
     h('button', { type: 'button', on: { click: () => { menu.hidden = true; changePasswordModal(); } } }, 'Change password'), h('button', { type: 'button', class: 'out', on: { click: logout } }, 'Log out'));
-  const acct = h('div', { class: 'acct' }, menu, h('button', { type: 'button', class: 'acct-btn', 'aria-expanded': 'false', on: { click: (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; e.currentTarget.setAttribute('aria-expanded', String(!menu.hidden)); } } }, h('span', { class: 'avatar' }, initials(me.name)), h('span', { class: 'acct-meta' }, h('div', { class: 'acct-name' }, me.name), h('div', { class: 'acct-role' }, me.role === 'admin' ? 'Admin' : 'Trainee'))));
+  const acct = h('div', { class: 'acct' }, menu, h('button', { type: 'button', class: 'acct-btn', 'aria-expanded': 'false', on: { click: (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; e.currentTarget.setAttribute('aria-expanded', String(!menu.hidden)); } } }, avatar(me.id, me.name), h('span', { class: 'acct-meta' }, h('div', { class: 'acct-name' }, me.name), h('div', { class: 'acct-role' }, me.role === 'admin' ? 'Admin' : 'Trainee'))));
   const closeMenu = () => { menu.hidden = true; acct.querySelector('.acct-btn')?.setAttribute('aria-expanded', 'false'); };
   document.addEventListener('click', closeMenu);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); acct.querySelector('.acct-btn')?.focus(); } });

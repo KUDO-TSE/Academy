@@ -93,7 +93,7 @@ adminRouter.get('/trainees/:id', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) return bad(res, 'Invalid id.');
-    const u = await q('SELECT id,name,email,role,region,team,weight,demand_scenario,struggle_scenarios,struggle_text,profile,active,last_login_at,must_change_password,track,stage,background FROM users WHERE id=$1', [id]);
+    const u = await q('SELECT id,name,email,role,region,team,weight,demand_scenario,struggle_scenarios,struggle_text,profile,active,last_login_at,must_change_password,track,stage,background,photo_hidden FROM users WHERE id=$1', [id]);
     if (!u.rowCount) return res.status(404).json({ error: 'Not found.' });
     const [rounds, scores, qs, plan, targets, notes, all, crit] = await Promise.all([
       q('SELECT id,key,label,kind,taken_on,sort FROM rounds ORDER BY sort,id'),

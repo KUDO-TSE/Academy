@@ -714,6 +714,53 @@ test('reports: an executive summary PDF for one trainee, a team or everyone, adm
   assert.equal((await adm('GET', '/api/admin/reports/monthly?month=2099-01')).status, 400, 'not a future month');
 });
 
+test('photos: uploaded by an admin, hidden by the trainee; BambooHR needs its keys', async () => {
+  const sharp = (await import('sharp')).default;
+  const png = await sharp({ create: { width: 400, height: 300, channels: 3, background: { r: 200, g: 120, b: 40 } } }).png().toBuffer();
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const tr = client(); await tr('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
+  const tid = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
+  assert.equal((await tr('PUT', `/api/admin/users/${tid}/photo`, png)).status, 403, 'trainees cannot upload photos');
+  assert.equal((await adm('PUT', `/api/admin/users/${tid}/photo`, Buffer.from('not an image'))).status, 400);
+  assert.equal((await adm('PUT', `/api/admin/users/${tid}/photo`, png)).status, 200);
+  const stored = (await q('SELECT data,source FROM user_photos WHERE user_id=$1', [tid])).rows[0];
+  const meta = await sharp(stored.data).metadata();
+  assert.equal(stored.source, 'upload'); assert.equal(meta.width, 320); assert.equal(meta.height, 320, 'square, 320 px');
+  assert.ok((await adm('GET', '/api/photos')).json.photos[tid], 'listed for everyone signed in');
+  assert.equal((await adm('GET', `/api/photos/${tid}`)).status, 200);
+  // The trainee hides it: only they still see it.
+  assert.equal((await tr('PUT', '/api/me/photo-hidden', { hidden: true })).status, 200);
+  assert.ok(!(await adm('GET', '/api/photos')).json.photos[tid]);
+  assert.equal((await adm('GET', `/api/photos/${tid}`)).status, 404);
+  assert.equal((await tr('GET', `/api/photos/${tid}`)).status, 200, 'they still see their own');
+  assert.equal((await tr('GET', '/api/me/photo')).json.hidden, true);
+  await tr('PUT', '/api/me/photo-hidden', { hidden: false });
+  const st = (await adm('GET', '/api/admin/photos/status')).json; assert.equal(st.connected, false); assert.ok(st.uploaded >= 1);
+  assert.equal((await adm('POST', '/api/admin/photos/sync')).status, 400, 'BambooHR needs its two variables');
+  assert.equal((await adm('DELETE', `/api/admin/users/${tid}/photo`)).status, 200);
+  assert.equal((await adm('GET', `/api/photos/${tid}`)).status, 404);
+});
+
+test('backups: a full snapshot, downloadable by admins only, kept in rotation', async () => {
+  const zlib = await import('node:zlib');
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const tr = client(); await tr('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
+  assert.equal((await tr('POST', '/api/admin/backups')).status, 403);
+  const b = (await adm('POST', '/api/admin/backups')).json;
+  assert.ok(b.id && b.rows > 0 && b.bytes > 0);
+  const list = (await adm('GET', '/api/admin/backups')).json;
+  assert.ok(list.backups.some((x) => x.id === b.id && x.kind === 'manual'));
+  const raw = (await q('SELECT data FROM backups WHERE id=$1', [b.id])).rows[0].data;
+  const snap = JSON.parse(zlib.gunzipSync(raw).toString());
+  assert.equal(snap.format, 'kudo-academy-backup');
+  assert.ok(snap.tables.users.length >= 2 && !snap.tables.backups && !snap.tables.user_sessions, 'every table but the backups and sign-in sessions');
+  assert.equal((await tr('GET', `/api/admin/backups/${b.id}/download`)).status, 403);
+  const dl = await adm('GET', `/api/admin/backups/${b.id}/download`); assert.equal(dl.status, 200);
+  assert.ok((await adm('GET', '/api/admin/backups')).json.lastDownload, 'the download is remembered');
+  for (let i = 0; i < 11; i++) await adm('POST', '/api/admin/backups');
+  assert.equal(Number((await q("SELECT count(*) FROM backups WHERE kind='manual'")).rows[0].count), 10, 'the last 10 manual ones are kept');
+});
+
 test('a role changed by hand sticks, even if the email is still in ADMIN_EMAILS', async () => {
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
   await q("INSERT INTO users (email,name,role,team,weight,password_hash,must_change_password) VALUES ('lock@test.local','Lock Test','admin','Admin',0,'x',TRUE)");

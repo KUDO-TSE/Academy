@@ -1,4 +1,4 @@
-import { h, api, toast, fmtDate, modal, svg } from './ui.js';
+import { h, api, toast, fmtDate, modal, svg, PHOTOS } from './ui.js';
 import { cheer, kudogSays, kudogFilm } from './kudog.js';
 
 const CERT = [[1, 'Guessing'], [2, 'Fairly sure'], [3, 'Certain']];
@@ -325,7 +325,7 @@ export function podiumViz(rows = []) {
     if (!x) return h('div', { class: `pz-who r${rank} free`, style: `left:${c.x}%;top:${c.top}%` }, h('em', null, 'Free spot'));
     const fact = (ic, t, lab) => h('span', { class: 'pz-f', title: lab }, svg(ic), t);
     return h('div', { class: `pz-who r${rank} ${x.you ? 'is-you' : ''}`, style: `left:${c.x}%;top:${c.top}%;animation-delay:${rank * 0.6}s` },
-      h('span', { class: 'pz-av', 'aria-hidden': 'true' }, ini(x.name)),
+      h('span', { class: `pz-av ${PHOTOS.map[x.uid] ? 'has-photo' : ''}`, 'aria-hidden': 'true' }, ini(x.name), PHOTOS.map[x.uid] ? h('img', { src: `/api/photos/${x.uid}?v=${PHOTOS.map[x.uid]}`, alt: '', loading: 'lazy' }) : null),
       h('b', { class: 'pz-n' }, x.name),
       x.you ? h('span', { class: 'pz-you' }, 'You!') : null,
       h('span', { class: 'pz-fs' }, fact(tick, `${Math.round(x.correct)}/${x.total}`, 'Correct answers'), fact(clk, clock(x.seconds), 'Time')));

@@ -1,7 +1,7 @@
 import * as P from './views-admin-programme.js';
 import { activityPanel } from './views-activity.js';
 import { tabGlance } from './views-glance.js';
-import { h, api, toast, modal, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, initials, importsHead, tipI, metaRow, inScope } from './ui.js';
+import { h, api, toast, modal, pct, fmtDate, dateOnly, KIND, DELIVERY, reading, initials, importsHead, tipI, metaRow, inScope, avatar, PHOTOS, loadPhotos } from './ui.js';
 import { pairedBars, COLORS } from './charts.js';
 import { scoreRing } from './assess-ui.js';
 import { pageHead, tile, tiles, status, emptyKd, aicon, figHelp, figuresButton } from './adm-ui.js';
@@ -100,7 +100,7 @@ function personCard(p, target) {
   const r = p.ready, pace = p.pace && PACE[p.pace];
   const pl = p.planPct ?? (p.planTotal ? Math.round((p.planDone / p.planTotal) * 100) : null);
   return h('a', { class: 'pc', href: `#person-${p.id}` },
-    h('div', { class: 'pc-head' }, h('span', { class: 'avatar' }, initials(p.name)), h('div', null, h('b', null, p.name), h('small', null, metaRow([p.team, p.region])))),
+    h('div', { class: 'pc-head' }, avatar(p.id, p.name), h('div', null, h('b', null, p.name), h('small', null, metaRow([p.team, p.region])))),
     h('div', { class: 'pc-mid' },
       h('div', { class: 'pc-ring' }, r?.now != null ? scoreRing(Math.round(r.now), { target, pass: r.now >= target, size: 'sm' }) : h('span', { class: 'pc-none' }, 'No plan'), h('small', null, 'Readiness')),
       h('div', { class: 'pc-facts' },
@@ -198,7 +198,7 @@ export async function personView(id) {
   draw();
   return h('div', { class: 'page' },
     h('a', { href: '#team', class: 'back-link' }, 'Back to Team'),
-    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', { class: 'row' }, h('span', { class: 'avatar', style: 'width:52px;height:52px;font-size:16px' }, initials(u.name)),
+    h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', { class: 'row' }, avatar(id, u.name, { style: 'width:52px;height:52px;font-size:16px' }),
       h('div', null, h('h1', null, u.name), h('p', null, metaRow([u.email, u.region, u.team, u.last_login_at ? `last sign-in ${fmtDate(u.last_login_at)}` : 'hasn\'t signed in yet'])))),
       h('div', { class: 'row' }, !u.active ? h('span', { class: 'chip red' }, 'Deactivated') : null, h('a', { class: 'btn', href: `#pview-${id}` }, 'View as trainee'))),
     tabs, tabDesc, body);
@@ -280,6 +280,26 @@ function trackCard(u, reload) {
   return h('div', { class: 'card' }, h('h2', null, 'Track'), h('p', { class: 'sub' }, 'What they take in the Academy. Other tracks are self-serve: no approvals or sessions for you.'), field('Track', track), about, nwRow,
     h('button', { class: 'btn', on: { click: async () => { if (!confirm('Change the track? Their plan is rebuilt for it.')) return; try { await api('PATCH', `/api/admin/trainees/${u.id}`, { track: track.value, stage: track.value === 'client' && newcomer.checked ? 'onboarding' : null }); toast('Saved: their plan follows the new track.'); reload(); } catch (e) { toast(e.message, true); } } } }, 'Save the track'));
 }
+/** Their photo: from BambooHR, or uploaded here. Uploading replaces the BambooHR one until you remove it. */
+function photoCard(u, reload) {
+  const has = !!PHOTOS.map[u.id];
+  const file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
+  file.addEventListener('change', async () => {
+    const f = file.files[0]; if (!f) return;
+    try {
+      const r = await fetch(`/api/admin/users/${u.id}/photo`, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': f.type || 'application/octet-stream', 'X-Requested-With': 'academy' }, body: f });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'The photo could not be saved.');
+      await loadPhotos(); toast('Photo saved'); reload();
+    } catch (e) { toast(e.message, true); }
+  });
+  return h('div', { class: 'card' }, h('h2', null, 'Photo'),
+    h('div', { class: 'row', style: 'gap:14px;margin-top:8px' }, avatar(u.id, u.name, { style: 'width:64px;height:64px;font-size:20px' }),
+      h('div', null, h('p', { class: 'rec-status', style: 'margin:0 0 8px' }, has ? 'Shown next to their name across the Academy.' : 'No photo yet: their initials are shown. Photos come from BambooHR (Users & access) or from here.'),
+        u.photo_hidden ? h('p', { class: 'muted small', style: 'margin:0 0 8px' }, 'They chose to hide their photo: only they see it.') : null,
+        h('div', { class: 'row', style: 'gap:8px' }, h('button', { class: 'btn sm', type: 'button', on: { click: () => file.click() } }, has ? 'Upload another' : 'Upload a photo'),
+          has ? h('button', { class: 'btn sm', type: 'button', on: { click: async () => { try { await api('DELETE', `/api/admin/users/${u.id}/photo`); await loadPhotos(); toast('Photo removed'); reload(); } catch (e) { toast(e.message, true); } } } }, 'Remove') : null, file))));
+}
+
 function tabProfile(d, reload) {
   const u = d.user;
   const name = h('input', { type: 'text', value: u.name }), region = select([['', 'Not set'], ...META.regions.map((r) => [r, r])], u.region), team = select([['', 'Not set'], ...META.teams.map((r) => [r, r])], u.team);
@@ -290,6 +310,7 @@ function tabProfile(d, reload) {
     h('div', { class: 'card' }, h('h2', null, 'Profile'), h('div', { style: 'margin-top:12px' }, field('Name', name), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), field('Priority weight', weight, '1 = CM & Sales. 0.5 = other departments. 0 = excluded from priority scoring.'), field('Scenario clients bring most', dem)), h('button', { class: 'btn primary', on: { click: save } }, 'Save profile')),
     h('div', { class: 'stack' },
       trackCard(u, reload),
+      photoCard(u, reload),
       h('div', { class: 'card' }, h('h2', null, 'Struggle tags'), h('p', { class: 'sub' }, 'Scenarios their “dreaded question” relates to. Feeds the 15% struggle part of the priority score.'), h('div', { class: 'pick-list' }, sts.map((x) => h('label', null, x.el, x.s.label))), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', on: { click: save } }, 'Save tags'))),
       h('div', { class: 'card' }, h('h2', null, 'Access'), h('p', { class: 'sub' }, metaRow([u.email, u.role === 'admin' ? 'Admin' : 'Trainee', u.active ? 'Active' : 'Deactivated', u.must_change_password ? 'hasn\'t set their own password yet' : null])),
         h('div', { class: 'row' },
@@ -498,7 +519,7 @@ export async function usersView() {
   const real = list.filter((u) => inScope(u.is_demo));
   const ago = (d) => { if (!d) return 'Never signed in'; const n = Math.floor((Date.now() - new Date(d).getTime()) / 86400000); return n < 1 ? 'Signed in today' : n === 1 ? 'Signed in yesterday' : n < 30 ? `Signed in ${n} days ago` : `Last sign-in ${fmtDate(d)}`; };
   const row = (u) => h('div', { class: 'ul-row' },
-    h('span', { class: `avatar ${u.role === 'admin' ? 'is-admin' : ''}` }, initials(u.name)),
+    avatar(u.id, u.name, { cls: u.role === 'admin' ? 'is-admin' : '' }),
     h('div', { class: 'ul-who' }, h('b', null, u.name), h('small', null, u.role === 'admin' ? u.email : `${u.email}, ${trackLabel(u)}`)),
     h('div', { class: 'ul-st' }, !u.active ? status('Deactivated', 'bad', 'lock') : lockedNow(u) ? status(u.opens_on ? `Locked, opens ${niceDay(u.opens_on)}` : 'Locked', 'wait', 'lock') : u.must_change_password ? status('Hasn\'t chosen a password yet', 'wait', 'key') : status(ago(u.last_login_at), 'ok', 'check')),
     h('div', { class: 'ul-acts' }, u.role === 'trainee' ? h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Open') : null,
@@ -515,7 +536,49 @@ export async function usersView() {
     ids.length ? idCard(ids) : null,
     h('h2', { class: 'pl-h' }, 'Admins'), h('div', { class: 'card ul-list' }, admins.map(row)),
     h('h2', { class: 'pl-h' }, 'Trainees'), h('div', { class: 'card ul-list' }, people.length ? people.map(row) : h('p', { class: 'muted' }, 'No trainees yet: add a person or import the roster.')),
-    tests ? h('p', { class: 'muted small', style: 'margin-top:10px' }, `${tests} test trainee${tests > 1 ? 's are' : ' is'} under `, h('a', { href: '#try' }, 'View as a trainee'), '.') : null);
+    tests ? h('p', { class: 'muted small', style: 'margin-top:10px' }, `${tests} test trainee${tests > 1 ? 's are' : ' is'} under `, h('a', { href: '#try' }, 'View as a trainee'), '.') : null,
+    h('div', { class: 'grid g2', style: 'margin-top:20px' }, photosCard(), backupsCard()));
+}
+
+/** Photos from KUDO's BambooHR org chart, matched on the work email. */
+function photosCard() {
+  const box = h('section', { class: 'card' }, h('h2', null, 'Photos'), h('p', { class: 'muted' }, 'Loading…'));
+  const draw = (st) => {
+    const sync = h('button', { class: 'btn primary', type: 'button', disabled: !st.connected }, 'Bring the photos from BambooHR');
+    sync.addEventListener('click', async () => {
+      sync.disabled = true; sync.textContent = 'Bringing the photos…';
+      try { const r = await api('POST', '/api/admin/photos/sync'); await loadPhotos(); toast(`${r.updated} photo${r.updated === 1 ? '' : 's'} updated. ${r.matched} people found in BambooHR, ${r.noPhoto} without a photo there${r.keptUploads ? `, ${r.keptUploads} uploaded by hand kept` : ''}.`); draw(await api('GET', '/api/admin/photos/status')); }
+      catch (e) { toast(e.message, true); sync.disabled = false; sync.textContent = 'Bring the photos from BambooHR'; }
+    });
+    box.replaceChildren(h('h2', null, 'Photos'),
+      h('p', { class: 'rec-status' }, `${st.from_bamboo + st.uploaded} of ${st.people} people have a photo: ${st.from_bamboo} from BambooHR, ${st.uploaded} uploaded here.${st.last_sync ? ` Last brought from BambooHR ${fmtDate(st.last_sync)}.` : ''}`),
+      st.connected
+        ? h('p', { class: 'muted small' }, 'Matched on the work email. New photos come in by themselves every Monday night. A photo you upload on someone\'s profile is kept. Trainees can hide theirs.')
+        : h('p', { class: 'hint keep' }, 'To connect BambooHR, a person adds two variables in Railway: BAMBOO_SUBDOMAIN (the part before .bamboohr.com) and BAMBOO_API_KEY (an API key of a BambooHR user who can see the directory). Until then, upload photos on each person\'s profile.'),
+      sync);
+  };
+  api('GET', '/api/admin/photos/status').then(draw).catch((e) => box.replaceChildren(h('h2', null, 'Photos'), h('p', { class: 'muted' }, e.message)));
+  return box;
+}
+
+/** Backups: a snapshot every night inside the Academy, to download and keep outside Railway. */
+function backupsCard() {
+  const box = h('section', { class: 'card' }, h('h2', null, 'Backups'), h('p', { class: 'muted' }, 'Loading…'));
+  const kb = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+  const draw = (d) => {
+    const take = h('button', { class: 'btn', type: 'button', on: { click: async (e) => { e.currentTarget.disabled = true; try { await api('POST', '/api/admin/backups'); toast('Backup taken'); draw(await api('GET', '/api/admin/backups')); } catch (err) { toast(err.message, true); e.currentTarget.disabled = false; } } } }, 'Take one now');
+    const stale = !d.lastDownload || Date.now() - new Date(d.lastDownload).getTime() > 7 * 864e5;
+    box.replaceChildren(h('h2', null, 'Backups'),
+      h('p', { class: 'rec-status' }, 'Every night the Academy saves a full copy of its data. It keeps 14 nights, one copy a week for 8 weeks, and the last 10 taken by hand.'),
+      h('p', { class: stale ? 'hint keep' : 'muted small' }, stale ? `Keep a copy outside Railway: download the latest and save it in KUDO's SharePoint, once a week. ${d.lastDownload ? `Last saved ${fmtDate(d.lastDownload)}.` : 'None saved yet.'}` : `Last copy saved outside Railway ${fmtDate(d.lastDownload)}.`),
+      d.backups.length ? h('ul', { class: 'rec-read' }, d.backups.slice(0, 6).map((b) => h('li', null,
+        h('span', null, `${fmtDate(b.created_at)} ${new Date(b.created_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}`, h('span', { class: 'muted small' }, ` ${b.kind === 'manual' ? 'taken by hand' : 'nightly'}, ${b.rows} rows, ${kb(b.bytes)}`)),
+        h('a', { href: `/api/admin/backups/${b.id}/download`, download: '' }, b.downloaded_at ? 'Download again' : 'Download')))) : h('p', { class: 'muted' }, 'The first one is taken a minute after the app starts.'),
+      h('div', { class: 'row', style: 'gap:8px;margin-top:8px' }, take),
+      h('p', { class: 'muted small' }, 'A backup holds everyone\'s results: keep it only in KUDO\'s storage. To restore one, a person runs scripts/restore-backup.mjs (see the README).'));
+  };
+  api('GET', '/api/admin/backups').then(draw).catch((e) => box.replaceChildren(h('h2', null, 'Backups'), h('p', { class: 'muted' }, e.message)));
+  return box;
 }
 
 // ---------------------------------------------------------------- Activity

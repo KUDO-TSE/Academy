@@ -1,4 +1,4 @@
-import { h, api, toast, fmtDate, dateOnly, modal, metaRow, initials, inScope } from './ui.js';
+import { h, api, toast, fmtDate, dateOnly, modal, metaRow, inScope, avatar } from './ui.js';
 import { programmeView, moduleView, KIND_LABEL, DEPTH_LABEL } from './views-programme.js';
 import { trajectoryChart } from './charts.js';
 import { pageHead, tile, tiles, status, emptyKd, segmented, aicon } from './adm-ui.js';
@@ -65,7 +65,7 @@ function planCard(r, target) {
     h('small', null, `Readiness ${rd.now}%, heading for ${rd.end}%`)) : null;
   const status = { approved: ['Approved', 'p-ok'], changes: ['Changes to approve', 'p-mid'], draft: ['New plan to approve', 'p-mid'] }[r.status];
   return h('div', { class: `pl-card ${r.status !== 'approved' ? 'is-waiting' : ''}` },
-    h('div', { class: 'pl-top' }, h('span', { class: 'avatar' }, initials(r.name)), h('div', null, h('b', null, r.name), h('small', { class: status[1] }, status[0]))),
+    h('div', { class: 'pl-top' }, avatar(r.user_id ?? r.id, r.name), h('div', null, h('b', null, r.name), h('small', { class: status[1] }, status[0]))),
     r.status === 'approved' ? h('div', { class: 'pl-body' }, h('div', { class: 'pl-row' }, h('span', null, r.week ? `Week ${wk} of 12` : 'Starts soon'), h('b', null, r.progress ? `${r.progress.pct}% done` : '')), strip, scale,
       r.next ? h('p', { class: 'pl-next' }, h('span', null, 'Next: '), r.next) : null,
       r.awaiting ? h('p', { class: 'pl-sign p-mid' }, `${r.awaiting} practice to sign off`) : null)
@@ -286,7 +286,7 @@ export async function reviewsView() {
     const [why, tone, ic] = whyHere(x);
     const avg = x.auto?.avg;
     return h('article', { class: `card rv ${isDone ? 'is-done' : ''}` },
-      h('header', { class: 'rv-h' }, h('span', { class: 'avatar' }, initials(x.name)),
+      h('header', { class: 'rv-h' }, avatar(x.user_id, x.name),
         h('div', null, h('b', null, x.name), h('small', null, `${x.module}, ${x.kind === 'practice' ? 'practice task' : 'Explain it'}, sent ${fmtDate(x.created_at)}${x.counts === false ? ' (a retry: it does not count)' : ''}`)),
         isDone ? status(x.status === 'reviewed' ? 'Reviewed by you' : 'Automatic score kept', 'ok') : status(why, tone, ic)),
       h('div', { class: 'rv-body' },
@@ -377,7 +377,7 @@ export function testTraineesCard() {
     box.replaceChildren(
       h('h2', { class: 'pl-h' }, 'All test trainees'),
       list.length ? h('div', { class: 'tt-grid' }, list.map((u) => h('div', { class: 'card tt-card' },
-        h('div', { class: 'pl-top' }, h('span', { class: 'avatar' }, initials(u.name)), h('div', null, h('b', null, u.name), h('small', { class: 'muted' }, u.email))),
+        h('div', { class: 'pl-top' }, avatar(u.id, u.name), h('div', null, h('b', null, u.name), h('small', { class: 'muted' }, u.email))),
         u.must_change_password ? status('Not used yet', 'off') : status(`In use${u.last_login_at ? `, last on ${fmtDate(u.last_login_at)}` : ''}`, 'ok'),
         h('div', { class: 'tt-acts' }, h('button', { class: 'btn sm primary', on: { click: () => actAs(u.id) } }, aicon('play', 14), 'Take the courses'),
           h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'See it as admin'),

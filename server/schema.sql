@@ -522,3 +522,28 @@ INSERT INTO app_settings (key,value) VALUES ('recap_backfill_v91','{"at":"2026-1
 ALTER TABLE releases DROP CONSTRAINT IF EXISTS releases_status_check;
 ALTER TABLE releases ADD CONSTRAINT releases_status_check CHECK (status IN ('review','applying','applied'));
 UPDATE releases SET status='review' WHERE status='applying' AND applied_at IS NULL;
+
+-- ---- Photos (v10): from the BambooHR org chart (matched on work email) or uploaded by an admin. A trainee can hide theirs.
+CREATE TABLE IF NOT EXISTS user_photos (
+  user_id INT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  data BYTEA NOT NULL,
+  mime TEXT NOT NULL DEFAULT 'image/jpeg',
+  source TEXT NOT NULL CHECK (source IN ('bamboo','upload')),
+  bamboo_id TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_hidden BOOLEAN NOT NULL DEFAULT false;
+
+-- ---- Backups (v10): a snapshot of every table, compressed, taken every night inside the app (no Railway plan needed).
+-- Admins download them to keep a copy outside Railway. Restore: scripts/restore-backup.mjs, run by a person.
+CREATE TABLE IF NOT EXISTS backups (
+  id SERIAL PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  kind TEXT NOT NULL CHECK (kind IN ('nightly','manual')),
+  bytes INT NOT NULL,
+  tables JSONB NOT NULL DEFAULT '{}',
+  data BYTEA NOT NULL,
+  created_by INT REFERENCES users(id) ON DELETE SET NULL,
+  downloaded_at TIMESTAMPTZ,
+  downloaded_by INT REFERENCES users(id) ON DELETE SET NULL
+);

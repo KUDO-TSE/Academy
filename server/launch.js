@@ -198,6 +198,10 @@ export const ITEMS = [
     doneWhen: 'The note has a time for each of the 17 exercises.' },
 
   // ---------------------------------------------------------------- setup
+  { key: 'bamboo-photos', grp: 'setup', who: 'any', due: '2026-12-12', title: 'Connect BambooHR so trainees\' photos come in by themselves',
+    what: 'The Academy shows each person\'s photo from KUDO\'s BambooHR org chart, matched on the work email. It needs a read-only BambooHR API key; nobody pastes keys into the code.',
+    how: 'In BambooHR, a user who can see the directory creates an API key (profile menu, API Keys). In Railway, service academy-tracker, Variables: add BAMBOO_SUBDOMAIN (the part before .bamboohr.com) and BAMBOO_API_KEY. Then Users & access, Photos: Bring the photos from BambooHR.',
+    doneWhen: 'Users & access says most people have a photo from BambooHR.' },
   { key: 'try-recordings', grp: 'setup', who: 'any', due: '2026-12-15', title: 'Try Session recordings once, with real files',
     what: 'Session recordings now take three kinds: a product recording (the Academy proposes course updates, the video included), a 1:1 and a group session (questions asked, and a recap with key takeaways to send). Each trainee profile opens on At a glance.',
     how: 'Upload one real Teams transcript of a 1:1 with a test trainee, draft the recap, edit it and send it; check it on their Home with View as a trainee. Then upload the transcript of a release walkthrough as a product recording, review the proposed changes and apply only what is right (Undo all changes puts everything back). Note anything unclear.',

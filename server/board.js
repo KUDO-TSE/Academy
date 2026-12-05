@@ -113,6 +113,9 @@ export async function buildBoard() {
   for (const r of (await q("SELECT id,title FROM releases WHERE session_id IS NOT NULL AND status='review'")).rows) {
     add({ key: `product:${r.id}`, type: 'content', title: 'Review the course changes from a product recording', person: r.title, detail: 'New lesson lines, FAQ, check questions and the video, drafted for each course it touches. Apply what is right.', minutes: 20, due: iso(today), urgency: 'this_week', link: `#release-${r.id}` });
   }
+  // Backups: a copy outside Railway every week (the nightly ones live in the same database).
+  const bk = (await q('SELECT count(*)::int AS n, max(downloaded_at) AS last FROM backups')).rows[0];
+  if (bk.n && (!bk.last || Date.now() - new Date(bk.last).getTime() > 7 * 864e5)) add({ key: `backup:${iso(today)}`, type: 'content', title: 'Save this week\'s backup outside Railway', person: 'Academy data', detail: `Download the latest backup and save it in KUDO's SharePoint. ${bk.last ? `Last saved ${new Date(bk.last).toISOString().slice(0, 10)}.` : 'None saved yet.'}`, minutes: 2, due: iso(today), urgency: 'this_week', link: '#users' });
   // Recordings that failed: say so, with the reason one click away.
   for (const f of (await q("SELECT id,title,error FROM sessions WHERE status='failed' AND created_at > now() - interval '14 days'")).rows) {
     add({ key: `recfail:${f.id}`, type: 'content', title: 'A recording couldn\'t be analyzed', person: f.title, detail: f.error || 'Open it to see why, then upload it again.', minutes: 5, due: iso(today), urgency: 'this_week', link: `#session-${f.id}` });
