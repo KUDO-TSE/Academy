@@ -9,9 +9,13 @@ const IDLE_MS = 30 * 60 * 1000;
 const WARN_MS = 28 * 60 * 1000; // KUDOG warns two minutes before
 const PING_MS = 4 * 60 * 1000;
 const DRAFTS = 'academy.idleDrafts';
-let lastAct = Date.now(), lastPing = Date.now(), shown = false, started = false, warnEl = null;
+let lastAct = Date.now(), lastPing = Date.now(), shown = false, started = false, warnEl = null, owner = null;
 
-export function startIdleWatch() {
+// Kept text belongs to the person who wrote it: someone else signing in on the same computer never gets it back.
+/** Forget the kept text (on a deliberate sign-out). */
+export function clearDrafts() { try { localStorage.removeItem(DRAFTS); } catch { /* storage off */ } }
+export function startIdleWatch(userId) {
+  owner = userId ?? null;
   if (started) return; started = true;
   const act = () => { lastAct = Date.now(); if (warnEl) { warnEl.remove(); warnEl = null; } };
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll']) addEventListener(ev, act, { passive: true, capture: true });
@@ -42,13 +46,14 @@ function warn() {
 function keepDrafts() {
   try {
     const list = [...document.querySelectorAll('main textarea')].map((t, i) => ({ i, v: t.value })).filter((d) => d.v.trim());
-    if (list.length) localStorage.setItem(DRAFTS, JSON.stringify({ hash: location.hash, at: Date.now(), list }));
+    if (list.length && owner != null) localStorage.setItem(DRAFTS, JSON.stringify({ u: owner, hash: location.hash, at: Date.now(), list }));
   } catch { /* storage off */ }
 }
 
 /** After a page is drawn: put back the text kept at the last sign-out, once, if it was on this page. */
-export function restoreDrafts() {
+export function restoreDrafts(userId) {
   let d; try { d = JSON.parse(localStorage.getItem(DRAFTS) || 'null'); } catch { return; }
+  if (d && (d.u == null || d.u !== userId)) { clearDrafts(); return; }
   if (!d || d.hash !== location.hash) return;
   if (Date.now() - d.at > 7 * 864e5) { try { localStorage.removeItem(DRAFTS); } catch { /* ignore */ } return; }
   setTimeout(() => {

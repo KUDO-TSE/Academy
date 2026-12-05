@@ -43,7 +43,7 @@ export async function upsertRound({ key, label, kind, taken_on, sort }) {
   return r.rows[0].id;
 }
 
-/** rows: email,name,role,region,team,weight,track,newcomer. New accounts get the generic password and must change it at first sign-in. Existing accounts keep their password. */
+/** rows: email,name,role,region,team,weight,track,newcomer (role: trainee only). New accounts get the generic password and must change it at first sign-in. Existing accounts keep their password. */
 export async function importRoster(rows) {
   const report = { created: 0, updated: 0, errors: [], matched: [], check: [] };
   const h = await hash(initialPassword());
@@ -53,7 +53,9 @@ export async function importRoster(rows) {
     // KUDO addresses become the Academy ID on kudo.ai.
     const email = KUDO_DOMAINS.includes(given.split('@')[1]) ? `${localOf(given)}@${ACADEMY_DOMAIN}` : given;
     const name = s(row.name) || email.split('@')[0];
-    const role = s(row.role).toLowerCase() === 'admin' ? 'admin' : 'trainee';
+    // A roster creates trainees only: a new admin on the generic password would be open to every trainee.
+    if (s(row.role).toLowerCase() === 'admin') { report.errors.push(`Row ${i + 2}: admins are added one by one under People (Add a person), not from a roster`); continue; }
+    const role = 'trainee';
     const team = s(row.team) || null;
     // Optional columns: track (a key of TRACKS, client by default) and newcomer (yes: Month 0, client-facing only).
     const trackIn = s(row.track).toLowerCase();

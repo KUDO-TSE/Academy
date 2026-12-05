@@ -4,7 +4,7 @@
 //    confirmed by keyword cues because embeddings cannot see negation;
 //  - delivery is measured from the transcript (pace, filler words) and hand-over from who the trainee says they would involve.
 // Facts are never marked wrong automatically. Doubtful cases, a random sample and every request go to the KUDO Trainer as spot-checks.
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { q } from './db.js';
 import { MODULE_BY_KEY } from './curriculum.js';
 import { EXPLAIN, PRACTICE } from './curriculum-extra.js';
@@ -50,11 +50,28 @@ async function loadModels() {
 }
 export function warmUp() { loadModels().then(() => console.log('Auto-review models ready')).catch((e) => console.error('Auto-review models failed to load:', e.message)); }
 
+// ffmpeg runs beside the server, never blocking it: a deadline, a cap on the audio it may produce, and only the
+// pipe as input (no other protocol or file a crafted recording could point at).
+const PCM_BYTES_PER_SEC = 16000 * 4;
+export function runFfmpeg(args, { input = null, maxSecs, timeoutMs }) {
+  return import('ffmpeg-static').then(({ default: ffmpeg }) => new Promise((resolve, reject) => {
+    const p = spawn(ffmpeg, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    const cap = maxSecs * PCM_BYTES_PER_SEC, chunks = []; let n = 0, err = '', done = false;
+    const finish = (e, v) => { if (done) return; done = true; clearTimeout(timer); if (e) { p.kill('SIGKILL'); reject(e); } else resolve(v); };
+    const timer = setTimeout(() => finish(new Error('Decoding the recording took too long.')), timeoutMs);
+    p.stdout.on('data', (c) => { n += c.length; if (n > cap) return finish(new Error('The recording is too long.')); chunks.push(c); });
+    p.stderr.on('data', (c) => { if (err.length < 2000) err += c; });
+    p.on('error', (e) => finish(e));
+    p.on('close', (code) => { if (code !== 0) return finish(new Error(`Could not decode the recording: ${err.slice(0, 200)}`)); const b = Buffer.concat(chunks); finish(null, new Float32Array(b.buffer, b.byteOffset, Math.floor(b.byteLength / 4))); });
+    p.stdin.on('error', () => {});
+    if (input) p.stdin.end(input); else p.stdin.end();
+  }));
+}
+// Explain it and practice recordings: 3 minutes asked, 200 seconds decoded at most.
+export const MAX_RECORDING_SECS = 200;
 async function decode(buf) {
-  const { default: ffmpeg } = await import('ffmpeg-static');
-  const r = spawnSync(ffmpeg, ['-loglevel', 'error', '-i', 'pipe:0', '-ac', '1', '-ar', '16000', '-f', 'f32le', 'pipe:1'], { input: buf, maxBuffer: 64 * 1024 * 1024 });
-  if (r.status !== 0) throw new Error(`Could not decode the recording: ${String(r.stderr || '').slice(0, 200)}`);
-  return new Float32Array(r.stdout.buffer, r.stdout.byteOffset, Math.floor(r.stdout.byteLength / 4));
+  return runFfmpeg(['-loglevel', 'error', '-protocol_whitelist', 'pipe', '-i', 'pipe:0', '-t', String(MAX_RECORDING_SECS), '-vn', '-ac', '1', '-ar', '16000', '-f', 'f32le', 'pipe:1'],
+    { input: buf, maxSecs: MAX_RECORDING_SECS + 1, timeoutMs: 20000 });
 }
 
 // Our brand is always KUDO. Speech recognition hears it as Kudo, Cudo, Cuda, Kudu, Koodo, Q-Do...: fix every variant.
@@ -76,16 +93,19 @@ export async function embedder() {
 /** Transcribe a long audio or video file from disk, in 10-minute windows so memory stays low. onProgress(0..1). */
 export async function transcribeFile(file, onProgress = () => {}) {
   const { asr } = await loadModels();
-  const { default: ffmpeg } = await import('ffmpeg-static');
-  const probe = spawnSync(ffmpeg, ['-i', file], { encoding: 'utf8' });
-  const m = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(probe.stderr || '');
+  const probe = await new Promise((resolve) => import('ffmpeg-static').then(({ default: ffmpeg }) => {
+    const p = spawn(ffmpeg, ['-hide_banner', '-protocol_whitelist', 'file', '-i', file]); let err = '';
+    const t = setTimeout(() => p.kill('SIGKILL'), 30000);
+    p.stderr.on('data', (c) => { if (err.length < 20000) err += c; }); p.on('error', () => {});
+    p.on('close', () => { clearTimeout(t); resolve(err); });
+  }));
+  const m = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(probe || '');
   const total = m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : 0;
   if (!total) throw new Error('Could not read the length of the recording.');
   const WIN = 600, parts = [];
   for (let off = 0; off < total; off += WIN) {
-    const r = spawnSync(ffmpeg, ['-loglevel', 'error', '-ss', String(off), '-t', String(WIN), '-i', file, '-vn', '-ac', '1', '-ar', '16000', '-f', 'f32le', 'pipe:1'], { maxBuffer: 64 * 1024 * 1024 });
-    if (r.status !== 0) throw new Error(`Could not decode the recording: ${String(r.stderr || '').slice(0, 200)}`);
-    const pcm = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, Math.floor(r.stdout.byteLength / 4));
+    const pcm = await runFfmpeg(['-loglevel', 'error', '-ss', String(off), '-t', String(WIN), '-protocol_whitelist', 'file', '-i', file, '-vn', '-ac', '1', '-ar', '16000', '-f', 'f32le', 'pipe:1'],
+      { maxSecs: WIN + 1, timeoutMs: 5 * 60e3 });
     if (pcm.length > 16000) { const out = await asr(pcm, { chunk_length_s: 30, stride_length_s: 5, language: 'english', task: 'transcribe' }); parts.push(String(out.text || '').replace(/[♪♫\[\]]/g, ' ').replace(/\.{3,}/g, ' ').replace(/\s+/g, ' ').trim()); }
     onProgress(Math.min(1, (off + WIN) / total));
   }
@@ -199,9 +219,12 @@ export async function processSubmission(id) {
 // One at a time: the models are shared and memory is limited.
 let chain = Promise.resolve();
 export function enqueue(id) { chain = chain.then(() => processSubmission(id)).catch(() => {}); return chain; }
+// Recordings are kept 60 days for spot-checks, then deleted; transcripts and scores stay. At start and once a day.
+const purgeAudio = () => q("UPDATE submissions SET audio=NULL WHERE audio IS NOT NULL AND created_at < now() - interval '60 days'").catch((e) => console.error('Audio purge failed:', e.message));
+let purgeClock = null;
 export async function resumePending() {
   const r = await q("SELECT id FROM submissions WHERE status='processing' ORDER BY id");
   for (const x of r.rows) enqueue(x.id);
-  // Recordings are kept 60 days for spot-checks, then deleted; transcripts and scores stay.
-  await q("UPDATE submissions SET audio=NULL WHERE audio IS NOT NULL AND created_at < now() - interval '60 days'");
+  await purgeAudio();
+  if (!purgeClock) { purgeClock = setInterval(purgeAudio, 24 * 3600e3); purgeClock.unref(); }
 }

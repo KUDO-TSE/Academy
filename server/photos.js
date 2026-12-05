@@ -13,7 +13,7 @@ const bambooHeaders = () => ({ Authorization: `Basic ${Buffer.from(`${process.en
 /** Square, 320 px, JPEG: small, sharp enough for every avatar in the app. */
 async function normalize(buf) {
   const sharp = (await import('sharp')).default;
-  return sharp(buf, { failOn: 'error' }).rotate().resize(320, 320, { fit: 'cover', position: 'attention' }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  return sharp(buf, { failOn: 'error', limitInputPixels: 40e6 }).rotate().resize(320, 320, { fit: 'cover', position: 'attention' }).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
 }
 
 async function readBody(req) {
@@ -28,15 +28,16 @@ export const mePhotoRouter = Router(); // mounted at /api/me
 // Which people have a photo you may see, with a version for the cache: one call when the app opens.
 photosRouter.get('/', async (req, res, next) => {
   try {
-    const r = await q('SELECT p.user_id, extract(epoch from p.updated_at)::bigint AS v FROM user_photos p JOIN users u ON u.id=p.user_id WHERE NOT u.photo_hidden OR u.id=$1', [req.user.id]);
+    // Someone who left (deactivated) no longer shows a face to the team; admins still see it.
+    const r = await q('SELECT p.user_id, extract(epoch from p.updated_at)::bigint AS v FROM user_photos p JOIN users u ON u.id=p.user_id WHERE u.id=$1 OR (NOT u.photo_hidden AND (u.active OR $2))', [req.user.id, req.user.role === 'admin']);
     res.json({ photos: Object.fromEntries(r.rows.map((x) => [x.user_id, Number(x.v)])) });
   } catch (e) { next(e); }
 });
 photosRouter.get('/:id', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
-    const r = (await q('SELECT p.data,p.mime,p.updated_at,u.photo_hidden FROM user_photos p JOIN users u ON u.id=p.user_id WHERE p.user_id=$1', [id])).rows[0];
-    if (!r || (r.photo_hidden && id !== req.user.id)) return res.status(404).end();
+    const r = (await q('SELECT p.data,p.mime,p.updated_at,u.photo_hidden,u.active FROM user_photos p JOIN users u ON u.id=p.user_id WHERE p.user_id=$1', [id])).rows[0];
+    if (!r || (id !== req.user.id && (r.photo_hidden || (!r.active && req.user.role !== 'admin')))) return res.status(404).end();
     res.setHeader('Content-Type', r.mime);
     res.setHeader('Cache-Control', 'private, max-age=604800'); // the address carries the version, so a new photo is a new address
     res.end(r.data);

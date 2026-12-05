@@ -247,7 +247,7 @@ export const ITEMS = [
     how: 'Send the address to everyone. Give the generic password privately, never in a shared channel or a group email.', doneWhen: 'Everyone has been sent their access.' },
   { key: 'day-one', grp: 'golive', who: 'any', due: '2026-12-17', title: 'Watch the first day',
     what: 'Messages from trainees, and people who haven\'t signed in yet.',
-    how: 'Today shows messages and who to nudge. Users & access shows who hasn\'t chosen a password yet; Reset password if someone is locked out.', doneWhen: 'Every message has an answer by the end of the day.' },
+    how: 'Today shows messages and who to nudge. Users & access shows who hasn\'t chosen a password yet; Reset password if someone is locked out (it gives a one-time password, shown to you once, to pass on yourself).', doneWhen: 'Every message has an answer by the end of the day.' },
 
   // ---------------------------------------------------------------- Claude
   { key: 'c-operator', grp: 'claude', who: 'claude', due: '2026-12-14', title: 'The "Be the Operator" sandbox exercise', waits: ['rec-operator'],

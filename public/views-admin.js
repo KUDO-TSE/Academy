@@ -300,6 +300,21 @@ function photoCard(u, reload) {
           has ? h('button', { class: 'btn sm', type: 'button', on: { click: async () => { try { await api('DELETE', `/api/admin/users/${u.id}/photo`); await loadPhotos(); toast('Photo removed'); reload(); } catch (e) { toast(e.message, true); } } } }, 'Remove') : null, file))));
 }
 
+// A one-time password is shown once, here, to the admin who asked for it: it is never stored in clear or shown again.
+export function showOneTime(name, pw, after) {
+  const code = h('code', { class: 'otp-code' }, pw);
+  const copy = h('button', { class: 'btn sm', type: 'button', on: { click: async () => { try { await navigator.clipboard.writeText(pw); copy.textContent = 'Copied'; } catch { toast('Select the password and copy it', true); } } } }, 'Copy');
+  modal('One-time password', h('div', { class: 'otp' },
+    h('p', null, `Give this password to ${name} yourself (a call or a direct message, not a shared channel).`),
+    h('div', { class: 'otp-row' }, code, copy),
+    h('p', { class: 'muted small' }, 'It works once: they choose their own password at sign-in. It stops working after 7 days. It won\'t be shown again; if it gets lost, reset again.')),
+  { actions: (close) => [h('button', { class: 'btn primary', on: { click: close } }, 'Done')], onClose: after });
+}
+async function resetPassword(u, after) {
+  if (!confirm(`Give ${u.name} a new one-time password? Their current password stops working and they're signed out.`)) return;
+  try { const r = await api('POST', `/api/admin/users/${u.id}/reset-password`); showOneTime(u.name, r.password, after); } catch (e) { toast(e.message, true); }
+}
+
 function tabProfile(d, reload) {
   const u = d.user;
   const name = h('input', { type: 'text', value: u.name }), region = select([['', 'Not set'], ...META.regions.map((r) => [r, r])], u.region), team = select([['', 'Not set'], ...META.teams.map((r) => [r, r])], u.team);
@@ -314,7 +329,7 @@ function tabProfile(d, reload) {
       h('div', { class: 'card' }, h('h2', null, 'Struggle tags'), h('p', { class: 'sub' }, 'Scenarios their “dreaded question” relates to. Feeds the 15% struggle part of the priority score.'), h('div', { class: 'pick-list' }, sts.map((x) => h('label', null, x.el, x.s.label))), h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn primary', on: { click: save } }, 'Save tags'))),
       h('div', { class: 'card' }, h('h2', null, 'Access'), h('p', { class: 'sub' }, metaRow([u.email, u.role === 'admin' ? 'Admin' : 'Trainee', u.active ? 'Active' : 'Deactivated', u.must_change_password ? 'hasn\'t set their own password yet' : null])),
         h('div', { class: 'row' },
-          h('button', { class: 'btn', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password? They will be asked to change it at next sign-in.`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); reload(); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
+          h('button', { class: 'btn', on: { click: () => resetPassword(u, reload) } }, 'Reset password'),
           h('button', { class: `btn ${u.active ? 'danger' : ''}`, on: { click: async () => { if (u.active && !confirm(`Deactivate ${u.name}? They will no longer be able to sign in.`)) return; try { await api('PATCH', `/api/admin/trainees/${u.id}`, { active: !u.active }); toast(u.active ? 'Deactivated' : 'Reactivated'); reload(); } catch (e) { toast(e.message, true); } } } }, u.active ? 'Deactivate' : 'Reactivate'),
           h('button', { class: 'btn danger', on: { click: () => deletePerson(u, () => { location.hash = 'users'; }) } }, 'Delete for good')))));
 }
@@ -512,7 +527,7 @@ export async function usersView() {
     lockIt.addEventListener('change', () => { opensRow.style.display = lockIt.checked ? '' : 'none'; });
     modal('Add a person', h('div', null, field('Email', email), field('Name', name), field('Access', role), h('div', { class: 'grid g2' }, field('Region', region), field('Team', team)), field('Track', track), about, nwRow,
       h('label', { class: 'tm-check' }, lockIt, 'Locked: prepare their Academy first. They can\'t sign in until you unlock it or the opening date comes.'), opensRow,
-      h('p', { class: 'muted small' }, 'They sign in with the generic password and are asked to choose their own.')), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => { try { await api('POST', '/api/admin/users', { email: email.value, name: name.value, role: role.value, region: region.value, team: team.value, track: track.value, newcomer: track.value === 'client' && newcomer.checked, locked: role.value === 'trainee' && lockIt.checked, opens_on: lockIt.checked && opens.value ? opens.value : null }); close(); toast('Account created'); location.hash = 'users'; window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { toast(e.message, true); } } } }, 'Create')] });
+      h('p', { class: 'muted small' }, 'A trainee signs in with the generic password and chooses their own. An admin gets a one-time password, shown to you once.')), { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: async () => { try { const r = await api('POST', '/api/admin/users', { email: email.value, name: name.value, role: role.value, region: region.value, team: team.value, track: track.value, newcomer: track.value === 'client' && newcomer.checked, locked: role.value === 'trainee' && lockIt.checked, opens_on: lockIt.checked && opens.value ? opens.value : null }); close(); toast('Account created'); const go = () => { location.hash = 'users'; window.dispatchEvent(new HashChangeEvent('hashchange')); }; if (r.password) showOneTime(name.value, r.password, go); else go(); } catch (e) { toast(e.message, true); } } } }, 'Create')] });
   };
   // Test trainees live under View as a trainee: not listed here, so this list is the real team and its admins.
   const tests = list.filter((u) => u.is_demo).length;
@@ -524,7 +539,7 @@ export async function usersView() {
     h('div', { class: 'ul-st' }, !u.active ? status('Deactivated', 'bad', 'lock') : lockedNow(u) ? status(u.opens_on ? `Locked, opens ${niceDay(u.opens_on)}` : 'Locked', 'wait', 'lock') : u.must_change_password ? status('Hasn\'t chosen a password yet', 'wait', 'key') : status(ago(u.last_login_at), 'ok', 'check')),
     h('div', { class: 'ul-acts' }, u.role === 'trainee' ? h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'Open') : null,
       u.role === 'trainee' && u.active ? h('button', { class: 'btn sm', on: { click: () => lockOne(u) } }, lockedNow(u) ? 'Unlock' : 'Lock') : null,
-      h('button', { class: 'btn sm', on: { click: async () => { if (!confirm(`Reset ${u.name}'s password to the generic password? They choose a new one at their next sign-in.`)) return; try { await api('POST', `/api/admin/users/${u.id}/reset-password`); toast('Password reset'); } catch (e) { toast(e.message, true); } } } }, 'Reset password'),
+      h('button', { class: 'btn sm', on: { click: () => resetPassword(u) } }, 'Reset password'),
       u.id === myId ? null : h('button', { class: 'btn sm danger', 'aria-label': `Delete ${u.name}`, on: { click: () => deletePerson(u, () => location.reload()) } }, 'Delete')));
   const admins = real.filter((u) => u.role === 'admin'), people = real.filter((u) => u.role !== 'admin');
   return h('div', { class: 'page' },

@@ -33,16 +33,20 @@ export function unregisterItem(id) {
 }
 
 // ------------------------------------------------------------------ sealed option order
-const SEAL_KEY = crypto.createHash('sha256').update(`${process.env.SESSION_SECRET || 'dev-only-secret-not-for-production'}|option-order`).digest();
+// The key follows SESSION_SECRET, read on first use (the server sets a random one at start when it's missing). Never a
+// value written in the code: anyone could read it and unseal the option order of a test.
+const RUN_SECRET = crypto.randomBytes(32).toString('base64url');
+let sealKey = null;
+const SEAL_KEY = () => (sealKey ||= crypto.createHash('sha256').update(`${process.env.SESSION_SECRET || RUN_SECRET}|option-order`).digest());
 export function seal(obj) {
-  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', SEAL_KEY, iv);
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', SEAL_KEY(), iv);
   const body = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), body]).toString('base64url');
 }
 export function unseal(tok) {
   try {
     const b = Buffer.from(String(tok || ''), 'base64url'); if (b.length < 29 || b.length > 2048) return null;
-    const d = crypto.createDecipheriv('aes-256-gcm', SEAL_KEY, b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28));
+    const d = crypto.createDecipheriv('aes-256-gcm', SEAL_KEY(), b.subarray(0, 12)); d.setAuthTag(b.subarray(12, 28));
     return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'));
   } catch { return null; }
 }
@@ -76,15 +80,31 @@ export function drawMixed(moduleKeys, n = 4, { reserve = false } = {}) {
   return out;
 }
 
-export function publicItem(x) {
+/** draw: { d, u, t } binds the item to one issued draw for one person (a course test); every item then carries a seal. */
+export function publicItem(x, draw = null) {
   const base = { id: x.id, t: x.t, q: x.q, module: x.module, scenario: x.scenario || null };
   if (x.t === 'mcq' || x.t === 'multi') {
     const p = permOf(x.o.length);
-    return { ...base, o: p.map((i) => x.o[i]), k: seal({ i: x.id, p }), ...(x.t === 'multi' ? { pick: x.a.length } : {}) };
+    return { ...base, o: p.map((i) => x.o[i]), k: seal({ i: x.id, p, ...(draw || {}) }), ...(x.t === 'multi' ? { pick: x.a.length } : {}) };
   }
-  if (x.t === 'match') return { ...base, lefts: x.pairs.map((p) => p[0]), rights: shuffle([...new Set(x.pairs.map((p) => p[1]))]) };
-  if (x.t === 'order') return { ...base, steps: shuffle(x.steps) };
-  return base;
+  const k = draw ? { k: seal({ i: x.id, ...draw }) } : {};
+  if (x.t === 'match') return { ...base, lefts: x.pairs.map((p) => p[0]), rights: shuffle([...new Set(x.pairs.map((p) => p[1]))]), ...k };
+  if (x.t === 'order') return { ...base, steps: shuffle(x.steps), ...k };
+  return { ...base, ...k };
+}
+/** A new draw for one person: answers are accepted only for questions of a draw that was given to them. */
+export const newDraw = (uid) => ({ d: crypto.randomBytes(6).toString('base64url'), u: uid, t: Date.now() });
+const DRAW_TTL = 24 * 3600e3;
+/** True when every answer comes from one draw issued to this person in the last 24 hours. */
+export function fromIssuedDraw(answers, uid) {
+  let d = null;
+  for (const a of answers || []) {
+    const s = unseal(a?.k);
+    if (!s || s.i !== a.id || s.u !== uid || !s.d || !(Date.now() - s.t < DRAW_TTL)) return false;
+    if (d && s.d !== d) return false;
+    d = s.d;
+  }
+  return !!d;
 }
 
 function gradeOne(x, ans) {
@@ -171,5 +191,10 @@ export function walk(k, path, keys) {
   const score = done.reduce((s, d) => s + d.quality, 0);
   const next = end ? null : presentStep(k, path.length);
   return { done, next, end, score, max: w.steps.length * 2, path: orig };
+}
+/** Score of a list of choices (original indexes, one per step) in a walkthrough. */
+export function walkScore(k, choices) {
+  const w = WALKTHROUGHS[k]; if (!w) return 0;
+  return choices.reduce((s, ch, i) => s + (w.steps[i]?.choices[ch]?.q || 0), 0);
 }
 export { MODULE_BY_KEY };

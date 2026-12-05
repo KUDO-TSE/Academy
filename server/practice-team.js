@@ -3,7 +3,7 @@
 // review recordings, sign off practice, set team targets, read the Team page. Never counted with the real team.
 // The halfway test trainees (Lena, Tomas, Priya) are part of it, with their courses, tests and recordings.
 import { q } from './db.js';
-import { hash, initialPassword } from './auth.js';
+import { unusableHash } from './auth.js';
 import { upsertRound } from './importers.js';
 import { refreshPlan, approvePlan } from './engine.js';
 import { SCENARIO_KEYS } from './scenarios.js';
@@ -27,9 +27,9 @@ const TRIO_TEAMS = { 'demo.halfway.lena@kudo.ai': ['Client Managers', 'EMEA'], '
 export const isPracticeEmail = (e) => PRACTICE.some((p) => p[0] === String(e || '').toLowerCase());
 
 async function createOne([email, name, team, region, track, stage, level, strong, weak, plan]) {
-  let pw; try { pw = initialPassword(); } catch { return null; }
+  // A password nobody knows: the practice team is opened through Practice mode, never signed in to.
   const id = (await q(`INSERT INTO users (email,name,role,region,team,weight,password_hash,must_change_password,is_demo,track,stage,tour_seen_at)
-                       VALUES ($1,$2,'trainee',$3,$4,0,$5,FALSE,TRUE,$6,$7,now()) RETURNING id`, [email, name, region, team, await hash(pw), track, stage])).rows[0].id;
+                       VALUES ($1,$2,'trainee',$3,$4,0,$5,FALSE,TRUE,$6,$7,now()) RETURNING id`, [email, name, region, team, await unusableHash(), track, stage])).rows[0].id;
   if (level != null) {
     // Self Assessment a little above the test, as real teams do; the test from the level, stronger and weaker courses.
     const selfR = await upsertRound({ key: 'oct-2026-self', label: 'Oct 2026 Self Assessment', kind: 'self', taken_on: '2026-10-21', sort: 1 });

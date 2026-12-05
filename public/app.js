@@ -10,7 +10,7 @@ import { reportsView } from './views-reports.js';
 import { releasesView, releaseView } from './views-releases.js';
 import { collectionView, revealNew } from './collectibles.js';
 import { refresherView } from './refresher.js';
-import { startIdleWatch, restoreDrafts } from './idle.js';
+import { startIdleWatch, restoreDrafts, clearDrafts } from './idle.js';
 import { revealRecap } from './recap.js';
 import { coachWidget } from './coach.js';
 import { startTour, tourFor } from './tour.js';
@@ -50,7 +50,7 @@ function render() {
   if (!me || me.mustChange) document.body.classList.add('warm');
   if (!me) return root.append(loginScreen());
   if (me.mustChange) return root.append(changePasswordScreen(true));
-  root.append(shell()); startIdleWatch();
+  root.append(shell()); startIdleWatch(me?.id);
   setOnboardUser(me);
   // Admins get the guided tour once; trainees meet KUDOG's introduction on Home, then his tips as they go (onboard.js).
   route().then(() => { if (me.role === 'admin' && !me.actingAs && !me.tourSeen) runTour(); });
@@ -118,7 +118,7 @@ function changePasswordScreen(forced) {
     h('label', { class: 'f' }, h('span', { class: 'l' }, 'Current (generic) password'), f.cur), h('label', { class: 'f' }, h('span', { class: 'l' }, 'New password'), f.n1), h('div', { class: 'hint' }, 'At least 10 characters, with a letter and a number.'),
     h('label', { class: 'f' }, h('span', { class: 'l' }, 'Repeat new password'), f.n2), err, h('button', { class: 'btn primary block', type: 'submit' }, 'Save and continue'));
   return h('div', { class: 'login' }, brandHero(`Welcome, ${firstName(me.name)}!`, 'One quick step before you start: choose your own password.', { preview: false }),
-    h('div', { class: 'login-panel' }, h('div', { class: 'login-card' }, h('h2', null, 'Choose your password'), h('p', { class: 'lead' }, 'You signed in with the generic password. Set your own so only you can open your account.'), form,
+    h('div', { class: 'login-panel' }, h('div', { class: 'login-card' }, h('h2', null, 'Choose your password'), h('p', { class: 'lead' }, 'You signed in with a starting password. Set your own so only you can open your account.'), form,
       h('p', { class: 'muted small', style: 'margin-top:14px' }, h('a', { href: '#', on: { click: (e) => { e.preventDefault(); logout(); } } }, 'Sign out')))));
 }
 function changePasswordModal() {
@@ -126,7 +126,7 @@ function changePasswordModal() {
   const body = h('div', null, h('label', { class: 'f' }, h('span', { class: 'l' }, 'Current password'), f.cur), h('label', { class: 'f' }, h('span', { class: 'l' }, 'New password'), f.n1), h('div', { class: 'hint' }, 'At least 10 characters, with a letter and a number.'), h('label', { class: 'f' }, h('span', { class: 'l' }, 'Repeat new password'), f.n2), err);
   modal('Change password', body, { actions: (close) => [h('button', { class: 'btn', on: { click: close } }, 'Cancel'), h('button', { class: 'btn primary', on: { click: () => submitPassword(f, err, () => { close(); toast('Password updated'); }) } }, 'Save')] });
 }
-async function logout() { try { await api('POST', '/api/auth/logout'); } catch { /* already out */ } me = null; sessionStorage.clear(); location.hash = ''; render(); }
+async function logout() { try { await api('POST', '/api/auth/logout'); } catch { /* already out */ } clearDrafts(); me = null; sessionStorage.clear(); location.hash = ''; render(); }
 
 // ------------------------------------------------------------ Shell
 /** Show or hide my photo to everyone else (it comes from KUDO's org chart). */
@@ -200,6 +200,8 @@ async function route() {
   if (!me || me.mustChange) return;
   const main = document.getElementById('main'); if (!main) return;
   let r = location.hash.replace(/^#/, '') || (me.role === 'admin' ? 'board' : 'programme');
+  // Route parts end up in API paths (a course key, an id): only plain characters, never a / ? or % that could point elsewhere.
+  if (!/^[A-Za-z0-9._~-]*$/.test(r)) r = me.role === 'admin' ? 'board' : 'programme';
   const isAdmin = me.role === 'admin';
   let meMode = isAdmin && me.isTrainee && r.startsWith('me-');
   if (meMode) r = r.slice(3);
@@ -249,7 +251,7 @@ async function route() {
       const head = view.querySelector?.('.page-head');
       if (head) { const p = progData || await api('GET', '/api/me/programme').catch(() => null); const bar = p && statusBar(p, { route: r }); if (bar) { head.after(bar); } }
     }
-    main.replaceChildren(view); restoreDrafts();
+    main.replaceChildren(view); restoreDrafts(me?.id);
     // A new page (not a refresh of the same one): move keyboard and screen-reader focus to its title.
     if (lastRouted != null && lastRouted !== location.hash) { const h1 = main.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); } }
     lastRouted = location.hash;

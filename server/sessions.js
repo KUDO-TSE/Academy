@@ -10,11 +10,11 @@ import { Router } from 'express';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import zlib from 'node:zlib';
 import { q, audit } from './db.js';
 import { MODULES, MODULE_BY_KEY } from './curriculum.js';
 import { POOLS, registerItem, unregisterItem } from './assess.js';
 import { embedder, transcribeFile, brand } from './autoreview.js';
+import { readZip } from './zip.js';
 import { suggestSignals } from './programme.js';
 import { SCENARIOS } from './scenarios.js';
 
@@ -27,23 +27,10 @@ const bad = (res, msg) => res.status(400).json({ error: msg });
 // ------------------------------------------------------------------ transcript parsing
 /** A minimal ZIP reader for .docx: returns the text of word/document.xml, one paragraph per line. */
 export function docxText(buf) {
-  let eocd = -1;
-  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error('This .docx file could not be read.');
-  const n = buf.readUInt16LE(eocd + 10); let p = buf.readUInt32LE(eocd + 16);
-  for (let k = 0; k < n; k++) {
-    const method = buf.readUInt16LE(p + 10), csize = buf.readUInt32LE(p + 20), nameLen = buf.readUInt16LE(p + 28), extra = buf.readUInt16LE(p + 30), comment = buf.readUInt16LE(p + 32), local = buf.readUInt32LE(p + 42);
-    const name = buf.toString('utf8', p + 46, p + 46 + nameLen);
-    if (name === 'word/document.xml') {
-      const lStart = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28);
-      const raw = buf.subarray(lStart, lStart + csize);
-      const xml = (method === 8 ? zlib.inflateRawSync(raw) : raw).toString('utf8');
-      return xml.replace(/<w:tab\/>/g, ' ').replace(/<\/w:p>/g, '\n').replace(/<w:br\/>/g, '\n').replace(/<[^>]+>/g, '')
-        .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'");
-    }
-    p += 46 + nameLen + extra + comment;
-  }
-  throw new Error('This .docx file has no document text.');
+  const doc = readZip(buf, { only: (name) => name === 'word/document.xml', message: 'This .docx file could not be read.' }).get('word/document.xml');
+  if (!doc) throw new Error('This .docx file has no document text.');
+  return doc.toString('utf8').replace(/<w:tab\/>/g, ' ').replace(/<\/w:p>/g, '\n').replace(/<w:br\/>/g, '\n').replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#39;/g, "'");
 }
 
 /** Turn a transcript into utterances [{ s: speaker or null, t: text }], merging consecutive lines by the same speaker. */
@@ -225,7 +212,16 @@ export async function processSession(id, file) {
   }
 }
 export async function failInterrupted() {
-  await q("UPDATE sessions SET status='failed', error='The server restarted while this file was being processed. Upload it again.' WHERE status IN ('processing','uploaded') AND created_at < now() - interval '2 minutes'").catch(() => {});
+  await q("UPDATE sessions SET status='failed', error='The server restarted while this file was being processed. Upload it again.' WHERE status IN ('processing','uploaded','receiving') AND created_at < now() - interval '2 minutes'").catch(() => {});
+  // Files left behind by an upload or a run the restart cut short: never kept more than a day.
+  try {
+    const dir = os.tmpdir(), now = Date.now();
+    for (const f of fs.readdirSync(dir)) {
+      if (!f.startsWith('academy-session-')) continue;
+      const full = path.join(dir, f);
+      try { if (now - fs.statSync(full).mtimeMs > 24 * 3600e3) fs.rmSync(full, { force: true }); } catch { /* gone already */ }
+    }
+  } catch { /* no temp folder to sweep */ }
 }
 
 // ------------------------------------------------------------------ field notes (FAQ and new questions)
@@ -241,7 +237,7 @@ export async function faqFor(moduleKey) {
 
 // ------------------------------------------------------------------ routes (admin)
 export const sessionsRouter = Router();
-const pub = (s) => ({ id: s.id, kind: s.kind, title: s.title, happened_on: s.happened_on, host_name: s.host_name, user_ids: s.user_ids, filename: s.filename, status: s.status, progress: s.progress, error: s.error, created_at: s.created_at, processed_at: s.processed_at, duration_s: s.duration_s, release_id: s.release_id || null, video_url: s.video_url || null, recap: s.recap || null, recap_sent_at: s.recap_sent_at || null, recap_skipped_at: s.recap_skipped_at || null });
+const pub = (s) => ({ id: s.id, kind: s.kind, title: s.title, happened_on: s.happened_on, host_name: s.host_name, user_ids: s.user_ids, filename: s.filename, status: s.status === 'receiving' ? 'uploaded' : s.status, progress: s.progress, error: s.error, created_at: s.created_at, processed_at: s.processed_at, duration_s: s.duration_s, release_id: s.release_id || null, video_url: s.video_url || null, recap: s.recap || null, recap_sent_at: s.recap_sent_at || null, recap_skipped_at: s.recap_skipped_at || null });
 const strip = (f) => { const { v, ...rest } = f; void v; return rest; };
 
 sessionsRouter.get('/sessions', async (_req, res, next) => {
@@ -282,19 +278,26 @@ sessionsRouter.put('/sessions/:id/file', async (req, res, next) => {
     if (s.status !== 'uploaded' && s.status !== 'failed') return bad(res, 'This session already has its file.');
     const ext = path.extname(s.filename).toLowerCase(); const limit = TEXT_EXT.includes(ext) ? MAX_TEXT : MAX_MEDIA;
     if (Number(req.headers['content-length'] || 0) > limit) return res.status(413).json({ error: `File too large (max ${Math.round(limit / 1048576)} MB).` });
+    // The upload claims the session first: two uploads sent at the same moment can't both be processed.
+    const claimed = await q("UPDATE sessions SET status='receiving' WHERE id=$1 AND status IN ('uploaded','failed') RETURNING id", [id]);
+    if (!claimed.rowCount) return bad(res, 'This session already has its file.');
+    const release = () => q("UPDATE sessions SET status='failed', error='The upload did not finish. Send the file again.' WHERE id=$1 AND status='receiving'", [id]).catch(() => {});
     const file = path.join(os.tmpdir(), `academy-session-${id}-${Date.now()}${ext}`);
     const out = fs.createWriteStream(file); let size = 0, aborted = false;
-    req.on('data', (c) => { size += c.length; if (size > limit && !aborted) { aborted = true; req.unpipe(out); out.destroy(); fs.rm(file, { force: true }, () => {}); res.status(413).json({ error: 'File too large.' }); } });
+    req.on('data', (c) => { size += c.length; if (size > limit && !aborted) { aborted = true; req.unpipe(out); out.destroy(); fs.rm(file, { force: true }, () => {}); release(); res.status(413).json({ error: 'File too large.' }); } });
+    req.on('aborted', () => { if (aborted) return; aborted = true; out.destroy(); fs.rm(file, { force: true }, () => {}); release(); });
     req.pipe(out);
     out.on('finish', async () => {
       if (aborted) return;
-      if (!size) { fs.rm(file, { force: true }, () => {}); return bad(res, 'The file is empty.'); }
-      await q("UPDATE sessions SET status='processing', progress=0, error=NULL WHERE id=$1", [id]);
-      await audit(req, 'session.upload', String(id), `${Math.round(size / 1024)} KB`);
-      enqueue(id, file);
-      res.json({ ok: true, size });
+      try {
+        if (!size) { fs.rm(file, { force: true }, () => {}); await release(); return bad(res, 'The file is empty.'); }
+        await q("UPDATE sessions SET status='processing', progress=0, error=NULL WHERE id=$1", [id]);
+        await audit(req, 'session.upload', String(id), `${Math.round(size / 1024)} KB`);
+        enqueue(id, file);
+        res.json({ ok: true, size });
+      } catch (e) { fs.rm(file, { force: true }, () => {}); await release(); next(e); }
     });
-    out.on('error', (e) => next(e));
+    out.on('error', (e) => { fs.rm(file, { force: true }, () => {}); release(); next(e); });
   } catch (e) { next(e); }
 });
 

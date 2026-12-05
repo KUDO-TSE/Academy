@@ -3,7 +3,7 @@ import { q, audit } from './db.js';
 import { SCENARIOS, SCENARIO_KEYS } from './scenarios.js';
 import { MODULES, MODULE_BY_KEY, MODULE_FOR_SCENARIO, DEPTH, SOURCE_DECISIONS, ACADEMY_FOLDER, EXTRA_MODULES, COURSE_MAP } from './curriculum.js';
 import { BACKGROUND } from './tracks.js';
-import { POOLS, draw, publicItem, grade, walk, walkthroughIntro, itemById } from './assess.js';
+import { POOLS, draw, publicItem, grade, walk, walkScore, walkthroughIntro, itemById, newDraw, fromIssuedDraw } from './assess.js';
 import { EXPLAIN, RUBRIC, SURVEY, WALKTHROUGHS, PRACTICE } from './curriculum-extra.js';
 import { CASES } from './curriculum-bank.js';
 import { faqFor } from './sessions.js';
@@ -86,7 +86,7 @@ export async function programmeFor(userId, { useDraft = false } = {}) {
   const shared = (ctx.inputs.get(userId) || []).filter((i) => i.shared_summary && !i.has_recap).map((i) => ({ title: i.title, on: i.happened_on, text: i.shared_summary })).reverse();
   // First visit: one visit (the current one) or none yet, so Home says "Welcome" instead of "Welcome back".
   const visits = Number((await q('SELECT count(*)::int AS n FROM user_visits WHERE user_id=$1', [userId]).catch(() => ({ rows: [{ n: 2 }] }))).rows[0]?.n ?? 2);
-  const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: ctx.settings, phases: PHASES, modules: moduleMeta(), depth: DEPTH, courseMap: COURSE_MAP, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
+  const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: { goal: ctx.settings.goal, target: ctx.settings.target }, phases: PHASES, modules: moduleMeta(), depth: DEPTH, courseMap: COURSE_MAP, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
   // No approved plan yet: say whether the Program is built (a draft waits for the KUDO Trainer) and whether results are in.
   if (!row) return { ...base, status: 'pending', drafted: !!draft, hasResults: !!draft || !!ctx.latestRound(userId, 'live') || !!ctx.latestRound(userId, 'self') };
   // Month 0 and the other tracks carry their own single phase: the pages show it instead of the three months.
@@ -192,18 +192,18 @@ meProgramme.post('/sandbox/:key', async (req, res, next) => {
     if (r.discovery != null) Object.assign(result, { discovery: num(r.discovery), solution: num(r.solution),
       call: { asked: (Array.isArray(r.call?.asked) ? r.call.asked : []).slice(0, 20).map((x) => String(x).slice(0, 20)), choice: String(r.call?.choice || '').slice(0, 20), confidence: num(r.call?.confidence) } });
     const uid = req.user.id;
-    const first = (await q('SELECT 1 FROM sandbox_runs WHERE user_id=$1 AND scenario=$2 LIMIT 1', [uid, key])).rowCount === 0;
-    const row = (await q('INSERT INTO sandbox_runs (user_id,scenario,score,result,events,record,seconds) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id', [uid, key, score, result, JSON.stringify(ev), first, result.secs])).rows[0];
+    const wanted = (await q('SELECT 1 FROM sandbox_runs WHERE user_id=$1 AND scenario=$2 LIMIT 1', [uid, key])).rowCount === 0;
+    const ins = await recordAttempt(wanted, 'INSERT INTO sandbox_runs (user_id,scenario,score,result,events,record,seconds) VALUES ($1,$2,$3,$4,$5,$6,$7)', (c) => [uid, key, score, result, JSON.stringify(ev), c, result.secs]);
+    const row = ins.row, first = ins.counts;
     // Where the sandbox stands in for the practice task, Practise is done once every sandbox exercise of the course has
-    // its first run, whatever the score (the plan checks that every exercise ran); a first run at 80% or more of the
-    // signing exercise also signs it off.
+    // its first run, whatever the score (the plan checks that every exercise ran). The score is worked out in the
+    // browser, so it never signs Practise off by itself: the KUDO Trainer does, with the runs in front of them.
     const mine = Object.keys(SANDBOX).filter((k) => SANDBOX[k] === mk);
     if (first && mine.some((k) => SANDBOX_SIGNS.has(k))) {
-      const sign = SANDBOX_SIGNS.has(key) && score >= 80;
       const ran = (await q('SELECT count(DISTINCT scenario)::int n FROM sandbox_runs WHERE user_id=$1 AND scenario = ANY($2)', [uid, mine])).rows[0].n;
-      if (sign || ran === mine.length) {
-        await q(`INSERT INTO plan_progress (user_id,item_key,status,note,completed_at,signed_off_at) VALUES ($1,$2,'done',$3,now(),${sign ? 'now()' : 'NULL'})
-          ON CONFLICT (user_id,item_key) DO UPDATE SET status='done'${sign ? ', signed_off_at=COALESCE(plan_progress.signed_off_at, now())' : ''}`, [uid, `${mk}.practice`, `Sandbox: ${score}%`]);
+      if (ran === mine.length || (SANDBOX_SIGNS.has(key) && score >= 80)) {
+        await q(`INSERT INTO plan_progress (user_id,item_key,status,note,completed_at) VALUES ($1,$2,'done',$3,now())
+          ON CONFLICT (user_id,item_key) DO UPDATE SET status='done'`, [uid, `${mk}.practice`, `Sandbox: ${score}% (worked out in the browser)`]);
         await refreshPlan(uid).catch(() => {});
       }
     }
@@ -242,7 +242,8 @@ meProgramme.post('/background', async (req, res, next) => {
 meProgramme.get('/modules/:key', async (req, res, next) => {
   try {
     const key = req.params.key, uid = req.user.id;
-    if (key === 'baseline') return res.json({ key, title: 'Baseline check', summary: 'One question per course. It replaces estimates with real answers so your Program is aimed at the right gaps.', check: BASELINE.map(publicItem), attempts: (await q("SELECT correct::float AS correct,total,created_at FROM quiz_attempts WHERE user_id=$1 AND module_key='baseline' ORDER BY created_at DESC", [uid])).rows });
+    const issued = newDraw(uid);
+    if (key === 'baseline') return res.json({ key, title: 'Baseline check', summary: 'One question per course. It replaces estimates with real answers so your Program is aimed at the right gaps.', check: BASELINE.map((x) => publicItem(x, issued)), attempts: (await q("SELECT correct::float AS correct,total,created_at FROM quiz_attempts WHERE user_id=$1 AND module_key='baseline' ORDER BY created_at DESC", [uid])).rows });
     const m = MODULE_BY_KEY[key]; if (!m) return res.status(404).json({ error: 'Not found.' });
     const { quiz, ...rest } = m; void quiz;
     const [at, prog, fb, subs] = await Promise.all([
@@ -252,7 +253,7 @@ meProgramme.get('/modules/:key', async (req, res, next) => {
       q('SELECT id,kind,counts,status,rubric,review_comment,text_answer,transcript,auto,needs_human,human_requested,audio_seconds,(audio IS NOT NULL) AS has_audio,self_points,created_at,reviewed_at FROM submissions WHERE user_id=$1 AND module_key=$2 ORDER BY created_at DESC', [uid, key]),
     ]);
     res.json({ opening: await courseOpening(uid, key),
-      ...rest, check: draw(key, key === 'concepts' ? 15 : undefined, { reserve: await reserveOpen() }).map(publicItem), poolSize: POOLS[key].length, pass: PASS,
+      ...rest, check: draw(key, key === 'concepts' ? 15 : undefined, { reserve: await reserveOpen() }).map((x) => publicItem(x, issued)), poolSize: POOLS[key].length, pass: PASS,
       attempts: at.rows.filter((a) => a.kind === 'check'), walkAttempts: at.rows.filter((a) => a.kind === 'scenario'),
       progress: prog.rows, feedbackGiven: fb.rowCount > 0,
       didEssentials: m.sections.some((x) => x.recap) ? (await q("SELECT 1 FROM plan_progress WHERE user_id=$1 AND item_key='essentials.lesson'", [uid])).rowCount > 0 : false,
@@ -276,6 +277,17 @@ async function attemptCounts(uid, moduleKey, kind, itemKey, cycle) {
   return { counts: r.rowCount === 0, record: r.rows[0] || null };
 }
 
+// The first attempt of record is decided by the database, not by a read before the write: a partial unique index keeps
+// one row of record per bucket, so requests sent at the same moment can't all count. The losers are kept as practice.
+async function recordAttempt(wantCounts, insertSql, params) {
+  if (wantCounts) {
+    const r = await q(`${insertSql} ON CONFLICT DO NOTHING RETURNING id`, params(true));
+    if (r.rowCount) return { counts: true, row: r.rows[0] };
+  }
+  const r = await q(`${insertSql} RETURNING id`, params(false));
+  return { counts: false, row: r.rows[0] };
+}
+
 function validAnswers(body, allowed) {
   const ans = body?.answers;
   if (!Array.isArray(ans) || ans.length < 1 || ans.length > 15) return null;
@@ -289,16 +301,25 @@ meProgramme.post('/modules/:key/attempt', async (req, res, next) => {
   try {
     const key = req.params.key;
     if (key !== 'baseline' && !MODULE_BY_KEY[key]) return res.status(404).json({ error: 'Not found.' });
-    if (key !== 'baseline' && !String(req.body?.item_key || '').startsWith('review.') && await notYet(req, res, key)) return;
+    // A refresher key counts only if the approved Program has that refresher for this course; anything else is refused.
+    const itemKey = typeof req.body?.item_key === 'string' && /^[a-z0-9.]{1,40}$/.test(req.body.item_key) ? req.body.item_key : null;
+    const isReview = !!itemKey?.startsWith('review.');
+    if (isReview) {
+      const plan = (await q("SELECT data FROM plans WHERE user_id=$1 AND status='approved' ORDER BY version DESC LIMIT 1", [req.user.id])).rows[0]?.data;
+      if (key === 'baseline' || !(plan?.items || []).some((i) => i.kind === 'review' && i.key === itemKey && i.module === key)) return bad(res, 'This refresher isn\'t in your Program.');
+    }
+    if (key !== 'baseline' && !isReview && await notYet(req, res, key)) return;
     const allowed = key === 'baseline' ? (x) => BASELINE_IDS.has(x.id) : (x) => POOLS[key].includes(x);
     const ans = validAnswers(req.body, allowed);
     if (!ans || (key === 'baseline' && ans.length !== BASELINE.length) || (key !== 'baseline' && ans.length < Math.min(3, POOLS[key].length))) return bad(res, 'Answer every question first.');
+    // Answers only for the questions this person was given, all from one draw: no picking questions from the pool.
+    if (!fromIssuedDraw(ans, req.user.id)) return bad(res, 'These questions have expired. Reload the page to get a fresh set.');
     const g = grade(ans, allowed);
     if (g.error) return bad(res, g.error);
-    const itemKey = typeof req.body?.item_key === 'string' && /^[a-z0-9.]{1,40}$/.test(req.body.item_key) ? req.body.item_key : null;
     const cycle = await currentCycle();
-    const { counts, record } = await attemptCounts(req.user.id, key, 'check', itemKey, cycle);
-    await q("INSERT INTO quiz_attempts (user_id,module_key,item_key,correct,total,knowledge,cbm,kind,answers,counts,cycle) VALUES ($1,$2,$3,$4,$5,$6,$7,'check',$8,$9,$10)", [req.user.id, key, itemKey, g.correct, g.total, g.knowledge, g.cbm, compact(g), counts, cycle]);
+    const want = await attemptCounts(req.user.id, key, 'check', itemKey, cycle);
+    const { counts } = await recordAttempt(want.counts, "INSERT INTO quiz_attempts (user_id,module_key,item_key,correct,total,knowledge,cbm,kind,answers,counts,cycle) VALUES ($1,$2,$3,$4,$5,$6,$7,'check',$8,$9,$10)", (c) => [req.user.id, key, itemKey, g.correct, g.total, g.knowledge, g.cbm, compact(g), c, cycle]);
+    const record = counts ? null : (want.record || (await attemptCounts(req.user.id, key, 'check', itemKey, cycle)).record);
     await audit(req, counts ? 'check.recorded' : 'check.practice', key, `${g.correct}/${g.total}`);
     // A newcomer's baseline closes Month 0: their 12-week Program is built next, for the KUDO Trainer to approve.
     if (key === 'baseline' && counts) await q("UPDATE users SET stage=NULL WHERE id=$1 AND stage='onboarding'", [req.user.id]);
@@ -317,13 +338,26 @@ meProgramme.post('/modules/:key/walk', async (req, res, next) => {
     if (MODULE_BY_KEY[key] && await notYet(req, res, key)) return;
     const r = walk(key, req.body?.path, req.body?.keys);
     if (r.error) return bad(res, r.error);
+    // Each step shows the best choice once answered, so the first choice made at each step is kept on the server and
+    // the score of record comes from those first choices: going back and starting over can't improve it.
+    const cycle = await currentCycle();
+    const first = await attemptCounts(req.user.id, key, 'scenario', null, cycle);
+    if (first.counts) {
+      for (const [i, ch] of r.path.entries()) await q('INSERT INTO walk_first (user_id,module_key,cycle,step,choice) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [req.user.id, key, cycle, i, ch]);
+    }
     if (r.end) {
-      const cycle = await currentCycle();
-      const { counts, record } = await attemptCounts(req.user.id, key, 'scenario', null, cycle);
-      await q("INSERT INTO quiz_attempts (user_id,module_key,item_key,correct,total,kind,answers,counts,cycle) VALUES ($1,$2,$3,$4,$5,'scenario',$6,$7,$8)", [req.user.id, key, `${key}.scenario`, r.score, r.max, JSON.stringify(r.path), counts, cycle]);
-      await audit(req, 'walkthrough', key, `${r.score}/${r.max}${counts ? '' : ' (practice)'}`);
+      let score = r.score, path = r.path;
+      if (first.counts) {
+        const kept = (await q('SELECT step,choice FROM walk_first WHERE user_id=$1 AND module_key=$2 AND cycle=$3 ORDER BY step', [req.user.id, key, cycle])).rows;
+        path = r.path.map((ch, i) => kept.find((x) => x.step === i)?.choice ?? ch);
+        score = walkScore(key, path);
+      }
+      const ins = await recordAttempt(first.counts, "INSERT INTO quiz_attempts (user_id,module_key,item_key,correct,total,kind,answers,counts,cycle) VALUES ($1,$2,$3,$4,$5,'scenario',$6,$7,$8)", (c) => [req.user.id, key, `${key}.scenario`, c ? score : r.score, r.max, JSON.stringify(c ? path : r.path), c, cycle]);
+      const counts = ins.counts;
+      await audit(req, 'walkthrough', key, `${counts ? score : r.score}/${r.max}${counts ? '' : ' (practice)'}`);
       const { path: _p, ...out } = r; void _p;
-      return res.json({ ...out, counts, record: counts ? { correct: r.score, total: r.max } : record });
+      const record = counts ? { correct: score, total: r.max } : (first.record || (await attemptCounts(req.user.id, key, 'scenario', null, cycle)).record);
+      return res.json({ ...out, counts, record });
     }
     const { path: _p, ...out } = r; void _p;
     res.json(out);
@@ -356,14 +390,14 @@ async function recallState(uid, key) {
 }
 async function closeExpiredRecall(req, key) {
   const t = PRACTICE[key], uid = req.user.id;
-  const r = (await q('SELECT started_at, EXTRACT(EPOCH FROM now()-started_at)::float AS gone FROM recall_starts WHERE user_id=$1 AND module_key=$2', [uid, key])).rows[0];
-  if (!r || r.gone < t.secs + GRACE) return;
-  await q('DELETE FROM recall_starts WHERE user_id=$1 AND module_key=$2', [uid, key]);
+  // Taking the start row away is the claim: of two requests at the same moment, only one records the empty answer.
+  const r = await q(`DELETE FROM recall_starts WHERE user_id=$1 AND module_key=$2 AND EXTRACT(EPOCH FROM now()-started_at) >= $3 RETURNING started_at`, [uid, key, t.secs + GRACE]);
+  if (!r.rowCount) return;
   const cycle = await currentCycle();
-  const first = (await q("SELECT 1 FROM submissions WHERE user_id=$1 AND module_key=$2 AND kind='practice' AND cycle=$3 AND counts", [uid, key, cycle])).rowCount === 0;
-  const ins = await q("INSERT INTO submissions (user_id,module_key,text_answer,audio_seconds,status,kind,counts,cycle) VALUES ($1,$2,'',$3,$4,'practice',$5,$6) RETURNING id", [uid, key, t.secs, AUTO() ? 'processing' : 'submitted', first, cycle]);
+  const want = (await q("SELECT 1 FROM submissions WHERE user_id=$1 AND module_key=$2 AND kind='practice' AND cycle=$3 AND counts", [uid, key, cycle])).rowCount === 0;
+  const ins = await recordAttempt(want, "INSERT INTO submissions (user_id,module_key,text_answer,audio_seconds,status,kind,counts,cycle) VALUES ($1,$2,'',$3,$4,'practice',$5,$6)", (c) => [uid, key, t.secs, AUTO() ? 'processing' : 'submitted', c, cycle]);
   await audit(req, 'practice.timeout', key, null);
-  if (AUTO()) enqueue(ins.rows[0].id);
+  if (AUTO()) enqueue(ins.row.id);
 }
 meProgramme.post('/modules/:key/recall/start', async (req, res, next) => {
   try {
@@ -398,14 +432,16 @@ meProgramme.post('/explain/:key', async (req, res, next) => {
       if (st.gone > PRACTICE[key].secs + GRACE) { await closeExpiredRecall(req, key); return bad(res, 'The time ran out before it was sent: it was recorded as an empty answer.'); }
       if (audio) return bad(res, 'A quick recall is written.');
       secs = Math.min(PRACTICE[key].secs, Math.round(st.gone));
-      await q('DELETE FROM recall_starts WHERE user_id=$1 AND module_key=$2', [req.user.id, key]);
+      // The start row is claimed once: a second answer sent at the same moment finds it gone.
+      if (!(await q('DELETE FROM recall_starts WHERE user_id=$1 AND module_key=$2 RETURNING 1', [req.user.id, key])).rowCount) return bad(res, 'This answer was already sent.');
     } else if (!audio && (!text || text.trim().length < 40)) return bad(res, 'Record it, or write at least a few sentences.');
     const cycle = await currentCycle();
-    const first = (await q('SELECT 1 FROM submissions WHERE user_id=$1 AND module_key=$2 AND kind=$3 AND cycle=$4 AND counts', [req.user.id, key, kind, cycle])).rowCount === 0;
-    const r = await q('INSERT INTO submissions (user_id,module_key,text_answer,audio,audio_mime,audio_seconds,status,kind,counts,cycle) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id', [req.user.id, key, text, audio, mime, secs, AUTO() ? 'processing' : 'submitted', kind, first, cycle]);
+    const want = (await q('SELECT 1 FROM submissions WHERE user_id=$1 AND module_key=$2 AND kind=$3 AND cycle=$4 AND counts', [req.user.id, key, kind, cycle])).rowCount === 0;
+    const ins = await recordAttempt(want, 'INSERT INTO submissions (user_id,module_key,text_answer,audio,audio_mime,audio_seconds,status,kind,counts,cycle) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)', (c) => [req.user.id, key, text, audio, mime, secs, AUTO() ? 'processing' : 'submitted', kind, c, cycle]);
+    const first = ins.counts;
     await audit(req, `${kind}.submit`, key, audio ? 'audio' : 'text');
-    if (AUTO()) enqueue(r.rows[0].id);
-    res.json({ id: r.rows[0].id, counts: first, status: AUTO() ? 'processing' : 'submitted', points: (kind === 'practice' ? PRACTICE[key] : EXPLAIN[key]).points });
+    if (AUTO()) enqueue(ins.row.id);
+    res.json({ id: ins.row.id, counts: first, status: AUTO() ? 'processing' : 'submitted', points: (kind === 'practice' ? PRACTICE[key] : EXPLAIN[key]).points });
   } catch (e) { next(e); }
 });
 meProgramme.get('/explain/result/:id', async (req, res, next) => {

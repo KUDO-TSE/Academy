@@ -79,7 +79,7 @@ const QUESTIONS = [
       ['View as a trainee / Practice mode', 'Take a course as a test trainee; practice the admin side on a fictional team. Neither ever counts'],
     ]),
     h('p', { class: 'cu-note' }, 'The week\'s rhythm: Today groups your tasks by urgency and suggests a week; trainees behind pace or quiet for 10 days appear there with a message ready to copy (never in their first week). The Weekly Challenge opens Monday and closes Sunday at 8:00, Paris time. When a fact changes, write it on this page and use "Copy the updates for Claude".'),
-    h('p', { class: 'cu-note' }, 'Rules that protect the data: test trainees and the practice team never count in team figures; the generic password only works for the first sign-in; content never names clients, personal emails, real links or keys, and the brand is always KUDO.'),
+    h('p', { class: 'cu-note' }, 'Rules that protect the data: test trainees and the practice team never count in team figures; the generic password only works for a trainee\'s first sign-in (admins and every reset get a one-time password; test trainees open only through View as a trainee); content never names clients, personal emails, real links or keys, and the brand is always KUDO.'),
   ] },
   { k: 'after', q: 'How does the Program end, and what comes after?', a: () => [
     h('p', { class: 'cu-lead' }, 'The end is built: a capstone, a final test and a certificate. What comes after is a proposal, to decide with you before the first Program ends.'),

@@ -564,3 +564,38 @@ ALTER TABLE plans ADD COLUMN IF NOT EXISTS first_drafted_at TIMESTAMPTZ;
 UPDATE plans SET first_drafted_at = created_at WHERE first_drafted_at IS NULL;
 ALTER TABLE plans ALTER COLUMN first_drafted_at SET DEFAULT now();
 ALTER TABLE users ADD COLUMN IF NOT EXISTS deactivated_at TIMESTAMPTZ;
+
+-- ---- Security fixes (v12, Dec 2026 audit).
+-- One-time passwords: admin accounts, promotions to admin and every password reset get their own random password,
+-- valid 7 days, instead of the generic one (which every trainee knows). Trainees still start on the generic password.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS temp_password_expires_at TIMESTAMPTZ;
+-- First attempts of record are decided by the database: one row of record per person, course, kind and cycle (a
+-- refresher is its own bucket). Older duplicates from requests sent at the same moment become practice, the earliest
+-- one staying the record, before the unique indexes are made.
+UPDATE quiz_attempts a SET counts = FALSE FROM (
+  SELECT id, row_number() OVER (PARTITION BY user_id, module_key, kind, cycle, (CASE WHEN item_key LIKE 'review.%' THEN item_key ELSE '' END) ORDER BY created_at, id) AS rn
+  FROM quiz_attempts WHERE counts AND kind IN ('check','scenario')) x WHERE a.id = x.id AND x.rn > 1;
+CREATE UNIQUE INDEX IF NOT EXISTS quiz_attempts_one_record ON quiz_attempts (user_id, module_key, kind, cycle, (CASE WHEN item_key LIKE 'review.%' THEN item_key ELSE '' END))
+  WHERE counts AND kind IN ('check','scenario');
+UPDATE submissions s SET counts = FALSE FROM (
+  SELECT id, row_number() OVER (PARTITION BY user_id, module_key, kind, cycle ORDER BY created_at, id) AS rn FROM submissions WHERE counts) x
+  WHERE s.id = x.id AND x.rn > 1;
+CREATE UNIQUE INDEX IF NOT EXISTS submissions_one_record ON submissions (user_id, module_key, kind, cycle) WHERE counts;
+UPDATE sandbox_runs r SET record = FALSE FROM (
+  SELECT id, row_number() OVER (PARTITION BY user_id, scenario ORDER BY created_at, id) AS rn FROM sandbox_runs WHERE record) x
+  WHERE r.id = x.id AND x.rn > 1;
+CREATE UNIQUE INDEX IF NOT EXISTS sandbox_runs_one_record ON sandbox_runs (user_id, scenario) WHERE record;
+-- Decide: the first choice made at each step, kept on the server. The score of record comes from these, because each
+-- step shows its best choice once answered.
+CREATE TABLE IF NOT EXISTS walk_first (
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  module_key TEXT NOT NULL,
+  cycle INT NOT NULL,
+  step INT NOT NULL,
+  choice INT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, module_key, cycle, step)
+);
+-- A session file being received claims the session ('receiving'), so two uploads at once can't both be processed.
+ALTER TABLE sessions DROP CONSTRAINT IF EXISTS sessions_status_check;
+ALTER TABLE sessions ADD CONSTRAINT sessions_status_check CHECK (status IN ('uploaded','receiving','processing','ready','failed'));

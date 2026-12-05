@@ -378,16 +378,16 @@ export function testTraineesCard() {
       h('h2', { class: 'pl-h' }, 'All test trainees'),
       list.length ? h('div', { class: 'tt-grid' }, list.map((u) => h('div', { class: 'card tt-card' },
         h('div', { class: 'pl-top' }, avatar(u.id, u.name), h('div', null, h('b', null, u.name), h('small', { class: 'muted' }, u.email))),
-        u.must_change_password ? status('Not used yet', 'off') : status(`In use${u.last_login_at ? `, last on ${fmtDate(u.last_login_at)}` : ''}`, 'ok'),
+        !u.last_login_at ? status('Not used yet', 'off') : status(`In use${u.last_login_at ? `, last on ${fmtDate(u.last_login_at)}` : ''}`, 'ok'),
         h('div', { class: 'tt-acts' }, h('button', { class: 'btn sm primary', on: { click: () => actAs(u.id) } }, aicon('play', 14), 'Take the courses'),
           h('a', { class: 'btn sm', href: `#person-${u.id}` }, 'See it as admin'),
-          h('button', { class: 'btn sm', title: 'Progress, recordings and password go back to the start', on: { click: async () => {
-            if (!confirmBox(`Reset ${u.name}? Its progress, recordings and password go back to the start.`)) return;
-            try { await api('POST', `/api/admin/demo/${u.id}/reset`); toast('Reset. Sign in again with the generic password.'); draw(); } catch (e) { toast(e.message, true); }
+          h('button', { class: 'btn sm', title: 'Progress and recordings go back to the start', on: { click: async () => {
+            if (!confirmBox(`Reset ${u.name}? Its progress and recordings go back to the start.`)) return;
+            try { await api('POST', `/api/admin/demo/${u.id}/reset`); toast('Reset to the start.'); draw(); } catch (e) { toast(e.message, true); }
           } } }, 'Start over'))))) : emptyKd('No test trainees yet', 'Create one below to try the trainee side.'),
-      h('div', { class: 'card tt-new' }, h('div', null, h('b', null, 'Create a test trainee'), h('p', { class: 'muted small' }, 'One per tester: the first sign-in changes its password. It never counts in team results.')),
+      h('div', { class: 'card tt-new' }, h('div', null, h('b', null, 'Create a test trainee'), h('p', { class: 'muted small' }, 'One per tester. Open it with Take the courses: it has no password of its own. It never counts in team results.')),
         h('div', { class: 'row', style: 'gap:8px' }, first, h('button', { class: 'btn primary', on: { click: async () => {
-          try { const r = await api('POST', '/api/admin/demo', { name: first.value }); toast(`Created: sign in as ${r.email}`); draw(); } catch (e) { toast(e.message, true); }
+          try { const r = await api('POST', '/api/admin/demo', { name: first.value }); toast(`Created: ${r.email}. Open it with Take the courses.`); draw(); } catch (e) { toast(e.message, true); }
         } } }, 'Create'))));
   };
   draw().catch((e) => box.replaceChildren(h('div', { class: 'muted' }, e.message)));

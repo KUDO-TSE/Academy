@@ -44,6 +44,8 @@ page and in `README.md`; when they disagree with this file, they win.
 - **3 Dec**: Jack's catch-up on the Launch page, the writing pass, the admin Weekly Challenge page, the admin audit
   and its fixes (glossary of figures, exports, Activity log filters, Monday summary), account lock with opening
   date, the Q1 plan, this file.
+- **4 to 5 Dec**: focus mode for course steps, the Learn step as a book with no scrolling, then a security audit
+  (Cloudflare security-audit skill) and its fixes, all of them (README, Security notes).
 
 ## Decisions to respect (and why)
 - **Plans are built automatically** from inputs (tests, 1:1s, recordings) and evolve; nothing reaches a trainee
@@ -75,6 +77,10 @@ page and in `README.md`; when they disagree with this file, they win.
 - **Program end:** week 11 capstone (a mock client call the KUDO Trainer scores on four criteria), week 12 survey and
   Final knowledge test. What comes after ("Seasons") is a proposal, not decided.
 - **Team wall brags stay inside the Academy** (Slack was dropped).
+- **Passwords (5 Dec, Nils):** trainees keep the shared generic first password until SSO. Admin accounts, promotions
+  to admin and every reset get a one-time password (random, 7 days, shown once to the admin). Test accounts have no
+  usable password: admins open them with View as a trainee, so the showcase accounts are presented that way too.
+- **Sandbox scores are practice (5 Dec):** worked out in the browser, so they never move a level or sign off Practise.
 - **IDs:** everyone's Academy ID is on @kudo.ai, keeping the part before the @ from their KUDO email.
 - **Admin side:** one name per figure (see "What the figures mean"), exports per area, sign-ins apart in the
   Activity log, the Monday summary once a Teams channel is connected.

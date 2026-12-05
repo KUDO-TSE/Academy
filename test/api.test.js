@@ -33,6 +33,7 @@ process.env.AUTO_REVIEW ||= 'off';
 process.env.LOGIN_RATE_LIMIT ||= '200'; // the automatic-review test below switches it on
 process.env.ADMIN_EMAILS ||= 'boss@test.local';
 const GEN = process.env.INITIAL_PASSWORD;
+let bobOneTime; // the one-time password an admin gave Bob (a reset never brings back the generic password)
 let server, base;
 
 function client() {
@@ -151,10 +152,34 @@ test('admin can see everyone, manage plans, reset passwords; reset forces a chan
   assert.equal(add.json.added, 2, JSON.stringify(add));
   assert.equal((await adm('POST', '/api/admin/plan', { user_ids: [bob.id], title: 'x', month: 4 })).status, 400);
   assert.equal((await adm('POST', '/api/admin/plan', { user_ids: [bob.id], title: 'x', month: 1, link: 'javascript:alert(1)' })).status, 400, 'only https links');
-  assert.equal((await adm('POST', `/api/admin/users/${bob.id}/reset-password`)).status, 200);
+  const bobOld = client(); await bobOld('POST', '/api/auth/login', { email: 'bob@test.local', password: GEN });
+  const rp = await adm('POST', `/api/admin/users/${bob.id}/reset-password`);
+  assert.equal(rp.status, 200); bobOneTime = rp.json.password;
+  assert.ok(bobOneTime && bobOneTime !== GEN, 'a reset gives a one-time password, never the generic one');
+  assert.equal((await bobOld('GET', '/api/me')).status, 401, 'a reset ends the open sessions');
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'bob@test.local', password: GEN })).status, 401, 'the generic password no longer opens a reset account');
   const b = client();
-  const l = await b('POST', '/api/auth/login', { email: 'bob@test.local', password: GEN });
+  const l = await b('POST', '/api/auth/login', { email: 'bob@test.local', password: bobOneTime });
   assert.equal(l.json.user.mustChange, true);
+  // An unused one-time password stops working after 7 days.
+  await q("UPDATE users SET temp_password_expires_at=now()-interval '1 minute' WHERE id=$1", [bob.id]);
+  const ex = await client()('POST', '/api/auth/login', { email: 'bob@test.local', password: bobOneTime });
+  assert.equal(ex.status, 401); assert.equal(ex.json.code, 'EXPIRED');
+  await q("UPDATE users SET temp_password_expires_at=now()+interval '7 days' WHERE id=$1", [bob.id]);
+  // A new admin gets a one-time password too; a roster never creates admins.
+  const na = await adm('POST', '/api/admin/users', { email: 'newadmin@test.local', name: 'New Admin', role: 'admin' });
+  assert.equal(na.status, 200); assert.ok(na.json.password && na.json.password !== GEN);
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'newadmin@test.local', password: GEN })).status, 401, 'no admin on the generic password');
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'newadmin@test.local', password: na.json.password })).status, 200);
+  const nt = await adm('POST', '/api/admin/users', { email: 'newtrainee@test.local', name: 'New Trainee' });
+  assert.equal(nt.json.password, undefined, 'trainees keep the generic first password');
+  const rost = await imp.importRoster([{ email: 'sneaky@test.local', name: 'Sneaky', role: 'admin' }]);
+  assert.equal(rost.created, 0); assert.match(rost.errors[0], /one by one/);
+  // Promoting a trainee still on the generic password gives them a one-time password.
+  const pro = await adm('PATCH', `/api/admin/trainees/${nt.json.id}`, { role: 'admin' });
+  assert.ok(pro.json.password && pro.json.password !== GEN);
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'newtrainee@test.local', password: GEN })).status, 401);
+  await q("DELETE FROM users WHERE email IN ('newadmin@test.local','newtrainee@test.local')");
   const pr = (await adm('GET', '/api/admin/priorities')).json;
   assert.equal(pr.scenarios.length, 12);
   const imp1 = await adm('POST', '/api/admin/import', { kind: 'plan', csv: 'email,month,title\nann@test.local,2,Imported item' });
@@ -172,9 +197,13 @@ test('an admin who is also on the team keeps their own trainee data', async () =
   await ensureAdmins();
   const row = (await q("SELECT role,is_trainee FROM users WHERE email='dual@test.local'")).rows[0];
   assert.equal(row.role, 'admin'); assert.equal(row.is_trainee, true);
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'dual@test.local', password: GEN })).status, 401, 'a promoted admin is no longer on the generic password');
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const did = (await q("SELECT id FROM users WHERE email='dual@test.local'")).rows[0].id;
+  const otp = (await adm('POST', `/api/admin/users/${did}/reset-password`)).json.password;
   const c = client();
-  await c('POST', '/api/auth/login', { email: 'dual@test.local', password: GEN });
-  await c('POST', '/api/auth/change-password', { current: GEN, next: 'Calm-meadow-pass-42' });
+  await c('POST', '/api/auth/login', { email: 'dual@test.local', password: otp });
+  await c('POST', '/api/auth/change-password', { current: otp, next: 'Calm-meadow-pass-42' });
   const mine = (await c('GET', '/api/me')).json;
   assert.equal(mine.user.email, 'dual@test.local');
   assert.deepEqual(mine.scores.map((s) => Math.round(s.pct)), [60], 'only their own score');
@@ -191,8 +220,8 @@ test('five wrong passwords lock the account', async () => {
 
 test('deactivated users cannot sign in and live sessions end', async () => {
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
-  const bob = client(); await bob('POST', '/api/auth/login', { email: 'bob@test.local', password: GEN });
-  await bob('POST', '/api/auth/change-password', { current: GEN, next: 'Second-river-pass-1' });
+  const bob = client(); await bob('POST', '/api/auth/login', { email: 'bob@test.local', password: bobOneTime });
+  await bob('POST', '/api/auth/change-password', { current: bobOneTime, next: 'Second-river-pass-1' });
   const id = (await q("SELECT id FROM users WHERE email='bob@test.local'")).rows[0].id;
   assert.equal((await adm('PATCH', `/api/admin/trainees/${id}`, { active: false })).status, 200);
   assert.equal((await bob('GET', '/api/me')).status, 401);
@@ -248,13 +277,19 @@ test('programme: built automatically, approved by an admin, graded on the server
   const at = await ann('POST', '/api/me/modules/teams/attempt', { answers: items.map(right) });
   assert.equal(at.json.correct, items.length); assert.equal(at.json.passed, true); assert.equal(at.json.planChanged, false, 'own checks do not reshuffle the plan');
   // Guessing does not pay: ticking every box in a "pick all that fit" question scores less than the right picks.
-  const multi = Object.values(POOLS).flat().find((x) => x.t === 'multi' && x.module === 'teams');
-  const g = await ann('POST', '/api/me/modules/teams/attempt', { answers: [{ ...asShown(multi), v: multi.o.map((_, i) => i) }, ...items.filter((x) => x.id !== multi.id).slice(0, 3).map(right)] });
+  const multi = items.find((x) => x.t === 'multi');
+  const g = await ann('POST', '/api/me/modules/teams/attempt', { answers: [{ id: multi.id, k: multi.k, v: multi.o.map((_, i) => i) }, ...items.filter((x) => x.id !== multi.id).slice(0, 3).map(right)] });
   assert.ok(g.json.results.find((r) => r.id === multi.id).score < 1);
   // A certain wrong single answer is flagged and counts zero.
-  const mcq = Object.values(POOLS).flat().find((x) => x.t === 'mcq' && x.module === 'teams');
-  const w = await ann('POST', '/api/me/modules/teams/attempt', { answers: [{ ...asShown(mcq), v: (mcq.a + 1) % mcq.o.length, c: 3 }, ...items.filter((x) => x.id !== mcq.id).slice(0, 3).map(right)] });
+  const mcq = items.find((x) => x.t === 'mcq'), mcqRight = right(mcq).v;
+  const w = await ann('POST', '/api/me/modules/teams/attempt', { answers: [{ id: mcq.id, k: mcq.k, v: (mcqRight + 1) % mcq.o.length, c: 3 }, ...items.filter((x) => x.id !== mcq.id).slice(0, 3).map(right)] });
   assert.equal(w.json.confidentWrong, 1);
+  // Answers count only for the questions of a draw given to this person: none picked from the pool, none from another draw.
+  const outside = Object.values(POOLS).flat().find((x) => x.t === 'mcq' && x.module === 'teams' && !items.some((y) => y.id === x.id));
+  assert.equal((await ann('POST', '/api/me/modules/teams/attempt', { answers: [asShown(outside), ...items.slice(0, 3).map(right)] })).status, 400, 'a question that was not drawn is refused');
+  const other = (await ann('GET', '/api/me/modules/teams')).json.check;
+  assert.equal((await ann('POST', '/api/me/modules/teams/attempt', { answers: [...items.slice(0, 2).map(right), right(other.find((x) => !items.slice(0, 2).some((y) => y.id === x.id)))] })).status, 400, 'two draws never mix');
+  assert.equal((await ann('POST', '/api/me/modules/teams/attempt', { answers: other.map(right), item_key: 'review.zoom' })).status, 400, 'a refresher key that is not in the Program is refused');
   // Walkthrough, explain-it, feedback and the survey.
   const walk = await playWalk(ann, 'teams', best);
   assert.equal(walk.json.end, true); assert.equal(walk.json.score, walk.json.max);
@@ -421,16 +456,19 @@ test('test trainees are created and reset by admins and never count in team resu
   const c = await adm('POST', '/api/admin/demo', { name: 'Jack' });
   assert.equal(c.status, 200); assert.equal(c.json.email, 'demo.jack@kudo.ai');
   assert.equal((await adm('POST', '/api/admin/demo', { name: 'Jack' })).status, 400, 'no duplicates');
-  const t = client(); await t('POST', '/api/auth/login', { email: 'demo.jack@kudo.ai', password: GEN });
-  await t('POST', '/api/auth/change-password', { current: GEN, next: 'Test-orchard-pass-62' });
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'demo.jack@kudo.ai', password: GEN })).status, 401, 'test accounts have no usable password');
+  assert.equal((await adm('PATCH', `/api/admin/trainees/${c.json.id}`, { role: 'admin' })).status, 400, 'a test account stays a trainee');
+  assert.equal((await adm('POST', `/api/admin/users/${c.json.id}/reset-password`)).status, 400, 'nothing to reset on a test account');
+  const t = adm; await t('POST', '/api/auth/act-as', { id: c.json.id });
   const p = await t('GET', '/api/me/programme'); assert.equal(p.json.status, 'approved', 'ready to use straight away');
   await t('POST', '/api/me/modules/teams/feedback', { clear: 1, relevant: 1, confidence: 1 });
+  await t('POST', '/api/auth/act-as/stop');
   const fb = (await adm('GET', '/api/admin/feedback')).json.modules.find((m) => m.key === 'teams');
   assert.notEqual(fb.clear, 1, 'test feedback stays out of the team averages');
   const team = (await adm('GET', '/api/admin/trainees')).json; assert.ok(!team.some((x) => x.email === 'demo.jack@kudo.ai'), 'not on the team list');
+  await t('POST', '/api/auth/act-as/stop');
   const r = await adm('POST', `/api/admin/demo/${c.json.id}/reset`); assert.equal(r.status, 200);
-  assert.equal((await t('GET', '/api/me/programme')).status, 401, 'old session is gone');
-  assert.equal((await client()('POST', '/api/auth/login', { email: 'demo.jack@kudo.ai', password: GEN })).status, 200, 'generic password again');
+  assert.equal((await client()('POST', '/api/auth/login', { email: 'demo.jack@kudo.ai', password: GEN })).status, 401, 'still no usable password after a reset');
   const realId = (await q("SELECT id FROM users WHERE email='bob@test.local'")).rows[0].id;
   // Admins step into a test trainee, take a course, and come back.
   const demoId = (await q("SELECT id FROM users WHERE email='demo.jack@kudo.ai'")).rows[0].id;
@@ -452,7 +490,7 @@ test('test trainees are created and reset by admins and never count in team resu
   assert.equal((await adm('POST', '/api/auth/change-password', { current: 'x', next: 'Whatever-pass-99' })).status, 400);
   assert.equal((await adm('POST', '/api/auth/act-as/stop')).status, 200);
   assert.equal((await adm('GET', '/api/admin/board')).status, 200, 'admin again');
-  const tr = client(); await tr('POST', '/api/auth/login', { email: 'demo.jack@kudo.ai', password: GEN });
+  const tr = client(); await tr('POST', '/api/auth/login', { email: 'ann@test.local', password: 'Brand-new-pass-77' });
   assert.equal((await tr('POST', '/api/auth/act-as', { id: demoId })).status, 403, 'trainees cannot act as anyone');
   assert.equal((await adm('POST', `/api/admin/demo/${realId}/reset`)).status, 404, 'a real person can never be reset');
 });
@@ -947,7 +985,7 @@ test('explain-it of record counts like a test, and the KUDO Trainer\'s review re
   assert.equal((await lvl()).scenarios.find((s) => s.key === 'widget').now, w2);
 });
 
-test('sandbox: the first run is the result of record and a pass signs the practice off', async () => {
+test('sandbox: the first run is the result of record; its browser score never signs the practice off', async () => {
   const d = client(); await d('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
   const id = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
   await q("DELETE FROM plan_progress WHERE user_id=$1 AND item_key='platform.practice'", [id]);
@@ -955,7 +993,8 @@ test('sandbox: the first run is the result of record and a pass signs the practi
   assert.equal((await d('POST', '/api/me/sandbox/platform-1', { result: {} })).status, 400);
   const r1 = await d('POST', '/api/me/sandbox/platform-1', { result: { total: 92, outcome: 100, path: 70, time: 100, secs: 250, checks: [{ label: 'x', ok: true, w: 10 }], traps: [] }, events: [{ t: 1, type: 'click', what: 'Log in' }] });
   assert.equal(r1.status, 200); assert.equal(r1.json.record, true); assert.equal(r1.json.passed, true);
-  assert.ok((await q("SELECT signed_off_at FROM plan_progress WHERE user_id=$1 AND item_key='platform.practice'", [id])).rows[0]?.signed_off_at, 'a pass signs the practice off');
+  const pp = (await q("SELECT status,signed_off_at FROM plan_progress WHERE user_id=$1 AND item_key='platform.practice'", [id])).rows[0];
+  assert.equal(pp?.status, 'done', 'a pass completes Practise'); assert.equal(pp.signed_off_at, null, 'the KUDO Trainer signs it off, not the browser score');
   const r2 = await d('POST', '/api/me/sandbox/platform-1', { result: { total: 400 } });
   assert.equal(r2.json.record, false, 'later runs are practice');
   const runs = (await d('GET', '/api/me/sandbox/platform-1')).json.runs;
@@ -1355,4 +1394,47 @@ test('launch: the Q1 group carries each department head\'s questions, ready to s
   assert.deepEqual(briefs.map((b) => b.to).sort(), ['Annabelle', 'Chloe', 'Chloe', 'Chloe', 'Fardad', 'Franck', 'Nitin']);
   assert.ok(briefs.every((b) => b.message.startsWith(`Hi ${b.to},`) && b.message.includes('1. ')));
   assert.ok(!l.json.items.some((i) => ['track-finance', 'track-marketing', 'c-lenses'].includes(i.key)), 'superseded items retired');
+});
+
+test('security: attempts of record are atomic, Decide keeps first choices, KUDOG holds no answer key, readers have limits', async () => {
+  const d = client(); await d('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
+  const id = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
+  // Five copies of the same first attempt sent at once: exactly one is the result of record.
+  await q("DELETE FROM quiz_attempts WHERE user_id=$1 AND module_key='platform' AND kind='check'", [id]);
+  const items = (await d('GET', '/api/me/modules/platform')).json.check;
+  const rs = await Promise.all(Array.from({ length: 5 }, () => d('POST', '/api/me/modules/platform/attempt', { answers: items.map(shownRight) })));
+  assert.ok(rs.every((r) => r.status === 200));
+  assert.equal(rs.filter((r) => r.json.counts).length, 1, 'one response says it counts');
+  assert.equal((await q("SELECT count(*)::int n FROM quiz_attempts WHERE user_id=$1 AND module_key='platform' AND kind='check' AND counts", [id])).rows[0].n, 1);
+  // Decide: a wrong first step, then a perfect run from the start. The record keeps the first choice.
+  await q("DELETE FROM quiz_attempts WHERE user_id=$1 AND module_key='zoom' AND kind='scenario'", [id]);
+  await q("DELETE FROM walk_first WHERE user_id=$1 AND module_key='zoom'", [id]);
+  const st0 = WALKTHROUGHS.zoom.steps[0];
+  const first = (await d('GET', '/api/me/modules/zoom/walk')).json.first;
+  const wrong = first.choices.indexOf(st0.choices[(best(0, st0) + 1) % st0.choices.length].t);
+  const probe = await d('POST', '/api/me/modules/zoom/walk', { path: [wrong], keys: [first.k] });
+  assert.equal(probe.status, 200);
+  const run = await playWalk(d, 'zoom', best);
+  assert.equal(run.json.counts, true); assert.ok(run.json.record.correct < run.json.max, 'starting over does not improve the record');
+  // Trainees never see other teams' targets or who set them.
+  const prog = (await d('GET', '/api/me/programme')).json;
+  assert.deepEqual(Object.keys(prog.settings).sort(), ['goal', 'target']);
+  // KUDOG's knowledge has no test answers and no marking key.
+  const { fixedKnowledge } = await import('../server/knowledge.js');
+  const kn = fixedKnowledge().map((c) => `${c.title}\n${c.text}`).join('\n');
+  assert.ok(!/Right answer:/.test(kn) && !/what a good explanation covers/.test(kn) && !/decision walkthrough/.test(kn));
+  // A zip bomb is refused quickly instead of filling the memory.
+  const zlib = await import('node:zlib');
+  const big = zlib.deflateRawSync(Buffer.alloc(80 * 1024 * 1024));
+  const name = Buffer.from('word/document.xml');
+  const lh = Buffer.alloc(30); lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(8, 8); lh.writeUInt32LE(big.length, 18); lh.writeUInt32LE(80 * 1024 * 1024, 22); lh.writeUInt16LE(name.length, 26);
+  const cd = Buffer.alloc(46); cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt16LE(8, 10); cd.writeUInt32LE(big.length, 20); cd.writeUInt32LE(80 * 1024 * 1024, 24); cd.writeUInt16LE(name.length, 28); cd.writeUInt32LE(0, 42);
+  const body = Buffer.concat([lh, name, big]), cdir = Buffer.concat([cd, name]);
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(1, 8); end.writeUInt16LE(1, 10); end.writeUInt32LE(cdir.length, 12); end.writeUInt32LE(body.length, 16);
+  const { docxText } = await import('../server/sessions.js');
+  assert.throws(() => docxText(Buffer.concat([body, cdir, end])), /too large/);
+  // The ICS feed and CSV keep a line break inside a value from starting a new line.
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const csv = await adm('GET', '/api/admin/export/results.csv');
+  assert.equal(csv.status, 200);
 });

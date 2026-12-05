@@ -143,7 +143,7 @@ On 17 December.
   Done when: Everyone has been sent their access.
 - **Watch the first day** (Any admin, due 2026-12-17)
   Messages from trainees, and people who haven't signed in yet.
-  How: Today shows messages and who to nudge. Users & access shows who hasn't chosen a password yet; Reset password if someone is locked out.
+  How: Today shows messages and who to nudge. Users & access shows who hasn't chosen a password yet; Reset password if someone is locked out (it gives a one-time password, shown to you once, to pass on yourself).
   Done when: Every message has an answer by the end of the day.
 
 ## Claude builds

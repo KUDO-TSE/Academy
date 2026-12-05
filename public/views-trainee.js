@@ -3,6 +3,7 @@ import { showRecap } from './recap.js';
 import { pairedBars, lineChart, COLORS } from './charts.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { kudogNote } from './assess-ui.js';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // `data` has the shape returned by GET /api/me. The admin "View as trainee" preview builds the same shape.
 const roundsOf = (data, kind) => data.rounds.filter((r) => r.kind === kind && data.scores.some((s) => s.round_id === r.id));
@@ -288,10 +289,10 @@ export function mtrack(from, to, { target = null, fromLabel = null, toLabel = nu
     if (anchor === 'middle' && x < 40) anchor = 'start'; if (anchor === 'middle' && x > 260) anchor = 'end';
     if (anchor === 'end' && x < 40 && !side) { anchor = 'start'; x = Number(X(v)) - 6; }
     if (anchor === 'start' && x > 262 && !side) { anchor = 'end'; x = Number(X(v)) + 6; }
-    return `<text x="${x.toFixed(1)}" y="34" text-anchor="${anchor}" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="${w}" fill="${c}">${t}</text>`;
+    return `<text x="${x.toFixed(1)}" y="34" text-anchor="${anchor}" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="${w}" fill="${c}">${esc(t)}</text>`;
   };
   const fs = near ? (from <= to ? 'l' : 'r') : null, ts = near ? (from <= to ? 'r' : 'l') : null;
-  return svg(`<svg class="mtk ${big ? 'big' : ''}" viewBox="-20 0 340 40" role="img" aria-label="${fromLabel ?? ''} ${toLabel ?? ''}">
+  return svg(`<svg class="mtk ${big ? 'big' : ''}" viewBox="-20 0 340 40" role="img" aria-label="${esc(fromLabel ?? '')} ${esc(toLabel ?? '')}">
     <line x1="10" y1="10" x2="290" y2="10" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/>${seg}${flag}
     ${from != null ? `<g class="mt-pt"${tip(tips.from)}><circle cx="${X(from)}" cy="10" r="11" fill="transparent"/><circle cx="${X(from)}" cy="10" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/></g>` : ''}
     ${to != null ? `<g class="mt-pt"${tip(tips.to)}><circle cx="${X(to)}" cy="10" r="11" fill="transparent"/><circle cx="${X(to)}" cy="10" r="6.5" fill="${col}"/></g>` : ''}
@@ -315,7 +316,7 @@ function progressSummary(d) {
       + (behind ? ' This week\'s courses come first.' : '');
   const tone = !tested.length ? 'start' : dv < 0 ? 'down' : onTarget ? 'good' : 'up';
   const gx = (v) => (8 + v * 1.84).toFixed(1);
-  const gTrack = gain ? svg(`<svg class="bg-track" viewBox="0 0 200 40" role="img" aria-label="${gain.short}: ${gain.start}% at your initial assessment, ${gain.now}% now"><line x1="8" y1="9" x2="192" y2="9" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/><line x1="${gx(gain.start)}" y1="9" x2="${gx(gain.now)}" y2="9" stroke="#7DB547" stroke-width="6" stroke-linecap="round"/><circle cx="${gx(gain.start)}" cy="9" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/><circle cx="${gx(gain.now)}" cy="9" r="6.5" fill="#4E7A1C"/><text x="${gx(gain.start)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="700" fill="#8A7A6C">${gain.start}%</text><text x="${gx(gain.now)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="900" fill="#4E7A1C">${gain.now}%</text></svg>`) : null;
+  const gTrack = gain ? svg(`<svg class="bg-track" viewBox="0 0 200 40" role="img" aria-label="${esc(gain.short)}: ${gain.start}% at your initial assessment, ${gain.now}% now"><line x1="8" y1="9" x2="192" y2="9" stroke="#EFE6DA" stroke-width="6" stroke-linecap="round"/><line x1="${gx(gain.start)}" y1="9" x2="${gx(gain.now)}" y2="9" stroke="#7DB547" stroke-width="6" stroke-linecap="round"/><circle cx="${gx(gain.start)}" cy="9" r="6" fill="#fff" stroke="#6B5A4C" stroke-width="2"/><circle cx="${gx(gain.now)}" cy="9" r="6.5" fill="#4E7A1C"/><text x="${gx(gain.start)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="12" font-weight="700" fill="#8A7A6C">${gain.start}%</text><text x="${gx(gain.now)}" y="32" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="13" font-weight="900" fill="#4E7A1C">${gain.now}%</text></svg>`) : null;
   const panel = (k, ...body) => h('div', { class: 'ps4-p' }, h('span', { class: 'ps-k' }, k), ...body);
   return h('div', { class: `card ps4 ps4-${tone}` },
     h('h2', null, 'Where you stand'),

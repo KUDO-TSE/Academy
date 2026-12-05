@@ -2,7 +2,7 @@
 // Created once at start-up when DEMO_TRAINEE_EMAIL is set. It is flagged is_demo and excluded from team figures and priorities.
 // It signs in with the generic initial password and must choose its own at first sign-in, like everyone else.
 import { q } from './db.js';
-import { hash, initialPassword } from './auth.js';
+import { unusableHash } from './auth.js';
 import { upsertRound } from './importers.js';
 import { refreshPlan, approvePlan } from './engine.js';
 
@@ -19,7 +19,16 @@ export function demoEmails() {
 }
 const nameFor = (email) => { const local = email.split('@')[0].replace(/^demo[.-]?/, '').replace(/[._-]+/g, ' ').trim(); return !local || local === 'trainee' ? 'Demo Trainee' : `Test Trainee (${local.replace(/\b\w/g, (c) => c.toUpperCase())})`; };
 
+/** Once: test accounts made before this change still had the generic password. */
+async function closeDemoPasswords() {
+  if ((await q("SELECT 1 FROM app_settings WHERE key='demo_passwords_v12'")).rowCount) return;
+  const r = await q('UPDATE users SET password_hash=$1, must_change_password=FALSE, temp_password_expires_at=NULL WHERE is_demo RETURNING id', [await unusableHash()]);
+  if (r.rowCount) await q("DELETE FROM user_sessions WHERE (sess->>'userId')::int = ANY($1)", [r.rows.map((x) => x.id)]).catch(() => {});
+  await q("INSERT INTO app_settings (key,value) VALUES ('demo_passwords_v12',$1) ON CONFLICT (key) DO NOTHING", [{ at: new Date().toISOString(), accounts: r.rowCount }]);
+}
+
 export async function ensureDemo() {
+  await closeDemoPasswords().catch((e) => console.error('Closing test account passwords failed:', e.message));
   // Any test trainee still carrying the old pretend progress (created from the start-up list or from the admin page)
   // starts again fresh, once.
   const seeded = (await q("SELECT DISTINCT u.id FROM users u JOIN inputs i ON i.user_id=u.id WHERE u.is_demo AND i.body LIKE '(Demo)%'")).rows;
@@ -50,10 +59,11 @@ export async function resetDemo(id) {
 }
 
 export async function createDemo(email, name) {
-  let pw; try { pw = initialPassword(); } catch { console.warn('INITIAL_PASSWORD not set: demo trainee not created.'); return null; }
+  // A test account has a password nobody knows: admins open it with View as a trainee. With the generic password,
+  // any trainee could sign in as a test trainee (some carry real colleagues' names for the showcase).
   const u = await q(`INSERT INTO users (email,name,role,region,team,weight,demand_scenario,struggle_scenarios,struggle_text,profile,password_hash,must_change_password,is_demo)
                      VALUES ($1,$6,'trainee','EMEA','Client Managers',0,'teams',$2,$3,$4,$5,TRUE,TRUE) RETURNING id`,
-    [email, ['hybrid', 'rtmp'], 'How do I explain Dante and the Audio Manager without getting lost?', { learning_pref: 'Short Videos', unsure_behaviour: 'Ask a colleague; Bring in a specialist', self_sufficiency: 3 }, await hash(pw), name]);
+    [email, ['hybrid', 'rtmp'], 'How do I explain Dante and the Audio Manager without getting lost?', { learning_pref: 'Short Videos', unsure_behaviour: 'Ask a colleague; Bring in a specialist', self_sufficiency: 3 }, await unusableHash(), name]);
   const id = u.rows[0].id;
   const selfR = await upsertRound({ key: 'oct-2026-self', label: 'Oct 2026 Self Assessment', kind: 'self', taken_on: '2026-10-21', sort: 1 });
   const liveR = await upsertRound({ key: 'oct-2026-live', label: 'Oct 2026 Knowledge Test', kind: 'live', taken_on: '2026-11-09', sort: 1 });

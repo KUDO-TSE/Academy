@@ -135,9 +135,9 @@ export function computeLevels(u, ctx, { forPlanning = false } = {}) {
   for (const i of ctx.inputs.get(u.id) || []) if (after(i.happened_on)) events.push({ at: i.happened_on, type: 'input', i });
   // Explain-it recordings of record count like a test: the automatic score, replaced by the KUDO Trainer's when they review it.
   for (const sb of ctx.subs.get(u.id) || []) if ((sb.kind || 'explain') === 'explain' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'explain', sb });
-  // Practise counts too: the quick recall or spoken practice task of record, and each sandbox exercise's first run.
+  // Practise counts too: the quick recall or spoken practice task of record. A sandbox score is worked out in the
+  // browser, so it is practice only: it never moves a level (the KUDO Trainer sees the runs and signs off Practise).
   for (const sb of ctx.subs.get(u.id) || []) if (sb.kind === 'practice' && sb.counts !== false && ['auto', 'reviewed'].includes(sb.status) && sb.rubric && after(sb.created_at)) events.push({ at: sb.created_at, type: 'practice', module: sb.module_key, score: explainScore(sb.rubric), what: 'Practice', reviewed: sb.status === 'reviewed' });
-  for (const r of ctx.sbx?.get(u.id) || []) if (SANDBOX[r.scenario] && r.score != null && after(r.created_at)) events.push({ at: r.created_at, type: 'practice', module: SANDBOX[r.scenario], score: r.score, what: 'Sandbox' });
   events.sort((x, y) => new Date(x.at) - new Date(y.at));
   for (const e of events) {
     if (e.type === 'attempt') {

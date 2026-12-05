@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import crypto from 'node:crypto';
 import { q, audit } from './db.js';
 
 const ROUNDS = 12;
@@ -9,6 +10,29 @@ export const verify = (pw, h) => bcrypt.compare(pw, h);
 export function initialPassword() {
   const pw = process.env.INITIAL_PASSWORD;
   if (!pw) throw new Error('INITIAL_PASSWORD is not set');
+  return pw;
+}
+
+// A one-time password: readable (no 0/O, 1/l), with letters and digits, given once to the admin who creates or resets
+// the account and valid 7 days. Admin accounts and resets never get the generic password, which every trainee knows.
+export const ONE_TIME_DAYS = 7;
+export function oneTimePassword() {
+  const A = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ', D = '23456789', all = A + D;
+  const pick = (set) => set[crypto.randomInt(set.length)];
+  const chars = [pick(A), pick(D), ...Array.from({ length: 10 }, () => pick(all))];
+  for (let i = chars.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [chars[i], chars[j]] = [chars[j], chars[i]]; }
+  const s = chars.join('');
+  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
+}
+/** A password nobody knows (test accounts, admins waiting for a reset): the account opens only through act-as or a reset. */
+export const unusableHash = () => hash(crypto.randomBytes(32).toString('base64url'));
+/** Give an account a one-time password: it must be changed at first sign-in, expires in 7 days, and ends its sessions. */
+export async function setOneTimePassword(id) {
+  const pw = oneTimePassword();
+  const r = await q(`UPDATE users SET password_hash=$2, must_change_password=TRUE, failed_logins=0, locked_until=NULL,
+                     temp_password_expires_at=now()+($3||' days')::interval WHERE id=$1 RETURNING id`, [id, await hash(pw), String(ONE_TIME_DAYS)]);
+  if (!r.rowCount) return null;
+  await q("DELETE FROM user_sessions WHERE (sess->>'userId')::int = $1", [id]).catch(() => {});
   return pw;
 }
 
@@ -23,24 +47,32 @@ export function checkNewPassword(pw, user) {
   return null;
 }
 
-// Create the admin accounts listed in ADMIN_EMAILS if they do not exist yet. Never touches existing accounts.
+// Create the admin accounts listed in ADMIN_EMAILS if they do not exist yet. Never touches existing admins.
+// The generic password is used only to start a brand-new Academy (no admin has chosen a password yet). After that, a
+// new ADMIN_EMAILS admin gets a password nobody knows: another admin uses Reset password to give them a one-time one.
 export async function ensureAdmins() {
   const emails = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
   if (!emails.length) return;
-  let pw;
-  try { pw = initialPassword(); } catch { console.warn('INITIAL_PASSWORD not set: admin accounts were not created.'); return; }
-  const h = await hash(pw);
+  const started = (await q("SELECT 1 FROM users WHERE role='admin' AND active AND NOT must_change_password LIMIT 1")).rowCount > 0;
+  let h;
+  if (started) h = await unusableHash();
+  else { let pw; try { pw = initialPassword(); } catch { console.warn('INITIAL_PASSWORD not set: admin accounts were not created.'); return; } h = await hash(pw); }
   for (const email of emails) {
     const name = email.split('@')[0].replace(/^./, (c) => c.toUpperCase());
     const r = await q(
       `INSERT INTO users (email, name, role, team, weight, password_hash, must_change_password)
        VALUES ($1,$2,'admin','Admin',0,$3,TRUE) ON CONFLICT (lower(email)) DO NOTHING RETURNING id`,
       [email, name, h]);
-    if (r.rowCount) console.log('Created admin account', email);
+    if (r.rowCount) console.log('Created admin account', email, started ? '(another admin gives them a one-time password with Reset password)' : '');
     else {
-      // Already exists (for example loaded from the roster as a trainee): make them an admin who also keeps their own trainee data.
-      const p = await q(`UPDATE users SET role='admin', is_trainee=TRUE WHERE lower(email)=$1 AND role='trainee' AND NOT role_locked RETURNING id`, [email]);
-      if (p.rowCount) console.log('Promoted to admin (keeps own trainee data)', email);
+      // Already exists (for example loaded from the roster as a trainee): make them an admin who also keeps their own
+      // trainee data. A test account is never promoted. If they are still on the generic password, it stops working:
+      // an admin with that password would be open to every trainee, so another admin gives them a one-time password.
+      const p = await q(`UPDATE users SET role='admin', is_trainee=TRUE WHERE lower(email)=$1 AND role='trainee' AND NOT role_locked AND NOT is_demo RETURNING id, must_change_password`, [email]);
+      if (p.rowCount) {
+        if (p.rows[0].must_change_password && started) await q('UPDATE users SET password_hash=$2, temp_password_expires_at=NULL WHERE id=$1', [p.rows[0].id, await unusableHash()]);
+        console.log('Promoted to admin (keeps own trainee data)', email);
+      }
     }
   }
 }
@@ -61,10 +93,13 @@ export async function loadUser(req, res, next) {
   const id = s?.userId;
   if (!id) return next();
   try {
-    const r = await q('SELECT id,email,name,role,region,team,is_trainee,is_demo,must_change_password,active,tour_seen_at,hints,track,stage,access_locked,opens_on FROM users WHERE id=$1', [id]);
+    const r = await q('SELECT id,email,name,role,region,team,is_trainee,is_demo,must_change_password,active,tour_seen_at,hints,track,stage,access_locked,opens_on,created_at FROM users WHERE id=$1', [id]);
     const u = r.rows[0];
+    // A session belongs to one account: the account's creation time is kept at sign-in and must still match, so a
+    // session can never pass to another account that later gets the same id (after a backup restore, say).
+    const same = u && (s.uc == null || new Date(u.created_at).getTime() === s.uc);
     // A lock applied while someone is signed in ends their session at the next request.
-    if (u && u.active && !isClosed(u)) req.user = u; else req.session.userId = null;
+    if (u && same && u.active && !isClosed(u)) req.user = u; else { req.session.userId = null; req.session.actAs = null; }
     // An admin can step into a test trainee to take the courses. The session stays the admin's; while acting, the
     // request runs as the test trainee only (no admin rights), and only ever for accounts flagged as test trainees.
     const actAs = req.session?.actAs;
@@ -116,6 +151,8 @@ export async function login(req, email, password) {
   if (!u || !u.active) { await verify(String(password || ''), DUMMY_HASH).catch(() => {}); return { ok: false }; }
   if (u.locked_until && new Date(u.locked_until) > new Date()) return { ok: false, locked: true };
   const ok = await verify(String(password || ''), u.password_hash);
+  // A one-time password that was never used stops working after 7 days.
+  if (ok && u.must_change_password && u.temp_password_expires_at && new Date(u.temp_password_expires_at) < new Date()) return { ok: false, expired: true };
   if (!ok) {
     const fails = u.failed_logins + 1;
     if (fails >= MAX_FAILS) {

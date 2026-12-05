@@ -1971,7 +1971,7 @@ export function sandboxView(key, { onExit } = {}) {
   }
   async function finish() {
     if (S.finished) return;
-    if (!(await kudogConfirm({ title: 'Finish this run?', text: 'Your result is worked out now, and your first run is the one that counts.', say: 'Ready? Let\'s see how you did!', yes: 'See my result', no: 'Keep working', mood: 'thinking' }))) return;
+    if (!(await kudogConfirm({ title: 'Finish this run?', text: 'Your result is worked out now. Your first run is the one kept, and your KUDO Trainer looks at it.', say: 'Ready? Let\'s see how you did!', yes: 'See my result', no: 'Keep working', mood: 'thinking' }))) return;
     S.finished = true; clearInterval(tick);
     const r = score();
     let saved = null;

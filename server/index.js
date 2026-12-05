@@ -11,6 +11,7 @@ import session from 'express-session';
 import connectPgSimple from 'connect-pg-simple';
 import rateLimit from 'express-rate-limit';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { pool, q, migrate, audit } from './db.js';
 import { ensureAdmins, loadUser, IDLE_MS, requireAuth, requireAdmin, csrfGuard, login, hash, verify, checkNewPassword } from './auth.js';
@@ -37,9 +38,17 @@ import { releasesRouter, whatsNewRouter, loadContentEdits, loadReleaseHistory } 
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const prod = process.env.NODE_ENV === 'production';
+// Local work and tests only: everywhere else (production, or NODE_ENV not set at all) the safe settings apply.
+const devOrTest = ['development', 'test'].includes(process.env.NODE_ENV);
+// Without SESSION_SECRET outside local work, a random secret is made at start (everyone signs in again after a
+// restart) rather than a value written in the code. The seal key of the knowledge checks follows the same secret.
+if (!process.env.SESSION_SECRET && !devOrTest) {
+  process.env.SESSION_SECRET = crypto.randomBytes(32).toString('base64url');
+  console.warn('SESSION_SECRET is not set: using a random one for this run. Set it in Railway so sessions survive restarts.');
+}
 
 export async function createApp() {
-  if (prod && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 24)) throw new Error('SESSION_SECRET must be set (24+ characters) in production.');
+  if (prod && process.env.SESSION_SECRET.length < 24) throw new Error('SESSION_SECRET must be 24+ characters in production.');
   await migrate();
   await ensureAdmins();
   await ensureDemo();
@@ -70,7 +79,7 @@ export async function createApp() {
         formAction: ["'self'"],
       },
     },
-    hsts: prod,
+    hsts: !devOrTest,
   }));
   // Explain-it recordings arrive as base64 audio; everything else stays small.
   const bigJson = express.json({ limit: '9mb' }), smallJson = express.json({ limit: '2.5mb' });
@@ -81,11 +90,12 @@ export async function createApp() {
   app.use(session({
     store: new PgStore({ pool, createTableIfMissing: true, tableName: 'user_sessions' }),
     name: 'academy.sid',
-    secret: process.env.SESSION_SECRET || 'dev-only-secret-not-for-production',
+    secret: process.env.SESSION_SECRET || 'local-dev-and-tests-only',
     resave: false,
     saveUninitialized: false,
     rolling: true,
-    cookie: { httpOnly: true, sameSite: 'lax', secure: prod, maxAge: 1000 * 60 * 60 * 8 },
+    // Secure on every HTTPS request (Railway, behind its proxy), whatever NODE_ENV says; plain http stays for local work.
+    cookie: { httpOnly: true, sameSite: 'lax', secure: devOrTest ? false : 'auto', maxAge: 1000 * 60 * 60 * 8 },
   }));
   app.use(loadUser);
   app.use(trackVisit);
@@ -107,11 +117,13 @@ export async function createApp() {
           const when = r.opensOn ? new Date(`${r.opensOn}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' }) : null;
           return res.status(403).json({ code: 'CLOSED', opensOn: r.opensOn, error: when ? `Your KUDO Academy opens on ${when}. Your password will work from that day.` : 'Your KUDO Academy isn\'t open yet. Your admin will let you know when it is.' });
         }
+        if (r.expired) return res.status(401).json({ code: 'EXPIRED', error: 'This one-time password has expired. Ask your KUDO Trainer for a new one.' });
         return res.status(401).json({ error: r.locked ? 'This account is temporarily locked. Try again in 15 minutes.' : 'Email or password is not right.' });
       }
       req.session.regenerate((err) => {
         if (err) return next(err);
         req.session.userId = r.user.id;
+        req.session.uc = new Date(r.user.created_at).getTime();
         req.session.save(async (err2) => {
           if (err2) return next(err2);
           await audit({ user: r.user }, 'login', r.user.email);
@@ -167,6 +179,8 @@ export async function createApp() {
       const d = await q('SELECT id,name FROM users WHERE id=$1 AND is_demo AND active', [id]);
       if (!d.rowCount) return res.status(404).json({ error: 'Not a test trainee.' });
       req.session.actAs = id;
+      // Test accounts are never signed in to: opening one counts as its last sign-in, so the list shows it in use.
+      await q('UPDATE users SET last_login_at=now() WHERE id=$1', [id]);
       await audit(req, 'act_as.start', d.rows[0].name);
       req.session.save((err) => (err ? next(err) : res.json({ ok: true })));
     } catch (e) { next(e); }
@@ -184,6 +198,7 @@ export async function createApp() {
   });
   app.post('/api/auth/act-as/stop', (req, res, next) => {
     if (!req.session?.actAs) return res.json({ ok: true });
+    if (!req.realAdmin) { req.session.actAs = null; return res.json({ ok: true }); }
     const name = req.user?.name; req.session.actAs = null;
     audit({ user: req.realAdmin }, 'act_as.stop', name);
     req.session.save((err) => (err ? next(err) : res.json({ ok: true })));
@@ -199,7 +214,7 @@ export async function createApp() {
       const problem = checkNewPassword(np, req.user);
       if (problem) return res.status(400).json({ error: problem });
       if (await verify(String(np), r.rows[0].password_hash)) return res.status(400).json({ error: 'Choose a password that is different from the current one.' });
-      await q('UPDATE users SET password_hash=$2, must_change_password=FALSE WHERE id=$1', [req.user.id, await hash(np)]);
+      await q('UPDATE users SET password_hash=$2, must_change_password=FALSE, temp_password_expires_at=NULL WHERE id=$1', [req.user.id, await hash(np)]);
       await audit(req, 'password.change', req.user.email);
       // Sign out other sessions of this user, keep this one.
       await q(`DELETE FROM user_sessions WHERE (sess->>'userId')::int = $1 AND sid <> $2`, [req.user.id, req.sessionID]).catch(() => {});
@@ -207,6 +222,11 @@ export async function createApp() {
     } catch (e) { next(e); }
   });
 
+  // Recordings and written answers sent for review: a few per course are normal, a burst is not. Per person (the
+  // account, not the address), so a whole office behind one address is never blocked together.
+  const explainLimiter = rateLimit({ windowMs: 10 * 60 * 1000, limit: Number(process.env.EXPLAIN_RATE_LIMIT) || 15, standardHeaders: true, legacyHeaders: false,
+    keyGenerator: (req) => `u${req.user?.id}`, skip: (req) => req.method !== 'POST' || !req.user, message: { error: 'That\'s a lot of answers in a short time. Wait a few minutes, then send it again.' } });
+  app.use('/api/me/explain', requireAuth, explainLimiter);
   app.use('/api/me', requireAuth, meRouter);
   app.use('/api/me', requireAuth, meProgramme);
   app.use('/api/me', requireAuth, collectiblesRouter);

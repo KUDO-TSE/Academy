@@ -43,6 +43,9 @@ try {
   // Counters (SERIAL ids) continue after the highest restored id.
   const seqs = (await client.query("SELECT table_name, column_name, pg_get_serial_sequence(quote_ident(table_name), column_name) AS seq FROM information_schema.columns WHERE table_schema='public' AND column_default LIKE 'nextval%'")).rows;
   for (const s of seqs) if (s.seq && todo.includes(s.table_name)) await client.query(`SELECT setval($1, COALESCE((SELECT max(${ident(s.column_name)}) FROM ${ident(s.table_name)}), 0) + 1, false)`, [s.seq]);
+  // Everyone signs in again: a session from before the restore could otherwise point at an id that now belongs to
+  // someone else. (Sessions are also bound to the account's creation time, as a second guard.)
+  if (existing.has('user_sessions')) await client.query('DELETE FROM user_sessions');
   await client.query('COMMIT');
   console.log('Restored. Restart the app so it reloads everything.');
 } catch (e) {

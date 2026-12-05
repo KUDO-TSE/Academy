@@ -4,7 +4,7 @@
 import { MODULES } from './curriculum.js';
 import { EXTRA_MODULES } from './tracks.js';
 import { STORIES } from './stories.js';
-import { EXPLAIN, PRACTICE, WALKTHROUGHS } from './curriculum-extra.js';
+import { PRACTICE } from './curriculum-extra.js';
 import { CASES } from './curriculum-bank.js';
 import { q } from './db.js';
 
@@ -24,15 +24,14 @@ function staticChunks() {
       for (const s of m.sections || []) add(m.key, `${m.title}: ${s.title}`, s.points.map((p) => `- ${p}`).join('\n'));
       if (m.escalate?.length) add(m.key, `${m.title}: when to hand over`, m.escalate.map((p) => `- ${p}`).join('\n'));
     }
-    if (EXPLAIN[m0.key]) add(m.key, `${m.title}: what a good explanation covers`, EXPLAIN[m0.key].points.map((p) => `- ${p}`).join('\n'));
+    // Nothing that is scored goes in: not the key points Explain it is marked against, not the Decide answers, not the
+    // test questions with their answers. KUDOG explains the lessons; he never hands out the answer key.
     if (PRACTICE[m0.key]) add(m.key, `${m.title}: practice task`, PRACTICE[m0.key].prompt);
     if (CASES[m0.key]) add(m.key, `${m.title}: worked example`, strings(CASES[m0.key]).join('\n'));
     if (STORIES[m0.key]) add(m.key, `${m.title}: lesson story`, strings(STORIES[m0.key].slides).join('\n'));
-    if (WALKTHROUGHS[m0.key]) add(m.key, `${m.title}: decision walkthrough`, strings(WALKTHROUGHS[m0.key]).join('\n').slice(0, 3000));
-    for (const x of m0.quiz || []) add(m.key, `${m.title}: check question`, `Q: ${x.q}\nRight answer: ${Array.isArray(x.a) ? x.a.map((i) => x.o[i]).join('; ') : x.o?.[x.a] ?? ''}\nWhy: ${x.why || ''}`);
   }
   // The courses outside the Program (KUDO essentials, Security, Running a client session, the Engineering lens): their
-  // lessons and check questions are part of KUDOG's knowledge too. The concept check has no KUDO facts.
+  // lessons are part of KUDOG's knowledge too. The concept check has no KUDO facts.
   for (const m of EXTRA_MODULES.filter((x) => !x.noLesson)) {
     add(m.key, `${m.title}: overview`, [m.summary, ...(m.objectives || []).map((o) => `- ${o}`)].join('\n'));
     for (const s of m.sections || []) add(m.key, `${m.title}: ${s.title}`, s.points.map((p) => `- ${p}`).join('\n'));
@@ -68,6 +67,8 @@ async function corpus() {
   return cache;
 }
 export const resetKnowledgeCache = () => { cache = null; };
+/** Every piece of fixed knowledge KUDOG reads (for tests). */
+export const fixedKnowledge = () => staticChunks();
 
 /** The passages that best match the question (and the last turns), within a character budget. */
 export async function relevantKnowledge(question, history = [], { budget = 14000, max = 12 } = {}) {

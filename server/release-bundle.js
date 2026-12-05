@@ -2,24 +2,11 @@
 // document). The Academy reads every e-mail, keeps the product content only (no greeting, sign-off, signature, quoted
 // reply or link) and turns it into release notes: one release per version, follow-up e-mails ("Re: ...") merged into
 // the release they complete.
-import zlib from 'node:zlib';
+import { readZip } from './zip.js';
 import CFB from 'cfb';
 
-/** Every file of a .zip (a .docx is one), by name. */
-export function zipEntries(buf) {
-  let eocd = -1;
-  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
-  if (eocd < 0) throw new Error('This Word file could not be read.');
-  const out = new Map(), n = buf.readUInt16LE(eocd + 10); let p = buf.readUInt32LE(eocd + 16);
-  for (let k = 0; k < n; k++) {
-    const method = buf.readUInt16LE(p + 10), csize = buf.readUInt32LE(p + 20), nameLen = buf.readUInt16LE(p + 28), extra = buf.readUInt16LE(p + 30), comment = buf.readUInt16LE(p + 32), local = buf.readUInt32LE(p + 42);
-    const name = buf.toString('utf8', p + 46, p + 46 + nameLen);
-    const start = local + 30 + buf.readUInt16LE(local + 26) + buf.readUInt16LE(local + 28), raw = buf.subarray(start, start + csize);
-    out.set(name, method === 8 ? zlib.inflateRawSync(raw) : Buffer.from(raw));
-    p += 46 + nameLen + extra + comment;
-  }
-  return out;
-}
+/** Every file of a .zip (a .docx is one), by name, read with the shared limits. */
+export const zipEntries = (buf) => readZip(buf);
 
 const stream = (cfb, name) => { const e = cfb.FileIndex.find((f) => f.name === name); return e?.content ? Buffer.from(e.content) : null; };
 
@@ -71,7 +58,7 @@ const SECTIONS = [[/known issue|limitation|still in progress|in progress|not inc
 export function emailToNotes(body, { followUp = false } = {}) {
   const lines = [];
   for (const raw of String(body || '').replace(/\r/g, '').split('\n')) {
-    const t = raw.replace(/ /g, ' ').replace(/<https?:[^>]*>|https?:\/\/\S+/g, '').trimEnd();
+    const t = raw.replace(/\u00a0/g, ' ').replace(/<https?:[^>]*>|https?:\/\/\S+/g, '').trimEnd();
     if (STOP.test(t.trim())) break;
     if (!t.trim() || NOISE.test(t.trim())) continue;
     const m = t.match(/^(\s*)[*•\-–·]\s*(.*)$/);

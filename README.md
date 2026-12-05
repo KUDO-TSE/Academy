@@ -27,7 +27,7 @@ This README grew section by section from 25 Nov 2026; older sections keep their 
 | Variable | Value |
 |---|---|
 | `SESSION_SECRET` | long random string (24+ characters) |
-| `INITIAL_PASSWORD` | the generic first-login password (everyone must change it at first login) |
+| `INITIAL_PASSWORD` | the generic first-login password for trainees (they must change it at first login; admins and resets get one-time passwords instead) |
 | `ADMIN_EMAILS` | `jack@kudo.ai,nils@kudo.ai,erick@kudo.ai` |
 | `NODE_ENV` | `production` |
 
@@ -60,7 +60,18 @@ npm test               # needs a throwaway Postgres in DATABASE_URL
 
 ## Security notes
 
-bcrypt passwords, server-side role checks on every route (trainee API is scoped to the logged-in user), forced password change at first login, lockout after 5 failures, login rate limit, CSRF header + origin check, secure cookies in production, audit log of admin actions.
+bcrypt passwords, server-side role checks on every route (trainee API is scoped to the logged-in user), forced password change at first login, lockout after 5 failures, login rate limit, CSRF header + origin check, secure cookies on every HTTPS request, audit log of admin actions.
+
+**Security fixes (5 Dec 2026, from the security audit):**
+- **One-time passwords.** Trainees keep the generic first password until SSO. Everything else gets its own: a new admin (Add a person with Access admin), a trainee promoted to admin while still on the generic password, and every Reset password. The password is random, valid 7 days, shown once to the admin who asked (copy it, give it yourself), must be changed at sign-in, and a reset ends the person's open sessions. An expired one says so at sign-in (`code: EXPIRED`). Column `users.temp_password_expires_at`; `setOneTimePassword()` in `server/auth.js`; `showOneTime()` in `public/views-admin.js`.
+- **Admins from ADMIN_EMAILS.** The generic password is used only to start a brand-new Academy (no admin has chosen a password yet). After that, a new ADMIN_EMAILS admin, or a trainee promoted that way while still on the generic password, gets a password nobody knows: another admin uses Reset password. A roster import never creates admins (one by one under Users & access). A test account can never become an admin. Academy ID clean-up never renames a trainee into an ADMIN_EMAILS address.
+- **Test accounts** (test trainees, the halfway trio, the showcase accounts, the practice team) have no usable password: they open only through View as a trainee (act-as) or Practice mode. A one-time start-up step closed the passwords of existing ones (`app_settings.demo_passwords_v12`). Opening one counts as its last sign-in, so the list shows it in use.
+- **Sessions** are bound to the account's creation time, and the restore script deletes every session, so a session can never pass to a new account that reuses an id. Without `SESSION_SECRET`, a random secret is made at start (everyone signs in again after a restart); never a value from the code. HSTS and secure cookies apply unless `NODE_ENV` is `development` or `test`.
+- **Results of record.** A first attempt is decided by the database (partial unique indexes on `quiz_attempts`, `submissions`, `sandbox_runs`; older duplicates became practice), so requests sent at once can't all count. Test answers are accepted only for the questions of one draw given to that person in the last 24 hours (sealed draw id and user). A refresher key counts only if the approved Program has it. Decide keeps each step's first choice on the server (`walk_first`) and scores the record from those. A sandbox score is worked out in the browser, so it is practice only: it never moves a level and never signs off Practise (the KUDO Trainer does).
+- **KUDOG's knowledge** no longer carries test questions with their answers, the Explain it key points or the Decide walkthroughs. Trainees get only `goal` and `target` from the Program settings (no other team's targets).
+- **Stability.** Recordings are decoded beside the server (async ffmpeg, 20 s deadline, 200 s of audio at most, pipe input only); at most 15 Explain it or practice answers per person per 10 minutes (`EXPLAIN_RATE_LIMIT`); the 60-day audio purge runs daily; one ZIP reader (`server/zip.js`) with per-file and total limits for every .docx; photos limited to 40 million pixels; session uploads claim the session first (status `receiving`) and left-over temp files are swept at start.
+- **Smaller ones.** `h()` drops `javascript:`, `vbscript:` and non-image `data:` links; route parts are plain characters only; kept drafts belong to the person who wrote them and go at sign-out; carriage returns are escaped in the ICS feed and the results CSV; chart labels are escaped; photos of deactivated people are hidden from trainees. `npm audit fix` updated `tar` (the remaining advisories need major upgrades of transformers, csv-parse, pptxgenjs and sharp: not done).
+- **Left as it is:** Postgres TLS with `rejectUnauthorized: false`, because Railway's database certificate isn't in the default trust store and changing it could cut the connection.
 
 ## Assumptions to review
 
@@ -135,8 +146,8 @@ Deployment notes: set `ONNXRUNTIME_NODE_INSTALL_CUDA=skip` on the service (the G
 ## Test trainees
 
 Fictional trainees for the admin team to try the trainee side. Set `DEMO_TRAINEE_EMAILS` (comma-separated; `demo.jack@kudo.ai` becomes "Test Trainee (the KUDO Trainer)"), or create one under **Users & access › Test trainees**.
-Each starts with fictional October results and an approved plan two weeks in. They sign in with the generic password and must change it, so use one per tester.
-"Reset to start" deletes everything a test trainee did and recreates it with the generic password.
+Each starts with fictional October results and an approved plan two weeks in. A test trainee has no usable password (5 Dec 2026, security fixes): an admin opens it with Take the courses (View as a trainee). Use one per tester.
+"Reset to start" deletes everything a test trainee did and recreates it.
 Test trainees are excluded from team results, priorities, the team list, module feedback, item analysis and the board's schedule.
 
 ## Practice reviewed automatically

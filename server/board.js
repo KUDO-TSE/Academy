@@ -223,7 +223,7 @@ boardRouter.post('/board/tasks', async (req, res, next) => {
 boardRouter.get('/board/week.ics', async (req, res, next) => {
   try {
     const b = await buildBoard();
-    const esc = (s) => String(s).replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\n/g, '\\n');
+    const esc = (s) => String(s).replace(/[\\;,]/g, (c) => `\\${c}`).replace(/\r\n|\r|\n/g, '\\n');
     const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
     const ev = [];
     for (const d of b.week.days) {

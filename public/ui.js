@@ -1,5 +1,11 @@
 // Tiny DOM helpers. Everything is built with textContent / attributes (never innerHTML) so data can never become markup.
 export const metaRow = (parts) => h('span', { class: 'meta-row' }, parts.filter(Boolean).map((p) => h('span', null, p)));
+export function safeUrl(v, image = false) {
+  const t = String(v).replace(/[\u0000-\u0020\u007f]+/g, '').toLowerCase();
+  if (/^(javascript|vbscript):/.test(t)) return false;
+  if (t.startsWith('data:')) return image && /^data:image\/(png|jpe?g|gif|webp);/.test(t);
+  return true;
+}
 export function h(tag, attrs, ...kids) {
   const el = document.createElement(tag);
   if (attrs) for (const [k, v] of Object.entries(attrs)) {
@@ -10,6 +16,8 @@ export function h(tag, attrs, ...kids) {
     else if (k === 'checked') el.checked = !!v;
     else if (k === 'disabled') el.disabled = !!v;
     else if (v === true) el.setAttribute(k, '');
+    // A link or a source is never a script: javascript:, vbscript: and data: (other than images) are dropped.
+    else if ((k === 'href' || k === 'src' || k === 'action' || k === 'formaction') && !safeUrl(v, k === 'src' && tag === 'img')) continue;
     else el.setAttribute(k, v);
   }
   for (const kid of kids.flat(Infinity)) {

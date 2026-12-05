@@ -5,7 +5,7 @@ import { LAUNCH_DATE, GROUPS, ITEMS } from './launch.js';
 import { questionsText } from './launch-q1.js';
 import { parse } from 'csv-parse/sync';
 import { q, audit, pool } from './db.js';
-import { hash, initialPassword } from './auth.js';
+import { hash, initialPassword, setOneTimePassword } from './auth.js';
 import { SCENARIOS, SCENARIO_KEYS, REGIONS, TEAMS, DEFAULT_WEIGHT, CRITICAL_STEPS } from './scenarios.js';
 import { computePriorities, computeOneToOne, latestByUser } from './scoring.js';
 import * as imp from './importers.js';
@@ -120,7 +120,7 @@ adminRouter.patch('/trainees/:id', async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     const b = req.body || {};
-    const cur = await q('SELECT id,role FROM users WHERE id=$1', [id]);
+    const cur = await q('SELECT id,role,is_demo,must_change_password FROM users WHERE id=$1', [id]);
     if (!cur.rowCount) return res.status(404).json({ error: 'Not found.' });
     const f = {};
     if (b.name != null) { if (!String(b.name).trim()) return bad(res, 'Name is required.'); f.name = String(b.name).trim(); }
@@ -139,14 +139,18 @@ adminRouter.patch('/trainees/:id', async (req, res, next) => {
       f.opens_on = b.locked ? d : null;
     }
     if (b.active !== undefined) { if (id === req.user.id && !b.active) return bad(res, 'You cannot deactivate your own account.'); f.active = !!b.active; f.deactivated_at = b.active ? null : new Date().toISOString(); }
-    if (b.role !== undefined) { if (!['admin', 'trainee'].includes(b.role)) return bad(res, 'Unknown role.'); if (id === req.user.id && b.role !== 'admin') return bad(res, 'You cannot remove your own admin role.'); f.role = b.role; f.role_locked = true; if (b.role === 'trainee') f.is_trainee = false; }
+    if (b.role !== undefined) { if (!['admin', 'trainee'].includes(b.role)) return bad(res, 'Unknown role.'); if (cur.rows[0].is_demo) return bad(res, 'A test account stays a trainee.'); if (id === req.user.id && b.role !== 'admin') return bad(res, 'You cannot remove your own admin role.'); f.role = b.role; f.role_locked = true; if (b.role === 'trainee') f.is_trainee = false; }
     const keys = Object.keys(f);
     if (!keys.length) return bad(res, 'Nothing to update.');
     await q(`UPDATE users SET ${keys.map((k, i) => `${k}=$${i + 2}`).join(', ')} WHERE id=$1`, [id, ...keys.map((k) => f[k])]);
     await audit(req, 'user.update', String(id), keys.join(','));
+    // A new admin who never chose a password would still be on the generic one, which every trainee knows:
+    // give them a one-time password instead, shown once to the admin who made the change.
+    let password;
+    if (f.role === 'admin' && cur.rows[0].role !== 'admin' && cur.rows[0].must_change_password) password = await setOneTimePassword(id);
     // A new track or a newcomer start rebuilds the plan straight away (self-serve and Month 0 plans approve themselves).
     if (f.track !== undefined || f.stage !== undefined) await refreshPlan(id).catch(() => {});
-    res.json({ ok: true });
+    res.json(password ? { ok: true, password } : { ok: true });
   } catch (e) { next(e); }
 });
 
@@ -159,6 +163,7 @@ adminRouter.post('/users', async (req, res, next) => {
     const role = b.role === 'admin' ? 'admin' : 'trainee';
     if (b.region && !REGIONS.includes(b.region)) return bad(res, 'Unknown region.');
     const team = b.team ? String(b.team).slice(0, 80) : null;
+    // Trainees start on the generic first password; an admin gets a one-time password (set just below).
     const h = await hash(initialPassword());
     const track = TRACKS[b.track] ? b.track : 'client';
     const stage = role === 'trainee' && track === 'client' && b.newcomer ? 'onboarding' : null;
@@ -171,6 +176,7 @@ adminRouter.post('/users', async (req, res, next) => {
     if (!r.rowCount) return bad(res, 'An account with that email already exists.');
     await audit(req, 'user.create', email, `${role}${locked ? `, locked${opensOn ? ` until ${opensOn}` : ''}` : ''}`);
     if (role === 'trainee' && (track !== 'client' || stage)) await refreshPlan(r.rows[0].id).catch(() => {});
+    if (role === 'admin') return res.json({ id: r.rows[0].id, password: await setOneTimePassword(r.rows[0].id) });
     res.json({ id: r.rows[0].id });
   } catch (e) { next(e); }
 });
@@ -194,12 +200,15 @@ adminRouter.post('/users/access', async (req, res, next) => {
 });
 adminRouter.post('/users/:id/reset-password', async (req, res, next) => {
   try {
+    // Every reset gives a one-time password (never the generic one): shown once here, valid 7 days, and it ends
+    // the person's open sessions. A test account has no password to reset: it opens through View as a trainee.
     const id = Number(req.params.id);
-    const h = await hash(initialPassword());
-    const r = await q('UPDATE users SET password_hash=$2, must_change_password=TRUE, failed_logins=0, locked_until=NULL WHERE id=$1 RETURNING email', [id, h]);
-    if (!r.rowCount) return res.status(404).json({ error: 'Not found.' });
-    await audit(req, 'user.reset_password', r.rows[0].email);
-    res.json({ ok: true });
+    const u = (await q('SELECT email,is_demo FROM users WHERE id=$1', [id])).rows[0];
+    if (!u) return res.status(404).json({ error: 'Not found.' });
+    if (u.is_demo) return bad(res, 'Test accounts open through View as a trainee: they have no password to reset.');
+    const password = await setOneTimePassword(id);
+    await audit(req, 'user.reset_password', u.email, 'one-time password');
+    res.json({ ok: true, password, days: 7 });
   } catch (e) { next(e); }
 });
 
@@ -416,7 +425,7 @@ adminRouter.get('/export/results.csv', async (req, res, next) => {
   try {
     const r = await q(`SELECT u.name,u.email,u.region,u.team,rd.label AS round,rd.kind,s.scenario,round(s.pct,1) AS pct,s.correct,s.total
                          FROM scores s JOIN users u ON u.id=s.user_id JOIN rounds rd ON rd.id=s.round_id WHERE NOT u.is_demo ORDER BY u.name, rd.sort, s.scenario`);
-    const esc = (v) => { let t = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const esc = (v) => { let t = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     const head = ['name', 'email', 'region', 'team', 'round', 'kind', 'scenario', 'pct', 'correct', 'total'];
     const csv = [head.join(','), ...r.rows.map((x) => head.map((h) => esc(x[h])).join(','))].join('\n');
     await audit(req, 'export', 'results.csv', `${r.rowCount} rows`);
@@ -587,6 +596,9 @@ adminRouter.post('/academy-ids/apply', async (req, res, next) => {
       }
       if (p.email.toLowerCase() !== to) {
         if ((await q('SELECT 1 FROM users WHERE lower(email)=$1 AND id<>$2', [to, p.keep])).rowCount) { done.skipped.push(`${p.name}: ${to} is taken`); continue; }
+        // ADMIN_EMAILS addresses become admins at the next start: a trainee is never renamed into one.
+        const adminList = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+        if (adminList.includes(to) && (await q("SELECT role FROM users WHERE id=$1", [p.keep])).rows[0]?.role !== 'admin') { done.skipped.push(`${p.name}: ${to} is an admin address, kept as it is`); continue; }
         await q('UPDATE users SET email=$2 WHERE id=$1', [p.keep, to]); done.renamed++;
         await audit(req, 'user.academy_id', p.email, to);
       }

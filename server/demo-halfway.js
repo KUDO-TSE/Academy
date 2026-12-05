@@ -12,10 +12,9 @@ import { SANDBOX } from './sandboxes.js';
 export const HALFWAY_EMAIL = 'demo.halfway@kudo.ai';
 // Three more test trainees halfway through (fictional names), so the weekly challenge can be seen with several players.
 export const HALFWAY_TRIO = [['demo.halfway.lena@kudo.ai', 'Lena Moreau (test)'], ['demo.halfway.tomas@kudo.ai', 'Tomas Okafor (test)'], ['demo.halfway.priya@kudo.ai', 'Priya Nair (test)']];
-// Showcase test trainees, halfway through, for presenting the trainee side to the executive team. They sign in with
-// the generic password straight away (no new password asked), so the demo flows from the Sign-In page.
+// Showcase test trainees, halfway through, for presenting the trainee side to the executive team. Like every test
+// account they have no usable password: the presenting admin opens them with View as a trainee.
 export const SHOWCASE = [['fardad-test@kudo.ai', 'Fardad Z.'], ['chloe-test@kudo.ai', 'Chloë W.'], ['nitin-test@kudo.ai', 'Nitin V.'], ['jdk-test@kudo.ai', 'Jack De Keyser']];
-const isShowcase = (email) => SHOWCASE.some((x) => x[0] === String(email || '').toLowerCase());
 const ALL_HALFWAY = [HALFWAY_EMAIL, ...HALFWAY_TRIO.map((x) => x[0]), ...SHOWCASE.map((x) => x[0])];
 export const isHalfway = (email) => ALL_HALFWAY.includes(String(email || '').toLowerCase());
 
@@ -38,7 +37,6 @@ export async function createHalfway(email = HALFWAY_EMAIL, name = 'Test Trainee 
   const startDay = start.toISOString().slice(0, 10);
   await q('UPDATE plans SET started_on=$2 WHERE user_id=$1', [id, startDay]);
   await q('UPDATE users SET tour_seen_at=now() WHERE id=$1', [id]);
-  if (isShowcase(email)) await q('UPDATE users SET must_change_password=FALSE WHERE id=$1', [id]);
 
   // Tests only move a level after the knowledge test the plan starts from: keep each test after that date.
   const since = (await q("SELECT max(r.taken_on) AS d FROM rounds r JOIN scores s ON s.round_id=r.id WHERE s.user_id=$1 AND r.kind='live'", [id])).rows[0]?.d;

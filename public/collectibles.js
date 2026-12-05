@@ -98,7 +98,7 @@ export function cardArt(c, { earned = c.earned, size = 168 } = {}) {
     <g transform="translate(56 68) scale(2)" fill="none" stroke="${fg}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="${earned ? 1 : 0.55}">${G[c.glyph] || G.spark}</g>
     ${earned ? '' : '<g transform="translate(104 116)"><circle r="13" fill="var(--n-500)"/><rect x="-6" y="-2" width="12" height="9" rx="2" fill="var(--white)"/><path d="M-3.5 -2v-3a3.5 3.5 0 017 0v3" fill="none" stroke="var(--white)" stroke-width="2"/></g>'}
     <text x="80" y="160" font-size="15" font-weight="800" fill="${fgt}" text-anchor="middle">${esc(title)}</text>
-    <rect x="${80 - pw / 2}" y="174" width="${pw}" height="18" rx="9" fill="${earned ? RAR_COL[lab] : 'var(--white)'}"/><text x="80" y="186.5" font-size="11" font-weight="800" fill="var(--ink-900)" text-anchor="middle">${pill}</text>
+    <rect x="${80 - pw / 2}" y="174" width="${pw}" height="18" rx="9" fill="${earned ? RAR_COL[lab] : 'var(--white)'}"/><text x="80" y="186.5" font-size="11" font-weight="800" fill="var(--ink-900)" text-anchor="middle">${esc(pill)}</text>
     ${sparkle}
   </svg>`);
 }
