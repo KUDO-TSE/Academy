@@ -2,7 +2,7 @@
 
 Generated from the Launch items in the code (`npm run pending`). Reveal: 2026-12-17. The live list is the **Launch** page in the Academy (admins): items closed there with a note may not show as closed here. Pasting "Copy the updates for Claude" from the Launch page gives the live state.
 
-64 open items in the code.
+66 open items in the code.
 
 ## Recordings to make
 
@@ -150,9 +150,17 @@ On 17 December.
 
 Built by Claude once what it waits on is done. Nothing to do here but follow.
 
+- **Listen to the lesson: an audio version of Learn** (Claude builds it, due 2026-12-12)
+  A "Listen" button in the Learn step reads the lesson aloud, page by page, with the book turning by itself, so people can learn between calls or on the go. Works with the story (slides) and with Key points. Idea from the 5 Dec market review (Confirm Learn:Up turns content into podcast or narration).
+  How: First version with the voice built into the browser: free, no key, works on computers and phones; KUDO is read as one word. A more natural voice later would need a text-to-speech service and its key, added in Railway by a person (a decision for Nils or Jack). Pauses when the trainee turns a page or leaves; respects the reduced-motion and sound settings of the device.
+  Done when: Every Learn page of the 12 courses can be listened to, on a computer and a phone, and the KUDOG tips mention it.
 - **Apply the expert times to the sandboxes** (Claude builds it, due 2026-12-14)
   Waits for: Set the expert pace of each sandbox.
   Each sandbox's expert time follows the KUDO Trainer's runs, and any step that differs from KUDO is fixed.
+- **Talk to the client: an AI role play in each course** (Claude builds it, due 2026-12-15)
+  A new practice in the Practice step: the trainee talks with a simulated client (an event organizer who needs Teams, RTMP, the Widget, a hybrid event...) by voice or in writing. KUDOG plays the client from the course's client call brief, asks follow-up questions, and pushes back like a real client would. At the end, KUDOG gives feedback on the course's key points: what the trainee asked, what they explained, and whether they said when to bring in Technical Support or Language Services. Idea from the 5 Dec market review (Confirm Learn:Up sells AI simulations).
+  How: Practice only: as many runs as the trainee likes, never a result of record, never moves the level. The KUDO Trainer sees the conversations on the trainee's page. Uses the AI already set up for KUDOG; when it's off, the role play says it can't run and the step stays complete without it. Starts with the courses that have a client call brief.
+  Done when: Each course with a client call brief has its role play, KUDOG's feedback names the key points covered and missed, and the KUDO Trainer can read the conversations.
 - **Correct the screen mocks in the lesson slides** (Claude builds it, due 2026-12-15)
   Waits for: The client's side of the integrations; KUDO screens not recorded yet.
   The slides follow the real screens.
