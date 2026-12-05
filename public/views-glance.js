@@ -47,6 +47,7 @@ export function tabGlance(personId, goTab) {
     const now = r.now != null ? Math.round(r.now) : null;
     // The headline in one sentence.
     const head = g.plan === 'none' ? `${first} has no plan yet: it's built after their self rating or knowledge test.`
+      : g.notStarted ? `${first}'s plan is approved. Their 12 weeks start on ${fmtDate(g.started_on)}.`
       : g.plan === 'draft' ? `${first}'s plan is drafted and waits for your approval before their 12 weeks start.`
         : `Week ${g.week} of ${g.weeks}, ${PACE[p?.pace] || 'on pace'}.${now != null ? ` ${now}% ready today against a ${tgt}% target${r.start != null ? `, up from ${Math.round(r.start)}%` : ''}.` : ''}`;
     const go = (t) => (t.href ? h('a', { class: `gl-do t-${t.tone}`, href: t.href }, t.what) : h('button', { type: 'button', class: `gl-do t-${t.tone}`, on: { click: () => goTab(t.tab) } }, t.what));
@@ -71,8 +72,13 @@ export function tabGlance(personId, goTab) {
         recapState(s))))
         : h('p', { class: 'muted' }, `No recorded session with ${first} yet. Upload a 1:1 on Session recordings: you get their questions, a recap to send and what it says about their level.`));
     if (g.sessionsTotal > g.sessions.length) sessions.append(h('p', { class: 'muted small' }, `The ${g.sessions.length} most recent of ${g.sessionsTotal}. All of them are on `, h('a', { href: '#sessions' }, 'Session recordings'), '.'));
+    const msgs = (g.messages || []).length ? h('section', { class: 'card' }, h('h2', null, 'Messages to the KUDO Trainer'),
+      h('ul', { class: 'gl-sess' }, g.messages.map((m) => h('li', { style: 'flex-direction:column;gap:4px' },
+        h('div', null, h('span', { class: 'muted small' }, `${fmtDate(m.created_at)}, ${m.kind === 'question' ? 'question' : m.kind}`), h('p', { style: 'margin:2px 0 0' }, m.text)),
+        m.reply ? h('p', { class: 'small', style: 'margin:0;color:var(--ink-700)' }, h('b', null, `Answered ${fmtDate(m.replied_at)}${m.replied_by ? ` by ${m.replied_by}` : ''}: `), m.reply)
+          : h('span', { class: `gl-rc ${m.status === 'open' ? 'todo' : ''}` }, m.status === 'open' ? 'Not answered yet: it\'s on Today' : 'Noted'))))) : null;
     const next = g.theirNext.length ? h('section', { class: 'card' }, h('h2', null, `${first}'s next steps`), h('ol', { class: 'gl-next' }, g.theirNext.map((t) => h('li', null, t.title, t.week ? h('span', { class: 'muted small' }, ` week ${t.week}`) : null)))) : null;
-    box.replaceChildren(hero, h('div', { class: 'grid g-8-4' }, h('div', { class: 'stack' }, todo, strongGaps, all), h('div', { class: 'stack' }, sessions, next)));
+    box.replaceChildren(hero, h('div', { class: 'grid g-8-4' }, h('div', { class: 'stack' }, todo, strongGaps, all), h('div', { class: 'stack' }, sessions, msgs, next)));
   })().catch((e) => box.replaceChildren(h('div', { class: 'card warn-card' }, e.message)));
   return box;
 }

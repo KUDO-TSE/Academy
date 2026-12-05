@@ -246,7 +246,8 @@ const strip = (f) => { const { v, ...rest } = f; void v; return rest; };
 
 sessionsRouter.get('/sessions', async (_req, res, next) => {
   try {
-    const r = await q('SELECT s.*, (SELECT count(*) FROM jsonb_array_elements(s.findings) f) AS n, (SELECT count(*) FROM jsonb_array_elements(s.findings) f WHERE f->>\'status\'=\'open\' AND f->>\'coverage\'<>\'covered\') AS todo, (SELECT status FROM releases r WHERE r.id=s.release_id) AS rel_status FROM sessions s ORDER BY happened_on DESC, id DESC');
+    // The list never reads transcripts, utterances or embeddings: only what the table shows.
+    const r = await q('SELECT s.id,s.kind,s.title,s.happened_on,s.host_name,s.user_ids,s.filename,s.status,s.progress,s.error,s.created_at,s.processed_at,s.duration_s,s.release_id,s.video_url,s.recap,s.recap_sent_at,s.recap_skipped_at, (SELECT count(*) FROM jsonb_array_elements(s.findings) f) AS n, (SELECT count(*) FROM jsonb_array_elements(s.findings) f WHERE f->>\'status\'=\'open\' AND f->>\'coverage\'<>\'covered\') AS todo, (SELECT status FROM releases r WHERE r.id=s.release_id) AS rel_status FROM sessions s ORDER BY happened_on DESC, id DESC');
     const users = (await q('SELECT id,name,is_demo FROM users')).rows; const nm = new Map(users.map((u) => [u.id, u.name])), demo = new Set(users.filter((u) => u.is_demo).map((u) => u.id));
     res.json({ sessions: r.rows.map((s) => ({ ...pub(s), questions: Number(s.n), toReview: Number(s.todo), people: (s.user_ids || []).map((i) => nm.get(i)).filter(Boolean), peopleIds: (s.user_ids || []).filter((i) => nm.has(i)), testOnly: (s.user_ids || []).length > 0 && s.user_ids.every((i) => demo.has(i)), releaseStatus: s.rel_status || null })) });
   } catch (e) { next(e); }

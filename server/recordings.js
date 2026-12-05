@@ -316,6 +316,8 @@ recordingsRouter.get('/trainees/:id/glance', async (req, res, next) => {
       FROM sessions s LEFT JOIN inputs i ON i.session_id=s.id AND i.user_id=$1
       WHERE $1 = ANY(s.user_ids) ORDER BY s.happened_on DESC, s.id DESC LIMIT 8`, [id])).rows;
     const inputs = (await q(`SELECT id,kind,happened_on,title,signals,session_id,recap IS NOT NULL AS recap,seen_at FROM inputs WHERE user_id=$1 ORDER BY happened_on DESC, id DESC LIMIT 12`, [id])).rows;
+    // Their messages to the KUDO Trainer, answered or not: whoever covers sees the whole conversation.
+    const messages = (await q('SELECT m.id,m.kind,m.text,m.status,m.reply,m.replied_at,m.created_at,u.name AS replied_by FROM trainer_messages m LEFT JOIN users u ON u.id=m.replied_by WHERE m.user_id=$1 ORDER BY m.created_at DESC LIMIT 6', [id])).rows;
     const lastAct = (await q('SELECT greatest((SELECT max(created_at) FROM quiz_attempts WHERE user_id=$1), (SELECT max(created_at) FROM submissions WHERE user_id=$1)) AS at', [id]).catch(() => ({ rows: [{}] }))).rows[0]?.at || null;
     const lastLive = ctx.latestRound ? ctx.latestRound(id, 'live') : null;
     // What a KUDO Trainer can do now, most useful first.
@@ -329,12 +331,12 @@ recordingsRouter.get('/trainees/:id/glance', async (req, res, next) => {
     res.json({
       user: { id: u.id, name: u.name, team: u.team, region: u.region, last_login_at: acct.last_login_at || null, track: acct.track || 'client', stage: acct.stage || null },
       plan: approved ? 'approved' : draft ? 'draft' : 'none', changesWaiting: !!(approved && draft),
-      week: st?.week || null, weeks: st?.weeks || 12, started_on: approved?.started_on || null, kind: st?.kind || null,
+      week: st?.notStarted ? null : st?.week || null, notStarted: !!st?.notStarted, weeks: st?.weeks || 12, started_on: approved?.started_on || null, kind: st?.kind || null,
       progress: st?.progress || null, readiness: st?.readiness || null, target: levels.length ? Math.round(levels.reduce((t, l) => t + l.target, 0) / levels.length) : null,
       trajectory: st?.trajectory || [], levels, strong: strong.slice(0, 4), gaps: gaps.slice(0, 4),
       theirNext: (st?.next || []).map((i) => ({ title: i.title, week: i.week })), todo: todo.slice(0, 6), awaiting,
       sessionsTotal: Number(sessions[0]?.total || 0), sessions: sessions.map((s) => ({ ...s, total: undefined, signals: (s.signals || []).map((x) => ({ scenario: x.scenario, rating: x.rating, label: SCENARIOS.find((c) => c.key === x.scenario)?.short || x.scenario })) })),
-      inputs, lastActivity: lastAct, lastTest: lastLive ? { label: lastLive.label, taken_on: lastLive.taken_on } : null,
+      inputs, messages, lastActivity: lastAct, lastTest: lastLive ? { label: lastLive.label, taken_on: lastLive.taken_on } : null,
     });
   } catch (e) { next(e); }
 });

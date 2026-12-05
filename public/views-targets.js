@@ -112,8 +112,27 @@ export async function targetsView() {
       pageHead('Targets', `What each team should reach by the end of the 12-week Program. The bar is the team now; drag the flag to set the target. Saving applies right away to everyone on that team. Without a team target, the Program target applies (${data.programTarget}%, ${OFF.handover} points lower for courses handed over to Technical Support).`, figuresButton()),
       data.unlisted?.length ? h('div', { class: 'card gt-unlisted' }, status(`${data.unlisted.length} ${data.unlisted.length === 1 ? 'person isn\'t' : 'people aren\'t'} counted in any team`, 'wait', 'alert'),
         h('p', null, `${data.unlisted.map((u) => `${u.name} (${u.team || 'no team'})`).join(', ')}. They follow the Program target until they have a team from the list. `, h('a', { href: '#users' }, 'Fix in Users & access'))) : null,
-      h('div', { class: 'gt-grid' }, teams.map((t) => teamCard(t, data, load))));
+      h('div', { class: 'gt-grid' }, teams.map((t) => teamCard(t, data, load))),
+      kpiTargetsCard());
   };
   await load();
   return root;
+}
+
+/** The targets behind the KPIs on Reports: what "good" means for the Program and for the Academy team. */
+function kpiTargetsCard() {
+  const box = h('section', { class: 'card', id: 'kpi-targets', style: 'margin-top:20px' }, h('h2', null, 'KPI targets'), h('p', { class: 'muted' }, 'Loading…'));
+  api('GET', '/api/admin/kpi-targets').then(({ targets }) => {
+    const inputs = {};
+    const unit = (u) => ({ '%': '%', days: 'days', pts: 'points', score: '', count: '' })[u] || '';
+    const row = (k) => { const i = h('input', { type: 'number', value: k.value ?? '', placeholder: 'No target', style: 'width:90px', 'aria-label': `Target: ${k.label}` }); inputs[k.key] = i;
+      return h('div', { class: 'kt-row' }, h('div', null, h('b', null, k.label), h('div', { class: 'muted small' }, k.says)), h('div', { class: 'row', style: 'gap:6px' }, h('span', { class: 'muted small' }, k.better === 'down' ? 'at most' : 'at least'), i, h('span', { class: 'muted small' }, unit(k.unit)))); };
+    const save = h('button', { class: 'btn primary', type: 'button', on: { click: async () => {
+      try { await api('PUT', '/api/admin/kpi-targets', { targets: Object.fromEntries(Object.entries(inputs).map(([k, i]) => [k, i.value === '' ? null : Number(i.value)])) }); toast('KPI targets saved'); } catch (e) { toast(e.message, true); }
+    } } }, 'Save the KPI targets');
+    box.replaceChildren(h('h2', null, 'KPI targets'), h('p', { class: 'rec-status' }, 'What "good" means for the figures on Reports. Each KPI shows green when it meets its target. Past weeks keep the target they had.'),
+      h('h3', { class: 'kt-h' }, 'How the Program is doing'), ...targets.filter((k) => k.group === 'exec').map(row),
+      h('h3', { class: 'kt-h' }, 'How we support people'), ...targets.filter((k) => k.group === 'trainer').map(row), save);
+  }).catch((e) => box.replaceChildren(h('h2', null, 'KPI targets'), h('p', { class: 'muted' }, e.message)));
+  return box;
 }

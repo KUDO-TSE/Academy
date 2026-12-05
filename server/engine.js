@@ -483,6 +483,8 @@ export function liveState(u, planRow, ctx) {
     return { ...it, title, why, done, how, note: p?.note || null, signed_off: !!p?.signed_off_at, best: score, recorded: score, below: score != null && score < PASS * 100 };
   });
   const week = start ? clamp(Math.floor((Date.now() - start.getTime()) / (7 * 864e5)) + 1, 1, WEEKS) : 1;
+  // Approved ahead of the start (e.g. before 17 Dec): their 12 weeks haven't begun, whatever the week counter says.
+  const notStarted = !!(start && start.getTime() > Date.now());
   const mine = items.filter((i) => i.owner === 'you');
   const doneN = items.filter((i) => i.done).length;
   // Pace compares the steps planned before this week with those done; the current week is still open.
@@ -526,7 +528,7 @@ export function liveState(u, planRow, ctx) {
   const plain = !!(data.selfServe || data.stage);
   return {
     kind: data.selfServe ? 'track' : data.stage || 'program', trackLabel: data.selfServe ? data.phases?.[0]?.name : null,
-    items, week, weeks: plain ? (data.phases?.[0]?.weeks?.[1] || WEEKS) : WEEKS, started_on: planRow.started_on, trajectory: plain ? [] : trajectory, progression: plain ? [] : progression,
+    items, week, notStarted, weeks: plain ? (data.phases?.[0]?.weeks?.[1] || WEEKS) : WEEKS, started_on: planRow.started_on, trajectory: plain ? [] : trajectory, progression: plain ? [] : progression,
     progress: { done: doneN, total: items.length, pct: items.length ? round((doneN / items.length) * 100) : 0, pace: expected ? (doneBy >= expected ? 'on' : doneBy >= expected - 2 ? 'close' : 'behind') : 'on' },
     next: mine.filter((i) => !i.done).slice(0, 3),
     jackNext: items.filter((i) => i.owner === 'jack' && !i.done).slice(0, 2),

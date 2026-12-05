@@ -143,6 +143,28 @@ function evidenceList(P, items, empty) {
   }
 }
 
+/** The KPIs as a table: this period, the target, the period before, and whether the target is met. */
+function kpiTable(P, k) {
+  const d = P.d;
+  const rows = [['How the Program is doing', ['ready', 'daysToReady', 'gain', 'pace', 'engaged', 'certified', 'capstone', 'confidence', 'nps']], ['How we support people', ['answered', 'reviews', 'oneToOnes', 'recaps', 'recapsRead', 'lessons', 'freshness', 'useful']]];
+  const fmt = (x, v) => (v == null ? '-' : x.unit === '%' ? `${v}%` : x.unit === 'days' ? `${v} d` : x.unit === 'pts' ? `${v > 0 ? '+' : ''}${v}` : String(v));
+  const verdict = (x) => { if (x.value == null || x.target == null) return ['', C.soft]; const ok = x.better === 'down' ? x.value <= x.target : x.value >= x.target; return ok ? ['Met', C.green] : ['Not met', C.coral]; };
+  P.h2('KPIs', 'Each figure for this period, against its target and the period before. "-" means there is no data for it yet.', 60);
+  const cols = [{ t: 'KPI', w: CW - 250 }, { t: 'This period', w: 70 }, { t: 'Target', w: 60 }, { t: 'Before', w: 60 }, { t: '', w: 60 }];
+  for (const [title, keys] of rows) {
+    P.room(40); d.font('B').fontSize(9).fillColor(C.navy).text(title, M, d.y + 4, { width: CW }); d.y += 4;
+    keys.forEach((key, i) => {
+      const x = k[key]; if (!x) return;
+      P.room(16); const y = d.y; if (i % 2 === 0) d.save().rect(M, y, CW, 15).fill(C.paper).restore();
+      const [v, col] = verdict(x); let cx = M;
+      const cells = [x.label, x.available ? fmt(x, x.value) : '-', x.target == null ? '-' : fmt(x, x.target), fmt(x, x.prev), v];
+      cells.forEach((c, j) => { d.font(j === 0 ? 'R' : 'B').fontSize(8.5).fillColor(j === 4 ? col : C.ink).text(c, cx + 6, y + 3.5, { width: cols[j].w - 8, height: 11, ellipsis: true }); cx += cols[j].w; });
+      d.y = y + 15;
+    });
+  }
+  d.moveDown(0.4);
+}
+
 function cover(P, data) {
   const d = P.d;
   d.save().rect(0, 0, W, 116).fill(C.paper).restore();
@@ -180,6 +202,7 @@ function cover(P, data) {
       { value: String(g.activity.tests), label: 'Tests this period', note: g.activity.avgScore != null ? `average ${g.activity.avgScore}%` : 'none taken', color: C.navy },
     ]);
   }
+  if (data.kpis) kpiTable(P, data.kpis);
   P.h2('Summary', data.summaryBy === 'claude' ? 'Written with Claude from the figures in this report.' : 'Written by the Academy from the figures in this report.');
   P.p(data.summary, { size: 10.5 });
 }

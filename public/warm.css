@@ -4210,3 +4210,29 @@ body.warm.adm .rec-status{margin:4px 0 0;color:var(--ink-500);font-size:14px;lin
 .pz-av{position:relative;overflow:hidden}
 .pz-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .pz-av.has-photo{color:transparent}
+body.warm.adm .kt-row{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--border-soft)}
+body.warm.adm .kt-h{margin:16px 0 4px;font-size:15px}
+/* KPIs (v11) */
+body.warm.adm .kp-bar{margin:4px 0 12px}
+body.warm.adm .kp-h{margin:22px 0 2px}
+body.warm.adm .kp-wins{font-size:16px;font-weight:600;color:var(--ink-900);background:var(--primary-50);border-radius:var(--radius-md);padding:12px 16px;margin:0 0 8px}
+body.warm.adm .kp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:10px}
+body.warm.adm .kp{background:var(--bg-panel);border:1px solid var(--border);border-top:4px solid var(--border);border-radius:var(--radius-md);padding:14px 16px;display:grid;gap:6px;align-content:start}
+body.warm.adm .kp.met{border-top-color:var(--c-2f7a45)}
+body.warm.adm .kp.close{border-top-color:var(--amber)}
+body.warm.adm .kp.missed{border-top-color:var(--coral)}
+body.warm.adm .kp-l{font-weight:700;font-size:14px;color:var(--ink-900)}
+body.warm.adm .kp-v{font-size:30px;font-weight:800;color:var(--ink-900);line-height:1.1}
+body.warm.adm .kp-v.kp-na{font-size:20px;color:var(--ink-500)}
+body.warm.adm .kp-of{font-size:13px;font-weight:600;color:var(--ink-500)}
+body.warm.adm .kp-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
+body.warm.adm .kp-t{font-weight:700;color:var(--ink-700)}
+body.warm.adm .kp-t.met{color:var(--c-2f7a45)}
+body.warm.adm .kp-t.missed{color:var(--coral-ink)}
+body.warm.adm .kp-c{color:var(--ink-500)}
+body.warm.adm .kp-c.up{color:var(--c-2f7a45)}
+body.warm.adm .kp-c.down{color:var(--coral-ink)}
+body.warm.adm .kp-w{font-size:13px;font-weight:600;color:var(--coral-ink)}
+body.warm.adm .kp-trend{display:flex;align-items:center;gap:8px;color:var(--primary-600)}
+body.warm.adm .kp-s{margin:2px 0 0;font-size:12.5px;line-height:1.4;color:var(--ink-500)}
+body.warm.adm .kp-pre{margin-top:10px;border-left:4px solid var(--primary)}

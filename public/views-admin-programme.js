@@ -339,7 +339,7 @@ export async function feedbackView() {
     qualityCard(d.stats || []),
     agreementCard(d.agreement),
     h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'Comments on modules'), d.comments.length ? d.comments.map((c) => h('div', { class: 'note-box' }, h('b', null, c.module), h('div', null, c.comment), h('div', { class: 'when' }, fmtDate(c.created_at)))) : h('div', { class: 'muted' }, 'No comments yet.')),
-    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'End-of-programme survey'), d.survey.n ? h('div', null,
+    h('div', { class: 'card', style: 'margin-top:16px' }, h('h2', null, 'End-of-Program survey'), d.survey.n ? h('div', null,
       Object.entries(d.survey.averages).map(([q, v]) => h('div', { class: 'row spread', style: 'padding:6px 0;border-top:1px solid var(--border-soft)' }, h('span', null, q), h('b', null, f1(v)))),
       h('h3', { style: 'margin-top:12px' }, 'Used it with a client yet?'), d.survey.applied.map((a) => h('div', { class: 'row spread' }, h('span', null, a.o), h('b', null, a.n))),
       d.survey.texts.map((t) => h('div', { style: 'margin-top:12px' }, h('h3', null, t.q), t.answers.length ? t.answers.map((a) => h('div', { class: 'note-box' }, a)) : h('div', { class: 'muted' }, 'No answers.')))) : h('div', { class: 'muted' }, 'Opens in week 12 of each plan.')))

@@ -22,6 +22,10 @@ export async function buildDigest() {
     q("SELECT count(*)::int n FROM users WHERE (role='trainee' OR is_trainee) AND active AND NOT is_demo AND NOT (access_locked AND role<>'admin' AND (opens_on IS NULL OR opens_on > (now() AT TIME ZONE 'Europe/Paris')::date))")]);
   const fullName = async (id) => (await q('SELECT name FROM users WHERE id=$1', [id])).rows[0]?.name;
   const lines = [];
+  // The wins first: what the Academy team did last week.
+  const w = await (await import('./kpis.js')).lastWeekWins().catch(() => null);
+  const won = w ? [[w.reviews, 'review'], [w.answered, 'question answered', 'questions answered'], [w.recaps, 'recap sent', 'recaps sent'], [w.one_to_ones, '1:1 logged', '1:1s logged'], [w.lessons, 'new FAQ entry or check question', 'new FAQ entries and check questions']].filter(([n]) => n).map(([n, one, many]) => `${n} ${n === 1 ? one : many || `${one}s`}`) : [];
+  if (won.length) lines.push(`Last week, the Academy team: ${won.join(', ')}.`);
   if (c.approval) lines.push(`${plural(c.approval, 'plan')} waiting for your approval.`);
   if (c.message) lines.push(`${plural(c.message, 'trainee message')} to answer.`);
   if (c.review) lines.push(`${plural(c.review, 'review')} waiting (${b.reviewSplit.recording} recordings, ${b.reviewSplit.practice} practice).`);

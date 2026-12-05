@@ -8,6 +8,7 @@ import PptxGenJS from 'pptxgenjs';
 import JSZip from 'jszip';
 import { q, audit } from './db.js';
 import { buildReport } from './report-data.js';
+import { computeKpis } from './kpis.js';
 import { TRACKS } from './tracks.js';
 import { inScope } from './scope.js';
 import { claudeJSON, claudeOn, STYLE } from './claude-draft.js';
@@ -41,8 +42,8 @@ export async function monthlyFigures({ month, track = 'all', shoutouts = true })
       (SELECT count(*) FROM content_edits WHERE active AND kind='learn' AND created_at BETWEEN $1 AND $2)::int AS videos,
       (SELECT count(*) FROM field_notes WHERE status='published' AND kind='faq' AND published_at BETWEEN $1 AND $2)::int AS faq,
       (SELECT count(*) FROM field_notes WHERE status='published' AND kind='item' AND published_at BETWEEN $1 AND $2)::int AS questions,
-      (SELECT count(*) FROM sessions WHERE kind<>'product' AND created_at BETWEEN $1 AND $2)::int AS sessions,
-      (SELECT count(*) FROM sessions WHERE recap_sent_at BETWEEN $1 AND $2)::int AS recaps`, between)).rows[0];
+      (SELECT count(*) FROM sessions s WHERE kind<>'product' AND created_at BETWEEN $1 AND $2 AND EXISTS (SELECT 1 FROM users u WHERE u.id = ANY(s.user_ids) AND NOT u.is_demo))::int AS sessions,
+      (SELECT count(*) FROM sessions s WHERE recap_sent_at BETWEEN $1 AND $2 AND EXISTS (SELECT 1 FROM users u WHERE u.id = ANY(s.user_ids) AND NOT u.is_demo))::int AS recaps`, between)).rows[0];
   const releaseTitles = (await q('SELECT title FROM releases WHERE applied_at BETWEEN $1 AND $2 ORDER BY applied_at DESC LIMIT 3', between)).rows.map((r) => r.title);
   // Weekly Challenge champions of the month: best score, then fastest. Test accounts out (inScope).
   const champs = shoutouts ? (await q(`SELECT u.id,u.name,u.is_demo,max(r.correct/NULLIF(r.total,0)) AS best,count(*)::int AS played
@@ -55,13 +56,15 @@ export async function monthlyFigures({ month, track = 'all', shoutouts = true })
   const strongest = courses[0] || null;
   const focus = [...g.courses].filter((c) => c.now < c.target).sort((a, b) => (a.now - a.target) - (b.now - b.target))[0] || null;
   const weeks = people.filter((p) => p.week).map((p) => p.week);
+  const kpis = (await computeKpis({ from: start, to: end, track })).kpis;
   return {
     month, label: monthName(y, m), start, end, partial: end < endOfMonth, program: track === 'all' ? 'All programs' : TRACKS[track]?.label || track,
-    n: people.length, active: people.filter((p) => p.activity.lastActive && p.activity.lastActive >= start).length,
-    started: people.filter((p) => p.plan === 'approved').length, readyNow,
+    // Active this month: at least one test, practice run or Explain it recording inside the month.
+    n: people.length, active: people.filter((p) => p.activity.tests + p.activity.practice + p.activity.explain > 0).length,
+    started: people.filter((p) => p.plan === 'approved' && !p.notStarted).length, approvedAhead: people.filter((p) => p.notStarted).length, readyNow,
     tests: g.activity.tests, practice: g.activity.practice, avgScore: g.activity.avgScore,
     readiness: g.readiness, strongest, focus, courses, movers, champs: champs.map((c) => ({ name: c.name, best: Math.round(c.best * 100), played: c.played })),
-    content, releaseTitles, weekNow: weeks.length ? Math.max(...weeks) : null, counts: g.counts,
+    kpis, content, releaseTitles, weekNow: weeks.length ? Math.max(...weeks) : null, counts: g.counts,
   };
 }
 
@@ -88,11 +91,14 @@ function scriptBuiltIn(f, slides) {
   ];
   const c = f.content;
   const s3 = [
-    'The Academy keeps learning too.',
+    'Here\'s how the Academy team supported you this month.',
+    f.kpis.answered.available && f.kpis.answered.value != null ? `${f.kpis.answered.value}% of your questions to the KUDO Trainer got an answer within a day.` : '',
+    f.kpis.recaps.available && f.kpis.recaps.value != null ? `${f.kpis.recaps.value}% of session recaps went out within 2 days.` : '',
+    'And the Academy keeps learning too.',
     c.releases ? `This month we brought ${plural(c.releases, 'KUDO update')} into the courses${c.from_recordings ? `, ${c.from_recordings} of them straight from a product recording` : ''}.` : 'No product update needed a course change this month.',
     c.added + c.rewritten ? `That's ${plural(c.added, 'new lesson line')} and ${plural(c.rewritten, 'line')} brought up to date.` : '',
     c.faq + c.questions ? `Questions people asked in sessions became ${plural(c.faq, 'FAQ entry', 'FAQ entries')} and ${plural(c.questions, 'new check question')}.` : '',
-    c.recaps ? `And ${plural(c.recaps, 'session recap')} went out to trainees with the key takeaways.` : '',
+    c.recaps ? `In total, ${plural(c.recaps, 'session recap')} went out with the key takeaways.` : '',
     `Next month: ${f.weekNow ? `the launch team moves into week ${Math.min(12, f.weekNow + 4)} of 12, ` : ''}${f.focus ? `we focus on ${f.focus.short}` : 'we keep the pace'}. If you have a question about KUDO you'd like the Academy to answer, send it to your KUDO Trainer.`,
   ];
   return [s1, s2, s3].slice(0, slides).map((a) => a.filter(Boolean).join(' '));
@@ -101,7 +107,7 @@ function scriptBuiltIn(f, slides) {
 async function scriptClaude(f, slides, base) {
   const facts = { ...f, courses: f.courses.map((c) => ({ course: c.short, now: c.now, target: c.target })) };
   const j = await claudeJSON(`You write what a speaker says during KUDO's monthly all-hands, about the KUDO Academy (internal training). ${STYLE} Warm, upbeat, honest. Spoken English: short sentences, "we". Name people only for good news, first names only. Use only the figures given.`,
-    `Write the script for ${slides} slide${slides > 1 ? 's' : ''}, about 60 to 90 seconds each. Slide 1: where the Academy stands this month.${slides >= 2 ? ' Slide 2: course by course, the strongest and the focus, shout-outs.' : ''}${slides >= 3 ? ' Slide 3: what the Academy learned this month (content updates) and what\'s next.' : ''}${slides === 1 ? ' Slide 1 also gives the focus for next month and the shout-outs.' : ''}
+    `Write the script for ${slides} slide${slides > 1 ? 's' : ''}, about 60 to 90 seconds each. Slide 1: where the Academy stands this month.${slides >= 2 ? ' Slide 2: course by course, the strongest and the focus, shout-outs.' : ''}${slides >= 3 ? ' Slide 3: how the Academy team supported people (answers, recaps, reviews), what it learned (content updates) and what\'s next.' : ''}${slides === 1 ? ' Slide 1 also gives the focus for next month and the shout-outs.' : ''}
 Return JSON only: {"slides":["script for slide 1", ...]}. Here is a factual draft to improve, keep every number exactly: ${JSON.stringify(base)}
 
 Figures: ${JSON.stringify(facts).slice(0, 30000)}`, { maxTokens: 1800, timeout: 60000 });
@@ -136,7 +142,8 @@ function slideOverview(pres, f, scr, total) {
     [String(f.tests + f.practice), 'Tests and exercises', f.avgScore != null ? `average score ${f.avgScore}%` : 'this month', COL.orange],
     r ? [`${r.now}%`, 'Average readiness', `target ${r.target}%, ${d >= 0 ? '+' : ''}${d} this month`, r.now >= r.target ? COL.green : COL.amber] : [String(f.started), 'Plans started', 'their 12 weeks are running', COL.green],
     // A zero isn't a headline for an all-hands: then the card shows a figure that moved.
-    f.readyNow ? [String(f.readyNow), 'At target', f.readyNow === 1 ? 'person ready' : 'people ready', COL.green]
+    f.kpis.ready.available && f.kpis.ready.value != null ? [`${f.kpis.ready.value}%`, 'Ready for client calls', `${f.kpis.ready.n} of ${f.kpis.ready.of}${f.kpis.ready.target != null ? `, target ${f.kpis.ready.target}%` : ''}`, f.kpis.ready.value >= (f.kpis.ready.target ?? 0) ? COL.green : COL.amber]
+      : f.readyNow ? [String(f.readyNow), 'At target', f.readyNow === 1 ? 'person ready' : 'people ready', COL.green]
       : r && d > 0 ? [`+${d}`, 'Readiness points', 'gained this month', COL.green] : [String(f.started), 'Plans started', 'their 12 weeks are running', COL.green],
   ];
   cards.forEach((c, i) => statCard(pres, s, 0.45 + (i % 2) * 3.25, 2.0 + Math.floor(i / 2) * 1.48, 3.1, ...c));
@@ -175,14 +182,20 @@ function slideCourses(pres, f, scr, total) {
 
 function slideNews(pres, f, scr, total) {
   const s = pres.addSlide(); const c = f.content;
-  frame(pres, s, 'What the Academy learned, and what\'s next', f, 3, total);
+  frame(pres, s, 'How we supported you, and what\'s next', f, 3, total);
   const col = (x, title, lines, color) => {
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.45, w: 4.45, h: 3.55, fill: { color: COL.cream }, line: { color: COL.cream }, rectRadius: 0.08 });
     s.addShape(pres.shapes.RECTANGLE, { x, y: 1.45, w: 4.45, h: 0.07, fill: { color }, line: { color } });
     s.addText(title, { x: x + 0.25, y: 1.65, w: 4, h: 0.35, fontFace: FONT, fontSize: 15, bold: true, color: COL.ink, margin: 0, isTextBox: true });
     s.addText(lines.map((t, i) => ({ text: t, options: { bullet: true, breakLine: i < lines.length - 1 } })), { x: x + 0.25, y: 2.1, w: 4, h: 2.75, fontFace: FONT, fontSize: 13, color: COL.ink, margin: 0, valign: 'top', paraSpaceAfter: 8, isTextBox: true });
   };
-  const learned = [
+  const k = f.kpis;
+  const support = [
+    k.answered.available && k.answered.value != null ? `${k.answered.value}% of questions answered within a day` : null,
+    k.recaps.available && k.recaps.value != null ? `${k.recaps.value}% of recaps sent within 2 days${k.recapsRead.available && k.recapsRead.value != null ? `, ${k.recapsRead.value}% read` : ''}` : null,
+    k.reviews.available && k.reviews.value != null ? `${k.reviews.value}% of reviews done within 2 days` : null,
+  ].filter(Boolean);
+  const learned = [...support,
     c.releases ? `${plural(c.releases, 'KUDO update')} brought into the courses${c.from_recordings ? ` (${c.from_recordings} from product recordings)` : ''}` : null,
     c.added || c.rewritten ? `${plural(c.added, 'new lesson line')}, ${plural(c.rewritten, 'line')} updated` : null,
     c.videos ? `${plural(c.videos, 'new video')} in Learn` : null,
@@ -194,7 +207,7 @@ function slideNews(pres, f, scr, total) {
     f.focus ? `Focus: ${f.focus.short}, from ${f.focus.now}% to ${f.focus.target}%` : 'Keep every course at target',
     'Got a KUDO question? Ask your KUDO Trainer: it can become a lesson',
   ].filter(Boolean);
-  col(0.45, 'This month', learned.length ? learned : ['The courses were up to date: no change needed'], COL.green);
+  col(0.45, 'How we supported you', learned.slice(0, 6).length ? learned.slice(0, 6) : ['The courses were up to date: no change needed'], COL.green);
   col(5.1, 'Next month', next, COL.orange);
   s.addNotes(scr);
 }

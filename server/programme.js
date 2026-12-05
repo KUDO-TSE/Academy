@@ -631,7 +631,7 @@ adminProgramme.get('/programme', async (_req, res, next) => {
       return {
         id: u.id, name: u.name, team: u.team, region: u.region, demo: u.is_demo,
         status: approved ? (draft ? 'changes' : 'approved') : 'draft', focus: (draft || approved)?.data.focus || [],
-        progress: st?.progress || null, week: st?.week || null, readiness: st?.readiness || null, next: st?.next[0]?.title || null,
+        progress: st?.progress || null, week: st?.notStarted ? null : st?.week || null, startsOn: st?.notStarted ? st.started_on : null, readiness: st?.readiness || null, next: st?.next[0]?.title || null,
         // The readiness target for this person: the average of their course targets (their team's when set).
         teamTarget: !!groupTargetOf(u, ctx.settings),
         target: (() => { const t = Object.values(targetsFor(u, ctx.settings)); return Math.round(t.reduce((a, b) => a + b, 0) / t.length); })(),

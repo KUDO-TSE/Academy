@@ -87,7 +87,7 @@ export function personFigures(u, ctx, plans, range, sessionsByUser) {
   const pace = st?.progress?.pace || null;
   const idle = lastActive ? (range.to - lastActive) / DAY : Infinity;
   let status;
-  if (!approved) status = 'not_started';
+  if (!approved || st?.notStarted) status = 'not_started';
   else if (selfServe) status = pace === 'behind' ? 'behind' : pace === 'close' || idle > 14 ? 'at_risk' : 'on_track';
   else if (readiness && readiness.now >= readiness.target && pace !== 'behind') status = 'ready';
   else if (readiness && readiness.now >= readiness.target) status = 'at_risk'; // at target, but behind on the plan
@@ -96,7 +96,7 @@ export function personFigures(u, ctx, plans, range, sessionsByUser) {
   else status = 'on_track';
   const awaiting = st ? st.items.filter((i) => i.signoff && i.done && !i.signed_off).length : 0;
   const overdue = st ? st.items.filter((i) => i.week < st.week && !i.done).length : 0;
-  const why = status === 'not_started' ? (draft ? 'Their plan waits for approval.' : 'No plan yet.')
+  const why = status === 'not_started' ? (st?.notStarted ? `Plan approved: their 12 weeks start on ${fmtDay(st.started_on)}.` : draft ? 'Their plan waits for approval.' : 'No plan yet.')
     : status === 'ready' ? `At or above target (${readiness.now}% for ${readiness.target}%).`
       : status === 'at_risk' && readiness && readiness.now >= readiness.target ? `At target on levels, but ${overdue} plan step${overdue === 1 ? '' : 's'} behind.`
         : status === 'behind' ? (pace === 'behind' ? `${overdue} plan steps overdue, week ${st.week} of ${st.weeks}.` : `${readiness.target - readiness.now} points under target in week ${st.week}.`)
@@ -104,7 +104,7 @@ export function personFigures(u, ctx, plans, range, sessionsByUser) {
             : 'Progressing at the planned pace.';
   return {
     id: u.id, name: u.name, team: u.team || null, track: trackOf(u), trackLabel: TRACKS[trackOf(u)].label, selfServe,
-    plan: approved ? 'approved' : draft ? 'draft' : 'none', week: approved ? st.week : null, weeks: st?.weeks || 12, started_on: approved?.started_on || null,
+    plan: approved ? 'approved' : draft ? 'draft' : 'none', notStarted: !!st?.notStarted, week: approved && !st.notStarted ? st.week : null, weeks: st?.weeks || 12, started_on: approved?.started_on || null,
     progress: st?.progress || null, overdue, awaiting, why, readiness, weekly, courses, activity, evidence, status,
     sessionIds: sessions.map((s) => s.id),
     unsentRecaps: sessions.filter((s) => s.kind !== 'product' && !s.recap_sent_at && !s.recap_skipped_at).length,
@@ -119,7 +119,7 @@ export function personSuggestions(p, today = Date.now()) {
   if (p.plan !== 'approved') out.push({ what: `Approve ${first}'s plan`, why: p.plan === 'draft' ? 'The plan is drafted and waits for a KUDO Trainer: their 12 weeks can\'t start without it.' : 'There is no plan yet: it comes from their self rating or knowledge test.', when: by(2), metric: 'Plan approved and week 1 open' });
   if (p.overdue >= 2 || p.progress?.pace === 'behind') out.push({ what: `Agree a catch-up plan with ${first} in a short 1:1`, why: `${p.overdue} plan step${p.overdue === 1 ? ' is' : 's are'} overdue (week ${p.week} of ${p.weeks}).`, when: by(5), metric: `Pace back to "on pace" by ${by(14)}: no overdue step left` });
   const idle = p.activity.lastActive ? Math.floor((today - p.activity.lastActive) / DAY) : null;
-  if (p.plan === 'approved' && (idle == null || idle > 7)) out.push({ what: `Check in with ${first}`, why: idle == null ? 'No test or exercise taken yet.' : `No test or exercise for ${idle} days.`, when: by(3), metric: `At least one test or exercise by ${by(7)}` });
+  if (p.plan === 'approved' && !p.notStarted && (idle == null || idle > 7)) out.push({ what: `Check in with ${first}`, why: idle == null ? 'No test or exercise taken yet.' : `No test or exercise for ${idle} days.`, when: by(3), metric: `At least one test or exercise by ${by(7)}` });
   for (const c of p.courses.filter((x) => x.gap > 0).sort((a, b) => b.gap - a.gap).slice(0, 2)) {
     const course = MODULE_BY_KEY[c.module]?.title || c.label;
     out.push({ what: `Coach ${first} on ${course}`, why: `${c.short} is at ${c.now}%, ${c.gap} points under the ${c.target}% target${c.change < 0 ? `, and went down ${-c.change} points in this period` : c.change > 0 ? `, up ${c.change} points in this period` : ''}.`, when: by(7), metric: `${c.short} at ${c.target}% or more at the next ${course} test, by ${by(21)}` });
@@ -205,6 +205,8 @@ export async function buildReport(scope) {
   const kind = scope.kind === 'person' ? 'person' : 'group';
   const title = scope.kind === 'person' ? people[0].name : scope.kind === 'team' ? `Team: ${scope.team || 'No team'}` : 'All trainees';
   const data = { kind, title, range, track: scope.track && scope.track !== 'all' ? TRACKS[scope.track]?.label : 'All programs', people, group, generated: Date.now() };
+  // The KPIs (with their targets and the period before) for a report on everyone: what executives ask for first.
+  if (scope.kind === 'all') { const { computeKpis } = await import('./kpis.js'); data.kpis = (await computeKpis({ from, to, track: scope.track || 'all' })).kpis; }
   // The summary: Claude writes it from these figures when the key is set; otherwise (or on failure) the Academy does.
   data.summary = summaryBuiltIn(kind, data); data.summaryBy = 'academy';
   if (claudeOn() && scope.summary !== false) {

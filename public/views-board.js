@@ -27,6 +27,15 @@ async function mondaySummary() {
   modal('Monday summary', body, { actions: () => actions });
 }
 
+/** What the Academy team did last week: the wins, before the work still to do. */
+function winsLine(w) {
+  if (!w) return null;
+  const parts = [[w.reviews, 'review'], [w.answered, 'question answered', 'questions answered'], [w.recaps, 'recap sent', 'recaps sent'], [w.one_to_ones, '1:1 logged', '1:1s logged'], [w.lessons, 'new FAQ entry or check question', 'new FAQ entries and check questions'], [w.releases, 'KUDO update brought into the courses', 'KUDO updates brought into the courses']]
+    .filter(([n]) => n).map(([n, one, many]) => `${n} ${n === 1 ? one : many || `${one}s`}`);
+  if (!parts.length) return null;
+  return h('p', { class: 'kp-wins' }, `Last week, the Academy team: ${parts.join(', ')}. `, h('a', { href: '#reports' }, 'See the KPIs'));
+}
+
 export async function boardView() {
   const b = await api('GET', '/api/admin/board');
   // Test trainees' tasks are not real work: hidden unless asked for (Show them, at the bottom).
@@ -76,6 +85,7 @@ export async function boardView() {
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Today'), h('p', null, `What the Academy needs from you, week of ${fmtDate(b.weekOf)}. Doing the action clears the task.`)),
       h('div', { class: 'ph-acts' }, h('button', { type: 'button', class: 'btn', on: { click: mondaySummary } }, 'Monday summary'),
         h('a', { class: 'btn', href: '/api/admin/board/week.ics' }, 'Add this week\'s sessions to my calendar'))),
+    winsLine(b.wins),
     h('div', { class: 'td-tiles' },
       tile('session', c.session, 'sessions to hold', 'this week, next week and overdue', 'g-overdue'),
       tile('approval', c.approval + (c.message || 0), 'approvals and messages', `${c.approval} plan${c.approval === 1 ? '' : 's'}, ${c.message || 0} message${c.message === 1 ? '' : 's'}`, 'g-now'),
@@ -84,7 +94,7 @@ export async function boardView() {
 
     h('div', { class: 'card', style: 'margin-top:16px' },
       h('div', { class: 'row spread', style: 'flex-wrap:wrap;gap:12px' }, h('div', null, h('h2', null, 'Your suggested week'), h('p', { class: 'sub', style: 'margin:2px 0 0' }, `Needs ${hrs(b.week.needMinutes)}, you have ${hrs(b.week.capacityMinutes)}. Sessions are spread out, small tasks are batched.`)),
-        h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('label', { class: 'muted small', for: 'wk-hours' }, 'Hours a week for the Academy'), hours, ...dayBoxes, h('button', { class: 'btn sm', on: { click: saveSettings } }, 'Save'))),
+        h('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, h('label', { class: 'muted small', for: 'wk-hours' }, 'Hours a week the Academy team has (shared by every KUDO Trainer)'), hours, ...dayBoxes, h('button', { class: 'btn sm', on: { click: saveSettings } }, 'Save'))),
       over ? h('div', { class: 'warn-line' }, `This week needs more time than you have. ${b.week.overflow.length} task${b.week.overflow.length > 1 ? 's' : ''} don't fit: snooze them, or raise your hours.`) : null,
       h('div', { class: 'weekgrid' }, b.week.days.map((d) => h('div', { class: `wday ${d.date === b.today ? 'today' : ''}` },
         h('div', { class: 'wday-h' }, h('b', null, d.label), h('span', null, fmtDate(d.date)), h('span', { class: 'muted small' }, hrs(d.minutes))),

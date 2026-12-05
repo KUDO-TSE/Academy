@@ -195,7 +195,7 @@ boardRouter.post('/board/group-done', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
-boardRouter.get('/board', async (_req, res, next) => { try { res.json(await buildBoard()); } catch (e) { next(e); } });
+boardRouter.get('/board', async (_req, res, next) => { try { const { lastWeekWins } = await import('./kpis.js'); res.json({ ...(await buildBoard()), wins: await lastWeekWins().catch(() => null) }); } catch (e) { next(e); } });
 
 boardRouter.put('/board/settings', async (req, res, next) => {
   try {

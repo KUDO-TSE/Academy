@@ -102,7 +102,7 @@ function personCard(p, target) {
   return h('a', { class: 'pc', href: `#person-${p.id}` },
     h('div', { class: 'pc-head' }, avatar(p.id, p.name), h('div', null, h('b', null, p.name), h('small', null, metaRow([p.team, p.region])))),
     h('div', { class: 'pc-mid' },
-      h('div', { class: 'pc-ring' }, r?.now != null ? scoreRing(Math.round(r.now), { target, pass: r.now >= target, size: 'sm' }) : h('span', { class: 'pc-none' }, 'No plan'), h('small', null, 'Readiness')),
+      h('div', { class: 'pc-ring' }, r?.now != null ? scoreRing(Math.round(r.now), { target, pass: r.now >= target, size: 'sm' }) : h('span', { class: 'pc-none' }, 'No plan'), h('small', null, r?.test ? 'Knowledge test' : 'Readiness')),
       h('div', { class: 'pc-facts' },
         h('div', null, h('span', null, 'Knowledge test'), p.live != null ? h('b', null, pct(p.live), ' ', gapNote(p.self, p.live)) : h('b', { class: 'muted' }, 'Not taken')),
         h('div', null, h('span', null, p.week ? `Plan: week ${p.week} of 12, ${pl}% done` : 'Plan'), pl != null ? h('span', { class: 'pc-bar' }, h('i', { style: `width:${Math.max(pl, 2)}%` })) : h('b', { class: 'muted' }, 'Not started')))),

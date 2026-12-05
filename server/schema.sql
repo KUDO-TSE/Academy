@@ -547,3 +547,20 @@ CREATE TABLE IF NOT EXISTS backups (
   downloaded_at TIMESTAMPTZ,
   downloaded_by INT REFERENCES users(id) ON DELETE SET NULL
 );
+
+-- ---- KPIs (v11): a weekly snapshot of each figure (so trends stay true when a target changes later), the first time a
+-- plan was drafted (drafts are rebuilt and their created_at moves), and when an account was deactivated.
+CREATE TABLE IF NOT EXISTS kpi_snapshots (
+  week DATE NOT NULL,
+  track TEXT NOT NULL DEFAULT 'all',
+  key TEXT NOT NULL,
+  value REAL NOT NULL,
+  n INT,
+  target REAL,
+  taken_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (week, track, key)
+);
+ALTER TABLE plans ADD COLUMN IF NOT EXISTS first_drafted_at TIMESTAMPTZ;
+UPDATE plans SET first_drafted_at = created_at WHERE first_drafted_at IS NULL;
+ALTER TABLE plans ALTER COLUMN first_drafted_at SET DEFAULT now();
+ALTER TABLE users ADD COLUMN IF NOT EXISTS deactivated_at TIMESTAMPTZ;

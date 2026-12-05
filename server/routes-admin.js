@@ -138,7 +138,7 @@ adminRouter.patch('/trainees/:id', async (req, res, next) => {
       if (b.locked && b.opens_on && !d) return bad(res, 'Pick a valid opening date.');
       f.opens_on = b.locked ? d : null;
     }
-    if (b.active !== undefined) { if (id === req.user.id && !b.active) return bad(res, 'You cannot deactivate your own account.'); f.active = !!b.active; }
+    if (b.active !== undefined) { if (id === req.user.id && !b.active) return bad(res, 'You cannot deactivate your own account.'); f.active = !!b.active; f.deactivated_at = b.active ? null : new Date().toISOString(); }
     if (b.role !== undefined) { if (!['admin', 'trainee'].includes(b.role)) return bad(res, 'Unknown role.'); if (id === req.user.id && b.role !== 'admin') return bad(res, 'You cannot remove your own admin role.'); f.role = b.role; f.role_locked = true; if (b.role === 'trainee') f.is_trainee = false; }
     const keys = Object.keys(f);
     if (!keys.length) return bad(res, 'Nothing to update.');

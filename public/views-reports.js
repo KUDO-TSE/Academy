@@ -1,6 +1,7 @@
 // Reports: an executive summary as a PDF, for one trainee, a team or everyone, one program or all, over a period.
 // The PDF holds the figures, dated examples behind them, and suggestions with dates and success metrics.
 import { h, api, toast } from './ui.js';
+import { kpiBlock } from './views-kpis.js';
 
 const iso = (d) => d.toISOString().slice(0, 10);
 const PRESETS = [
@@ -75,7 +76,9 @@ export async function reportsView() {
     h('label', { class: 'tm-check', style: 'margin:4px 0 14px' }, shout, 'Shout-outs: first names of the people who progressed most and the Weekly Challenge champions (good news only, never anyone behind)'),
     goM);
   return h('div', { class: 'page' },
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Reports'), h('p', null, 'An executive summary as a PDF, and the monthly slides for the all-hands with their script.'))),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Reports'), h('p', null, 'The KPIs for executives and for the Academy team, then the executive summary PDF and the monthly all-hands slides.'))),
+    kpiBlock(o.tracks),
+    h('h2', { class: 'kp-h', style: 'margin-top:28px' }, 'Download a report'),
     h('div', { class: 'grid g-8-4' },
       h('section', { class: 'card rec-up' }, h('h2', null, 'Prepare a report'),
         h('p', { class: 'rec-status' }, 'Who is it about?'), who, pick,

@@ -761,6 +761,29 @@ test('backups: a full snapshot, downloadable by admins only, kept in rotation', 
   assert.equal(Number((await q("SELECT count(*) FROM backups WHERE kind='manual'")).rows[0].count), 10, 'the last 10 manual ones are kept');
 });
 
+test('KPIs: program outcomes and support figures, with targets admins set, admins only', async () => {
+  const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
+  const tr = client(); await tr('POST', '/api/auth/login', { email: 'dana@test.local', password: 'Quiet-valley-pass-73' });
+  assert.equal((await tr('GET', '/api/admin/kpis')).status, 403);
+  const k = (await adm('GET', '/api/admin/kpis')).json;
+  for (const key of ['ready', 'daysToReady', 'gain', 'pace', 'engaged', 'certified', 'capstone', 'confidence', 'nps', 'answered', 'reviews', 'oneToOnes', 'recaps', 'recapsRead', 'lessons', 'freshness', 'useful']) {
+    assert.ok(k.kpis[key], key); assert.ok('target' in k.kpis[key] && 'prev' in k.kpis[key] && 'available' in k.kpis[key], key);
+    if (!k.kpis[key].available) assert.ok(k.kpis[key].note, `${key} says why it has no figure`);
+  }
+  assert.ok(k.wins && 'reviews' in k.wins, 'last week\'s wins');
+  assert.equal((await adm('GET', '/api/admin/kpis?from=2026-12-10&to=2026-12-01')).status, 400);
+  // Targets: admins change them; out-of-range values are refused.
+  assert.equal((await tr('PUT', '/api/admin/kpi-targets', { targets: { ready: 70 } })).status, 403);
+  assert.equal((await adm('PUT', '/api/admin/kpi-targets', { targets: { ready: 140 } })).status, 400);
+  assert.equal((await adm('PUT', '/api/admin/kpi-targets', { targets: { ready: 70, freshness: 5 } })).status, 200);
+  const k2 = (await adm('GET', '/api/admin/kpis')).json;
+  assert.equal(k2.kpis.ready.target, 70); assert.equal(k2.kpis.freshness.target, 5);
+  await adm('PUT', '/api/admin/kpi-targets', { targets: {} });
+  assert.equal((await adm('GET', '/api/admin/kpis')).json.kpis.ready.target, 80, 'back to the default');
+  // Today opens with the wins.
+  assert.ok('wins' in (await adm('GET', '/api/admin/board')).json);
+});
+
 test('a role changed by hand sticks, even if the email is still in ADMIN_EMAILS', async () => {
   const adm = client(); await adm('POST', '/api/auth/login', { email: 'boss@test.local', password: 'Quiet-harbor-pass-55' });
   await q("INSERT INTO users (email,name,role,team,weight,password_hash,must_change_password) VALUES ('lock@test.local','Lock Test','admin','Admin',0,'x',TRUE)");

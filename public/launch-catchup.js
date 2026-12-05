@@ -152,7 +152,7 @@ export function catchUp(data) {
   paint();
   return h('section', { class: 'card cu-card', 'aria-label': 'Catching up' },
     h('div', { class: 'row spread cu-head' },
-      h('div', null, h('h2', null, 'Catching up, Jack?'), h('p', { class: 'sub keep' }, 'Everything that changed since the build of 25 November, in nine questions. About ten minutes; each answer points to the page it\'s about, and the last one lists what we still need to settle.')),
+      h('div', null, h('h2', null, 'Catching up? (Jack, or anyone covering)'), h('p', { class: 'sub keep' }, 'Everything that changed since the build of 25 November, in nine questions. About ten minutes; each answer points to the page it\'s about, and the last one lists what we still need to settle.')),
       toggle),
     body);
 }

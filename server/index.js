@@ -30,6 +30,7 @@ import { reportsRouter } from './reports.js';
 import { monthlyRouter } from './monthly.js';
 import { photosRouter, mePhotoRouter, adminPhotosRouter, startPhotoSync } from './photos.js';
 import { backupRouter, startBackupClock } from './backup.js';
+import { kpiRouter, startKpiClock } from './kpis.js';
 import { collectiblesRouter } from './collectibles.js';
 import { recapRouter } from './recaps.js';
 import { releasesRouter, whatsNewRouter, loadContentEdits, loadReleaseHistory } from './releases.js';
@@ -226,6 +227,7 @@ export async function createApp() {
   app.use('/api/admin', requireAdmin, monthlyRouter);
   app.use('/api/admin', requireAdmin, adminPhotosRouter);
   app.use('/api/admin', requireAdmin, backupRouter);
+  app.use('/api/admin', requireAdmin, kpiRouter);
   app.use('/api/photos', requireAuth, photosRouter);
   app.use('/api/admin', requireAdmin, releasesRouter);
   app.use('/api/admin', requireAdmin, groupAdminRouter);
@@ -249,5 +251,5 @@ export async function createApp() {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT) || 3000;
-  createApp().then((app) => { const srv = app.listen(port, () => { console.log(`KUDO Academy listening on ${port}`); checkCoachAI(); startDigestClock(); startBackupClock(); startPhotoSync(); }); srv.requestTimeout = 30 * 60 * 1000; /* large session recordings */ }).catch((e) => { console.error(e); process.exit(1); });
+  createApp().then((app) => { const srv = app.listen(port, () => { console.log(`KUDO Academy listening on ${port}`); checkCoachAI(); startDigestClock(); startBackupClock(); startPhotoSync(); startKpiClock(); }); srv.requestTimeout = 30 * 60 * 1000; /* large session recordings */ }).catch((e) => { console.error(e); process.exit(1); });
 }
