@@ -4538,3 +4538,4 @@ body.warm .kd-says .kd-bubble.kd-hand{background:#FFF3E4;border-radius:18px;padd
 body.warm .kd-says .kd-bubble.kd-hand::before{border-right-color:#FFF3E4}
 body.warm .kd-says .kd-bubble.kd-hand p{margin:0 0 4px}body.warm .kd-says .kd-bubble.kd-hand p:last-child{margin:0}
 @media (max-width:560px){body.warm .kd-says .kd-bubble.kd-hand{font-size:20px;padding:12px 14px}}
+body.warm .fm-cover-res{margin:4px 0 0;font-size:16px;font-weight:700;color:var(--ink-2)}

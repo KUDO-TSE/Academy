@@ -360,6 +360,14 @@ const STEP_ORDER = ['lesson', 'practice', 'scenario', 'explain', 'check'];
 const STEP_NAME = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
 // Said to screen readers only: the tracker shows the state with colour and the tick.
 const STATE_CHIP = { done: ['green', 'Done'], next: ['blue', 'Up next'], todo: ['grey', 'To do'], later: ['grey', 'Opens later'] };
+// Once the course is complete: what going back over each step does, on its recap card.
+const STEP_AGAIN = {
+  lesson: 'Read the story or the key points again, at your own pace.',
+  practice: 'Run the sandbox and the quick recall again. Only your first run counted: from now on it\'s practice.',
+  scenario: 'Replay the client situation and try the path an expert would take.',
+  explain: 'Record your explanation again, the way you would to a client.',
+  check: 'Take the test again as practice, with new questions. Your first score stays.',
+};
 // What each step asks, in one line, on the course page before the step opens in focus mode.
 const STEP_DESC = {
   lesson: 'Read the course one page at a time, and try the questions on each page as you go.',
@@ -705,13 +713,27 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
           h('button', { type: 'button', class: 'btn', on: { click: () => goTo(k, { flash: false }) } }, `Go over ${STEP_NAME[k]} again`)));
       return;
     }
-    const go = complete ? `Open step 1, ${STEP_NAME[kinds[0]]}` : st === 'done' ? `Go over step ${n} again` : `Start step ${n}, ${STEP_NAME[k]}`;
+    // The course complete (6 Dec 2026): each step in the tracker shows its own recap card here, with its result and
+    // one button to practice it again (in focus mode). The tracker moves between the steps.
+    if (complete) {
+      const it = itemOf(k), score = it?.recorded ?? it?.best ?? null;
+      const result = k === 'lesson' ? 'You worked through the lesson.' : score != null ? `Your score: ${score}%. Your first attempt is the one that counts.` : 'Done.';
+      cover.replaceChildren(
+        h('span', { class: 'fm-cover-k' }, `Course complete · Step ${n} of ${kinds.length}`),
+        h('h2', { class: 'fm-cover-done' }, h('span', { class: 'fm-cover-tick', 'aria-hidden': 'true' }, check()), `${STEP_NAME[k]}: done`),
+        h('p', { class: 'fm-cover-res' }, result),
+        h('p', { class: 'fm-cover-p' }, STEP_AGAIN[k]),
+        h('div', { class: 'fm-cover-act' }, h('button', { type: 'button', class: 'btn primary fm-cover-go', on: { click: () => goTo(k, { flash: false }) } }, 'Practice it again', ARROW(1))),
+        h('p', { class: 'fm-cover-tip' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'Pick any step above to see how it went. Going back over it is how it sticks!')));
+      return;
+    }
+    const go = st === 'done' ? `Go over step ${n} again` : `Start step ${n}, ${STEP_NAME[k]}`;
     cover.replaceChildren(...[
-      h('span', { class: 'fm-cover-k' }, complete ? 'Course complete' : `Step ${n} of ${kinds.length}`),
-      h('h2', null, complete ? 'Every step is done' : STEP_NAME[k]),
-      h('p', { class: 'fm-cover-p' }, complete ? 'Open any step to go back over it.' : st === 'later' ? `This step opens in week ${m.opening?.opensWeek}, when this course starts in your Program. Learn is open now.` : STEP_DESC[k]),
-      h('div', { class: 'fm-cover-act' }, h('button', { type: 'button', class: 'btn primary fm-cover-go', on: { click: () => goTo(complete ? kinds[0] : k, { flash: false }) } }, go, ARROW(1)),
-        !complete && k !== kinds[0] ? h('button', { type: 'button', class: 'btn', on: { click: toStart } }, 'Start from step 1') : null),
+      h('span', { class: 'fm-cover-k' }, `Step ${n} of ${kinds.length}`),
+      h('h2', null, STEP_NAME[k]),
+      h('p', { class: 'fm-cover-p' }, st === 'later' ? `This step opens in week ${m.opening?.opensWeek}, when this course starts in your Program. Learn is open now.` : STEP_DESC[k]),
+      h('div', { class: 'fm-cover-act' }, h('button', { type: 'button', class: 'btn primary fm-cover-go', on: { click: () => goTo(k, { flash: false }) } }, go, ARROW(1)),
+        k !== kinds[0] ? h('button', { type: 'button', class: 'btn', on: { click: toStart } }, 'Start from step 1') : null),
       h('p', { class: 'fm-cover-tip' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'Each step opens big, one page at a time, with the rest of the screen set aside. Your place is kept when you close it!')),
     ].filter(Boolean));
   }
