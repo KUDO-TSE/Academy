@@ -97,7 +97,7 @@ body.warm{
   & .status-bar{grid-template-columns:auto minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr) auto;background:var(--coat-tint);border:0;box-shadow:none;border-radius:var(--radius-xl);padding:14px 24px 14px 14px;gap:22px;position:relative}
   & .sb-coach{display:grid;grid-template-columns:76px;justify-items:center;align-self:stretch;position:relative}
   & .sb-coach img{width:84px;height:84px;object-fit:cover;object-position:50% 30%;border-radius:50%;background:var(--coat-tint);box-shadow:0 0 0 3px #fff}
-  & .sb-coach span{position:absolute;left:84px;top:-34px;width:max-content;max-width:300px;font-family:var(--hand);font-size:22px;line-height:1.1;color:var(--coat-ink);font-weight:600;transform:rotate(-2deg)}
+  & .sb-coach span{position:absolute;left:84px;top:auto;bottom:calc(100% + 8px);width:max-content;max-width:min(620px,calc(100vw - 260px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--hand);font-size:22px;line-height:1.1;color:var(--coat-ink);font-weight:600;transform:rotate(-2deg)}
   & .status-bar{margin-top:30px}
   & .status-bar .sb-k{color:var(--coat-ink);font-weight:700;font-size:13.5px}
   & .status-bar .sb-cell b{color:var(--ink);font-size:18px;font-weight:900}
@@ -119,7 +119,7 @@ body.warm{
     & .status-bar{grid-template-columns:1fr 1fr;margin-top:40px}
     & .sb-coach{grid-row:auto;grid-column:1 / -1;justify-items:start;grid-template-columns:64px}
     & .sb-coach img{width:64px;height:64px}
-    & .sb-coach span{left:76px;top:14px;font-size:21px}
+    & .sb-coach span{left:76px;top:14px;bottom:auto;white-space:normal;font-size:21px}
     & .sb-next{grid-column:1 / -1;padding-left:0 !important;border-left:0 !important}
     & .status-bar .sb-coach+.sb-cell{padding-left:0}
   }
@@ -1221,7 +1221,7 @@ body.warm .wc-standing .pz{margin:14px auto 6px}
    Left: the title and KUDOG's line; right: the three areas side by side. */
 @media (min-width:901px){
   body.warm .fc-plan{display:grid;grid-template-columns:minmax(220px,300px) 1fr;column-gap:28px;row-gap:0;align-items:start;padding:22px 26px}
-  body.warm .fc-plan>h2{grid-column:1;grid-row:1;font-size:var(--t-h3)}
+  body.warm .fc-plan>h2{grid-column:1;grid-row:1} /* the card-title size, same as My Program */
   body.warm .fc-plan>.kd-note{grid-column:1;grid-row:2;font-size:19px;margin-top:8px}
   body.warm .fc-plan>.kd-note img{flex-basis:30px;width:30px;height:30px}
   body.warm .fc-plan>div:last-child{grid-column:1;grid-row:3}
