@@ -125,7 +125,6 @@ const TIPS = [
     { sel: '.ledger .sheet', text: () => 'Your average across the course tests you have taken. The pass mark is 80%, and your first attempt is the score that counts: retakes are practice. A test to retake shows up right here, with its button.' },
     { sel: '.lg-months .mp-tabs, .lg-months', text: () => 'Your results month by month. Pick a month to see each week\'s course, its course test score and a circle per step.' },
     { sel: '.lg-months .mp-week.is-done .lg-rows, .lg-months .mp-week.is-now .lg-rows, .lg-months', text: () => 'A number in a circle is your score on that step: Practice, Explain it, Prove it. On a finished course, Review my results opens my recap of it, step by step.' },
-    { sel: '.sp-fold', text: () => 'My starting point: your Self Assessment and initial knowledge test, kept as your baseline. Everything you do here is measured from it.' },
   ] },
   { key: 'page-progress', on: 'progress', steps: [
     { sel: '.ps4-p', text: () => 'Your readiness: where you stand across the 12 courses, from your starting point to now. This is the figure your Program is built to raise.' },

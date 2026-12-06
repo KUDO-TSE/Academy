@@ -59,7 +59,7 @@ export function coachWidget({ name = '' } = {}) {
 
   // ---- KUDOG himself: the animated puppy.
   let pets = [];
-  // A pet is one scene: he waves. Five quick pets in a row: he celebrates (once).
+  // A pet is one scene: he winks. Five quick pets in a row: he celebrates with a delighted "oh!" (once).
   const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } };
   let dog = { el: h('div', { class: 'kg-dog-wait' }, kudogFace()), mood() {}, state: () => 'idle', start() {}, stop() {} };
   let dogReady = null;

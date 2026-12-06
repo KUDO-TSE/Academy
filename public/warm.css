@@ -185,7 +185,6 @@ body.warm{
   & .ct-ring b{position:static;font-size:36px;font-weight:900;letter-spacing:-.03em;line-height:1;color:var(--ink-3)}
   & .ct-ring b small{font-size:.45em;letter-spacing:0}
   & .ct-ring.pass b{color:var(--leaf-ink)} & .ct-ring.below b{color:var(--rose-ink)}
-  & .sp-tile{border-radius:var(--radius-lg);box-shadow:var(--shadow-1),0 0 0 1px var(--line);border:0}
 
   @media (max-width:1100px){
     & .lg-row{grid-template-columns:80px minmax(0,1fr);gap:16px 20px}
@@ -751,16 +750,13 @@ body.warm{
 }
 body.warm .mp-tab:not(.is-sel) .mo-bar>i{background:#E9C9A4}
 body.warm{
-  /* My Results: course tiles and starting-point tiles inside one card each, on cream, like Home */
+  /* My Results: course tiles inside one card each, on cream, like Home */
   & .lg-card .ct-title{margin-bottom:18px}
   & .lg-card .lg-row{background:#FCFAF7;box-shadow:none}
   & .lg-card .lg-row:hover{background:#F8F4EF}
   & .lg-card .lg-row.below{background:var(--rose-tint)}
   & .lg-card .lg-gh::before{background:var(--coat)}
   & .lg-card .key-cap{background:#fff}
-  & .sp-section{background:var(--paper);border-radius:var(--radius-xl);box-shadow:var(--shadow-1),0 0 0 1px var(--line);padding:28px;border-top:0 !important;margin-top:32px}
-  & .sp-section .sp-tile{background:#FCFAF7;box-shadow:none;border:0}
-  & .sp-self .sp-bar i,& .sp-bar i{background:#E9C9A4}
 }
 body.warm{
   /* the "on the way" violet belongs to the level bars only (set through --band-developing); elsewhere amber stays tan */
@@ -821,7 +817,7 @@ body.warm{
 
   /* titles */
   & main h1,& .page-head h1{font-size:var(--t-h1);font-weight:900}
-  & main h2,& .card h2,& .ct-title h2,& .sp-section h2{font-size:var(--t-h2);font-weight:800;letter-spacing:-.01em}
+  & main h2,& .card h2,& .ct-title h2{font-size:var(--t-h2);font-weight:800;letter-spacing:-.01em}
   & main h3,& .lg-gh h3,& .rd-lh,& .zm-h,& .lv-group h3,& .mo-name,& .mp-tab b,& .mp-wh h3,& .mp-wh b,& .coll-set-h h2{font-size:var(--t-h3);font-weight:800}
   & .coll-set-h h2{font-size:var(--t-h2)}
   & .ps-card h2{font-size:var(--t-h2)}
@@ -832,7 +828,7 @@ body.warm{
   & .ps-verdict,& .st-h{font-weight:800}
   & .card p,& .card li,& .ps-text,& .ac-row,& .nr-kind li,& .news-rel p,& .sbx-req,& .st-say,& .why-line,& .help-pop,& .lesson-body p{font-size:var(--t-body)}
   & .mo-recap,& .mp-recap,& .nr-date,& .zm-say,& .lg-meta,& .lg-state,& .lv-what,& .fw-why,& .tip,& .rd-list li span,& .zm-tl span,& .zm-tv,& .lvl-nums,& .lg-gh span,& .news-index a span:not(.chip){font-size:var(--t-2)}
-  & .mo-status,& .mo-weeks,& .mo-open,& .mo-meta,& .jm-fk,& .jm-fs,& .key-l,& .lg-score span,& .sheet-k,& .ss-scale,& .ac-detail,& .ac-time,& .cl-meta,& .cl-l,& .cl-sc,& .mp-wsub,& .mp-node,& .st-count,& .practice-note,& .mtrack-l,& .rd-d,& .quiz-note,& .small,& .muted.small,& .ni-h,& .k-link,& .rd-fig span,& .rd-fig small,& .zm-figs span,& .sp-self span,& .lvl-key,& .db-hint,& .rd-list li b,& .tour-count{font-size:var(--t-cap)}
+  & .mo-status,& .mo-weeks,& .mo-open,& .mo-meta,& .jm-fk,& .jm-fs,& .key-l,& .lg-score span,& .sheet-k,& .ss-scale,& .ac-detail,& .ac-time,& .cl-meta,& .cl-l,& .cl-sc,& .mp-wsub,& .mp-node,& .st-count,& .practice-note,& .mtrack-l,& .rd-d,& .quiz-note,& .small,& .muted.small,& .ni-h,& .k-link,& .rd-fig span,& .rd-fig small,& .zm-figs span,& .lvl-key,& .db-hint,& .rd-list li b,& .tour-count{font-size:var(--t-cap)}
   & .chip,& .ac-type,& .zm-band,& .st-tag,& .mp-here,& .rar-tag,& .lv-n{font-size:12.5px;font-weight:800}
 
   /* buttons */
@@ -848,7 +844,7 @@ body.warm{
 }
 body.warm{
   /* the last off-scale bits: changes, sub-lines, filters, activity names, certainty pills */
-  & .lvl-nums .up,& .lvl-nums .down,& .sp-self b,& .csn b,& .mp-tab span,& .streak span,& .nr-mods span,& .meta-row span,& .cert-pill span{font-size:var(--t-cap)}
+  & .lvl-nums .up,& .lvl-nums .down,& .csn b,& .mp-tab span,& .streak span,& .nr-mods span,& .meta-row span,& .cert-pill span{font-size:var(--t-cap)}
   & .seg button,& .st-switch button,& .csn span{font-size:14px}
   & .ac-what,& .ac-what b,& .ac-what a{font-size:var(--t-2)}
 }
@@ -1399,11 +1395,11 @@ body.warm .csn-total .bar{height:6px;background:#fff}
    a few pixels and casts a soft warm shadow, quickly, with one easing; pressing settles it back. Big section cards
    never move (they are pages, not things to pick). Keyboard focus gets the same lift. */
 body.warm{--hv-ease:cubic-bezier(.2,.8,.2,1);--hv-dur:200ms;--hv-shadow:0 14px 28px -14px rgba(138,74,18,.34),0 3px 8px -2px rgba(138,74,18,.10);--hv-shadow-s:0 8px 18px -10px rgba(138,74,18,.40)}
-/* Tiles: month cards, month tabs, course rows, module rows, set tiles, starting-point tiles, focus weeks, KUDOG's links,
+/* Tiles: month cards, month tabs, course rows, module rows, set tiles, focus weeks, KUDOG's links,
    standing rows, activity rows, release list and release changes, chat suggestions, earlier champions. */
-body.warm :is(.mo-card,.mp-tab,.lg-row,.lvl-row,.sp-tile,.coll-head button.csn,.fc-wk,.kd-note.kd-link,.wc-table li,.ac-row,.news-index a,.nr-kind li,.kg-sugg button,.hf-earlier li){
+body.warm :is(.mo-card,.mp-tab,.lg-row,.lvl-row,.coll-head button.csn,.fc-wk,.kd-note.kd-link,.wc-table li,.ac-row,.news-index a,.nr-kind li,.kg-sugg button,.hf-earlier li){
   transition:transform var(--hv-dur) var(--hv-ease),box-shadow var(--hv-dur) var(--hv-ease),background-color var(--hv-dur) var(--hv-ease)!important;border-radius:14px}
-body.warm :is(.mo-card,.mp-tab,.lg-row,.sp-tile,.coll-head button.csn,.kd-note.kd-link,.news-index a,.nr-kind li,.kg-sugg button,.hf-earlier li):is(:hover,:focus-visible){
+body.warm :is(.mo-card,.mp-tab,.lg-row,.coll-head button.csn,.kd-note.kd-link,.news-index a,.nr-kind li,.kg-sugg button,.hf-earlier li):is(:hover,:focus-visible){
   transform:translateY(-3px)!important;box-shadow:var(--hv-shadow)!important}
 /* Rows inside a list lift a little less, and take a light tile so the shadow has something to sit under. */
 body.warm :is(.lvl-row,.wc-table li,.ac-row):is(:hover,:focus-within){transform:translateY(-2px)!important;box-shadow:var(--hv-shadow)!important;background-color:#FFFDF9!important}
@@ -1418,7 +1414,7 @@ body.warm :is(.btn,.sb-go,.io-btn,.seg button,.help-q):not(:disabled):active{tra
 body.warm .coll-card svg{transition:transform var(--hv-dur) var(--hv-ease),filter var(--hv-dur) var(--hv-ease)}
 body.warm .coll-card.locked:hover svg,body.warm .coll-card.locked:focus svg{transform:translateY(-3px)}
 @media (prefers-reduced-motion:reduce){
-  body.warm :is(.mo-card,.mp-tab,.lg-row,.lvl-row,.sp-tile,.coll-head button.csn,.fc-wk,.kd-note.kd-link,.wc-table li,.ac-row,.news-index a,.nr-kind li,.kg-sugg button,.hf-earlier li,.btn,.sb-go,.io-btn,.seg button,.help-q,.coll-card svg):is(:hover,:focus-visible,:focus-within,:active){transform:none!important}
+  body.warm :is(.mo-card,.mp-tab,.lg-row,.lvl-row,.coll-head button.csn,.fc-wk,.kd-note.kd-link,.wc-table li,.ac-row,.news-index a,.nr-kind li,.kg-sugg button,.hf-earlier li,.btn,.sb-go,.io-btn,.seg button,.help-q,.coll-card svg):is(:hover,:focus-visible,:focus-within,:active){transform:none!important}
 }
 
 /* Months read as the main step and the weeks as their detail, on Home and in the month tabs (My Courses, My Results). */
@@ -1617,7 +1613,7 @@ body.warm .pz-stage .pz-you{font-family:var(--hand);font-size:18px;line-height:.
 body.warm .pz-stage .pz-who.is-you{background:#FFF3E4}
 body.warm .pz-stage .pz-who.is-you::after{background:#FFF3E4}
 
-/* ---- Module track (views-trainee.js mtrack) and the cards built on it: My Starting Point (My Results) and
+/* ---- Module track (views-trainee.js mtrack) and the cards built on it: My Starting Point (admin preview of a trainee's results) and
    My modules (My Progress). Same rows, hover and handwriting as the course rows. */
 body.warm .mtk{display:block;width:100%;height:auto;max-width:360px;overflow:visible}
 body.warm .mm-key{display:flex;gap:16px;margin:4px 0 12px;font-size:13px;color:var(--ink-3)}
@@ -1855,15 +1851,6 @@ body.warm .rg-t .rg-gain{color:var(--leaf-ink);font-weight:900}
 body.warm .rg-go{font-weight:900;color:var(--coat-ink);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 @media (max-width:600px){body.warm .rg-card{grid-template-columns:auto 1fr;gap:12px 18px}body.warm .rg-go{grid-column:1 / -1}body.warm .tw-head{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){body.warm .rg-card:is(:hover,:focus-visible){transform:none}}
-/* My Results: the starting point, folded at the bottom. */
-body.warm .sp-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;cursor:pointer;list-style:none}
-body.warm .sp-fold>summary::-webkit-details-marker{display:none}
-body.warm .sp-fold-t{display:grid;gap:2px}
-body.warm .sp-fold-t h2{margin:0}
-body.warm .sp-fold-t span{font-size:14px;color:var(--ink-3);font-weight:700}
-body.warm .sp-fold-go{flex:none;font-weight:900;color:var(--coat-ink);padding:6px 14px;border-radius:99px;background:var(--coat-tint)}
-body.warm .sp-fold[open] .sp-fold-go{font-size:0}body.warm .sp-fold[open] .sp-fold-go::after{content:"Close";font-size:14px}
-body.warm .sp-fold[open]>summary{margin-bottom:12px}
 /* Course page: one step open at a time; its pill in the tracker is ringed. */
 body.warm .mtrack-step.is-open{box-shadow:0 0 0 2px var(--coat),0 6px 14px -8px rgba(138,74,18,.5)}
 body.warm .step-card[hidden]{display:none!important}

@@ -493,7 +493,7 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
   const canHover = typeof matchMedia === 'function' && matchMedia('(any-hover: hover), (min-width: 900px)').matches;
   const idle = canHover ? `${firstVisit ? 'I am KUDOG, your coach. ' : ''}Hover over a card below and I'll tell you what you will find inside.`
     : `${firstVisit ? 'I am KUDOG, your coach. ' : ''}Tap a card below to open it. Each one is a part of your Academy.`;
-  // Pet him and he waves; five pets in a row and he celebrates (as in the chat panel).
+  // Pet him and he winks; five pets in a row and he celebrates with a delighted "oh!" (as in the chat panel).
   let pets = [];
   const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } };
   const dog = kudogFilm({ label: 'KUDOG, your virtual coach. Click to pet him.', cls: 'hh-dog', greet: true, onPet });

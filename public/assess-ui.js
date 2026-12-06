@@ -580,7 +580,48 @@ export async function challengeView() {
   return h('div', { class: 'page wc-page stack' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Weekly Challenge'))),
     // Actions first: this week's challenge across the top, then the standing (left) and the Hall of Fame (right).
-    run, h('div', { class: 'wc-grid wc-grid2' }, standing, hall));
+    run, alignPodium(h('div', { class: 'wc-grid wc-grid2' }, standing, hall)));
+}
+
+// Side by side, the podium lines up with the kennel: the top of the first face with the roof, the bottom of the crates
+// with the kennel's base. The faces have a minimum and a maximum size, so no fixed ratio holds at every width: the
+// podium's width is found by measuring (a few secant steps), again whenever the layout or the standing changes.
+// Stacked cards (phones, narrow screens) keep the size set in CSS.
+const KENNEL_ART = [20 / 535, 498 / 535], CRATES_ART = [237 / 649, 642 / 649]; // visible art inside each image
+function alignPodium(grid) {
+  let raf = 0;
+  const fit = () => {
+    const st = grid.querySelector('.pz-stage'), kn = grid.querySelector('.hof-stage');
+    if (!st || !kn) return;
+    st.style.width = st.style.maxWidth = st.style.marginTop = '';
+    if (getComputedStyle(grid).gridTemplateColumns.split(' ').length < 2) return;
+    const max = st.parentElement.clientWidth + 24;
+    const measure = (w) => {
+      st.style.maxWidth = 'none'; st.style.width = `${w}px`;
+      const r = st.getBoundingClientRect(), faces = [...st.querySelectorAll('.pz-who')].map((e) => e.getBoundingClientRect().top);
+      const top = faces.length ? Math.min(...faces) : r.top + r.height * CRATES_ART[0];
+      return { top, span: r.top + r.height * CRATES_ART[1] - top };
+    };
+    // Moving the podium changes the card heights, which can move the kennel: measure again until both stay put.
+    let w1 = st.getBoundingClientRect().width;
+    for (let pass = 0; pass < 6; pass++) {
+      const k = kn.getBoundingClientRect(), kTop = k.top + k.height * KENNEL_ART[0], target = k.height * (KENNEL_ART[1] - KENNEL_ART[0]);
+      let w0 = w1 * 0.92, m0 = measure(w0), m1 = measure(w1);
+      for (let i = 0; i < 5 && Math.abs(m1.span - target) > 0.5 && m1.span !== m0.span; i++) {
+        const w2 = Math.min(max, Math.max(120, w1 + ((target - m1.span) * (w1 - w0)) / (m1.span - m0.span)));
+        [w0, m0, w1] = [w1, m1, w2]; m1 = measure(w1);
+      }
+      const shift = kTop - m1.top;
+      if (Math.abs(shift) < 0.5 && Math.abs(m1.span - target) <= 0.5) break;
+      st.style.marginTop = `${parseFloat(getComputedStyle(st).marginTop) + shift}px`;
+    }
+  };
+  const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { if (!grid.isConnected) { ro.disconnect(); mo.disconnect(); return; } fit(); }); };
+  // Only the standing changes the podium: watch its card (and the card that replaces it). The kennel keeps its size.
+  const watch = () => { mo.disconnect(); mo.observe(grid, { childList: true }); const sc = grid.querySelector('.wc-standing'); if (sc) mo.observe(sc, { childList: true }); };
+  const ro = new ResizeObserver(again), mo = new MutationObserver(() => { watch(); again(); });
+  ro.observe(grid); watch();
+  return grid;
 }
 
 /** The questions missed in the knowledge test, with the correct answer. */

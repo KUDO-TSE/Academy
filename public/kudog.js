@@ -144,19 +144,21 @@ export function kudog2D({ size = 96, label = 'Pet KUDOG', onPet } = {}) {
 // Each clip (public/kudog/film/*.mp4) carries its colour in the top half and its transparency, in grey, in the bottom
 // half; a small WebGL drawing puts the two back together on a transparent canvas (a 2D fallback does the same more
 // slowly). Two layers crossfade from one clip to the next, so a change of mood never jumps. When the chat panel first
-// opens he plays the whole greeting (sits, winks and waves, runs a lap, play-bows with a wink, lies down), then rests.
-// Moods pick a clip: a happy answer is a wink, a celebration a jump and spin, a pet a wave, a bark a surprised "oh!",
-// thinking his paw on his chin; listening or waiting is sitting calmly, sleepy is lying down. With reduced motion, or without video, he is a still picture.
+// opens he greets you (he talks), then rests.
+// Moods pick a clip: a happy answer is a wink, a celebration a delighted "oh!", a pet a wink, a bark a surprised "oh!";
+// thinking, listening or waiting is sitting calmly, sleepy is lying down. With reduced motion, or without video, he is a still picture.
 const FILM = '/kudog/film/';
 // Every clip starts and ends on the same pose (sitting, facing you): a move only gives way to the next one at its end,
 // so two different poses are never blended. 'sit' is the calm loop and can be left at any moment.
-//   hello: talks, winks, waves and lowers his paw (opening the chat). wave: raises his paw and waves happily, tail wagging,
-//   winking now and then (a pet, a greeting). talk: talks (a bubble, a fact). think: paw on
-//   chin. wink: a happy wink. celebrate: rears up, whips round in a spin and jumps (repaired: coat recoloured where the film drifted; the broken frames mid-spin replaced by two motion-blur frames, solid, never see-through). surprise: "oh!" (his Woof). rest: lying down (sign-out page only).
-const CLIPS = { sit: { loop: true }, hello: {}, wave: {}, talk: {}, think: {}, wink: {}, celebrate: {}, surprise: {}, rest: { loop: true } };
-const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', sleepy: 'sit', thinking: 'think', talking: 'talk', happy: 'wink', proud: 'wink', excited: 'celebrate', cheer: 'celebrate', wake: 'wave', tilt: 'wave', pet: 'wave', hello: 'hello', bark: 'surprise' };
-// Moods that keep going while they last (he thinks again until the answer comes).
-const REPEAT = new Set(['thinking']);
+// Only the clips made of one continuous render of KUDOG are played (6 Dec 2026): talk (he talks: a greeting, a bubble,
+// a fact), wink (a happy wink: a pet, a good answer) and surprise (a delighted "oh!": his Woof, a celebration); rest is
+// lying down (sign-out page only). The hello, wave, think and celebrate films switched to another render of him
+// mid-clip (his markings changed and his head snapped round) and the spin looked unreal, so they are no longer played.
+// Their files stay in the folder. While he waits for an answer he sits calmly, breathing.
+const CLIPS = { sit: { loop: true }, talk: {}, wink: {}, surprise: {}, rest: { loop: true } };
+const MOOD_CLIP = { idle: 'sit', listening: 'sit', held: 'sit', concerned: 'sit', sleepy: 'sit', thinking: 'sit', talking: 'talk', happy: 'wink', proud: 'wink', excited: 'surprise', cheer: 'surprise', wake: 'wink', tilt: 'wink', pet: 'wink', hello: 'talk', bark: 'surprise' };
+// Moods that keep going while they last (none since 6 Dec 2026: while he waits for an answer he sits calmly).
+const REPEAT = new Set();
 
 // One layer: a hidden video and the canvas it is drawn on, colour and transparency put back together.
 function alphaLayer() {
@@ -266,7 +268,7 @@ export function kudogFilm({ label = 'Pet KUDOG', onPet, onTap, cls = '', first =
     whenFree: () => (still || !running || free() ? Promise.resolve() : new Promise((r) => waiters.push(r))),
     start() {
       if (running) return; running = true; if (still) return;
-      if (first) show(first); else if (greet) { greet = false; show('hello'); } else show('sit');
+      if (first) show(first); else if (greet) { greet = false; show('talk'); } else show('sit');
     },
     stop() { running = false; token++; busy = false; want = null; restUntil = 0; clearTimeout(restTimer); flush(); for (const l of layers) { l.v.pause(); l.halt(); } },
     dispose() { this.stop(); for (const l of layers) { l.v.removeAttribute('src'); l.v.load(); } },

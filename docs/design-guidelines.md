@@ -88,7 +88,7 @@ Do not use navy, black or blue buttons on trainee pages. `--sky` stays for the a
 
 - Mobile first: at 390px nothing is cut, the status bar is one line, and pages end above the Ask KUDOG button.
 - Locked or old content is folded: locked cards behind one "+N more cards to earn" tile, older releases as one-line
-  rows, the starting point at the bottom of My Results.
+  rows.
 
 ## Before shipping a change
 

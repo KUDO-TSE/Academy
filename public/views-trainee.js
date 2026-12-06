@@ -68,14 +68,11 @@ export function resultsView(data, live = null) {
       h('div', { class: 'lg-t' }, h('b', null, r.label), rd ? h('span', { class: `sp-note n-${rd.cls}` }, NOTE[rd.label]) : null),
       mtrack(r.self, r.live, { tips: { from: r.self != null ? `How you rated yourself: ${Math.round(r.self)}%` : null, to: r.live != null ? `Your knowledge test: ${Math.round(r.live)}%${r.c?.total ? `` : ''}` : null }, fromLabel: r.self != null ? `You: ${Math.round(r.self)}%` : null, toLabel: r.live != null ? `${Math.round(r.live)}%` : null, tone: r.live == null ? null : r.live >= 80 ? '#4E7A1C' : '#B3403A' }));
   };
-  const spCard = (inCard) => (!self && !live ? (inCard ? null : empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.')) : (() => {
+  // The admin preview of a trainee's results: their baseline (since 6 Dec 2026 it's no longer on the trainee's own My
+  // Results, where My Progress already shows the starting point).
+  const spCard = () => (!self && !live ? empty('No results yet', 'Your Self Assessment and knowledge test results will appear here.') : (() => {
     const ordered = [...rows].sort((a, b) => (b.live ?? -1) - (a.live ?? -1));
-    // On My Results the starting point is folded: the page is about the tests you take now; open it to look back.
-    if (inCard) return h('details', { class: 'card sp-section sp-v2 sp-fold' },
-      h('summary', null, h('span', { class: 'sp-fold-t' }, h('h2', null, 'My starting point'), h('span', null, 'Your Self Assessment and initial knowledge test, kept as your baseline')), h('span', { class: 'sp-fold-go', 'aria-hidden': 'true' }, 'Open')),
-      kudogNote('Each line is one course: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
-      h('ol', { class: 'lg-rows' }, ordered.map(spRow)));
-    return h('section', { class: `card ${inCard ? 'sp-section' : 'sp-card'} sp-v2` },
+    return h('section', { class: 'card sp-card sp-v2' },
       h('h2', null, 'My starting point: Self Assessment and knowledge test results'),
       h('p', { class: 'sub keep' }, live ? `Your ${live.round.label}${lo?.total ? `, ${lo.correct} of ${lo.total} correct` : ''}, next to how you rated yourself. These stay as your baseline record.` : 'Self Assessment and knowledge test, your baseline record.'),
       kudogNote('Each line is one course: the circle is how you rated yourself, the dot is your test. Point at them and I\'ll tell you more.'),
@@ -83,8 +80,7 @@ export function resultsView(data, live = null) {
   })());
   return h('div', { class: 'page' },
     h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Results'))),
-    showLive ? academyResults(spCard(true)) : null,
-    showLive ? null : spCard(false));
+    showLive ? academyResults() : spCard());
 }
 
 export function progressView(data, live = null) {
@@ -153,7 +149,7 @@ const loading = (what) => h('div', { class: 'card muted' }, `Loading ${what}…`
 const failed = (e) => h('div', { class: 'card empty' }, h('b', null, 'This part couldn\'t load'), e.message);
 
 /** My results: the scores themselves, test by test. No level changes here: those are on My progress. */
-function academyResults(startingPoint = null) {
+function academyResults() {
   const box = h('div', { class: 'stack lp-live' }, loading('your Academy results'));
   Promise.all([loadLive(), api('GET', '/api/me/programme').catch(() => null), api('GET', '/api/me/sandbox').catch(() => ({ scenarios: [] }))]).then(([d, prog, sbxRes]) => {
     // My results per course: one visual tile per course, grouped by month like My courses.
@@ -261,8 +257,7 @@ function academyResults(startingPoint = null) {
       h('section', { class: 'card month-plan plan-weeks lg-card lg-months' },
         h('div', { class: 'sec-head' }, h('h2', null, 'Results course by course'), h('p', { class: 'sub' }, 'Pick a month to see its courses week by week. The figure is your course test, where your first-attempt score counts. The circles are the steps of the course: a tick when done, a score where there is one.')),
         phases.length ? [tabs, body] : null,
-        extra.length ? h('div', { class: 'lg-group m0' }, h('div', { class: 'lg-gh' }, h('h3', null, 'Not in your Program'), h('span', null, 'Optional courses you completed')), h('ol', { class: 'lg-rows' }, extra.map(tile))) : null),
-      startingPoint);
+        extra.length ? h('div', { class: 'lg-group m0' }, h('div', { class: 'lg-gh' }, h('h3', null, 'Not in your Program'), h('span', null, 'Optional courses you completed')), h('ol', { class: 'lg-rows' }, extra.map(tile))) : null));
     box.replaceChildren(table);
   }).catch((e) => box.replaceChildren(failed(e)));
   return box;
