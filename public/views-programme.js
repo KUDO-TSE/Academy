@@ -115,6 +115,25 @@ function warmUp() {
   return d;
 }
 
+const NUM_WORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+// Depth and time, said in words on the course page (no code to decode).
+const DEPTH_WORDS = { setup: 'You\'ll set this up yourself, live part included.', handover: 'You\'ll plan and set it up. Technical Support runs the live part.', know: 'You\'ll explain it to clients. You won\'t run it.' };
+const timeWords = (n) => { if (!n) return ''; if (n <= 30) return 'half an hour'; if (n < 55) return `${Math.round(n / 5) * 5} minutes`; if (n <= 65) return 'an hour'; if (n <= 80) return 'an hour and 15 minutes'; if (n <= 100) return 'an hour and a half'; const half = Math.round(n / 30), hrs = Math.floor(half / 2); return `${NUM_WORD[hrs] || hrs}${half % 2 ? ' and a half' : ''} hours`; };
+/** Why this course is in the Program, said by KUDOG: the reasons in his words, two at most, never a score. Reads the
+ *  saved wording ("In your Program because …"), so plans approved earlier read the same. */
+function kudogWhy(why = '') {
+  const r = String(why);
+  if (!/^In your (Program|plan) because/.test(r)) return r;
+  const out = [];
+  if (r.includes('clients bring you most')) out.push('it\'s the scenario your clients bring you most');
+  if (r.includes('find hard')) out.push('you told me it feels hard');
+  const mq = r.match(/missed (\d+) questions? on it/); if (mq) { const n = +mq[1]; out.push(`${NUM_WORD[n] || n} question${n > 1 ? 's' : ''} on it slipped by at your initial assessment`); }
+  if (r.includes('rated yourself')) out.push('it was trickier than you expected');
+  if (r.includes('Tier 1')) out.push('it\'s a top priority for your team');
+  if (!out.length && /scored \d+%|estimate is/.test(r)) out.push('it was one of your gaps at your initial assessment');
+  if (!out.length) return 'I picked this one to make sure it sticks!';
+  return `I picked this one because ${out.slice(0, 2).join(', and ')}${mq && out.length === 1 ? '. Let\'s fix that!' : '!'}`;
+}
 // Why a module is a focus, in a few plain words: the reason that speaks to the trainee most, never a score.
 function whyShort(reason = '') {
   const r = String(reason);
@@ -126,8 +145,8 @@ function whyShort(reason = '') {
 }
 
 
-// ------------------------------------------------------------------ Where you are: the same bar under every page header
-/** Answers four questions on every trainee page: where am I (week and month), how much have I done (steps and %),
+// ------------------------------------------------------------------ Where you are: the bar under the Home and My Courses headers
+/** Answers four questions on Home and My Courses (not on a course page): where am I (week and month), how much have I done (steps and %),
  *  what is next (course, step and time) and how do I get back to it (one button). */
 export function statusBar(data, { route = '' } = {}) {
   const st = data?.state; if (!st || data.status === 'pending' || data.status === 'none') return null;
@@ -139,10 +158,9 @@ export function statusBar(data, { route = '' } = {}) {
   const pace = { on: ['green', 'On pace'], close: ['amber', 'Slightly behind'], behind: ['coral', 'Behind pace'] }[st.progress?.pace];
   const started = !!next?.module && COURSE_KINDS.has(next.kind) && isStarted(st.items.filter((i) => i.module === next.module && COURSE_KINDS.has(i.kind)));
   const href = next ? itemHref(next) : null;
-  const here = href && href.replace(/^#/, '') === route; // already on that course: the button scrolls to the step
   const name = next ? (next.title.includes(': ') ? next.title.slice(next.title.indexOf(': ') + 2) : next.title) : '';
   const me = document.body.dataset.me === '1' ? 'me-' : '';
-  const go = (e) => { if (!next) return; focusStep(next.kind); if (here) { e.preventDefault(); dispatchEvent(new CustomEvent('academy:go-step', { detail: next.kind })); } };
+  const go = () => { if (next) focusStep(next.kind); };
   // KUDOG coaches from the status bar: one handwritten line, from the trainee's own pace.
   // A different line each day (the same all day, so it does not jump between pages), and his face to match:
   // happy on pace, kind and encouraging when behind, proud when everything is done.
@@ -163,7 +181,7 @@ export function statusBar(data, { route = '' } = {}) {
     next ? h('div', { class: 'sb-cell sb-next' }, h('span', { class: 'sb-k' }, started ? 'Pick up where you left off' : 'Next'), h('b', null, name),
       h('span', { class: 'sb-s' }, [STEP_NAME[next.kind] || null, next.minutes ? `about ${next.minutes} min` : null].filter(Boolean).join(', ')))
       : h('div', { class: 'sb-cell sb-next' }, h('span', { class: 'sb-k' }, 'Next'), h('b', null, 'Everything on your side is done for now')),
-    next && href ? h('a', { class: `btn ${started ? 'continue' : 'primary'} sb-go`, href: here ? '#' : `#${me}${href.replace(/^#/, '')}`, on: { click: go } }, h('span', { class: 'sb-go-long' }, here ? 'Go to this step' : courseLabel(started)), h('span', { class: 'sb-go-short', 'aria-hidden': 'true' }, here ? 'Go' : started ? 'Continue' : 'Start')) : null);
+    next && href ? h('a', { class: `btn ${started ? 'continue' : 'primary'} sb-go`, href: `#${me}${href.replace(/^#/, '')}`, on: { click: go } }, h('span', { class: 'sb-go-long' }, courseLabel(started)), h('span', { class: 'sb-go-short', 'aria-hidden': 'true' }, started ? 'Continue' : 'Start')) : null);
   return bar;
 }
 
@@ -702,11 +720,12 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const page = h('div', { class: 'page lesson' },
     h('a', { href: admin ? '#curriculum' : '#training', class: 'muted back-link' }, admin ? 'Back to Curriculum' : 'Back to My Courses'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null,
-      firstWk && !admin ? h('span', { class: `chip mchip m${firstWk.phase ?? Math.ceil(firstWk.week / 4)}` }, `Month ${firstWk.phase ?? Math.ceil(firstWk.week / 4)}, week ${firstWk.week}`) : null,
-      h('h1', null, m.title), h('p', null, m.summary),
-      h('div', { class: 'lesson-meta' }, metaRow([m.depth ? `${DEPTH_LABEL[m.depth]} depth` : null, m.minutes ? `about ${m.minutes} min` : null, m.delivery && m.delivery !== 'both' ? (m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation') : null]),
-        m.depth ? h('span', null, ' ', tipI('Depth is how far your role takes this course: Set up (you do it yourself, live included), Set up with Support (you plan and configure it; Technical Support runs the live part), Know (you can explain it).')) : null),
-      why || reviewKey ? h('p', { class: 'why-line' }, h('b', null, reviewKey ? 'Refresher: ' : 'Why it\'s in your Program: '), reviewKey ? 'retrieve it from memory first, then check. A pass here completes the review.' : why) : null)),
+      // The header in the Academy's voice (6 Dec 2026): where it sits, the title, what you'll be able to do, depth and
+      // time in words, then KUDOG saying why it's in your Program.
+      firstWk && !admin ? h('span', { class: 'ph-eyebrow' }, `Week ${firstWk.week} · Month ${firstWk.phase ?? Math.ceil(firstWk.week / 4)}`) : null,
+      h('h1', null, m.title), h('p', { class: 'ph-lead' }, m.lead || m.summary),
+      m.depth || m.minutes ? h('p', { class: 'ph-plan' }, [DEPTH_WORDS[m.depth], m.minutes ? `Plan about ${timeWords(m.minutes)}.` : null, m.delivery && m.delivery !== 'both' ? `This one covers ${m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation'} only.` : null].filter(Boolean).join(' ')) : null,
+      reviewKey ? kudogNote('Refresher time! Try to remember it first, then check. Passing here finishes your review.') : why && !admin ? kudogNote(kudogWhy(why)) : null)),
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
     baseline ? null : h('div', { class: 'grid g-8-4' },
@@ -723,9 +742,6 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   paint();
   if (!admin && !baseline) {
     showStep(nextOpen() || kinds[0]);
-    // The status bar's "Go to this step" on this page.
-    const onGo = (e) => { if (!page.isConnected) { removeEventListener('academy:go-step', onGo); return; } selectStep(e.detail); };
-    addEventListener('academy:go-step', onGo);
   }
   // Opened on a given step (from the plan, or back from a sandbox): that step is selected on the course page.
   // A course whose week has not come: KUDOG says so on arrival, once per visit of the course, and asks whether to

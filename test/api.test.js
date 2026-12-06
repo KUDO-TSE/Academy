@@ -1021,6 +1021,7 @@ test('sandbox: the first run is the result of record; its browser score never si
   const pm = (await d('GET', '/api/me/modules/platform')).json;
   assert.ok(pm.story?.slides?.length >= 10, 'Platform has its story');
   // What KUDO can do opens the Platform course (the first course of every Program): four groups, Meet Now in KCP.
+  assert.match(pm.lead, /^You'll /, 'the course page opens with what you will be able to do');
   assert.equal(pm.useCases.length, 4); assert.match(pm.useCases[0].group, /KUDO Core Platform \(KCP\)/);
   assert.deepEqual(pm.useCases[0].courses.map((c) => c.key), ['platform', 'ai', 'hi', 'meetnow']);
   assert.ok(pm.useCases.flatMap((g) => g.courses).every((c) => c.title && c.title !== c.key), 'every course has its title');

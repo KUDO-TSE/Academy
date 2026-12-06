@@ -979,6 +979,28 @@ export const TRAINEE_MODULES = MODULES.filter((m) => !m.merged);
 // The track courses (tracks.js: essentials, concepts, field) open by key like any course, but are not in MODULES: they
 // never enter the client-facing Program, the challenge's course list, the cards or the release mapping.
 export { EXTRA_MODULES };
+// The lead under each course title (6 Dec 2026): one sentence, "You'll…", what the trainee will be able to do. The
+// longer summary stays for the admin curriculum and KUDOG's knowledge.
+const LEADS = {
+  platform: 'You\'ll learn how KUDO delivers languages, then create and run a meeting on the platform, from New Meeting to the recordings.',
+  ai: 'You\'ll learn the two AI types, what drives AI quality and latency, and how the Glossary briefs the AI on the client\'s terms.',
+  hi: 'You\'ll run meetings with professional interpreters, from booking in Marketplace to channels, preparation materials and timing.',
+  teams: 'You\'ll bring translation into a Teams meeting with the KUDO app and bot, from the IT setup to the recordings.',
+  zoom: 'You\'ll add AI translation next to a Zoom meeting. A bot listens in Zoom, and attendees follow on the Mobile Link.',
+  external: 'You\'ll take the KUDO bot from Zoom to Google Meet and Webex, and learn how each one lets it in or keeps it out.',
+  onsite: 'You\'ll get a room audience listening on their own phones, from the audio chain and the venue network to the QR code.',
+  meetnow: 'You\'ll start an instant multilingual conversation from a phone, for field teams and meetings nobody planned.',
+  widget: 'You\'ll put the Mobile Link on a client\'s website or event platform, and the KUDO tab in RingCentral events.',
+  hybrid: 'You\'ll give the people in the room and the people on KUDO one shared meeting, with two PCs, the Audio Manager and Dante.',
+  rtmp: 'You\'ll push each KUDO language as its own live stream to YouTube or Facebook.',
+  hls: 'You\'ll reach an unlimited audience on the client\'s own web page with the Broadcasting widget.',
+  essentials: 'You\'ll learn what KUDO does, the two ways it delivers languages, where it runs, and when to bring in the client-facing team.',
+  concepts: 'You\'ll answer fifteen short situations with no product questions, so your first month skips what you already know.',
+  field: 'You\'ll see what the client-facing team promises, the problems clients hit most, and how a release reaches them.',
+  security: 'You\'ll answer what a client\'s IT, security or procurement team asks before KUDO joins their meetings.',
+  clientsession: 'You\'ll run onboarding, test and pilot calls that give the client an outcome, not a product tour.',
+};
+for (const m of [...MODULES, ...EXTRA_MODULES]) if (LEADS[m.key]) m.lead = LEADS[m.key];
 export const MODULE_BY_KEY = Object.fromEntries([...MODULES, ...EXTRA_MODULES].map((m) => [m.key, m]));
 export const MODULE_FOR_SCENARIO = Object.fromEntries(MODULES.filter((m) => m.scenario).map((m) => [m.scenario, m.key]));
 

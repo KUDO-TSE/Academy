@@ -245,9 +245,10 @@ async function route() {
       view = await TRAINEE_ROUTES[r](data, { onChange: () => {} });
     }
     // The status bar right under the page header (where you are, what is done, what is next).
-    // Only where it helps you act: Home, My Courses and the course pages (the other pages carry their own story).
+    // Only where it helps you act: Home and My Courses. Not on a course page, where "Continue the course" could point
+    // to another course; there the step tracker and the cover card say what's next (6 Dec 2026).
     const rb = r.replace(/^me-/, '');
-    if ((!isAdmin || meMode) && (rb === 'programme' || rb === 'training' || rb.startsWith('module-'))) {
+    if ((!isAdmin || meMode) && (rb === 'programme' || rb === 'training')) {
       const head = view.querySelector?.('.page-head');
       if (head) { const p = progData || await api('GET', '/api/me/programme').catch(() => null); const bar = p && statusBar(p, { route: r }); if (bar) { head.after(bar); } }
     }
