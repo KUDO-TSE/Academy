@@ -120,7 +120,6 @@ const TIPS = [
     { sel: '.training-top', text: () => 'Your focus areas: the courses I picked for you from your initial assessment and what you told us. They come first in your Program, with extra practice.' },
     { sel: '.month-plan .mp-tabs, .month-plan', text: () => (plain() ? 'Your plan, one course at a time. Each course shows its steps, and its button takes you in.' : 'Your 12 weeks, month by month, one course a week. Each week shows its course and its steps; done early, you can go ahead to next week\'s course.') },
     { sel: '.month-plan .lg-row, .month-plan .mp-week.is-now, .month-plan', text: () => 'Inside a course, the steps go in order: Learn, Practice, Decide, Explain it, then Prove it with the course test. A tick means done; the button always opens where you left off.' },
-    { sel: '.cmap', text: () => 'How the 12 courses fit together, with the client request behind each one. When you have a choice, read left to right: each group builds on the one before.' },
   ] },
   { key: 'page-results', on: 'results', steps: [
     { sel: '.ledger .sheet', text: () => 'Your average across the course tests you have taken. The pass mark is 80%, and your first attempt is the score that counts: retakes are practice. A test to retake shows up right here, with its button.' },

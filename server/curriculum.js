@@ -17,18 +17,20 @@ export const DEPTH = {
   handover: { label: 'Set up with Support', can: 'Plan it with the client, set it up as you did in the sandbox, and hand the live part to Technical Support' },
 };
 
-// The course map (editorial audit, 2 Dec 2026): how the 12 courses fit together, and which client request leads to
-// each. The Program orders courses by each trainee's focus areas; this map is the reading order when there is a choice.
+// What KUDO can do (editorial audit, 2 Dec 2026; KUDO Core Platform group, 6 Dec 2026): the client requests KUDO
+// answers, in four groups, each with the course that teaches it. Shown as the opening page of the KUDO Meeting Platform
+// course, which opens every Program, so trainees see the whole picture before their first lesson. The Program orders
+// courses by focus areas; this is the reading order when there is a choice.
 export const COURSE_MAP = [
-  { group: 'The KUDO meeting', intro: 'Start here: everything else builds on these three.', courses: [
-    { key: 'platform', when: '"We want a multilingual meeting." Every request starts here.' },
+  { group: 'KUDO Core Platform (KCP)', intro: 'The KUDO meeting and the KUDO Live app. Every request starts here.', courses: [
+    { key: 'platform', when: '"We want a multilingual meeting."' },
     { key: 'ai', when: '"Can AI do it?" Speed, scale, captions, the glossary.' },
-    { key: 'hi', when: '"We want real interpreters." Booking, preparation, timing.' }] },
-  { group: 'In the client\'s own tools', intro: 'The client keeps their meeting tool; KUDO comes to it.', courses: [
+    { key: 'hi', when: '"We want real interpreters." Booking, preparation, timing.' },
+    { key: 'meetnow', when: '"A quick conversation, from a phone."' }] },
+  { group: 'In the client\'s own tools', intro: 'The client keeps their meeting tool, and KUDO comes to it.', courses: [
     { key: 'teams', when: '"We run it in Microsoft Teams."' },
     { key: 'zoom', when: '"We run it on Zoom." The KUDO bot, first time.' },
-    { key: 'external', when: '"It is on Google Meet, or a partner\'s Webex." The same bot, other rules.' },
-    { key: 'meetnow', when: '"A quick conversation, from a phone."' }] },
+    { key: 'external', when: '"It is on Google Meet, or a partner\'s Webex." The same bot, other rules.' }] },
   { group: 'In the room', intro: 'People in a venue, with or without people online.', courses: [
     { key: 'onsite', when: '"The audience is in the room, on their phones."' },
     { key: 'hybrid', when: '"Some speak in the room, some online, with the venue\'s system."' }] },

@@ -16,24 +16,23 @@ const check = () => svg('<svg viewBox="0 0 24 24" width="16" height="16" fill="n
 // the word in brackets.
 const first = (n) => firstName(n);
 
-/** How the 12 courses fit together: four groups in reading order, each course with the client request that leads
- *  to it, its week in this Program and a tick once its course test is done. */
-function courseMapCard(map, modules, items, readOnly) {
-  if (!map?.length) return null;
-  const title = (k) => modules.find((m) => m.key === k)?.title || k;
+/** What KUDO can do: the client requests KUDO answers, in four groups, each with the course that teaches it, its week
+ *  in this Program and a tick once its course test is done. The opening of the KUDO Meeting Platform course. */
+function useCaseGroups(uc, planItems, only = null) {
   const row = (c) => {
-    const inPlan = items.find((i) => i.module === c.key && COURSE_KINDS.has(i.kind) && i.week);
-    const done = items.some((i) => i.module === c.key && i.kind === 'check' && i.done);
-    const body = [h('span', { class: 'cm-t' }, title(c.key)), h('span', { class: 'cm-w' }, c.when), !done && inPlan ? h('span', { class: 'cm-wk' }, `Week ${inPlan.week} of your Program`) : null];
-    const side = done ? h('span', { class: 'cm-done', 'aria-label': 'Course test done' }, check()) : null;
-    return h('li', null, readOnly ? h('div', { class: 'cm-row' }, h('div', { class: 'cm-txt' }, ...body), side)
-      : h('a', { class: 'cm-row', href: `#module-${c.key}`, on: { click: () => focusStep('lesson') } }, h('div', { class: 'cm-txt' }, ...body), side));
+    const inPlan = planItems.find((i) => i.module === c.key && COURSE_KINDS.has(i.kind) && i.week);
+    const done = planItems.some((i) => i.module === c.key && i.kind === 'check' && i.done);
+    // The course and its week on one line, the client request under it.
+    const wk = done ? h('span', { class: 'uc-wk is-done' }, check(), 'Test done') : inPlan ? h('span', { class: 'uc-wk' }, `Week ${inPlan.week}`) : null;
+    return h('li', { class: 'uc-row' }, h('div', { class: 'uc-top' }, h('b', null, c.title), wk), h('span', { class: 'uc-req' }, c.when));
   };
-  return h('section', { class: 'card cmap' }, h('h2', null, 'How the courses fit together'),
-    h('p', { class: 'sub' }, 'Your Program puts your focus areas first. When you have a choice, read left to right: each group builds on the one before.'),
-    h('ol', { class: 'cm-groups' }, map.map((g, i) => h('li', { class: 'cm-g' }, h('div', { class: 'cm-gh' }, h('span', { class: 'cm-n', 'aria-hidden': 'true' }, String(i + 1)), h('b', null, g.group)), h('p', { class: 'cm-gi' }, g.intro),
-      h('ul', { class: 'cm-list' }, g.courses.map(row))))));
+  const groups = uc.map((g, i) => ({ g, i })).filter(({ i }) => !only || only.includes(i));
+  return h('ol', { class: `uc-groups${only?.length === 1 ? ' is-one' : ''}`, start: groups[0].i + 1 }, groups.map(({ g, i }) => h('li', { class: 'uc-g' },
+    h('div', { class: 'uc-gh' }, h('span', { class: 'uc-n', 'aria-hidden': 'true' }, String(i + 1)), h('b', null, g.group)), h('p', { class: 'uc-gi' }, g.intro),
+    h('ul', { class: 'uc-list' }, g.courses.map(row)))));
 }
+const UC_TITLE = 'What KUDO can do for a client';
+const UC_SAY = 'Every request you hear from a client fits one of these four groups, and each has its own course!';
 
 function itemHref(it) {
   if (it.kind === 'baseline') return '#module-baseline';
@@ -234,7 +233,6 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
           ),
       ),
     monthPlan({ items: st.items, week: st.week, phases: data.phases, levels: st.levels, modules: data.modules, hrefFor: readOnly ? () => null : itemHref, onStep: (it) => focusStep(it.kind) }),
-    courseMapCard(data.courseMap, data.modules, st.items, readOnly),
   ];
   const trainingHead = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'My Courses')));
 
@@ -272,14 +270,19 @@ function lessonBody(m, onePage, toPractice) {
 // Two ways to read it, kept per browser: The story (the slides) or Key points (one page per section of the lesson).
 // Both carry, as pages of their own: what changed in KUDO (when it did), the course video, then, at the end, the
 // worked example and where people slip (Key points) and the questions asked in sessions.
-function learnBook(m, toPractice) {
+function learnBook(m, toPractice, planItems = []) {
   const box = h('div', { class: 'bk-box' });
   let mode = (() => { try { return localStorage.getItem('academy.lessonView') || 'story'; } catch { return 'story'; } })();
   if (!m.story) mode = 'page';
   const pg = (label, cls, render) => ({ kind: 'page', label, cls, render });
   const kd = (t) => h('p', { class: 'st-kd' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, t));
   const RK = { feature: 'New', fix: 'Fixed', known: 'Known issue', removed: 'Removed' };
+  // The KUDO Meeting Platform opens every Program: its first pages show what KUDO can do, two groups a page on a
+  // computer and one on a phone, so the text keeps the book's reading size.
+  const ucSets = !m.useCases?.length ? [] : matchMedia('(max-width:760px)').matches ? m.useCases.map((_, i) => [i]) : [[0, 1], [2, 3]].map((x) => x.filter((i) => i < m.useCases.length)).filter((x) => x.length);
+  const ucPages = ucSets.map((set, n) => ({ ...pg('What KUDO can do', 'bk-uses', () => [h('span', { class: 'st-k' }, `Before you start, ${n + 1} of ${ucSets.length}`), h('h3', { class: 'st-title' }, UC_TITLE), n ? null : kd(UC_SAY), useCaseGroups(m.useCases, planItems, set)]), group: 'uses' }));
   const before = [
+    ...ucPages,
     m.updates?.length ? pg('What changed', 'bk-news', () => [h('span', { class: 'st-k' }, 'Before you start'), h('h3', { class: 'st-title' }, 'What changed in KUDO'),
       h('ul', { class: 'bk-news-list' }, m.updates.map((u) => h('li', { class: `k-${u.kind}` }, h('span', { class: 'bk-news-k' }, RK[u.kind] || 'Changed'),
         h('div', null, h('b', null, u.title), h('p', null, u.body), h('small', null, fmtDate(u.released_on)))))),
@@ -520,8 +523,9 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const lessonItem = itemOf('lesson'), practiceItem = itemOf('practice');
   const lessonMark = h('div', null, lessonItem ? markBtn(lessonItem, 'I have worked through the lesson') : null);
   const practiceDone = stepDone('practice');
-  const lessonCard = has.lesson && focusOn ? stepCard('lesson', 'lesson-card is-book', stepHead('lesson', 'Learn'), learnBook(m, () => goTo('practice')))
+  const lessonCard = has.lesson && focusOn ? stepCard('lesson', 'lesson-card is-book', stepHead('lesson', 'Learn'), learnBook(m, () => goTo('practice'), planItems))
     : has.lesson ? stepCard('lesson', 'lesson-card', stepHead('lesson', 'Learn'),
+          m.useCases?.length ? h('section', { class: 'uc-open' }, h('h3', null, UC_TITLE), h('p', { class: 'sub' }, UC_SAY), useCaseGroups(m.useCases, planItems)) : null,
           videoBlock(m, admin),
           updatesBlock(m.updates, Object.keys(m.updatedLines || {}).length),
           lessonBody(m, () => [

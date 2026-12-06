@@ -84,6 +84,9 @@ page and in `README.md`; when they disagree with this file, they win.
 - **IDs:** everyone's Academy ID is on @kudo.ai, keeping the part before the @ from their KUDO email.
 - **Admin side:** one name per figure (see "What the figures mean"), exports per area, sign-ins apart in the
   Activity log, the Monday summary once a Teams channel is connected.
+- **KUDO Core Platform (KCP)** (Nils, 6 Dec 2026): the KUDO meeting and the KUDO Live app are one group, KCP, and
+  Meet Now belongs to it (not to the client's own tools). What KUDO can do is explained at the start of the Program,
+  as the first page of the KUDO Meeting Platform course, not as a card on My Courses. The course titles are unchanged.
 
 ## Product facts Nils confirmed (source of truth)
 - Human Interpretation meetings must be moderated, one speaker at a time for the interpreters: recommend no more than 2 or 3 people on the floor at once (4 Dec 2026). Request to Speak helps. Every other KUDO meeting: recommend no more than 20 people on the floor (camera or microphone on) at once, for bandwidth and network stability (Nils, 5 Dec 2026; replaces the earlier 25).

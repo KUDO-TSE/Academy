@@ -241,10 +241,11 @@ export function bookPlayer(bookKey, story, { toPractice, tools } = {}) {
   const stage = h('div', { class: 'bk-stage' }, page);
   const bar = h('div', { class: 'st-progress chaptered bk-bar', role: 'group', 'aria-label': 'Pages of this lesson' });
   const root = h('div', { class: 'book', 'aria-roledescription': 'book' }, h('div', { class: 'bk-top' }, bar, tools || null), stage);
-  // The bar groups the pages: one group per scenario of the story, one per page the course page added (named).
+  // The bar groups the pages: one group per scenario of the story, one per page (or set of pages) the course page added.
   const groups = [];
   story.slides.forEach((x, k) => {
-    const gk = x.ch != null ? `c${x.ch}` : x.label ? `x${k}` : 'plain';
+    // Pages added by the course page share a group when they share a key (the pages of What KUDO can do).
+    const gk = x.ch != null ? `c${x.ch}` : x.group ? `g${x.group}` : x.label ? `x${k}` : 'plain';
     const last = groups[groups.length - 1];
     if (last && last.gk === gk) last.idx.push(k);
     else groups.push({ gk, idx: [k], label: x.ch != null ? `${x.ch + 1}. ${chapters[x.ch]?.t || ''}` : x.label || '' });

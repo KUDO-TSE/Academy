@@ -1019,7 +1019,20 @@ test('sandbox: the first run is the result of record; its browser score never si
   assert.equal((await client()('GET', '/api/me/sandbox/platform-1')).status, 401);
   // The Platform lesson carries its story on slides; a module without one does not.
   const pm = (await d('GET', '/api/me/modules/platform')).json;
-  assert.ok(pm.story?.slides?.length >= 10, 'Platform has its story'); assert.ok(pm.story.slides.some((x) => x.kind === 'decide' && x.options.filter((o) => o.ok).length === 1), 'one right answer per decision');
+  assert.ok(pm.story?.slides?.length >= 10, 'Platform has its story');
+  // What KUDO can do opens the Platform course (the first course of every Program): four groups, Meet Now in KCP.
+  assert.equal(pm.useCases.length, 4); assert.match(pm.useCases[0].group, /KUDO Core Platform \(KCP\)/);
+  assert.deepEqual(pm.useCases[0].courses.map((c) => c.key), ['platform', 'ai', 'hi', 'meetnow']);
+  assert.ok(pm.useCases.flatMap((g) => g.courses).every((c) => c.title && c.title !== c.key), 'every course has its title');
+  assert.equal(new Set(pm.useCases.flatMap((g) => g.courses.map((c) => c.key))).size, 12, 'each course once');
+  assert.equal((await d('GET', '/api/me/modules/zoom')).json.useCases, null, 'only the Platform course opens with it');
+  assert.equal((await d('GET', '/api/me/programme')).json.courseMap, undefined, 'no course map card on My Courses any more');
+  // Client calls: one right solution per exercise, never shown first, retired ones only at the end.
+  const { SCENARIOS: SBX } = await import('../public/sandbox.js');
+  for (const [k, sc] of Object.entries(SBX)) { if (!sc.brief) continue; const o = sc.brief.options, live = o.filter((x) => !x.retired);
+    assert.equal(live.filter((x) => x.ok).length, 1, `${k}: one right solution`); assert.ok(!live[0].ok, `${k}: never first`); assert.equal(live.length, 4, `${k}: four to choose from`);
+    assert.ok(o.findIndex((x) => x.retired) === -1 || o.slice(o.findIndex((x) => x.retired)).every((x) => x.retired && !x.ok), `${k}: retired at the end, never the right one`); }
+  assert.ok(pm.story.slides.some((x) => x.kind === 'decide' && x.options.filter((o) => o.ok).length === 1), 'one right answer per decision');
   const { STORIES } = await import('../server/stories.js'); const { MODULES } = await import('../server/curriculum.js');
   for (const mm of MODULES) { const st = STORIES[mm.key]; assert.ok(st?.slides?.length >= 8, `${mm.key} has a story`); assert.ok(['scene', 'chapter'].includes(st.slides[0].kind), `${mm.key} opens on the client`); assert.equal(st.slides.at(-1).kind, 'recap');
     for (const x of st.slides.filter((y) => y.kind === 'decide')) assert.equal(x.options.filter((o) => o.ok).length, 1, `${mm.key}: one right answer per decision`); }

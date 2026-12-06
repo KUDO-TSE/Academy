@@ -88,7 +88,7 @@ export const ITEMS = [
     how: 'Write 1,000 or 500 in the note; if 500, Claude changes the course, the question (in place) and the sandbox.', doneWhen: 'The number is in the note.',
     closed: 'Settled by Nils on 4 Dec 2026: Recognize is 500 per glossary. Changed in the AI course, its story, the bank question (in place, answer 500), the glossary sandbox counter (0/500), KUDOG, the README and HISTORY.' },
   { key: 'fact-discovery', grp: 'facts', who: 'any', due: '2026-12-11', title: 'The questions asked in the client calls',
-    what: 'The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions (Teams: eight since 4 Dec, with who speaks and the attendees\' mic and camera). Are they KUDO\'s real discovery list for that request? Anything missing?',
+    what: 'The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven to nine deciding questions (Teams nine, Webex eight; since 6 Dec, Teams, Zoom, Google Meet and Webex also ask AI or interpreters). Are they KUDO\'s real discovery list for that request? Anything missing?',
     how: 'Open each exercise in View as a trainee, compare with how the team qualifies a request.', doneWhen: 'The note lists any question to add, change or remove (or says they\'re right).' },
   { key: 'fact-on24', grp: 'facts', who: 'nils', due: '2026-12-11', title: 'ON24: still offered, and under which name?',
     what: 'ON24 is still offered and may have been renamed. The courses use "ON24" today.', how: 'Confirm the current name.', doneWhen: 'The note gives the name to use.',

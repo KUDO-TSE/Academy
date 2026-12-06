@@ -86,7 +86,7 @@ export async function programmeFor(userId, { useDraft = false } = {}) {
   const shared = (ctx.inputs.get(userId) || []).filter((i) => i.shared_summary && !i.has_recap).map((i) => ({ title: i.title, on: i.happened_on, text: i.shared_summary })).reverse();
   // First visit: one visit (the current one) or none yet, so Home says "Welcome" instead of "Welcome back".
   const visits = Number((await q('SELECT count(*)::int AS n FROM user_visits WHERE user_id=$1', [userId]).catch(() => ({ rows: [{ n: 2 }] }))).rows[0]?.n ?? 2);
-  const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: { goal: ctx.settings.goal, target: ctx.settings.target }, phases: PHASES, modules: moduleMeta(), depth: DEPTH, courseMap: COURSE_MAP, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
+  const base = { user: { name: u.name, team: u.team, region: u.region, firstVisit: visits <= 1 }, settings: { goal: ctx.settings.goal, target: ctx.settings.target }, phases: PHASES, modules: moduleMeta(), depth: DEPTH, message: u.plan_overrides?.message || null, shared, folder: ACADEMY_FOLDER };
   // No approved plan yet: say whether the Program is built (a draft waits for the KUDO Trainer) and whether results are in.
   if (!row) return { ...base, status: 'pending', drafted: !!draft, hasResults: !!draft || !!ctx.latestRound(userId, 'live') || !!ctx.latestRound(userId, 'self') };
   // Month 0 and the other tracks carry their own single phase: the pages show it instead of the three months.
@@ -239,6 +239,8 @@ meProgramme.post('/background', async (req, res, next) => {
     res.json({ ok: true });
   } catch (e) { next(e); }
 });
+// What KUDO can do, with each course's title: the opening page of the KUDO Meeting Platform course.
+const USE_CASES = COURSE_MAP.map((g) => ({ ...g, courses: g.courses.map((c) => ({ ...c, title: MODULE_BY_KEY[c.key]?.title || c.key })) }));
 meProgramme.get('/modules/:key', async (req, res, next) => {
   try {
     const key = req.params.key, uid = req.user.id;
@@ -260,6 +262,7 @@ meProgramme.get('/modules/:key', async (req, res, next) => {
       walkthrough: walkthroughIntro(key), explain: EXPLAIN[key] ? { prompt: EXPLAIN[key].prompt } : null, submissions: subs.rows.filter((x) => x.kind !== 'practice'), rubric: RUBRIC,
       practiceTask: PRACTICE[key] ? (PRACTICE[key].type === 'recall' ? await recallState(uid, key) : { prompt: PRACTICE[key].prompt, type: PRACTICE[key].type }) : null, practiceSubmissions: subs.rows.filter((x) => x.kind === 'practice'),
       caseStudy: CASES[key] || null, story: STORIES[key] || null, video: (await videoLinks())[key] || null, conceptVideo: (await conceptLinks())[key] || null, faq: (await faqFor(key)).map(({ question, answer }) => ({ question, answer })), updates: await updatesFor(key), updatedLines: editedIn(key),
+      useCases: key === 'platform' ? USE_CASES : null,
       scenarioLabel: SCENARIOS.find((s) => s.key === m.scenario)?.label || null, related: (m.related || []).map((s) => SCENARIOS.find((x) => x.key === s)?.short || s),
     });
   } catch (e) { next(e); }

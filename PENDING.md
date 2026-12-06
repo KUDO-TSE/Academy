@@ -50,7 +50,7 @@ Lines in the lessons that go a step beyond the sources. Check them in KUDO or wi
   How: Write the details in the note, or record a minute of the interpreter console and the participant's view with AI Assist on.
   Done when: The note answers the three missing points.
 - **The questions asked in the client calls** (Any admin, due 2026-12-11)
-  The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven deciding questions (Teams: eight since 4 Dec, with who speaks and the attendees' mic and camera). Are they KUDO's real discovery list for that request? Anything missing?
+  The client-call exercises (Teams, Zoom, Google Meet, Webex, Widget, RTMP, HLS) each use seven to nine deciding questions (Teams nine, Webex eight; since 6 Dec, Teams, Zoom, Google Meet and Webex also ask AI or interpreters). Are they KUDO's real discovery list for that request? Anything missing?
   How: Open each exercise in View as a trainee, compare with how the team qualifies a request.
   Done when: The note lists any question to add, change or remove (or says they're right).
 - **Check the new courses: Security, and Running a client session** (Any admin, due 2026-12-11)

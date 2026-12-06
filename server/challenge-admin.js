@@ -30,9 +30,10 @@ async function runsOf(week, league) {
     ORDER BY (r.finished_at IS NULL), r.correct DESC, r.seconds ASC, r.finished_at ASC`, [week, league]);
   const done = r.rows.filter((x) => x.finished_at);
   const ids = done.map((x) => x.user_id);
-  // One finished run per person per week: the challenge answers saved during the week are that run's.
+  // One finished run per person per week: the challenge answers saved during the week are that run's. The window runs
+  // to the next Monday: nobody can start between the Sunday close and then, and a run that ends late still counts.
   const a = ids.length ? await q(`SELECT user_id, answers FROM quiz_attempts WHERE kind='challenge' AND user_id = ANY($1)
-      AND created_at >= $2 AND created_at < $3`, [ids, opensAt(week), new Date(closesAt(week).getTime() + 3600e3)]) : { rows: [] };
+      AND created_at >= $2 AND created_at < $3`, [ids, opensAt(week), opensAt(addDays(week, 7))]) : { rows: [] };
   const answers = new Map(a.rows.map((x) => [x.user_id, Array.isArray(x.answers) ? x.answers : JSON.parse(x.answers || '[]')]));
   return { done, started: r.rows.filter((x) => !x.finished_at), answers };
 }
