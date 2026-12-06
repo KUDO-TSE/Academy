@@ -728,14 +728,19 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       reviewKey ? kudogNote('Refresher time! Try to remember it first, then check. Passing here finishes your review.') : why && !admin ? kudogNote(kudogWhy(why)) : null)),
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
-    baseline ? null : h('div', { class: 'grid g-8-4' },
-      // Trainees: every step in the work column, one shown at a time. The admin preview keeps the full layout.
-      admin ? h('div', { class: 'stack' }, lessonCard, practiceCard) : h('div', { class: 'stack' }, cover, coverSay),
-      m.noLesson ? h('div') : h('div', { class: 'stack' },
-        h('div', { class: 'card' }, h('h2', null, 'What you\'ll be able to do'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o)))),
-        h('div', { class: 'card' }, h('h2', null, 'Resources to go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
-          m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'chip res-k' }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null)))),
-        h('div', { class: 'card' }, h('h2', null, 'When to hand over to Technical Support'), h('ul', { class: 'esc' }, m.escalate.map((e) => h('li', null, e)))))),
+    // The course page (6 Dec 2026): the step to take beside what you'll be able to do, then the resources and the
+    // hand-over side by side. The admin preview keeps its stacked layout.
+    ...(baseline ? [] : (() => {
+      const objectives = m.noLesson ? null : h('div', { class: 'card cp-obj' }, h('h2', null, 'What you\'ll be able to do'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o))));
+      const resources = m.noLesson ? null : h('div', { class: 'card' }, h('h2', null, 'Resources to go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
+        m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'chip res-k' }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null))));
+      const handover = m.noLesson || !m.escalate?.length ? null : h('div', { class: 'card' }, h('h2', null, 'When to hand over to Technical Support'), h('ul', { class: 'esc' }, m.escalate.map((e) => h('li', null, e))));
+      if (admin) return [h('div', { class: 'grid g-8-4' }, h('div', { class: 'stack' }, lessonCard, practiceCard), h('div', { class: 'stack' }, objectives, resources, handover))];
+      return [
+        h('div', { class: `cp-top${objectives ? '' : ' is-solo'}` }, h('div', { class: 'cp-step' }, cover, coverSay), objectives),
+        resources || handover ? h('div', { class: `cp-more${resources && handover ? '' : ' is-solo'}` }, resources, handover) : null,
+      ];
+    })()),
     admin || baseline ? [walkCard, explainBox, checkCard] : null, focusOn ? null : fbBox,
   );
   if (focusOn) mountFocus();
