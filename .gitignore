@@ -6,3 +6,4 @@ private-seed/
 *.log
 .DS_Store
 !.env.example
+board-out/

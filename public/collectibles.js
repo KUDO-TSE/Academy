@@ -138,30 +138,51 @@ export async function collectionView() {
     document.body.append(ov);
     const art = cardArt(c, { size: 240 });
     let fly = null, closing = false;
-    // Two moves. 1) The card slides straight up out of its sleeve: a small tug, then out; the plastic film stays in
-    // front of the part still inside. 2) Free of the sleeve, it comes to you, turning slightly and growing.
+    // Two moves that read as one. 1) The card slides up out of its sleeve: a small tug, then out, picking up speed;
+    // the plastic film stays in front of the part still inside. 2) Without stopping, the big card flies to you on a
+    // soft arc, turning a little and growing. The big card itself flies (shrunk at first), so it stays sharp and
+    // nothing is swapped when it lands; it's set up before anything moves, and its shine waits until it lands.
     const OUT = -0.86; // how far it rises: most of its height clears the sleeve's mouth
-    const slideKeys = [{ transform: 'translateY(0)' }, { transform: 'translateY(-4%)', offset: 0.18 }, { transform: 'translateY(-3%)', offset: 0.3 }, { transform: `translateY(${OUT * 100}%)` }];
+    const slideKeys = [{ transform: 'translateY(0)', easing: 'cubic-bezier(.3,0,.4,1)' }, { transform: 'translateY(-4%)', offset: 0.22, easing: 'cubic-bezier(.5,0,.85,.55)' }, { transform: `translateY(${OUT * 100}%)` }];
+    // A smooth path, sampled densely (linear between samples). It's a curve that leaves going up, at the speed the
+    // slide ends with, then bends round to the window and settles softly; a small turn that comes back; steady growth.
     const flyKeys = (r, t) => {
-      const dx = t.left + t.width / 2 - (r.left + r.width / 2), dy = t.top + t.height / 2 - (r.top + r.height / 2), sc = t.width / r.width;
-      return [{ transform: 'translate(0,0) rotate(0) scale(1)' },
-        { transform: `translate(${dx * 0.45}px,${dy * 0.45 - 40}px) rotate(-6deg) scale(${1 + (sc - 1) * 0.5})`, offset: 0.5 },
-        { transform: `translate(${dx}px,${dy}px) rotate(0) scale(${sc})` }];
+      const ax = r.left + r.width / 2 - (t.left + t.width / 2), ay = r.top + r.height / 2 - (t.top + t.height / 2), s0 = r.width / t.width;
+      const cx = ax * 0.75, cy = ay - 95; // the control point: straight above where it left the sleeve, a little toward you
+      const keys = [];
+      for (let i = 0; i <= 40; i += 1) {
+        const x = i / 40, p = 1 - (1 - x) ** 3, q = 1 - p, turn = Math.sin(Math.PI * p);
+        const px = q * q * ax + 2 * q * p * cx, py = q * q * ay + 2 * q * p * cy;
+        keys.push({ transform: `translate(${px.toFixed(2)}px,${py.toFixed(2)}px) rotate(${(-5 * turn).toFixed(2)}deg) scale(${(s0 + (1 - s0) * p).toFixed(4)})` });
+      }
+      return keys;
     };
+    const flyAt = (t) => h('div', { class: 'bd-fly', style: `left:${t.left}px;top:${t.top}px;width:${t.width}px;height:${t.height}px` });
+    const shine = (on) => { try { if (on) art.unpauseAnimations?.(); else art.pauseAnimations?.(); } catch { /* no SMIL */ } };
     const pocketEl = from;
     if (still) { slot.append(art); ov.classList.add('is-in'); }
     else {
+      // The card may be in its hover pose (raised, tilted): the slide starts from that pose, and the flight is
+      // measured from where the card really sits, so nothing jumps at the hand-off.
+      const pose = getComputedStyle(src).transform;
       pocketEl.classList.add('is-out');
       src.getAnimations().forEach((x) => x.cancel());
-      src.animate(slideKeys, { duration: 420, easing: 'cubic-bezier(.55,0,.25,1)', fill: 'forwards' }).onfinish = () => {
+      src.style.transform = 'none';
+      const r0 = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
+      const r = { left: r0.left, top: r0.top + OUT * r0.height, width: r0.width, height: r0.height };
+      const keys = flyKeys(r, t);
+      fly = flyAt(t);
+      fly.append(art);
+      fly.style.transform = keys[0].transform; fly.style.visibility = 'hidden';
+      document.body.append(fly); shine(false);
+      try { src.pauseAnimations?.(); } catch { /* no SMIL */ }
+      src.animate([{ ...slideKeys[0], transform: pose && pose !== 'none' ? pose : slideKeys[0].transform }, ...slideKeys.slice(1)], { duration: 400, fill: 'forwards' }).onfinish = () => {
         if (closing) return;
-        const r = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
-        fly = h('div', { class: 'bd-fly', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, src.cloneNode(true));
-        document.body.append(fly);
-        src.style.visibility = 'hidden';
-        ov.classList.add('is-in');
-        fly.animate(flyKeys(r, t), { duration: 560, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).onfinish = () => {
-          slot.append(art); fly.remove(); fly = null; ov.classList.add('is-landed');
+        fly.style.visibility = ''; src.style.visibility = 'hidden';
+        ov.classList.add('is-in'); // the dim comes in under the flying card, never over the one still in its sleeve
+        fly.animate(keys, { duration: 620, easing: 'linear', fill: 'forwards' }).onfinish = () => {
+          if (closing) return;
+          slot.append(art); shine(true); fly.remove(); fly = null; ov.classList.add('is-landed');
         };
       };
     }
@@ -169,24 +190,28 @@ export async function collectionView() {
     function close() {
       if (closing) return; closing = true;
       document.removeEventListener('keydown', onKey, true);
-      const done = () => { ov.remove(); fly?.remove(); if (src) { src.style.visibility = ''; src.getAnimations().forEach((x) => x.cancel()); } pocketEl?.classList.remove('is-out'); from?.focus({ preventScroll: true }); };
+      const done = () => { ov.remove(); fly?.remove(); if (src) { src.style.visibility = ''; src.style.transform = ''; src.getAnimations().forEach((x) => x.cancel()); try { src.unpauseAnimations?.(); } catch { /* no SMIL */ } } removeEventListener('hashchange', onHash); pocketEl?.classList.remove('is-out'); from?.focus({ preventScroll: true }); };
       if (still || !src?.isConnected) { done(); return; }
-      // Back the same way: it flies to just above its sleeve, then slides down into it.
-      const r = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
+      // Back the same way: the card flies to just above its sleeve, then slides down into it.
       fly?.remove();
-      fly = h('div', { class: 'bd-fly', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, src.cloneNode(true));
-      fly.firstChild.style.visibility = ''; fly.firstChild.getAnimations?.().forEach((x) => x.cancel());
-      document.body.append(fly); art.style.visibility = 'hidden';
+      src.getAnimations().forEach((x) => x.cancel());
+      const r0 = src.getBoundingClientRect(), t = slot.getBoundingClientRect();
+      const r = { left: r0.left, top: r0.top + OUT * r0.height, width: r0.width, height: r0.height };
+      src.style.visibility = 'hidden';
+      src.style.transform = `translateY(${OUT * 100}%)`;
+      fly = flyAt(t); shine(false); fly.append(art);
+      document.body.append(fly);
       ov.classList.remove('is-in', 'is-landed');
-      fly.animate(flyKeys(r, t).reverse(), { duration: 500, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' }).onfinish = () => {
-        fly.remove(); fly = null; src.style.visibility = '';
-        src.animate([{ transform: `translateY(${OUT * 100}%)` }, { transform: 'translateY(2%)', offset: 0.85 }, { transform: 'translateY(0)' }], { duration: 380, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = done;
+      fly.animate(flyKeys(r, t).reverse(), { duration: 520, easing: 'linear', fill: 'forwards' }).onfinish = () => {
+        fly.remove(); fly = null; src.style.visibility = ''; src.style.transform = '';
+        src.animate([{ transform: `translateY(${OUT * 100}%)`, easing: 'cubic-bezier(.2,.6,.4,1)' }, { transform: 'translateY(2%)', offset: 0.85, easing: 'ease-out' }, { transform: 'translateY(0)' }], { duration: 360, fill: 'forwards' }).onfinish = done;
       };
     }
     closeBtn.addEventListener('click', close);
     ov.addEventListener('mousedown', (e) => { if (e.target === ov) close(); });
     document.addEventListener('keydown', onKey, true);
-    addEventListener('hashchange', () => { if (!closing) { closing = true; ov.remove(); fly?.remove(); } }, { once: true });
+    function onHash() { document.removeEventListener('keydown', onKey, true); if (!closing) { closing = true; ov.remove(); fly?.remove(); } }
+    addEventListener('hashchange', onHash, { once: true });
     setTimeout(() => closeBtn.focus({ preventScroll: true }), 50);
   };
   const pocket = (c) => c ? h('button', { type: 'button', class: `coll-card bd-pocket ${c.earned ? 'earned' : 'locked'}${c.shiny ? ' is-shiny' : ''}${c.isNew ? ' is-new' : ''}${/^phase-\d$/.test(c.key) ? ` m${c.key.slice(6)}` : ''}`, 'data-set': c.set, 'aria-label': `${c.title}${c.earned ? '' : ', locked'}. Open the card`, on: { click: (e) => detail(c, e.currentTarget) } },
