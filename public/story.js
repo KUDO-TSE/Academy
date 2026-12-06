@@ -182,7 +182,7 @@ function slideView(s, { onNext, toPractice, chapters = [] }) {
     h('ul', { class: 'st-wrap-list' }, s.points.map((p) => h('li', null, h('span', { class: 'st-road-n' }, icon('check')), p))), s.say ? kd(s.say) : null);
   if (s.kind === 'traps') return h('div', { class: 'st-slide' }, h('h3', { class: 'st-title' }, s.title), h('ul', { class: 'st-traps' }, s.points.map((p) => h('li', null, p))));
   if (s.kind === 'recap') return h('div', { class: 'st-slide st-keys' }, h('span', { class: 'st-k' }, 'Your keys for the call'), h('h3', { class: 'st-title' }, s.title), h('ol', { class: 'st-recap' }, s.points.map((p) => h('li', null, p))),
-    h('div', { class: 'st-next' }, h('span', null, s.next), toPractice ? h('button', { class: 'btn primary', type: 'button', on: { click: toPractice } }, 'Go to Step 2') : null));
+    h('div', { class: 'st-next' }, h('span', null, s.next), toPractice ? h('button', { class: 'btn primary', type: 'button', on: { click: toPractice } }, toPractice.label || 'Go to Step 2') : null));
   return h('div', { class: 'st-slide' });
 }
 

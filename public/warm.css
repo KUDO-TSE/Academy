@@ -4484,3 +4484,7 @@ body.warm .hof-scene .hof-say.is-off{opacity:0;pointer-events:none;visibility:vi
   body.warm .wc2 .wc2-head .cd-u,body.warm .wc-run.wc-done .cd-u{flex:1;justify-content:center}
 }
 @media (max-width:760px){body.warm .bk-uses .uc-req{font-size:14px}}
+/* The course page after a step: the step done, with a tick in the green of the step tracker */
+body.warm .fm-cover-done{display:flex;align-items:center;gap:12px}
+body.warm .fm-cover-tick{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--green);color:var(--white)}
+body.warm .fm-cover-tick svg{width:18px;height:18px}

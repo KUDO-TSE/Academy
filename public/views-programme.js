@@ -401,6 +401,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     tracker.querySelectorAll('.mtrack-step').forEach((b) => { const on = b.dataset.k === k; b.classList.toggle('is-open', on); b.setAttribute('aria-pressed', String(on)); });
     paintFocus(); paintCover();
   };
+  // Select a step on the course page, without opening it: the cover card shows it, with its Start button.
+  const selectStep = (k) => { if (!steps[k]?.card) return; showStep(k); cover?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
   const goTo = (k, { flash = true } = {}) => { const c = steps[k]?.card; if (!c) return; showStep(k);
     // Trainees take every step in focus mode, from its top.
     if (focusOn) { openFocus(); fm.body.scrollTop = 0; return; }
@@ -417,7 +419,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     tracker.replaceChildren(
       h('div', { class: 'mtrack-sum' }, done === kinds.length ? h('b', null, 'Course complete') : h('span', null, h('b', null, `${done} of ${kinds.length}`), ' steps done')),
       h('ol', { class: 'mtrack-steps' }, kinds.map((k) => { const st = stateOf(k);
-        return h('li', null, h('button', { type: 'button', class: `mtrack-step ${st}${k === shownStep ? ' is-open' : ''}`, 'data-k': k, 'aria-pressed': String(k === shownStep), 'aria-current': st === 'next' ? 'step' : null, on: { click: () => goTo(k, { flash: false }) } },
+        return h('li', null, h('button', { type: 'button', class: `mtrack-step ${st}${k === shownStep ? ' is-open' : ''}`, 'data-k': k, 'aria-pressed': String(k === shownStep), 'aria-current': st === 'next' ? 'step' : null, on: { click: () => selectStep(k) } },
           h('span', { class: 'mtrack-dot', 'aria-hidden': 'true' }, st === 'done' ? check() : String(num(k))),
           h('span', { class: 'mtrack-l' }, STEP_NAME[k], h('span', { class: 'sr' }, `, ${STATE_CHIP[st][1]}`)))); })));
     for (const k of kinds) {
@@ -431,7 +433,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       if (!mineDone || (!nx && after !== lastDone)) { nb.box.hidden = true; continue; }
       nb.box.hidden = false;
       nb.box.replaceChildren(nx
-        ? h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, `${STEP_NAME[after]}: done.`), ` Next is step ${num(nx)}, ${STEP_NAME[nx]}.`), h('button', { type: 'button', class: 'btn primary sm', on: { click: () => goTo(nx) } }, `Go to step ${num(nx)}`))
+        ? h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, `${STEP_NAME[after]}: done.`), ` Next is step ${num(nx)}, ${STEP_NAME[nx]}.`), h('button', { type: 'button', class: 'btn primary sm', on: { click: closeFocus } }, 'Back to the course page'))
         : h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, 'Every step is done.'), ' KUDOG has your course recap.'), h('button', { type: 'button', class: 'btn primary sm', on: { click: () => finishModule(true) } }, 'See my recap')));
     }
   };
@@ -457,7 +459,9 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     // the others move on to the next step.
     const stay = ['check', 'scenario', 'explain'].includes(advanceFrom);
     if (advanceFrom !== 'check') cheer('step');
-    if (nx && advanceFrom !== 'check') { toast(`${STEP_NAME[advanceFrom]}: done. Next, step ${num(nx)}: ${STEP_NAME[nx]}.`); if (!stay) setTimeout(() => goTo(nx), 600); }
+    // Learn and Practice end on the course page, which offers the next step; the others stay open on their feedback,
+    // and their last button goes back to the course page.
+    if (nx && advanceFrom !== 'check' && !stay) setTimeout(closeFocus, 600);
   };
   const stepDone = (k) => (o) => { refresh({ advanceFrom: k }); if (!o?.silent) onDone?.({ silent: true }); };
 
@@ -485,12 +489,13 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       await refresh({ advanceFrom: 'check' });
       const nx = nextOpen();
       if (allDone()) {
-        foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: () => finishModule(true) } }, 'Finish the course'));
+        foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: () => finishModule(true) } }, 'See my recap'));
         // KUDOG opens the recap by himself once the trainee has scrolled through the answers.
         const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => finishModule(false), 1200); } });
         setTimeout(() => io.observe(foot), 1500); // after the scroll to the result has settled
       } else {
-        if (nx) foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: () => goTo(nx) } }, `Next: step ${num(nx)}, ${STEP_NAME[nx]}`));
+        // Back to the course page, which offers the next step (see paintCover).
+        if (nx) foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: closeFocus } }, 'Back to the course page'));
       }
       if (!nx && !allDone()) foot.append(h('a', { class: 'btn', href: '#training' }, 'Back to My Courses'));
     } }));
@@ -523,7 +528,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const lessonItem = itemOf('lesson'), practiceItem = itemOf('practice');
   const lessonMark = h('div', null, lessonItem ? markBtn(lessonItem, 'I have worked through the lesson') : null);
   const practiceDone = stepDone('practice');
-  const lessonCard = has.lesson && focusOn ? stepCard('lesson', 'lesson-card is-book', stepHead('lesson', 'Learn'), learnBook(m, () => goTo('practice'), planItems))
+  const lessonCard = has.lesson && focusOn ? stepCard('lesson', 'lesson-card is-book', stepHead('lesson', 'Learn'), learnBook(m, Object.assign(() => (lessonOpen() ? markLesson() : closeFocus()), { label: 'Done' }), planItems))
     : has.lesson ? stepCard('lesson', 'lesson-card', stepHead('lesson', 'Learn'),
           m.useCases?.length ? h('section', { class: 'uc-open' }, h('h3', null, UC_TITLE), h('p', { class: 'sub' }, UC_SAY), useCaseGroups(m.useCases, planItems)) : null,
           videoBlock(m, admin),
@@ -576,13 +581,13 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     if (d < 0) { if (idx > 0) openAt(kinds[idx - 1], 'end'); return; }
     // The last page of Learn: Next also ticks Learn off (the same as "I have worked through the lesson").
     if (k === 'lesson' && lessonOpen()) { markLesson(); return; }
-    if (idx < kinds.length - 1) goTo(kinds[idx + 1], { flash: false });
-    else if (allDone()) finishModule(true);
+    // The end of a step: back to the course page, which offers the next one (or the recap once every step is done).
+    if (allDone()) finishModule(true);
     else closeFocus();
   };
   const paintFocus = () => {
     if (!fm || fm.ov.hidden) return;
-    const k = shownStep, idx = kinds.indexOf(k), st = storyOf(), nk = kinds[idx + 1];
+    const k = shownStep, idx = kinds.indexOf(k), st = storyOf();
     fm.chapters.replaceChildren(...kinds.map((kk) => { const s2 = stateOf(kk);
       return h('li', null, h('button', { type: 'button', class: `fm-step ${s2}${kk === k ? ' on' : ''}`, 'aria-current': kk === k ? 'step' : null, on: { click: () => goTo(kk, { flash: false }) } },
         h('span', { class: 'fm-dot', 'aria-hidden': 'true' }, s2 === 'done' ? check() : String(num(kk))), h('span', { class: 'fm-n' }, STEP_NAME[kk]), h('span', { class: 'sr' }, `, ${STATE_CHIP[s2][1]}`))); }));
@@ -591,10 +596,10 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     fm.back.disabled = atStart();
     fm.start.hidden = atStart();
     const label = st && st.i < st.N - 1 ? 'Next'
-      : k === 'lesson' && lessonOpen() ? `Done, go to ${STEP_NAME[nk]}`
-        : nk ? `Next: ${STEP_NAME[nk]}` : allDone() ? 'See my recap' : 'Close';
+      : k === 'lesson' && lessonOpen() ? 'Done'
+        : allDone() ? 'See my recap' : 'Back to the course page';
     fm.nextLabel.textContent = label;
-    fm.next.classList.toggle('is-end', !nk && !(st && st.i < st.N - 1));
+    fm.next.classList.toggle('is-end', !(st && st.i < st.N - 1));
   };
   const onKey = (e) => {
     if (!fm || fm.ov.hidden || e.defaultPrevented) return;
@@ -666,11 +671,24 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   };
   // The course page, while no step is open: where you are, and one button to open it in focus mode.
   const cover = focusOn ? h('div', { class: 'card fm-cover' }) : null;
+  // Said to screen readers when a step ends (the cover is redrawn, so the announcement lives outside it).
+  const coverSay = focusOn ? h('p', { class: 'sr', role: 'status' }) : null;
   function paintCover() {
     if (!cover) return;
     const k = shownStep || kinds[0], st = stateOf(k), done = kinds.filter(doneOf).length, complete = done === kinds.length;
-    const n = num(k);
-    const go = complete ? `Open step 1, ${STEP_NAME[kinds[0]]}` : st === 'done' ? `Go over step ${n} again` : done > 0 || k !== kinds[0] ? `Continue with step ${n}` : `Start step ${n}, ${STEP_NAME[k]}`;
+    const n = num(k), nx = nextOpen();
+    // A step done, another open: the cover says so and offers the next one; its Start button then opens it.
+    if (coverSay) coverSay.textContent = st === 'done' && !complete && nx ? `${STEP_NAME[k]}: done. Next is step ${num(nx)}, ${STEP_NAME[nx]}.` : '';
+    if (st === 'done' && !complete && nx) {
+      cover.replaceChildren(
+        h('span', { class: 'fm-cover-k' }, `Step ${n} of ${kinds.length}`),
+        h('h2', { class: 'fm-cover-done' }, h('span', { class: 'fm-cover-tick', 'aria-hidden': 'true' }, check()), `${STEP_NAME[k]}: done`),
+        h('p', { class: 'fm-cover-p' }, `Next is step ${num(nx)}, ${STEP_NAME[nx]}. ${STEP_DESC[nx]}`),
+        h('div', { class: 'fm-cover-act' }, h('button', { type: 'button', class: 'btn primary fm-cover-go', on: { click: () => { selectStep(nx); cover.querySelector('.fm-cover-go')?.focus({ preventScroll: true }); } } }, `Go to step ${num(nx)}, ${STEP_NAME[nx]}`, ARROW(1)),
+          h('button', { type: 'button', class: 'btn', on: { click: () => goTo(k, { flash: false }) } }, `Go over ${STEP_NAME[k]} again`)));
+      return;
+    }
+    const go = complete ? `Open step 1, ${STEP_NAME[kinds[0]]}` : st === 'done' ? `Go over step ${n} again` : `Start step ${n}, ${STEP_NAME[k]}`;
     cover.replaceChildren(...[
       h('span', { class: 'fm-cover-k' }, complete ? 'Course complete' : `Step ${n} of ${kinds.length}`),
       h('h2', null, complete ? 'Every step is done' : STEP_NAME[k]),
@@ -693,7 +711,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
     baseline ? null : h('div', { class: 'grid g-8-4' },
       // Trainees: every step in the work column, one shown at a time. The admin preview keeps the full layout.
-      admin ? h('div', { class: 'stack' }, lessonCard, practiceCard) : h('div', { class: 'stack' }, cover),
+      admin ? h('div', { class: 'stack' }, lessonCard, practiceCard) : h('div', { class: 'stack' }, cover, coverSay),
       m.noLesson ? h('div') : h('div', { class: 'stack' },
         h('div', { class: 'card' }, h('h2', null, 'What you\'ll be able to do'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o)))),
         h('div', { class: 'card' }, h('h2', null, 'Resources to go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
@@ -706,12 +724,12 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   if (!admin && !baseline) {
     showStep(nextOpen() || kinds[0]);
     // The status bar's "Go to this step" on this page.
-    const onGo = (e) => { if (!page.isConnected) { removeEventListener('academy:go-step', onGo); return; } goTo(e.detail, { flash: true }); };
+    const onGo = (e) => { if (!page.isConnected) { removeEventListener('academy:go-step', onGo); return; } selectStep(e.detail); };
     addEventListener('academy:go-step', onGo);
   }
-  // Opened on a given step (from the plan, or back from a sandbox): go straight there.
+  // Opened on a given step (from the plan, or back from a sandbox): that step is selected on the course page.
   // A course whose week has not come: KUDOG says so on arrival, once per visit of the course, and asks whether to
-  // start Learn now (yes: Learn opens; no: back to My Courses).
+  // start Learn now (Start Learn now: Learn opens; Back to My Courses: back to My Courses).
   if (later) {
     let seen = false; try { seen = sessionStorage.getItem(`academy.later.${m.key}`) === '1'; sessionStorage.setItem(`academy.later.${m.key}`, '1'); } catch { /* storage off */ }
     if (!seen) setTimeout(async () => {
@@ -725,7 +743,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   if (!admin && !baseline) {
     let want = null; try { want = sessionStorage.getItem('academy.focusStep'); sessionStorage.removeItem('academy.focusStep'); } catch { /* none */ }
     if (want === 'practice' || want === 'sandbox') { refresh({ advanceFrom: undefined }); }
-    if (want && steps[want === 'sandbox' ? 'practice' : want]) setTimeout(() => goTo(want === 'sandbox' ? 'practice' : want, { flash: true }), 250);
+    // Opening a course lands on its course page, the step selected: Start opens it in focus mode.
+    if (want && steps[want === 'sandbox' ? 'practice' : want]) showStep(want === 'sandbox' ? 'practice' : want);
   }
   return page;
 }
