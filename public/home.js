@@ -501,7 +501,8 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
     : `${firstVisit ? 'I am KUDOG, your coach. ' : ''}Tap a card below to open it. Each one is a part of your Academy.`;
   // Pet him and he winks; five pets in a row and he celebrates with a delighted "oh!" (as in the chat panel).
   let pets = [];
-  const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } };
+  // A pet: he winks, then says his next thing (the first is the Woof trick in five languages). Five quick pets: he's delighted.
+  const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } else if (!quips.busy()) quips.next({ now: true }); };
   const dog = kudogFilm({ label: 'KUDOG, your virtual coach. Click to pet him.', cls: 'hh-dog', greet: true, onPet });
   const dogWrap = h('div', { class: 'hh-dogwrap' }, dog.el);
   const line = h('p', { class: 'hh-say', 'aria-live': 'polite' }, idle);
@@ -518,7 +519,7 @@ export function homeHub({ name, firstVisit = false, readOnly = false, st = null,
   // Left alone on the page, KUDOG plays: his jokes, dog facts and the Woof trick, in his welcome bubble, the same as
   // in the chat panel. Pointing at a card stops him; he never talks over himself.
   let hovering = false;
-  const quips = kudogQuips(dogWrap, { bark: () => dog.mood('bark'), act: (m) => dog.mood(m), free: () => dog.whenFree?.() || Promise.resolve(),
+  const quips = kudogQuips(dogWrap, { bark: () => dog.mood('bark'), act: (m) => dog.mood(m), free: () => dog.whenFree?.() || Promise.resolve(), soon: (m) => dog.soon?.(m) || Promise.resolve(),
     onSay: (t) => { if (t == null) { if (!hovering) say(idle); } else if (!hovering) say(t); } });
   let still = 0, lastMove = Date.now();
   const nudge = () => { lastMove = Date.now(); };

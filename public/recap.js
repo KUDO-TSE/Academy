@@ -13,6 +13,25 @@ const TICK = () => { const t = document.createElement('template'); t.innerHTML =
 
 /** The course recap (redesign, 6 Dec 2026, classes cr-*): the course score with what it means, then every step as a
  *  tile, a tick when passed or done, the score when there is one. */
+// The sandbox is part of Practice (step 2): it shows inside the Practice tile, so the window lists the same steps as
+// the course page. Where the sandbox stands in for the practice task, it makes the Practice tile on its own.
+function steps(r) {
+  const sbx = r.tasks.filter((t) => t.kind === 'sandbox');
+  const out = r.tasks.filter((t) => t.kind !== 'sandbox').map((t) => ({ t, sbx: [] }));
+  if (!sbx.length) return out;
+  const prac = out.find((x) => x.t.kind === 'practice');
+  if (prac) prac.sbx = sbx;
+  else out.splice(out.findIndex((x) => x.t.kind === 'lesson') + 1, 0, { t: null, sbx });
+  return out;
+}
+
+// A Practice tile made only of sandbox exercises: its lowest score, else done or not.
+function sandboxVal(sbx) {
+  const sc = sbx.filter((x) => x.score != null).map((x) => x.score);
+  if (sc.length) return `${Math.min(...sc)}%`;
+  return sbx.every((x) => x.done) ? 'Done' : 'Not done';
+}
+
 function scoreTable(r) {
   const label = (t) => (t.kind === 'sandbox' ? SB_TITLE[t.sandbox] || 'Sandbox exercise' : STEP_NAME[t.kind] || t.label);
   const above = r.overall != null && r.overall >= r.pass;
@@ -21,12 +40,15 @@ function scoreTable(r) {
     r.overall != null ? h('div', { class: `cr-hero${above ? ' is-ok' : ''}` }, scoreRing(r.overall, { target: r.pass, pass: above, size: 'lg' }),
       h('div', { class: 'cr-hero-t' }, h('span', { class: 'cr-k' }, 'Course score'),
         h('p', { class: 'cr-say' }, `${above ? 'Above' : 'Under'} the ${r.pass}% mark.`, vs ? ` ${vs}` : ''))) : null,
-    h('ul', { class: 'cr-steps', 'aria-label': 'Your steps' }, r.tasks.map((t) => {
-      const ok = t.score != null ? t.score >= r.pass : !!t.done;
+    h('ul', { class: 'cr-steps', 'aria-label': 'Your steps' }, steps(r).map(({ t, sbx }) => {
+      const okOf = (x) => (x.score != null ? x.score >= r.pass : !!x.done);
+      const ok = (!t || okOf(t)) && sbx.every(okOf);
+      const name = t ? label(t) : 'Practice';
       return h('li', { class: ok ? 'is-ok' : 'is-low' },
         h('span', { class: 'cr-dot', 'aria-hidden': 'true' }, ok ? TICK() : '!'),
-        h('span', { class: 'cr-name' }, label(t), t.note ? h('small', null, t.note) : null),
-        h('b', { class: 'cr-val' }, t.score != null ? `${t.score}%` : t.done ? 'Done' : 'Not done'));
+        h('span', { class: 'cr-name' }, name, t?.note ? h('small', null, t.note) : null,
+          ...sbx.map((x) => h('small', null, `${label(x)} (${x.score != null ? `${x.score}%` : x.done ? 'done' : 'not done'})`))),
+        h('b', { class: 'cr-val' }, t ? (t.score != null ? `${t.score}%` : t.done ? 'Done' : 'Not done') : sandboxVal(sbx)));
     })));
 }
 

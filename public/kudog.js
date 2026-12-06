@@ -220,6 +220,7 @@ export function kudogFilm({ label = 'Pet KUDOG', onPet, onTap, cls = '', first =
   const el = h('button', { type: 'button', class: `kd kd-film ${cls}`, 'aria-label': label, title: label, on: { click: () => { if (onTap) { onTap(); return; } mood('pet'); onPet?.(); } } }, h('span', { class: 'kf-body' }, poster, ...layers.map((l) => l.c)));
   let front = 0, clip = null, cur = 'idle', running = false, token = 0, busy = false, want = null, restUntil = 0, restTimer = 0, waiters = [];
   const free = () => !busy && !want && performance.now() >= restUntil;
+  let soonQ = null; // a move to play the moment the current one ends, with no rest (soon())
   const flush = () => { if (!free()) return; const w = waiters; waiters = []; w.forEach((f) => f()); };
   const show = (name) => {
     if (still) return;
@@ -240,7 +241,9 @@ export function kudogFilm({ label = 'Pet KUDOG', onPet, onTap, cls = '', first =
     }).catch(() => { busy = false; });
     v.onended = () => {
       if (t !== token) return;
-      busy = false; restUntil = performance.now() + REST_MS;
+      busy = false;
+      if (soonQ) { const [m, r] = soonQ; soonQ = null; restUntil = 0; play(m); r(); return; }
+      restUntil = performance.now() + REST_MS;
       show('sit');                                   // back to sitting calmly, from the same image
       clearTimeout(restTimer); restTimer = setTimeout(() => { if (want) { const m = want; want = null; play(m); } else flush(); }, REST_MS + 30);
     };
@@ -266,6 +269,8 @@ export function kudogFilm({ label = 'Pet KUDOG', onPet, onTap, cls = '', first =
     listen(on) { el.classList.toggle('is-listening', !!on); },
     /** Resolves when he is completely at rest (no move playing, none waiting, the pause after the last one over). */
     whenFree: () => (still || !running || free() ? Promise.resolve() : new Promise((r) => waiters.push(r))),
+    /** Plays a mood the moment the current move ends, skipping the rest (his answer to a pet). Resolves as it starts. */
+    soon: (m) => new Promise((r) => { if (still || !running || !MOOD_CLIP[m]) { r(); return; } if (!busy) { play(m); r(); } else soonQ = [m, r]; }),
     start() {
       if (running) return; running = true; if (still) return;
       if (first) show(first); else if (greet) { greet = false; show('talk'); } else show('sit');
@@ -330,7 +335,7 @@ const FACTS = [
 const WOOF = [['Japanese', 'ワンワン (wan wan)'], ['French', 'Wouf wouf'], ['German', 'Wau wau'], ['Spanish', 'Guau guau'], ['Italian', 'Bau bau']];
 
 /** Speech bubbles on top of `host` (KUDOG's stage). `bark()` makes him bark. Returns { next, clear, busy }. */
-export function kudogQuips(host, { bark, act, free = () => Promise.resolve(), onSay = null } = {}) {
+export function kudogQuips(host, { bark, act, free = () => Promise.resolve(), soon = null, onSay = null } = {}) {
   // onSay(text): his words go to a bubble the page already has (Home's welcome); null when he is done.
   const layer = h('div', { class: 'kq-layer', 'aria-hidden': 'true' });
   host.append(layer);
@@ -343,20 +348,24 @@ export function kudogQuips(host, { bark, act, free = () => Promise.resolve(), on
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   const clear = () => { const was = showing; trick++; timers.forEach(clearTimeout); timers = []; layer.replaceChildren(); showing = false; if (was) onSay?.(null); };
   const bubble = (text) => { if (onSay) { layer.replaceChildren(); onSay(text); return null; } const b = h('div', { class: 'kq kq-main' }, text); layer.replaceChildren(b); return b; };
-  async function next() {
+  // next({ now: true }) answers a pet: the first bubble shows at once, with his wink (else it waits for his move to end).
+  async function next({ now = false } = {}) {
     if (showing) return;
     showing = true;
-    await free(); // the bubble starts with his move, never in the middle of another one
+    if (!now) await free(); // the bubble starts with his move, never in the middle of another one
     if (!showing) return;
     const q = seq[i]; i = (i + 1) % seq.length;
-    bubble(q.say); act?.(q.woof || q.fact ? 'talking' : 'happy');
+    bubble(q.say); if (!now) act?.(q.woof || q.fact ? 'talking' : 'happy'); // after a pet, his wink is the move
     // Long enough to read: about 4 seconds, plus a little per character for the facts.
     if (!q.woof) { later(Math.max(5200, 3500 + q.say.length * 55), clear); return; }
     // The Woof trick, as two scenes: he asks (talking), rests; then barks "Woof!" (surprise) while the five languages
     // pop up one by one around him. The closing line comes while he simply sits and breathes: no third emotion.
     const run = ++trick;
-    await new Promise((r) => later(1200, r)); await free(); if (run !== trick) return;
-    bark?.(); bubble('Woof!');
+    await new Promise((r) => later(1200, r)); if (run !== trick) return;
+    // The bark waits for his move so it stays in sync: after a pet, right as his wink ends; else after his rest.
+    if (now && soon) await soon('bark'); else { await free(); if (run === trick) bark?.(); }
+    if (run !== trick) return;
+    bubble('Woof!');
     WOOF.forEach(([lang, w], k) => later(900 + k * 750, () => layer.append(h('div', { class: `kq kq-lang kq-l${k}` }, h('b', null, lang), w))));
     await new Promise((r) => later(900 + WOOF.length * 750 + 1400, r)); if (run !== trick) return;
     if (onSay) onSay('Live interpretation, dog edition.'); else layer.querySelector('.kq-main')?.replaceChildren('Live interpretation, dog edition.');

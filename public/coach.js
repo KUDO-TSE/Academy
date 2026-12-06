@@ -60,7 +60,8 @@ export function coachWidget({ name = '' } = {}) {
   // ---- KUDOG himself: the animated puppy.
   let pets = [];
   // A pet is one scene: he winks. Five quick pets in a row: he celebrates with a delighted "oh!" (once).
-  const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } };
+  // A pet: he winks, then says his next thing on the welcome screen (the first is the Woof trick in five languages).
+  const onPet = () => { const now = Date.now(); pets = [...pets.filter((x) => now - x < 4000), now]; if (pets.length >= 5) { pets = []; dog.mood('excited'); } else if (!started && !quips.busy()) quips.next({ now: true }); };
   let dog = { el: h('div', { class: 'kg-dog-wait' }, kudogFace()), mood() {}, state: () => 'idle', start() {}, stop() {} };
   let dogReady = null;
   const loadDog = () => dogReady || (dogReady = (async () => {
@@ -91,7 +92,7 @@ export function coachWidget({ name = '' } = {}) {
   };
   if (typeof ResizeObserver === 'function') new ResizeObserver(fitStage).observe(stage);
   // Now and then, while the welcome screen shows, KUDOG cracks a joke in a bubble (petting him asks for the next one).
-  const quips = kudogQuips(stageIn, { bark: () => dog.mood('bark'), act: (m) => dog.mood(m), free: () => dog.whenFree?.() || Promise.resolve() });
+  const quips = kudogQuips(stageIn, { bark: () => dog.mood('bark'), act: (m) => dog.mood(m), free: () => dog.whenFree?.() || Promise.resolve(), soon: (m) => dog.soon?.(m) || Promise.resolve() });
   let quipTimer = 0;
   const quipLoop = (ms) => { clearTimeout(quipTimer); quipTimer = setTimeout(() => { if (open && !started && !busy) quips.next(); quipLoop(40000); }, ms); };
   const suggBox = h('div', { class: 'kg-sugg' });

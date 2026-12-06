@@ -4551,3 +4551,22 @@ body.warm .fm-practice{display:inline-block;margin:6px 0 0;padding:3px 12px;bord
 @media (max-width:640px){body.warm .fm-practice{white-space:normal}}
 /* My Courses: a finished course's way back in, quieter than the course buttons */
 body.warm .btn.again{background:transparent;border:1.5px solid #CFE3B8;color:var(--green-ink,#3F6A1F);font-weight:800}
+
+/* ---- My Courses: each week is its own panel (6 Dec 2026), so weeks read apart at a glance. The header band carries
+   the week's state in colour and words: done (green), this week (warm, stronger border), steps to catch up (rose),
+   ahead (neutral). The timeline node sits level with the band. */
+body.warm .month-plan .mp-week{isolation:isolate;padding:0 0 18px 44px}
+body.warm .month-plan .mp-week::after{content:"";position:absolute;z-index:-1;left:44px;right:0;top:0;bottom:18px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #EFE3D3}
+body.warm .month-plan .mp-week::before{top:44px}
+body.warm .month-plan .mp-node{top:13px}
+body.warm .month-plan .mp-wh{align-items:center;margin:0 0 12px;padding:12px 16px;border-radius:16px 16px 0 0;background:#FAF5EE !important}
+body.warm .month-plan .mp-wh h3{font-size:20px}
+body.warm .month-plan .mp-week>:not(.mp-node):not(.mp-wh){margin-left:12px;margin-right:12px}
+body.warm .month-plan .mp-week>:last-child:not(.mp-wh){margin-bottom:12px}
+body.warm .month-plan .mp-week.is-done .mp-wh{background:#EEF5E5 !important}
+body.warm .month-plan .mp-week.is-now::after{box-shadow:0 0 0 2px var(--coat),0 8px 18px -10px rgba(150,80,20,.35)}
+body.warm .month-plan .mp-week.is-now .mp-wh{background:var(--coat-tint) !important}
+body.warm .month-plan .mp-week.is-late .mp-wh{background:#F8E0DA !important}
+body.warm .month-plan .mp-week.is-late .mp-node{color:#fff;background:var(--rose)}
+body.warm .month-plan .mp-week.is-late::after{box-shadow:0 0 0 1px #F0D2CB}
+@media (max-width:640px){body.warm .month-plan .mp-week{padding-left:38px}body.warm .month-plan .mp-week::after{left:38px}body.warm .month-plan .mp-wh{padding:10px 12px}body.warm .month-plan .mp-week>:not(.mp-node):not(.mp-wh){margin-left:8px;margin-right:8px}}
