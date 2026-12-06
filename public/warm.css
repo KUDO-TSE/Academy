@@ -3135,25 +3135,28 @@ body.warm .err{margin-top:10px;padding:10px 14px;border-radius:14px;background:#
 body.warm .mq .q-review{max-width:860px}
 /* Course recap: the course score in a ring, then each step as a bar against the mark. */
 body.warm .rc{display:grid;gap:14px}
-body.warm .rc-top{display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:20px;background:#FBF6EF}
-body.warm .rc-top b{font-family:var(--round);font-size:18px;font-weight:900}
-body.warm .rc-top p{margin:2px 0 0;font-size:14px;color:var(--ink-3);font-weight:600}
-body.warm .rc-tasks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-body.warm .rc-tasks li{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,220px);gap:14px;align-items:center;font-size:15px;font-weight:700}
-body.warm .rc-l small{display:block;font-size:13px;font-weight:600;color:var(--ink-3)}
-body.warm .rc-bar{display:flex;align-items:center;gap:10px}
-body.warm .rc-track{position:relative;flex:1;height:10px;border-radius:99px;background:#F1E6D8}
-body.warm .rc-track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#E8913F}
-body.warm .rc-track i.ok{background:#6E9E3A}
-body.warm .rc-track em{position:absolute;top:-4px;bottom:-4px;width:2.5px;border-radius:2px;background:#2B2118;transform:translateX(-50%)}
-body.warm .rc-bar b{min-width:42px;text-align:right;font-family:var(--round);font-weight:900}
-body.warm .rc-done{justify-self:end;font-size:14px;font-weight:800;color:var(--ink-3)}
-body.warm .rc-next{display:flex;gap:8px;align-items:baseline;margin:12px 0 0;font-size:15px}
-body.warm .rc-next span{font-size:13px;font-weight:800;color:var(--ink-3)}
 body.warm .recap-plan{margin-top:14px;padding:16px 18px;border-radius:20px;background:#FFF3E4}
 body.warm .recap-plan h3{margin:0 0 8px;font-family:var(--round);font-size:17px;font-weight:900}
 body.warm .recap-plan ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;line-height:1.5}
-@media (max-width:560px){body.warm .rc-tasks li{grid-template-columns:1fr}}
+/* The course recap (redesign, 6 Dec 2026): own class names (cr-*), so the Weekly Challenge's rc-* never reach it */
+body.warm .cr{display:grid;gap:14px}
+body.warm .cr-hero{display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:20px;background:#FFF3E4}
+body.warm .cr-hero.is-ok{background:#EEF6E4}
+body.warm .cr-hero-t{display:grid;gap:2px;min-width:0}
+body.warm .cr-k{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+body.warm .cr-say{margin:0;font-size:16px;font-weight:700;color:var(--ink-2);line-height:1.4}
+body.warm .cr-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body.warm .cr-steps li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#FBF6EF;min-width:0}
+body.warm .cr-dot{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px}
+body.warm .cr-steps li.is-ok .cr-dot{background:var(--green);color:#fff}
+body.warm .cr-steps li.is-low .cr-dot{background:#F6C68E;color:#6B3A0E}
+body.warm .cr-name{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--ink)}
+body.warm .cr-name small{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3)}
+body.warm .cr-val{font-family:var(--round);font-weight:900;font-size:15px;color:var(--ink-2);white-space:nowrap}
+body.warm .cr-steps li.is-low .cr-val{color:#9A4F12}
+body.warm .cr-next{display:flex;gap:8px;align-items:baseline;margin:14px 0 0;font-size:15px}
+body.warm .cr-next span{font-size:13px;font-weight:800;color:var(--ink-3)}
+@media (max-width:560px){body.warm .cr-steps{grid-template-columns:minmax(0,1fr)}body.warm .cr-hero{flex-direction:column;align-items:flex-start}}
 /* Brag: the message as the team will see it, then your own line. */
 body.warm .brag{display:grid;gap:10px;text-align:left}
 body.warm .brag-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -4460,9 +4463,8 @@ body.warm .tw2 .tw2-boardcard{padding:22px 22px 26px}
 body.warm .tw2 .tw2-board{position:relative;padding-left:96px;--wood:#B8773F;--woodD:#7E4A22;--plank:#C98D55}
 body.warm .tw2 .tw2-kd{all:unset;position:absolute;left:-14px;bottom:-22px;z-index:3;cursor:pointer;border-radius:16px}
 body.warm .tw2 .tw2-kd:focus-visible{outline:3px solid var(--coat);outline-offset:4px}
-body.warm .tw2 .tw2-kd .tw-kd-img{height:250px;transform:scaleX(-1)}
-body.warm .tw2 .tw2-kd .tw-kd-img.hop{animation:twHopL .55s cubic-bezier(.2,.8,.2,1)}
-@keyframes twHopL{0%,100%{transform:scaleX(-1) translateY(0)}40%{transform:scaleX(-1) translateY(-14px)}}
+/* the picture faces right: at the board's left he looks at the notes, marker toward them */
+body.warm .tw2 .tw2-kd .tw-kd-img{height:250px}
 body.warm .tw2 .tw2-frame{position:relative;padding:16px 16px 18px;border-radius:16px;filter:drop-shadow(0 18px 20px rgba(70,38,14,.22));
   background:linear-gradient(180deg,#D49A62 0%,var(--wood) 40%,#A9682F 100%);
   box-shadow:inset 0 2px 0 rgba(255,236,210,.55),inset 0 -3px 0 rgba(60,30,8,.35),0 10px 0 var(--woodD),0 11px 0 #5E3415}
@@ -4527,6 +4529,8 @@ body.warm .tw2-modal .tw2-what{margin:2px 0 0;color:var(--ink-3)}
 body.warm .tw2-modal .kd-note{margin:0}
 body.warm .tw2-modal .tw-note,body.warm .tw2-modal .tw-acts{margin-left:0}
 body.warm .tw2-modal .tw-note{background:#FBF6EF}
-@media (prefers-reduced-motion:reduce){body.warm .tw2 .tw2-kd .tw-kd-img.hop{animation:none}body.warm .tw2 .tw2-note{transition:none}}
+@media (prefers-reduced-motion:reduce){body.warm .tw2 .tw2-note{transition:none}}
 @media (max-width:1100px){body.warm .tw2 .tw2-notes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:760px){body.warm .tw2 .tw2-board{padding-left:0}body.warm .tw2 .tw2-notes{padding-left:12px!important}body.warm .tw2 .tw2-kd{display:none}body.warm .tw2 .tw2-notes{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 12px 20px}body.warm .tw2 .tw2-boardcard{padding:10px}}
+/* KUDOG's windows on a phone: a smaller KUDOG, so his bubble gets the width */
+@media (max-width:560px){body.warm .kd-says{gap:8px}body.warm .kd-says .kd-live{width:84px!important;height:84px!important;flex:none}body.warm .kd-says .kd-bubble{flex:1;min-width:0}}

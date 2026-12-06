@@ -7,15 +7,27 @@ import { scoreRing } from './assess-ui.js';
 const SB_TITLE = { 'platform-1': 'Sandbox: run a meeting', 'platform-2': 'Sandbox: second meeting', 'hi-1': 'Sandbox: book the interpreters', 'hi-2': 'Sandbox: the client\'s own interpreter', 'operator-1': 'Sandbox: the Operator\'s seat', 'hybrid-1': 'Sandbox: hybrid meeting for the AV engineer', 'rtmp-1': 'Sandbox: stream to YouTube', 'hls-1': 'Sandbox: web page broadcast', 'widget-1': 'Sandbox: embed the widget', 'ringcentral-1': 'Sandbox: RingCentral Events', 'zoom-1': 'Sandbox: KUDO in Zoom', 'teams-1': 'Sandbox: KUDO in Teams', 'meet-1': 'Sandbox: KUDO in Google Meet', 'webex-1': 'Sandbox: KUDO in Webex' };
 const href = (k) => `${document.body.dataset.me === '1' ? 'me-' : ''}${k}`;
 
+// The steps under their Academy names (the server keeps its own labels for the admin side).
+const STEP_NAME = { lesson: 'Learn', practice: 'Practice', scenario: 'Decide', explain: 'Explain it', check: 'Prove it' };
+const TICK = () => { const t = document.createElement('template'); t.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return t.content.firstChild; };
+
+/** The course recap (redesign, 6 Dec 2026, classes cr-*): the course score with what it means, then every step as a
+ *  tile, a tick when passed or done, the score when there is one. */
 function scoreTable(r) {
-  const label = (t) => (t.kind === 'sandbox' ? SB_TITLE[t.sandbox] || 'Sandbox exercise' : t.label);
-  return h('div', { class: 'rc' },
-    r.overall != null ? h('div', { class: 'rc-top' }, scoreRing(r.overall, { target: r.pass, pass: r.overall >= r.pass, size: 'lg' }),
-      h('div', null, h('b', null, 'Course score'), h('p', null, `The average of the scored steps. The mark is ${r.pass}%.`))) : null,
-    h('ul', { class: 'rc-tasks' }, r.tasks.map((t) => h('li', null,
-      h('span', { class: 'rc-l' }, label(t), t.note ? h('small', null, t.note) : null),
-      t.score != null ? h('span', { class: 'rc-bar', role: 'img', 'aria-label': `${t.score}%, mark ${r.pass}%` }, h('span', { class: 'rc-track' }, h('i', { class: t.score >= r.pass ? 'ok' : '', style: `width:${Math.max(3, t.score)}%` }), h('em', { style: `left:${r.pass}%` })), h('b', null, `${t.score}%`))
-        : h('span', { class: 'rc-done' }, t.done ? 'Done' : 'Not done')))));
+  const label = (t) => (t.kind === 'sandbox' ? SB_TITLE[t.sandbox] || 'Sandbox exercise' : STEP_NAME[t.kind] || t.label);
+  const above = r.overall != null && r.overall >= r.pass;
+  const vs = r.initial != null && r.overall != null ? (r.overall > r.initial ? `Up from ${r.initial}% when you started.` : r.overall === r.initial ? `The same as when you started.` : `You started at ${r.initial}%.`) : '';
+  return h('div', { class: 'cr' },
+    r.overall != null ? h('div', { class: `cr-hero${above ? ' is-ok' : ''}` }, scoreRing(r.overall, { target: r.pass, pass: above, size: 'lg' }),
+      h('div', { class: 'cr-hero-t' }, h('span', { class: 'cr-k' }, 'Course score'),
+        h('p', { class: 'cr-say' }, `${above ? 'Above' : 'Under'} the ${r.pass}% mark.`, vs ? ` ${vs}` : ''))) : null,
+    h('ul', { class: 'cr-steps', 'aria-label': 'Your steps' }, r.tasks.map((t) => {
+      const ok = t.score != null ? t.score >= r.pass : !!t.done;
+      return h('li', { class: ok ? 'is-ok' : 'is-low' },
+        h('span', { class: 'cr-dot', 'aria-hidden': 'true' }, ok ? TICK() : '!'),
+        h('span', { class: 'cr-name' }, label(t), t.note ? h('small', null, t.note) : null),
+        h('b', { class: 'cr-val' }, t.score != null ? `${t.score}%` : t.done ? 'Done' : 'Not done'));
+    })));
 }
 
 /** How to train on this module: specific to the tasks that were under the mark. */
@@ -33,11 +45,10 @@ function trainingPlan(r) {
 }
 
 export function showRecap(r, { onClose, markSeen = true } = {}) {
-  const vsStart = r.initial != null && r.overall != null ? (r.overall >= r.initial ? ` and up from ${r.initial}% when you started on ${r.scenario}` : '') : '';
   let say, mood, actions;
   if (r.verdict === 'great') {
     mood = 'excited';
-    say = [`Woof woof! You completed ${r.title}.`, `Your course score is ${r.overall}%, above the ${r.pass}% mark${vsStart}. That is a proper KUDO expert move. Proud of you!`];
+    say = [`Woof woof! You finished ${r.title}. That's a proper KUDO expert move. Proud of you!`];
     actions = (close) => [h('a', { class: 'btn', href: `#${href(`module-${r.key}`)}`, on: { click: close } }, 'See the course'),
       r.next ? h('a', { class: 'btn primary', href: `#${href(r.next.module ? `module-${r.next.module}` : 'training')}`, on: { click: close } }, 'Keep going') : h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going')];
   } else if (r.verdict === 'support') {
@@ -52,9 +63,9 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
     say = [`You completed every step of ${r.title}. Nicely done!`];
     actions = (close) => [h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going')];
   }
-  const body = h('div', null, scoreTable(r), r.verdict === 'support' ? trainingPlan(r) : r.next ? h('p', { class: 'rc-next' }, h('span', null, 'Next up'), h('b', null, r.next.title)) : null);
+  const body = h('div', null, scoreTable(r), r.verdict === 'support' ? trainingPlan(r) : r.next ? h('p', { class: 'cr-next' }, h('span', null, 'Next up'), h('b', null, r.next.title)) : null);
   if (markSeen) api('POST', `/api/me/recaps/${encodeURIComponent(r.key)}/seen`).catch(() => {});
-  return kudogSays({ title: `Course complete: ${r.title}`, say, mood, body, actions, wide: true, onClose });
+  return kudogSays({ title: 'Course complete', say, mood, body, actions, wide: true, onClose });
 }
 
 /** After each trainee page: show the next completed module whose recap has not been seen. Resolves true if one opened. */
