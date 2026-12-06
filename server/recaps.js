@@ -37,12 +37,13 @@ export async function moduleRecap(uid, key, prog = null) {
   const firstAuto = (kind) => subs.rows.find((s) => (s.kind || 'explain') === kind && s.counts !== false && s.auto);
   const missed = ['explain', 'practice'].flatMap((k) => (firstAuto(k)?.auto?.missed || []).map((x) => x.point)).slice(0, 3);
   const review = (prog.state?.items || []).find((i) => i.key === `review.${key}` && !i.done) || null;
-  const next = (prog.state?.next || []).find((i) => i.module !== key) || null;
+  // Up next: the trainee's next course step in their Program (a course, never a refresher or a session).
+  const next = (prog.state?.next || []).find((i) => i.module && i.module !== key && STEP.includes(i.kind)) || null;
   return {
     key, title: m.title, complete, shown: !!seen.rows[0]?.shown_at, tasks, overall, pass: Math.round(PASS * 100),
     initial, scenario: level ? level.label : null, verdict: overall == null ? 'done' : below ? 'support' : 'great',
     weak: scored.filter((t) => t.score < PASS * 100).map((t) => t.kind), missed, poolSize: POOLS[key]?.length || null,
-    review: review ? { week: review.week, title: review.title } : null, next: next ? { title: next.title, module: next.module || null } : null,
+    review: review ? { week: review.week, title: review.title } : null, next: next ? { title: MODULE_BY_KEY[next.module]?.title || next.title, module: next.module || null } : null,
     explainScored: subs.rows.some((s) => s.kind === 'explain' && explainScore(s.rubric) != null),
   };
 }

@@ -66,26 +66,33 @@ function trainingPlan(r) {
   return h('div', { class: 'recap-plan' }, h('h3', null, 'How to get better next time'), h('ol', null, tips.map((t) => h('li', null, t))));
 }
 
+// Where the trainee goes from the course-complete window, said on the buttons: the next course of their Program
+// (named), or My Courses. Closing the window (X, Escape) keeps them where they are.
+const myCourses = (close, primary = false) => h('a', { class: `btn${primary ? ' primary' : ''}`, href: `#${href('training')}`, on: { click: close } }, 'Back to My Courses');
+function onwards(r, close) {
+  if (!r.next?.module) return [myCourses(close, true)];
+  return [myCourses(close), h('a', { class: 'btn primary', href: `#${href(`module-${r.next.module}`)}`, on: { click: close } }, 'Go to the next course')];
+}
+
 export function showRecap(r, { onClose, markSeen = true } = {}) {
   let say, mood, actions;
   if (r.verdict === 'great') {
     mood = 'excited';
     say = [`Woof woof! You finished ${r.title}. That's a proper KUDO expert move. Proud of you!`];
-    actions = (close) => [h('a', { class: 'btn', href: `#${href(`module-${r.key}`)}`, on: { click: toCourse(r.key, null, close) } }, 'See the course'),
-      r.next ? h('a', { class: 'btn primary', href: `#${href(r.next.module ? `module-${r.next.module}` : 'training')}`, on: { click: close } }, 'Keep going') : h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going')];
+    actions = (close) => onwards(r, close);
   } else if (r.verdict === 'support') {
     mood = 'concerned';
     // His bubble stays short (it's in his hand); the score and what it means sit in the panel below.
     say = [`You finished ${r.title}, and that deserves a tail wag!`, 'Now we know exactly where to train, and I\'ll be right here with you.'];
     // Train on it now opens the course on the step with the lowest result (the sandbox is part of Practice).
     const weakest = (() => { const low = r.tasks.filter((t) => t.score != null && t.score < r.pass).sort((a, b) => a.score - b.score)[0]; return low ? (low.kind === 'sandbox' ? 'practice' : low.kind) : null; })();
-    actions = (close) => [h('button', { type: 'button', class: 'btn', on: { click: close } }, 'Later'), h('a', { class: 'btn primary', href: `#${href(`module-${r.key}`)}`, on: { click: toCourse(r.key, weakest, close) } }, 'Train on it now')];
+    actions = (close) => [myCourses(close), h('a', { class: 'btn primary', href: `#${href(`module-${r.key}`)}`, on: { click: toCourse(r.key, weakest, close) } }, 'Train on it now')];
   } else {
     mood = 'happy';
     say = [`You finished every step of ${r.title}. Nicely done!`];
-    actions = (close) => [h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going')];
+    actions = (close) => onwards(r, close);
   }
-  const body = h('div', null, scoreTable(r), r.verdict === 'support' ? trainingPlan(r) : r.next ? h('p', { class: 'cr-next' }, h('span', null, 'Next up'), h('b', null, r.next.title)) : null);
+  const body = h('div', null, scoreTable(r), r.verdict === 'support' ? trainingPlan(r) : r.next ? h('p', { class: 'cr-next' }, h('span', null, 'Up next'), h('b', null, r.next.title)) : null);
   if (markSeen) api('POST', `/api/me/recaps/${encodeURIComponent(r.key)}/seen`).catch(() => {});
   return kudogSays({ title: 'Course complete', say, mood, body, actions, wide: true, onClose });
 }
@@ -126,8 +133,12 @@ export function recapBanner(key) {
     if (!r?.complete) return;
     box.replaceChildren(h('div', { class: `recap-banner ${r.verdict}` },
       h('span', { class: 'kd-face', 'aria-hidden': 'true', style: 'background-image:url(/kudog-face.webp)' }),
-      h('div', null, h('b', null, 'Course complete.'), r.overall != null ? h('span', null, ` Your course score is ${r.overall}%${r.verdict === 'support' ? '. KUDOG has a plan to train on it.' : '.'}`) : null),
-      h('button', { type: 'button', class: 'btn sm', on: { click: () => showRecap(r, { markSeen: false }) } }, 'See my recap')));
+      h('div', null, h('b', null, 'Course complete.'), r.overall != null ? h('span', null, ` Your course score is ${r.overall}%${r.verdict === 'support' ? '. Your recap has a plan to train on it.' : '.'}`) : null),
+      h('button', { type: 'button', class: 'btn sm', on: { click: () => showRecap(r, { markSeen: false }) } }, 'See my recap')),
+      // What comes next in the Program, so a finished course never leaves the trainee wondering.
+      r.next ? h('div', { class: 'recap-next' }, h('span', null, 'Up next'), h('b', null, r.next.title),
+        // One primary action per page: under the mark, training comes first (the step card's Practice it again).
+        h('a', { class: `btn sm${r.verdict === 'support' ? '' : ' primary'}`, href: `#${href(`module-${r.next.module}`)}` }, 'Go to the next course')) : null);
   }).catch(() => {});
   return box;
 }

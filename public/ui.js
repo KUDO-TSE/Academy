@@ -84,7 +84,8 @@ export function modal(title, bodyEl, { actions, cls = '', onClose } = {}) {
       h('h2', null, title), bodyEl, actions ? h('div', { class: 'actions' }, actions(close)) : null));
   document.body.append(ov);
   document.addEventListener('keydown', onKey, true);
-  ov.querySelector('input,select,textarea,button')?.focus();
+  // KUDOG's windows (the course recap) focus their main action, which may be a link; others the first field or button.
+  (ov.querySelector('.kd-modal .actions .primary') || ov.querySelector('input,select,textarea,button'))?.focus();
   return close;
 }
 

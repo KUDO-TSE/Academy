@@ -1174,7 +1174,7 @@ test('module recap: scores per task, KUDOG celebrates or supports, never waits f
   assert.equal(stepScore({ kind: 'scenario', module: 'x' }, [{ module_key: 'x', kind: 'scenario', counts: true, correct: 9, total: 10 }], []), 90);
   const id = (await q("SELECT id FROM users WHERE email='dana@test.local'")).rows[0].id;
   const sc = (await import('../server/curriculum.js')).MODULE_BY_KEY.platform.scenario;
-  const prog = (check, done = true) => ({ state: { next: [{ title: 'Learn: Teams', module: 'teams' }], levels: [{ scenario: sc, baseline: 70, label: 'KUDO Platform' }], items: [
+  const prog = (check, done = true) => ({ state: { next: [{ title: 'Refresher: Hybrid', module: 'hybrid', kind: 'quick' }, { title: 'Learn: Teams', module: 'teams', kind: 'lesson' }], levels: [{ scenario: sc, baseline: 70, label: 'KUDO Platform' }], items: [
     { key: 'platform.lesson', module: 'platform', owner: 'you', kind: 'lesson', done: true },
     { key: 'platform.check', module: 'platform', owner: 'you', kind: 'check', done, recorded: check },
     { key: 'platform.scenario', module: 'platform', owner: 'you', kind: 'scenario', done: true, recorded: 90 },
@@ -1186,7 +1186,8 @@ test('module recap: scores per task, KUDOG celebrates or supports, never waits f
   assert.equal(low.review.week, 8, 'he points to the next scored chance');
   assert.equal(low.tasks.find((t) => t.kind === 'lesson').score, null);
   const high = await moduleRecap(id, 'platform', prog(100));
-  assert.equal(high.overall, 95); assert.equal(high.verdict, 'great'); assert.equal(high.next.module, 'teams');
+  assert.equal(high.overall, 95); assert.equal(high.verdict, 'great'); assert.equal(high.next.module, 'teams', 'Up next skips a refresher: it is the next course step');
+  assert.ok(!/^Learn:/.test(high.next.title), 'Up next names the course, not the step');
   assert.equal((await moduleRecap(id, 'platform', prog(null, false))).complete, false, 'not every step done');
   // A recording still being scored holds the recap until its score is in.
   const sub = (await q("INSERT INTO submissions (user_id,module_key,text_answer,status,kind,counts,cycle) VALUES ($1,'platform','x','processing','explain',true,0) RETURNING id", [id])).rows[0].id;
