@@ -349,7 +349,6 @@ body.warm{
   & .lp-rules .chart text{font-family:var(--round)}
 }
 
-
 /* ---------- My Progress: Modules over modules, and One Module over time beside it (a zoom on one row) ---------- */
 body.warm{
   & .zm-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:start;margin-top:6px}
@@ -3259,16 +3258,9 @@ body.warm .tw{margin:0 0 26px;padding:22px 24px 18px;border-radius:26px;backgrou
 body.warm .tw-head h2{margin:0;font-size:22px;font-weight:800;color:var(--ink)}
 body.warm .tw-wait{margin:10px 0 0;color:var(--ink-3)}
 body.warm .tw-intro{margin:6px 0 4px}
-body.warm .tw-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
-body.warm .tw-post{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:14px 16px;border-radius:20px;background:#FBF6EF}
-body.warm .tw-post.mine{background:#FDF0E2}
+
 body.warm .tw-card svg{display:block;width:76px;height:auto;filter:drop-shadow(0 6px 10px rgba(90,50,20,.18))}
-body.warm .tw-body{min-width:0}
-body.warm .tw-who{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px;font-size:15px;color:var(--ink-2)}
-body.warm .tw-who b{color:var(--ink);font-weight:800}
-body.warm .tw-who time{margin-left:auto;padding-left:12px;font-size:13px;font-weight:600;color:var(--ink-3)}
-body.warm .tw-say{margin:6px 0 0;display:flex;gap:10px;align-items:flex-start;font-family:var(--hand);font-size:22px;font-weight:600;line-height:1.15;color:var(--coat-ink)}
-body.warm .tw-say img{width:30px;height:30px;border-radius:50%;flex:none;margin-top:1px}
+
 body.warm .tw-note{margin:8px 0 0 40px;padding:8px 12px;border-radius:14px;background:#fff;font-size:15px;color:var(--ink-2);position:relative}
 body.warm .tw-q{font-size:20px;line-height:0;margin-right:3px;color:var(--coat-ink);vertical-align:-4px}
 body.warm .tw-acts{margin:10px 0 0 40px;display:flex;align-items:center;gap:12px}
@@ -3300,11 +3292,9 @@ body.warm .brag-say.is-new{animation:tw-in .26s cubic-bezier(.2,.8,.2,1)}
 @keyframes tw-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (max-width:600px){
   body.warm .tw{padding:18px 16px 14px;border-radius:22px}
-  body.warm .tw-post{grid-template-columns:52px 1fr;gap:12px;padding:12px}
+
   body.warm .tw-card svg{width:52px}
-  body.warm .tw-who time{margin-left:0;padding-left:0;flex-basis:100%}
-  body.warm .tw-say{font-size:20px}
-  body.warm .tw-say img{display:none}
+
   body.warm .tw-note,body.warm .tw-acts{margin-left:0}
   body.warm .tw-tease{flex-wrap:wrap;align-items:flex-start;padding:14px 16px}
   body.warm .tw-tt{flex:1 1 calc(100% - 70px)}
@@ -3346,64 +3336,27 @@ body.warm .nav .nav-tour{margin-top:0;border-top:0;padding-top:0}
 /* ---- Team wall as a wooden board (wall.js wallView). A standing board: thick frame with a lit bevel and a side
    face, planks with grain, two legs, a ledge holding KUDOG's marker. Posts are paper notes pinned to it, written in
    black marker (his hand). KUDOG stands in front of the lower left corner and stays in view while you scroll. */
-body.warm .tw-scene{position:relative;padding:8px 0 70px;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:end;--wood:#B8773F;--woodD:#7E4A22;--woodL:#D9A06A;--plank:#C98D55}
-body.warm .tw-board{position:relative;margin:0;max-width:1060px;width:100%;filter:drop-shadow(0 26px 30px rgba(70,38,14,.28))}
-body.warm .tw-frame{position:relative;z-index:1;padding:22px 22px 0;border-radius:18px;
-  background:linear-gradient(180deg,#D49A62 0%,var(--wood) 40%,#A9682F 100%);
-  box-shadow:inset 0 2px 0 rgba(255,236,210,.55),inset 0 -3px 0 rgba(60,30,8,.35),inset 2px 0 0 rgba(255,236,210,.25),0 12px 0 var(--woodD),0 13px 0 #5E3415}
-body.warm .tw-frame::before{content:'';position:absolute;inset:0;border-radius:18px;pointer-events:none;opacity:.35;
-  background:repeating-linear-gradient(90deg,rgba(90,48,16,.0) 0 7px,rgba(90,48,16,.18) 7px 8px,rgba(90,48,16,0) 8px 19px,rgba(255,230,200,.12) 19px 20px)}
+
 body.warm .tw-title{position:relative;margin:-6px auto 14px;width:max-content;padding:6px 26px 8px;border-radius:10px;
   font-family:var(--hand);font-size:34px;font-weight:700;line-height:1;color:#FFF6E8;
   background:linear-gradient(180deg,#8D5427,#6E3D18);box-shadow:inset 0 2px 0 rgba(255,220,180,.35),0 3px 0 #4C2810;text-shadow:0 2px 0 rgba(0,0,0,.25)}
-body.warm .tw-plank{position:relative;min-height:340px;padding:26px 26px 30px;border-radius:10px;
-  background:
-    repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 118px,rgba(92,50,18,.45) 118px 120px,rgba(255,226,190,.35) 120px 121px),
-    repeating-linear-gradient(90deg,rgba(255,240,220,.07) 0 3px,rgba(110,62,24,.06) 3px 9px,rgba(255,240,220,0) 9px 23px),
-    radial-gradient(120% 80% at 30% 0%,#E2AE78 0%,var(--plank) 55%,#B7783F 100%);
-  box-shadow:inset 0 4px 10px rgba(70,36,10,.45),inset 0 -2px 0 rgba(255,230,200,.25)}
-body.warm .tw-ledge{position:relative;height:30px;margin:12px -22px 0;border-radius:0 0 18px 18px;
-  background:linear-gradient(180deg,#9E5F2B,#7A4520);box-shadow:inset 0 3px 0 rgba(255,220,180,.35),inset 0 -2px 0 rgba(0,0,0,.2)}
-body.warm .tw-leg{position:absolute;bottom:-62px;width:26px;height:76px;border-radius:0 0 8px 8px;z-index:0;
-  background:linear-gradient(90deg,#8A5024,#B07040 45%,#7A4520)}
-body.warm .tw-leg.l{left:12%;transform:skewX(4deg)}
-body.warm .tw-leg.r{right:12%;transform:skewX(-4deg)}
+
 /* Notes pinned to the board */
-body.warm .tw-notes{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px 24px;margin:0}
-body.warm .tw-board .tw-post{grid-template-columns:auto 1fr;gap:14px;padding:22px 18px 14px;border-radius:4px;background:#FFFDF7;
-  box-shadow:0 1px 0 rgba(0,0,0,.05),0 10px 16px -6px rgba(60,30,8,.45);transform:rotate(-1.1deg);position:relative}
-body.warm .tw-board .tw-post:nth-child(2n){transform:rotate(.9deg);background:#FFF8E6}
-body.warm .tw-board .tw-post:nth-child(3n){transform:rotate(-.4deg);background:#FDF3F0}
-body.warm .tw-board .tw-post.mine{background:#FFF3DC}
-body.warm .tw-board .tw-post::before{content:'';position:absolute;top:-7px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#FF9A86,#E0533F 55%,#A8301F);box-shadow:0 3px 3px rgba(40,10,0,.35)}
-body.warm .tw-board .tw-card svg{width:68px}
-body.warm .tw-board .tw-who{font-size:14px}
-body.warm .tw-board .tw-who time{font-size:12.5px}
-body.warm .tw-board .tw-say{margin-top:6px;font-size:23px;line-height:1.12;color:#1C1A19;font-weight:700}
-body.warm .tw-board .tw-say img{display:none}
-body.warm .tw-board .tw-note,body.warm .tw-board .tw-acts{margin-left:0}
-body.warm .tw-board .tw-note{background:transparent;padding:6px 0 0;border-top:1px dashed #E6D7C3;border-radius:0}
+
 body.warm .tw-empty{margin:40px auto;max-width:520px;padding:22px 26px;background:#FFFDF7;border-radius:4px;transform:rotate(-1deg);
   font-family:var(--hand);font-size:24px;font-weight:700;line-height:1.15;color:#1C1A19;text-align:center;box-shadow:0 10px 16px -6px rgba(60,30,8,.45)}
-body.warm .tw-plank .tw-wait{color:#FFF3E0;font-weight:700;text-align:center;margin-top:120px}
+
 /* KUDOG in front of the board */
-body.warm .tw-kd{position:sticky;bottom:6px;z-index:3;align-self:end;width:max-content;margin:0 -70px -54px -30px}
-body.warm .tw-kd-btn{all:unset;display:block;cursor:pointer;border-radius:16px}
-body.warm .tw-kd-btn:focus-visible{outline:3px solid var(--coat);outline-offset:4px}
+
 body.warm .tw-kd-img{display:block;height:240px;width:auto;filter:drop-shadow(0 14px 10px rgba(60,30,8,.3));transform-origin:50% 100%}
 body.warm .tw-kd-img.hop{animation:twHop .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes twHop{0%{transform:translateY(0)}35%{transform:translateY(-14px) rotate(-3deg)}70%{transform:translateY(0) rotate(1deg)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){body.warm .tw-kd-img.hop{animation:none}}
 body.warm .tw-page .page-head .tw-intro{margin-top:8px}
 @media (max-width:760px){
-  body.warm .tw-frame{padding:14px 10px 0}
-  body.warm .tw-plank{padding:20px 12px 24px}
+
   body.warm .tw-title{font-size:26px;margin-left:4px}
-  body.warm .tw-notes{grid-template-columns:1fr;gap:22px}
-  body.warm .tw-ledge{margin:10px -10px 0}
-    body.warm .tw-scene{grid-template-columns:1fr;padding-bottom:64px}
-  body.warm .tw-kd{position:relative;bottom:auto;margin:0 -4px -40px 0;justify-self:end}
+
   body.warm .tw-kd-img{height:170px}
 }
 
@@ -4500,3 +4453,57 @@ body.warm .lesson .cp-step>.fm-cover{flex:1;display:flex;flex-direction:column;j
 body.warm .lesson .cp-top>.card,body.warm .lesson .cp-more>.card{margin:0}
 body.warm .lesson .cp-more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:20px}
 @media (max-width:900px){body.warm .lesson .cp-top,body.warm .lesson .cp-more{grid-template-columns:minmax(0,1fr)}}
+/* ---- Team wall, redesign (6 Dec 2026): one screen, whatever the number of posts ----
+   Top: the board (six newest posts, pinned notes) beside the post you picked; below: Earlier on the wall, one line a post. */
+body.warm .tw2 .tw2-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:stretch}
+body.warm .tw2 .tw2-boardcard{padding:18px;display:flex;align-items:center;justify-content:center}
+body.warm .tw2 .tw2-board{position:relative;width:100%;max-width:640px;margin-right:84px;--wood:#B8773F;--woodD:#7E4A22;--plank:#C98D55;filter:drop-shadow(0 18px 20px rgba(70,38,14,.22))}
+body.warm .tw2 .tw2-frame{position:relative;padding:16px 16px 18px;border-radius:16px;
+  background:linear-gradient(180deg,#D49A62 0%,var(--wood) 40%,#A9682F 100%);
+  box-shadow:inset 0 2px 0 rgba(255,236,210,.55),inset 0 -3px 0 rgba(60,30,8,.35),0 10px 0 var(--woodD),0 11px 0 #5E3415}
+body.warm .tw2 .tw-title{font-size:28px;margin:-4px auto 12px}
+body.warm .tw2 .tw2-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;padding:18px 16px 16px;border-radius:10px;min-height:300px;align-content:start;
+  background:repeating-linear-gradient(90deg,rgba(255,240,220,.07) 0 3px,rgba(110,62,24,.06) 3px 9px,rgba(255,240,220,0) 9px 23px),radial-gradient(120% 80% at 30% 0%,#E2AE78 0%,var(--plank) 55%,#B7783F 100%);
+  box-shadow:inset 0 4px 10px rgba(70,36,10,.45)}
+body.warm .tw2 .tw2-note{all:unset;box-sizing:border-box;position:relative;display:grid;justify-items:center;gap:2px;padding:14px 8px 10px;border-radius:4px;background:#FFFDF7;text-align:center;cursor:pointer;
+  box-shadow:0 6px 10px -4px rgba(60,30,8,.45);transition:transform .15s ease}
+body.warm .tw2 .tw2-note.s1,body.warm .tw2 .tw2-note.s4{transform:rotate(1.2deg);background:#FFF8E6}
+body.warm .tw2 .tw2-note.s2,body.warm .tw2 .tw2-note.s5{transform:rotate(-1deg);background:#FDF3F0}
+body.warm .tw2 .tw2-note.s0,body.warm .tw2 .tw2-note.s3{transform:rotate(-.5deg)}
+body.warm .tw2 .tw2-note:hover{transform:translateY(-2px) rotate(0)}
+body.warm .tw2 .tw2-note:focus-visible{outline:3px solid var(--coat);outline-offset:3px}
+body.warm .tw2 .tw2-note.on{box-shadow:0 0 0 3px var(--coat),0 8px 14px -4px rgba(60,30,8,.5)}
+body.warm .tw2 .tw2-pin{position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF8A7A,#C9392B);box-shadow:0 2px 2px rgba(0,0,0,.3)}
+body.warm .tw2 .tw2-art svg{width:56px;height:auto;display:block}
+body.warm .tw2 .tw2-note b{font-size:13.5px;line-height:1.2;color:#2B1A0E}
+body.warm .tw2 .tw2-t{font-size:12px;line-height:1.2;color:var(--ink-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.warm .tw2 .tw2-paws{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--coat-ink)}
+body.warm .tw2 .tw2-paws svg{width:13px;height:13px}
+body.warm .tw2 .tw2-empty{grid-column:1/-1;margin:90px 0;text-align:center;color:#FFF3E0;font-weight:700;font-family:var(--hand);font-size:22px}
+body.warm .tw2 .tw2-kd{all:unset;position:absolute;right:-96px;bottom:-14px;cursor:pointer;border-radius:16px}
+body.warm .tw2 .tw2-kd:focus-visible{outline:3px solid var(--coat);outline-offset:4px}
+body.warm .tw2 .tw2-kd .tw-kd-img{height:190px}
+body.warm .tw2 .tw2-detail{display:flex;flex-direction:column;gap:12px}
+body.warm .tw2 .tw2-dh{display:flex;align-items:center;gap:16px}
+body.warm .tw2 .tw2-dcard svg{width:100px;height:auto;display:block}
+body.warm .tw2 .tw2-k{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--coat-ink)}
+body.warm .tw2 .tw2-dh h2{margin:2px 0 0}
+body.warm .tw2 .tw2-what{margin:2px 0 0;color:var(--ink-3)}
+body.warm .tw2 .tw2-detail .kd-note{margin:0}
+body.warm .tw2 .tw2-detail .tw-note,body.warm .tw2 .tw2-detail .tw-acts{margin-left:0}
+body.warm .tw2 .tw2-detail .tw-note{background:#FBF6EF}
+body.warm .tw2 .tw2-earlier{margin-top:20px}
+body.warm .tw2 .tw2-earlier h2{margin:0 0 4px}
+body.warm .tw2 .tw2-grp h3{margin:14px 0 6px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+body.warm .tw2 .tw2-rows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+body.warm .tw2 .tw2-rows li{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:12px;background:#FBF6EF}
+body.warm .tw2 .tw2-rows li.on{box-shadow:inset 0 0 0 2px var(--coat)}
+body.warm .tw2 .tw2-row{all:unset;flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:8px}
+body.warm .tw2 .tw2-row:focus-visible{outline:3px solid var(--coat);outline-offset:2px}
+body.warm .tw2 .tw2-row .tw2-art svg{width:36px}
+body.warm .tw2 .tw2-rt{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.warm .tw2 .tw2-row time{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
+body.warm .tw2 .tw-paw.sm{padding:4px 10px 4px 8px;font-size:13px}
+body.warm .tw2 .tw2-more{margin-top:12px}
+@media (max-width:1100px){body.warm .tw2 .tw2-top{grid-template-columns:minmax(0,1fr)}body.warm .tw2 .tw2-rows{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){body.warm .tw2 .tw2-notes{grid-template-columns:repeat(2,minmax(0,1fr))}body.warm .tw2 .tw2-board{margin-right:0}body.warm .tw2 .tw2-kd{display:none}body.warm .tw2 .tw2-boardcard{padding:10px}}

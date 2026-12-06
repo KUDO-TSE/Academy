@@ -133,7 +133,7 @@ const TIPS = [
     { sel: '.ps4-dots, .ps4-p', text: () => 'Your targets depend on what your role needs on each course: 80% where you set it up yourself, 70% where you set it up with Support, 60% where you need to know it. A green dot is a course at target.' },
   ] },
   { key: 'page-challenge', on: 'challenge', sel: '.page-head h1', text: () => 'A weekly competition open to all trainees: test your knowledge against the others. The top three of the week earn a card.' },
-  { key: 'page-wall', on: 'wall', sel: '.page-head h1', text: () => 'When you brag about a card, I write it on this board for every trainee. Send a Paw five when a colleague shares theirs.' },
+  { key: 'page-wall', on: 'wall', sel: '.page-head h1', text: () => 'When you brag about a card, I pin it on this board for every trainee. Tap a note to read it, and send a Paw five when a colleague shares theirs.' },
   { key: 'page-collection', on: 'collection', sel: '.page-head h1', text: () => 'Your binder: the cards you have earned, and the ones still to win. Open a card you own to brag about it on the Team wall.' },
   { key: 'ask', on: 'programme', needs: ['home-next', 'collection'], sel: '.co-fab', text: () => 'Stuck, or wondering what is next? Ask me. I know your plan, your scores and every course.' },
 ];
