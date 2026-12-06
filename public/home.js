@@ -286,6 +286,12 @@ export function readinessLevelsCard({ progression, start, now, levels, startedOn
 /** A course is started once one of its steps is done: its button then reads Continue the course, in the amber "in progress" colour. */
 export const isStarted = (its) => its.some((i) => i.done) && its.some((i) => !i.done);
 export const courseLabel = (started) => (started ? 'Continue the course' : 'Take the course');
+// A finished course: one quiet way back in to practice it again (the course page then shows a recap card per step).
+// Other finished items just say Done.
+function againBtn(g, isCourse, href) {
+  if (!isCourse || !href) return h('span', { class: 'cl-done' }, 'Done');
+  return h('a', { class: 'btn sm again', href, on: { click: () => { try { sessionStorage.removeItem('academy.focusStep'); } catch { /* not kept */ } } } }, 'Practice it again');
+}
 function courseBtn(g, { href, onClick, strong, size = 'sm' }) {
   const started = isStarted(g.items);
   return h('a', { class: `btn ${size} ${started ? 'continue' : strong ? 'primary' : ''}`, href, on: { click: onClick } }, courseLabel(started));
@@ -321,7 +327,7 @@ export function courseList(its, { hrefFor = () => null, onStep = () => {}, stron
             h('span', { class: 'cl-l' }, STEP[i.kind] || KIND[i.kind] || 'Step', i.recorded != null ? h('b', { class: 'cl-sc' }, ` ${i.recorded}%`) : null, h('span', { class: 'sr' }, i.done ? ', done' : i === nextIt ? ', next' : ', to do')));
         })) : null,
         meta ? h('div', { class: 'cl-meta' }, meta) : null),
-      h('div', { class: 'cl-act' }, done ? h('span', { class: 'cl-done' }, 'Done') : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : null));
+      h('div', { class: 'cl-act' }, done ? againBtn(g, isCourse, href) : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : null));
   }));
 }
 
@@ -354,7 +360,7 @@ export function planRows(its, { hrefFor = () => null, onStep = () => {}, strong 
       h('div', { class: 'lg-t' }, href ? h('a', { href, on: { click: () => onStep(nextIt) } }, h('b', null, g.title)) : h('b', null, g.title),
         h('span', { class: `lg-meta ${started && !done ? 'is-next' : ''}` }, meta)),
       keys,
-      done ? h('span', { class: 'cl-done' }, 'Done') : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : h('span'));
+      done ? againBtn(g, isCourse, href) : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : h('span'));
   }));
 }
 

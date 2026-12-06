@@ -55,7 +55,10 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
     mood = 'concerned';
     // His bubble stays short (it's in his hand); the score and what it means sit in the panel below.
     say = [`You finished ${r.title}, and that deserves a tail wag!`, 'Now we know exactly where to train, and I\'ll be right here with you.'];
-    actions = (close) => [h('button', { type: 'button', class: 'btn', on: { click: close } }, 'Later'), h('a', { class: 'btn primary', href: `#${href(`module-${r.key}`)}`, on: { click: close } }, 'Train on it now')];
+    // Train on it now opens the course on the step with the lowest result (the sandbox is part of Practice).
+    const weakest = (() => { const low = r.tasks.filter((t) => t.score != null && t.score < r.pass).sort((a, b) => a.score - b.score)[0]; return low ? (low.kind === 'sandbox' ? 'practice' : low.kind) : null; })();
+    const train = (close) => () => { try { if (weakest) sessionStorage.setItem('academy.focusStep', weakest); } catch { /* not kept */ } close(); };
+    actions = (close) => [h('button', { type: 'button', class: 'btn', on: { click: close } }, 'Later'), h('a', { class: 'btn primary', href: `#${href(`module-${r.key}`)}`, on: { click: train(close) } }, 'Train on it now')];
   } else {
     mood = 'happy';
     say = [`You finished every step of ${r.title}. Nicely done!`];

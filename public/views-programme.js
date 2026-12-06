@@ -408,6 +408,9 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const isLater = (k) => later && LATER.has(k);
   const doneOf = (k) => !!(itemOf(k)?.done || (!itemOf(k) && didExtra[k]()));
   const allDone = () => kinds.every(doneOf);
+  // Was the course already complete when the page opened? Then a step taken again ends on the course page, never on
+  // the course-complete moment a second time.
+  let wasComplete = null;
   const stateOf = (k) => (doneOf(k) ? 'done' : isLater(k) ? 'later' : nextOpen() === k ? 'next' : 'todo');
   // Up next follows the plan's own order (some plans say: try the practice first), then any step the plan does not list.
   const nextOpen = () => mineOf().find((i) => kinds.includes(i.kind) && !i.done && !isLater(i.kind))?.kind || kinds.find((k) => !itemOf(k) && !doneOf(k) && !isLater(k));
@@ -478,7 +481,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     try { const fresh = await api('GET', `/api/me/modules/${m.key}`); Object.assign(m, { attempts: fresh.attempts, walkAttempts: fresh.walkAttempts, submissions: fresh.submissions, practiceSubmissions: fresh.practiceSubmissions }); } catch { /* keep */ }
     paint(); paintFocus(); paintCover();
     if (!advanceFrom) return;
-    if (allDone()) { if (advanceFrom !== 'check') finishModule(false); return; }
+    if (allDone()) { if (advanceFrom !== 'check' && !wasComplete) finishModule(false); else if (wasComplete && !['check', 'scenario', 'explain'].includes(advanceFrom)) setTimeout(closeFocus, 600); return; }
     const nx = nextOpen();
     // Steps whose feedback shows on the spot (Decide, Explain it, Prove it) stay in place so the trainee can read it;
     // the others move on to the next step.
@@ -513,7 +516,10 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       if (baseline || admin) { foot.append(h('a', { class: 'btn primary', href: '#training' }, 'Back to My Courses')); return; }
       await refresh({ advanceFrom: 'check' });
       const nx = nextOpen();
-      if (allDone()) {
+      if (allDone() && wasComplete) {
+        // A retake on a finished course: practice, back to the course page.
+        foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: closeFocus } }, 'Back to the course page'));
+      } else if (allDone()) {
         foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: () => finishModule(true) } }, 'See my recap'));
         // KUDOG opens the recap by himself once the trainee has scrolled through the answers.
         const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => finishModule(false), 1200); } });
@@ -606,8 +612,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     if (d < 0) { if (idx > 0) openAt(kinds[idx - 1], 'end'); return; }
     // The last page of Learn: Next also ticks Learn off (the same as "I have worked through the lesson").
     if (k === 'lesson' && lessonOpen()) { markLesson(); return; }
-    // The end of a step: back to the course page, which offers the next one (or the recap once every step is done).
-    if (allDone()) finishModule(true);
+    // The end of a step: back to the course page, which offers the next one (or the recap when the course just got done).
+    if (allDone() && !wasComplete) finishModule(true);
     else closeFocus();
   };
   const paintFocus = () => {
@@ -617,12 +623,15 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       return h('li', null, h('button', { type: 'button', class: `fm-step ${s2}${kk === k ? ' on' : ''}`, 'aria-current': kk === k ? 'step' : null, on: { click: () => goTo(kk, { flash: false }) } },
         h('span', { class: 'fm-dot', 'aria-hidden': 'true' }, s2 === 'done' ? check() : String(num(kk))), h('span', { class: 'fm-n' }, STEP_NAME[kk]), h('span', { class: 'sr' }, `, ${STATE_CHIP[s2][1]}`))); }));
     fm.body.classList.toggle('is-book', k === 'lesson');
+    const again = doneOf(k);
+    practiceNote.hidden = !again;
+    practiceNote.textContent = again ? (k === 'lesson' ? 'Going back over it: read at your own pace.' : 'Practice run: your first result stays.') : '';
     fm.where.textContent = st ? `${STEP_NAME[k]}, page ${st.i + 1} of ${st.N}` : `Step ${idx + 1} of ${kinds.length}: ${STEP_NAME[k]}`;
     fm.back.disabled = atStart();
     fm.start.hidden = atStart();
     const label = st && st.i < st.N - 1 ? 'Next'
       : k === 'lesson' && lessonOpen() ? 'Done'
-        : allDone() ? 'See my recap' : 'Back to the course page';
+        : allDone() && !wasComplete ? 'See my recap' : 'Back to the course page';
     fm.nextLabel.textContent = label;
     fm.next.classList.toggle('is-end', !(st && st.i < st.N - 1));
   };
@@ -652,6 +661,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     paintCover();
     if (opener?.isConnected && opener.offsetParent !== null) opener.focus({ preventScroll: true }); else cover?.querySelector('.btn')?.focus({ preventScroll: true });
   }
+  // A step taken again (already done): one line in the reader says it's practice, so the two journeys never look alike.
+  const practiceNote = h('p', { class: 'fm-practice', hidden: true });
   const mountFocus = () => {
     const ARR = ARROW;
     const chapters = h('ol', { class: 'fm-steps', 'aria-label': 'Steps in this course' });
@@ -664,7 +675,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     checkCard.append(fbBox);
     const panel = h('div', { class: 'fm-panel', role: 'dialog', 'aria-label': `${m.title}, focus mode` },
       h('header', { class: 'fm-head' },
-        h('div', { class: 'fm-title' }, h('small', null, m.title), chapters),
+        h('div', { class: 'fm-title' }, h('small', null, m.title), chapters, practiceNote),
         h('div', { class: 'fm-head-r' },
           // KUDOG's chat, from the reader: the same panel as his floating button (hidden while a step is open).
           document.querySelector('.co-fab') || document.body.dataset.admin !== '1' ? h('button', { type: 'button', class: 'fm-ask', on: { click: () => document.querySelector('.co-fab')?.click() } }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'Ask KUDOG')) : null,
@@ -717,7 +728,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     // one button to practice it again (in focus mode). The tracker moves between the steps.
     if (complete) {
       const it = itemOf(k), score = it?.recorded ?? it?.best ?? null;
-      const result = k === 'lesson' ? 'You worked through the lesson.' : score != null ? `Your score: ${score}%. Your first attempt is the one that counts.` : 'Done.';
+      const result = k === 'lesson' ? 'You worked through the lesson.' : score != null ? (it?.below ? `Your score: ${score}%, under the mark. This one is worth another go!` : `Your score: ${score}%. Your first attempt is the one that counts.`) : 'Done.';
       cover.replaceChildren(
         h('span', { class: 'fm-cover-k' }, `Course complete · Step ${n} of ${kinds.length}`),
         h('h2', { class: 'fm-cover-done' }, h('span', { class: 'fm-cover-tick', 'aria-hidden': 'true' }, check()), `${STEP_NAME[k]}: done`),
@@ -765,6 +776,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     admin || baseline ? [walkCard, explainBox, checkCard] : null, focusOn ? null : fbBox,
   );
   if (focusOn) mountFocus();
+  wasComplete = !admin && !baseline && allDone();
   paint();
   if (!admin && !baseline) {
     showStep(nextOpen() || kinds[0]);
