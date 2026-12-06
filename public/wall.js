@@ -1,7 +1,7 @@
 // The Team wall: KUDOG announces the cards trainees choose to share ("Brag about it" on a card). Its own page (wallView,
 // #wall, in the menu after My Collection, with a dot when something is new) and, in short, on Home (wallTeaser). Others send a Paw five: one per person, tap again
 // to take it back, never on your own post. Admins can remove a post. Everything stays inside the Academy.
-import { h, api } from './ui.js';
+import { h, api, modal } from './ui.js';
 import { cardArt } from './collectibles.js';
 import { kudogNote } from './assess-ui.js';
 import { kudogConfirm } from './kudog.js';
@@ -27,92 +27,83 @@ const pawLine = (paws) => {
   return `${who} for ${cards.length > 1 ? `${cards.slice(0, -1).join(', ')} and ${cards.at(-1)}` : cards[0]}. Woof!`;
 };
 
-// The Team wall page (redesign, 6 Dec 2026): it never grows past one screen. A board of fixed size holds the six
-// newest posts as pinned notes, KUDOG beside it with his marker; the post you pick shows in full beside the board
-// (KUDOG's line, the trainee's own words, the Paw five); every other post is one line in "Earlier on the wall",
-// by week, eight at a time.
-const BOARD_SLOTS = 6;
-const weekOf = (at) => { const d = (Date.now() - new Date(at).getTime()) / 864e5; return d < 7 ? 'This week' : d < 14 ? 'Last week' : 'Earlier'; };
+// The Team wall page (redesign, 6 Dec 2026): just the board, one screen whatever the number of posts. Ten notes KUDOG
+// pinned and taped over time (each a little crooked, papers of all kinds, patches nailed on); once those ten places are
+// taken, he pins the newest notes over the others, up to eight, the newest on top. Older posts are covered and leave
+// the board (the cards stay in each binder). KUDOG stands at its left with his marker. A note opens the post in full:
+// KUDOG's line, the trainee's own words, the Paw five.
+const BOARD_GRID = 10, BOARD_OVER = 8;
+const onBoard = (posts) => { const over = Math.max(0, Math.min(BOARD_OVER, posts.length - BOARD_GRID)); return { over: posts.slice(0, over), grid: posts.slice(over, over + BOARD_GRID) }; };
 
-/** The Paw five button, shared by the post in full and the rows. */
-function pawButton(p, { compact = false, onChange } = {}) {
+/** The Paw five button of a post in full. */
+function pawButton(p, { onChange } = {}) {
   const count = h('span', { class: 'tw-n' }, p.paws ? String(p.paws) : '');
   const label = () => (p.mine ? `${p.paws} Paw five${p.paws === 1 ? '' : 's'} for your card` : p.pawed ? `You sent ${p.who} a Paw five. ${p.paws} in all. Tap to take it back.` : `Send ${p.who} a Paw five`);
-  const btn = h('button', { type: 'button', class: `tw-paw${p.pawed ? ' on' : ''}${compact ? ' sm' : ''}`, disabled: p.mine, 'aria-pressed': p.mine ? null : String(!!p.pawed), 'aria-label': label(), on: { click: async (e) => {
+  const btn = h('button', { type: 'button', class: `tw-paw${p.pawed ? ' on' : ''}`, disabled: p.mine, 'aria-pressed': p.mine ? null : String(!!p.pawed), 'aria-label': label(), on: { click: async (e) => {
     e.stopPropagation(); btn.disabled = true;
     try {
       const r = await api('POST', `/api/me/wall/${p.id}/paw`);
       p.paws = r.paws; p.pawed = r.pawed;
-      if (r.pawed) window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' }));
+      btn.classList.toggle('on', r.pawed); btn.setAttribute('aria-pressed', String(r.pawed)); btn.setAttribute('aria-label', label()); count.textContent = r.paws ? String(r.paws) : '';
+      if (r.pawed) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); window.dispatchEvent(new CustomEvent('kudog', { detail: 'excited' })); }
       onChange?.();
     } catch { /* the wall stays as it was */ } finally { btn.disabled = false; }
-  } } }, pawIcon(), compact ? null : h('span', { class: 'tw-pl' }, p.mine ? 'Paw fives' : 'Paw five'), count);
+  } } }, pawIcon(), h('span', { class: 'tw-pl' }, p.mine ? 'Paw fives' : 'Paw five'), count);
   return btn;
 }
 
 /** The Team wall page. */
 export function wallView() {
   const head = h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Team wall')));
-  const notes = h('div', { class: 'tw2-notes' });
+  const notes = h('div', { class: 'tw2-notes' }, h('p', { class: 'tw2-empty' }, 'KUDOG is pinning the posts'));
   const hop = () => { img.classList.remove('hop'); void img.offsetWidth; img.classList.add('hop'); };
   const img = h('img', { class: 'tw-kd-img', src: '/kudog-marker.webp', alt: '', width: 368, height: 536, draggable: 'false' });
+  // Patches KUDOG nailed on over time: decoration only.
+  const patches = ['p1', 'p2', 'p3'].map((k) => h('i', { class: `tw2-patch ${k}`, 'aria-hidden': 'true' }));
   const board = h('div', { class: 'tw2-board' },
-    h('div', { class: 'tw2-frame' }, h('div', { class: 'tw-title', 'aria-hidden': 'true' }, 'Paws up, team!'), notes),
-    h('button', { type: 'button', class: 'tw2-kd', 'aria-label': 'Pet KUDOG', on: { click: hop } }, img));
-  const detail = h('section', { class: 'card tw2-detail', 'aria-live': 'polite' }, h('p', { class: 'tw-wait' }, 'KUDOG is pinning the posts'));
-  const earlier = h('section', { class: 'card tw2-earlier', hidden: true });
-  let w = { posts: [], canRemove: false }, sel = null, shown = 8;
+    h('button', { type: 'button', class: 'tw2-kd', 'aria-label': 'Pet KUDOG', on: { click: hop } }, img),
+    h('div', { class: 'tw2-frame' }, h('div', { class: 'tw-title', 'aria-hidden': 'true' }, 'Paws up, team!'), h('div', { class: 'tw2-plank' }, ...patches, notes)));
+  let w = { posts: [], canRemove: false };
 
-  const remove = (p) => async () => {
+  const remove = (p, close) => async () => {
     const ok = await kudogConfirm({ title: 'Remove this post?', text: `${p.who}'s post about ${p.card.title} leaves the Team wall for everyone. The card stays in their binder, and they can't post it again.`, yes: 'Remove it', no: 'Keep it' });
     if (!ok) return;
-    try { await api('DELETE', `/api/me/wall/${p.id}`); w.posts = w.posts.filter((x) => x !== p); if (sel === p) sel = w.posts[0] || null; draw(); } catch { /* left as is */ }
+    try { await api('DELETE', `/api/me/wall/${p.id}`); w.posts = w.posts.filter((x) => x !== p); close(); draw(); } catch { /* left as is */ }
   };
-  const pick = (p) => { sel = p; draw(); detail.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); };
-  const drawDetail = () => {
-    const p = sel;
-    if (!p) { detail.replaceChildren(h('h2', null, 'Nothing on the board yet'), kudogNote('Earn a card, tap Brag about it, and I\'ll write it up here. First one gets my loudest bark!')); return; }
-    detail.replaceChildren(
+  // A post in full, in a window: the card, who and when, KUDOG's line, the trainee's own words, the Paw five.
+  const open = (p) => {
+    let close = () => {};
+    const body = h('div', { class: 'tw2-full' },
       h('div', { class: 'tw2-dh' }, h('div', { class: 'tw2-dcard', 'aria-hidden': 'true' }, cardArt(p.card, { size: 112 })),
-        h('div', null, h('span', { class: 'tw2-k' }, ago(p.at)), h('h2', null, p.mine ? 'You' : p.who), h('p', { class: 'tw2-what' }, `shared ${p.card.title}`))),
+        h('div', null, h('span', { class: 'tw2-k' }, ago(p.at)), h('h3', null, p.mine ? 'You' : p.who), h('p', { class: 'tw2-what' }, `shared ${p.card.title}`))),
       kudogNote(p.text),
       p.note ? h('p', { class: 'tw-note' }, h('span', { class: 'tw-q', 'aria-hidden': 'true' }, '“'), p.note) : null,
-      h('div', { class: 'tw-acts' }, pawButton(p, { onChange: draw }), w.canRemove ? h('button', { type: 'button', class: 'tw-rm', on: { click: remove(p) } }, 'Remove') : null));
+      h('div', { class: 'tw-acts' }, pawButton(p, { onChange: draw }), w.canRemove ? h('button', { type: 'button', class: 'tw-rm', on: { click: () => remove(p, close)() } }, 'Remove') : null));
+    close = modal(p.card.title, body, { cls: 'tw2-modal' });
   };
+  const note = (p, cls, i) => h('button', { type: 'button', class: `tw2-note ${cls}${p.mine ? ' mine' : ''}`, 'aria-label': `${p.mine ? 'You' : p.who} shared ${p.card.title}, ${ago(p.at)}. Open the post.`, on: { click: () => open(p) } },
+    h('i', { class: i % 3 === 1 ? 'tw2-tape' : 'tw2-pin', 'aria-hidden': 'true' }), h('span', { class: 'tw2-art', 'aria-hidden': 'true' }, cardArt(p.card, { size: 60 })),
+    h('b', null, p.mine ? 'You' : p.who), h('span', { class: 'tw2-t' }, p.card.title), p.paws ? h('span', { class: 'tw2-paws', 'aria-hidden': 'true' }, pawIcon(), String(p.paws)) : null);
   const drawBoard = () => {
-    const top = w.posts.slice(0, BOARD_SLOTS);
-    notes.replaceChildren(...(top.length ? top.map((p, i) => h('button', { type: 'button', class: `tw2-note s${i}${p === sel ? ' on' : ''}${p.mine ? ' mine' : ''}`, 'aria-pressed': String(p === sel), 'aria-label': `${p.mine ? 'You' : p.who} shared ${p.card.title}, ${ago(p.at)}`, on: { click: () => pick(p) } },
-      h('i', { class: 'tw2-pin', 'aria-hidden': 'true' }), h('span', { class: 'tw2-art', 'aria-hidden': 'true' }, cardArt(p.card, { size: 60 })),
-      h('b', null, p.mine ? 'You' : p.who), h('span', { class: 'tw2-t' }, p.card.title), p.paws ? h('span', { class: 'tw2-paws', 'aria-hidden': 'true' }, pawIcon(), String(p.paws)) : null))
-      : [h('p', { class: 'tw2-empty' }, 'The board is waiting for its first card!')]));
+    const { over, grid } = onBoard(w.posts);
+    if (!grid.length) { notes.replaceChildren(h('p', { class: 'tw2-empty' }, 'Nothing on the board yet. Earn a card, tap Brag about it, and I\'ll pin it up here!')); return; }
+    // Newest first in reading order: the notes pinned over the others (o0, the newest, lies on top), then the grid.
+    notes.replaceChildren(...over.map((p, i) => note(p, `is-over o${i}`, i + 1)), ...grid.map((p, i) => note(p, `s${i}`, i)));
   };
-  const drawEarlier = () => {
-    const rest = w.posts.slice(BOARD_SLOTS);
-    earlier.hidden = !rest.length; if (!rest.length) return;
-    const list = rest.slice(0, shown); const groups = [];
-    for (const p of list) { const g = weekOf(p.at); if (!groups.length || groups.at(-1).g !== g) groups.push({ g, items: [] }); groups.at(-1).items.push(p); }
-    earlier.replaceChildren(...[h('h2', null, 'Earlier on the wall'),
-      ...groups.map(({ g, items }) => h('div', { class: 'tw2-grp' }, h('h3', null, g), h('ul', { class: 'tw2-rows' }, items.map((p) => h('li', { class: p === sel ? 'on' : '' },
-        h('button', { type: 'button', class: 'tw2-row', 'aria-pressed': String(p === sel), on: { click: () => pick(p) } },
-          h('span', { class: 'tw2-art', 'aria-hidden': 'true' }, cardArt(p.card, { size: 40 })),
-          h('span', { class: 'tw2-rt' }, h('b', null, p.mine ? 'You' : p.who), ` shared ${p.card.title}`), h('time', { datetime: p.at }, ago(p.at))),
-        pawButton(p, { compact: true, onChange: draw })))))),
-      rest.length > shown ? h('button', { type: 'button', class: 'btn tw2-more', on: { click: () => { shown += 8; drawEarlier(); } } }, `Show ${Math.min(8, rest.length - shown)} more`) : null].filter(Boolean));
-  };
-  function draw() { drawBoard(); drawDetail(); drawEarlier(); }
+  function draw() { drawBoard(); }
 
   (async () => {
     try {
       const [wall, news] = await Promise.all([api('GET', '/api/me/wall?limit=60'), api('GET', '/api/me/wall/news')]);
-      w = wall; sel = w.posts[0] || null;
+      w = wall;
       const intro = news.paws.length ? kudogNote(pawLine(news.paws)) : kudogNote('Earn a card, open it in My Collection and tap Brag about it. I\'ll pin it on the board!');
       intro.classList.add('tw-intro'); head.firstChild.append(intro);
       draw();
       if (news.paws.length) hop();
       if (news.unseen || news.paws.length) api('POST', '/api/me/wall/seen').then(() => wallDot()).catch(() => {});
-    } catch { detail.replaceChildren(h('p', { class: 'tw-empty' }, 'The board didn\'t load. Try again in a moment.')); }
+    } catch { notes.replaceChildren(h('p', { class: 'tw2-empty' }, 'The board didn\'t load. Try again in a moment.')); }
   })();
-  return h('div', { class: 'page tw-page tw2' }, head, h('div', { class: 'tw2-top' }, h('section', { class: 'card tw2-boardcard', 'aria-label': 'The board, the six newest posts' }, board), detail), earlier);
+  return h('div', { class: 'page tw-page tw2' }, head, h('section', { class: 'card tw2-boardcard', 'aria-label': 'The board, the newest posts' }, board));
 }
 
 /** The dot beside Team wall in the menu: something new since the last visit (posts, or Paw fives on yours). */

@@ -4454,56 +4454,79 @@ body.warm .lesson .cp-top>.card,body.warm .lesson .cp-more>.card{margin:0}
 body.warm .lesson .cp-more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:20px}
 @media (max-width:900px){body.warm .lesson .cp-top,body.warm .lesson .cp-more{grid-template-columns:minmax(0,1fr)}}
 /* ---- Team wall, redesign (6 Dec 2026): one screen, whatever the number of posts ----
-   Top: the board (six newest posts, pinned notes) beside the post you picked; below: Earlier on the wall, one line a post. */
-body.warm .tw2 .tw2-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:stretch}
-body.warm .tw2 .tw2-boardcard{padding:18px;display:flex;align-items:center;justify-content:center}
-body.warm .tw2 .tw2-board{position:relative;width:100%;max-width:640px;margin-right:84px;--wood:#B8773F;--woodD:#7E4A22;--plank:#C98D55;filter:drop-shadow(0 18px 20px rgba(70,38,14,.22))}
-body.warm .tw2 .tw2-frame{position:relative;padding:16px 16px 18px;border-radius:16px;
+   A board across the whole row, KUDOG at its left with his marker. Lived in: notes pinned or taped a little crooked,
+   papers of all kinds (sticky, kraft, lined, torn), wood patches nailed on over time, the sign hung slightly askew. */
+body.warm .tw2 .tw2-boardcard{padding:22px 22px 26px}
+body.warm .tw2 .tw2-board{position:relative;padding-left:96px;--wood:#B8773F;--woodD:#7E4A22;--plank:#C98D55}
+body.warm .tw2 .tw2-kd{all:unset;position:absolute;left:-14px;bottom:-22px;z-index:3;cursor:pointer;border-radius:16px}
+body.warm .tw2 .tw2-kd:focus-visible{outline:3px solid var(--coat);outline-offset:4px}
+body.warm .tw2 .tw2-kd .tw-kd-img{height:250px;transform:scaleX(-1)}
+body.warm .tw2 .tw2-kd .tw-kd-img.hop{animation:twHopL .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes twHopL{0%,100%{transform:scaleX(-1) translateY(0)}40%{transform:scaleX(-1) translateY(-14px)}}
+body.warm .tw2 .tw2-frame{position:relative;padding:16px 16px 18px;border-radius:16px;filter:drop-shadow(0 18px 20px rgba(70,38,14,.22));
   background:linear-gradient(180deg,#D49A62 0%,var(--wood) 40%,#A9682F 100%);
   box-shadow:inset 0 2px 0 rgba(255,236,210,.55),inset 0 -3px 0 rgba(60,30,8,.35),0 10px 0 var(--woodD),0 11px 0 #5E3415}
-body.warm .tw2 .tw-title{font-size:28px;margin:-4px auto 12px}
-body.warm .tw2 .tw2-notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;padding:18px 16px 16px;border-radius:10px;min-height:300px;align-content:start;
-  background:repeating-linear-gradient(90deg,rgba(255,240,220,.07) 0 3px,rgba(110,62,24,.06) 3px 9px,rgba(255,240,220,0) 9px 23px),radial-gradient(120% 80% at 30% 0%,#E2AE78 0%,var(--plank) 55%,#B7783F 100%);
+body.warm .tw2 .tw-title{font-size:28px;margin:-4px auto 12px;transform:rotate(-2deg)}
+body.warm .tw2 .tw-title::before{content:'';position:absolute;top:-6px;left:50%;width:9px;height:9px;margin-left:-4px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F4D58A,#9B7424);box-shadow:0 1px 1px rgba(0,0,0,.4)}
+body.warm .tw2 .tw2-plank{position:relative;border-radius:10px;overflow:hidden;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,0) 0 118px,rgba(92,50,18,.4) 118px 120px,rgba(255,226,190,.3) 120px 121px),repeating-linear-gradient(90deg,rgba(255,240,220,.07) 0 3px,rgba(110,62,24,.06) 3px 9px,rgba(255,240,220,0) 9px 23px),radial-gradient(120% 80% at 30% 0%,#E2AE78 0%,var(--plank) 55%,#B7783F 100%);
   box-shadow:inset 0 4px 10px rgba(70,36,10,.45)}
-body.warm .tw2 .tw2-note{all:unset;box-sizing:border-box;position:relative;display:grid;justify-items:center;gap:2px;padding:14px 8px 10px;border-radius:4px;background:#FFFDF7;text-align:center;cursor:pointer;
+/* the patches KUDOG nailed on: a darker plank, a lighter offcut, a scrap of an old note */
+body.warm .tw2 .tw2-patch{position:absolute;z-index:0;pointer-events:none}
+body.warm .tw2 .tw2-patch::before,body.warm .tw2 .tw2-patch::after{content:'';position:absolute;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#E9D7B5,#6E5530);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+body.warm .tw2 .tw2-patch.p1{left:-10px;bottom:22px;width:150px;height:46px;transform:rotate(-4deg);background:linear-gradient(180deg,#9C6232,#80491F);box-shadow:inset 0 2px 0 rgba(255,220,180,.25),0 3px 4px rgba(50,25,8,.35)}
+body.warm .tw2 .tw2-patch.p1::before{left:10px;top:20px}body.warm .tw2 .tw2-patch.p1::after{right:10px;top:20px}
+body.warm .tw2 .tw2-patch.p2{right:-14px;top:24px;width:110px;height:60px;transform:rotate(6deg);background:linear-gradient(180deg,#E7B886,#CF9762);box-shadow:inset 0 2px 0 rgba(255,240,220,.4),0 3px 4px rgba(50,25,8,.3)}
+body.warm .tw2 .tw2-patch.p2::before{left:8px;top:8px}body.warm .tw2 .tw2-patch.p2::after{right:8px;bottom:8px}
+body.warm .tw2 .tw2-patch.p3{left:46%;bottom:-8px;width:70px;height:34px;transform:rotate(-8deg);background:#F6EBD8;clip-path:polygon(0 0,100% 6%,96% 100%,82% 86%,70% 100%,55% 84%,40% 100%,26% 86%,12% 100%,3% 88%);box-shadow:none}
+body.warm .tw2 .tw2-patch.p3::before{left:30px;top:4px;background:radial-gradient(circle at 35% 30%,#FF8A7A,#C9392B)}body.warm .tw2 .tw2-patch.p3::after{display:none}
+body.warm .tw2 .tw2-notes{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px 22px;padding:22px 26px 26px 96px;min-height:300px;align-content:start}
+body.warm .tw2 .tw2-note{all:unset;box-sizing:border-box;position:relative;display:grid;justify-items:center;gap:2px;padding:16px 8px 12px;border-radius:3px;background:#FFFDF7;text-align:center;cursor:pointer;
   box-shadow:0 6px 10px -4px rgba(60,30,8,.45);transition:transform .15s ease}
-body.warm .tw2 .tw2-note.s1,body.warm .tw2 .tw2-note.s4{transform:rotate(1.2deg);background:#FFF8E6}
-body.warm .tw2 .tw2-note.s2,body.warm .tw2 .tw2-note.s5{transform:rotate(-1deg);background:#FDF3F0}
-body.warm .tw2 .tw2-note.s0,body.warm .tw2 .tw2-note.s3{transform:rotate(-.5deg)}
-body.warm .tw2 .tw2-note:hover{transform:translateY(-2px) rotate(0)}
+body.warm .tw2 .tw2-note.s0{transform:rotate(-3deg) translate(4px,6px)}
+body.warm .tw2 .tw2-note.s1{transform:rotate(2deg) translate(-6px,-4px);background:#FFE9A8;border-radius:1px}
+body.warm .tw2 .tw2-note.s2{transform:rotate(-1deg) translate(8px,10px);background:#E9D4B2}
+body.warm .tw2 .tw2-note.s3{transform:rotate(3.5deg) translate(-4px,2px);background:#FBE3DC}
+body.warm .tw2 .tw2-note.s4{transform:rotate(1.5deg) translate(6px,-6px);background:repeating-linear-gradient(180deg,#FFFDF7 0 19px,#D9E4EE 19px 20px)}
+body.warm .tw2 .tw2-note.s5{transform:rotate(-2.5deg) translate(-8px,6px);padding-bottom:18px;clip-path:polygon(0 0,100% 0,100% 94%,90% 100%,80% 95%,70% 100%,60% 95%,50% 100%,40% 95%,30% 100%,20% 95%,10% 100%,0 95%)}
+body.warm .tw2 .tw2-note.s6{transform:rotate(.8deg) translate(4px,-2px);background:#FFE9A8;border-radius:1px}
+body.warm .tw2 .tw2-note.s7{transform:rotate(-1.8deg) translate(-2px,8px);background:#E9D4B2}
+body.warm .tw2 .tw2-note.s8{transform:rotate(2.6deg) translate(-4px,4px);background:#FBE3DC}
+body.warm .tw2 .tw2-note.s9{transform:rotate(-.6deg) translate(6px,-4px)}
+/* Once the ten places are taken, the newest notes go over the others (o0, the newest, on top) */
+@media (min-width:1101px){
+  body.warm .tw2 .tw2-note.is-over{position:absolute;width:calc((100% - 96px - 26px - 88px) / 5);box-shadow:0 10px 16px -6px rgba(60,30,8,.55)}
+  body.warm .tw2 .tw2-note.o0{left:36%;top:30%;transform:rotate(-6deg);z-index:16;background:#FFE9A8}
+  body.warm .tw2 .tw2-note.o1{left:64%;top:46%;transform:rotate(5deg);z-index:15}
+  body.warm .tw2 .tw2-note.o2{left:16%;top:44%;transform:rotate(4deg);z-index:14;background:#E9D4B2}
+  body.warm .tw2 .tw2-note.o3{left:78%;top:10%;transform:rotate(-4deg);z-index:13;background:#FBE3DC}
+  body.warm .tw2 .tw2-note.o4{left:50%;top:6%;transform:rotate(7deg);z-index:12}
+  body.warm .tw2 .tw2-note.o5{left:22%;top:8%;transform:rotate(-3deg);z-index:11;background:#FFE9A8}
+  body.warm .tw2 .tw2-note.o6{left:6%;top:12%;transform:rotate(5deg);z-index:10;background:#FBE3DC}
+  body.warm .tw2 .tw2-note.o7{left:66%;top:4%;transform:rotate(-7deg);z-index:9;background:#E9D4B2}
+  body.warm .tw2 .tw2-note.is-over:hover,body.warm .tw2 .tw2-note.is-over:focus-visible{z-index:20}
+}
+body.warm .tw2 .tw2-note:hover,body.warm .tw2 .tw2-note:focus-visible{transform:rotate(0) translateY(-3px);z-index:2}
 body.warm .tw2 .tw2-note:focus-visible{outline:3px solid var(--coat);outline-offset:3px}
-body.warm .tw2 .tw2-note.on{box-shadow:0 0 0 3px var(--coat),0 8px 14px -4px rgba(60,30,8,.5)}
 body.warm .tw2 .tw2-pin{position:absolute;top:-6px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FF8A7A,#C9392B);box-shadow:0 2px 2px rgba(0,0,0,.3)}
+body.warm .tw2 .tw2-note.s3 .tw2-pin,body.warm .tw2 .tw2-note.s6 .tw2-pin{left:22%;background:radial-gradient(circle at 35% 30%,#8FC3F0,#2F6FA8)}
+body.warm .tw2 .tw2-tape{position:absolute;top:-9px;left:50%;width:62px;height:18px;margin-left:-31px;transform:rotate(-4deg);background:rgba(246,236,214,.78);box-shadow:0 1px 2px rgba(60,30,8,.2)}
 body.warm .tw2 .tw2-art svg{width:56px;height:auto;display:block}
 body.warm .tw2 .tw2-note b{font-size:13.5px;line-height:1.2;color:#2B1A0E}
-body.warm .tw2 .tw2-t{font-size:12px;line-height:1.2;color:var(--ink-3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.warm .tw2 .tw2-t{font-size:12px;line-height:1.2;color:#5E4A3A;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.warm .tw2 .tw2-paws{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;color:var(--coat-ink)}
 body.warm .tw2 .tw2-paws svg{width:13px;height:13px}
 body.warm .tw2 .tw2-empty{grid-column:1/-1;margin:90px 0;text-align:center;color:#FFF3E0;font-weight:700;font-family:var(--hand);font-size:22px}
-body.warm .tw2 .tw2-kd{all:unset;position:absolute;right:-96px;bottom:-14px;cursor:pointer;border-radius:16px}
-body.warm .tw2 .tw2-kd:focus-visible{outline:3px solid var(--coat);outline-offset:4px}
-body.warm .tw2 .tw2-kd .tw-kd-img{height:190px}
-body.warm .tw2 .tw2-detail{display:flex;flex-direction:column;gap:12px}
-body.warm .tw2 .tw2-dh{display:flex;align-items:center;gap:16px}
-body.warm .tw2 .tw2-dcard svg{width:100px;height:auto;display:block}
-body.warm .tw2 .tw2-k{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--coat-ink)}
-body.warm .tw2 .tw2-dh h2{margin:2px 0 0}
-body.warm .tw2 .tw2-what{margin:2px 0 0;color:var(--ink-3)}
-body.warm .tw2 .tw2-detail .kd-note{margin:0}
-body.warm .tw2 .tw2-detail .tw-note,body.warm .tw2 .tw2-detail .tw-acts{margin-left:0}
-body.warm .tw2 .tw2-detail .tw-note{background:#FBF6EF}
-body.warm .tw2 .tw2-earlier{margin-top:20px}
-body.warm .tw2 .tw2-earlier h2{margin:0 0 4px}
-body.warm .tw2 .tw2-grp h3{margin:14px 0 6px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
-body.warm .tw2 .tw2-rows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
-body.warm .tw2 .tw2-rows li{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:12px;background:#FBF6EF}
-body.warm .tw2 .tw2-rows li.on{box-shadow:inset 0 0 0 2px var(--coat)}
-body.warm .tw2 .tw2-row{all:unset;flex:1;min-width:0;display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:8px}
-body.warm .tw2 .tw2-row:focus-visible{outline:3px solid var(--coat);outline-offset:2px}
-body.warm .tw2 .tw2-row .tw2-art svg{width:36px}
-body.warm .tw2 .tw2-rt{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-body.warm .tw2 .tw2-row time{font-size:12.5px;color:var(--ink-3);white-space:nowrap}
-body.warm .tw2 .tw-paw.sm{padding:4px 10px 4px 8px;font-size:13px}
-body.warm .tw2 .tw2-more{margin-top:12px}
-@media (max-width:1100px){body.warm .tw2 .tw2-top{grid-template-columns:minmax(0,1fr)}body.warm .tw2 .tw2-rows{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){body.warm .tw2 .tw2-notes{grid-template-columns:repeat(2,minmax(0,1fr))}body.warm .tw2 .tw2-board{margin-right:0}body.warm .tw2 .tw2-kd{display:none}body.warm .tw2 .tw2-boardcard{padding:10px}}
+/* a post in full, in its window */
+body.warm .tw2-modal .tw2-full{display:flex;flex-direction:column;gap:12px}
+body.warm .tw2-modal .tw2-dh{display:flex;align-items:center;gap:16px}
+body.warm .tw2-modal .tw2-dcard svg{width:100px;height:auto;display:block}
+body.warm .tw2-modal .tw2-k{font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--coat-ink)}
+body.warm .tw2-modal .tw2-dh h3{margin:2px 0 0;font-size:22px}
+body.warm .tw2-modal .tw2-what{margin:2px 0 0;color:var(--ink-3)}
+body.warm .tw2-modal .kd-note{margin:0}
+body.warm .tw2-modal .tw-note,body.warm .tw2-modal .tw-acts{margin-left:0}
+body.warm .tw2-modal .tw-note{background:#FBF6EF}
+@media (prefers-reduced-motion:reduce){body.warm .tw2 .tw2-kd .tw-kd-img.hop{animation:none}body.warm .tw2 .tw2-note{transition:none}}
+@media (max-width:1100px){body.warm .tw2 .tw2-notes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){body.warm .tw2 .tw2-board{padding-left:0}body.warm .tw2 .tw2-notes{padding-left:12px!important}body.warm .tw2 .tw2-kd{display:none}body.warm .tw2 .tw2-notes{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 12px 20px}body.warm .tw2 .tw2-boardcard{padding:10px}}
