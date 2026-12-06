@@ -34,7 +34,7 @@ export const COURSE_MAP = [
   { group: 'In the room', intro: 'People in a venue, with or without people online.', courses: [
     { key: 'onsite', when: '"The audience is in the room, on their phones."' },
     { key: 'hybrid', when: '"Some speak in the room, some online, with the venue\'s system."' }] },
-  { group: 'Big audiences', intro: 'Many listeners, one way: KUDO on someone else\'s page or channel.', courses: [
+  { group: 'Big online audiences', intro: 'Many listeners, one way: KUDO on the client\'s web page, event platform or video channel.', courses: [
     { key: 'widget', when: '"On our website, ON24, Bizzabo or RingCentral."' },
     { key: 'rtmp', when: '"Stream it to YouTube or Facebook."' },
     { key: 'hls', when: '"An unlimited audience on our own web page."' }] },
