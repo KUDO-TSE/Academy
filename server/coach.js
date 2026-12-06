@@ -172,8 +172,8 @@ export function builtInAnswer(question, c) {
   if (intent === 'focus') {
     if (!c.focus.length) return { intent, text: 'You\'re already at target on every course: your Program keeps it sharp and proves it.', links: [{ label: 'My Courses', href: '#training' }] };
     const named = c.focus.find((x) => x.level && t.includes(String(x.level.short || '').toLowerCase().replace(/\.$/, '')));
-    if (named) return { intent, links: [{ label: 'My Courses', href: '#training' }], text: `${named.level.label} is a focus area${named.reason ? ` because ${named.reason}` : ''}. You're at ${named.level.now}%, and your target is ${named.level.target}%.` };
-    return { intent, links: [{ label: 'My Courses', href: '#training' }], text: `Your three focus areas:\n${bullets(c.focus.map((x) => `${x.level?.label || x.scenario}: ${x.level ? `${x.level.now}% → target ${x.level.target}%` : ''}${x.reason ? `, because ${x.reason}` : ''}`))}\n\nTo change one, talk to your KUDO Trainer.` };
+    if (named) return { intent, links: [{ label: 'My Courses', href: '#training' }, { label: 'My Progress', href: '#progress' }], text: `${named.level.label} is a focus area${named.reason ? ` because ${named.reason}` : ''}. You're at ${named.level.now}%, and your target is ${named.level.target}%.` };
+    return { intent, links: [{ label: 'My Courses', href: '#training' }, { label: 'My Progress', href: '#progress' }], text: `Your three focus areas:\n${bullets(c.focus.map((x) => `${x.level?.label || x.scenario}: ${x.level ? `${x.level.now}% → target ${x.level.target}%` : ''}${x.reason ? `, because ${x.reason}` : ''}`))}\n\nTo change one, talk to your KUDO Trainer.` };
   }
 
   if (intent === 'weak') {

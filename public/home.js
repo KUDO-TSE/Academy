@@ -16,10 +16,11 @@ export const COURSE_KINDS = new Set(['lesson', 'practice', 'scenario', 'explain'
 /** A week's steps as courses: the steps of one module make one all-in-one course; anything else stands alone. */
 // A refresher keeps a finished course fresh: a light row ("Refresher: RTMP", what it is, 10 min) with a quiet link.
 const isQuick = (g) => g.items.length === 1 && g.items[0].kind === 'review';
-function quickRow(g, done, href, onStep) {
+// score: only the admin's 12-week view shows a refresher's score (trainees see scores on My Results only).
+function quickRow(g, done, href, onStep, { score = false } = {}) {
   const it = g.items[0], name = (it.title || '').replace(/^(Spaced review|Final review|Refresher|Final refresher):\s*/, '');
   const fin = /^Final/.test(it.title || '');
-  const what = h('span', { class: 'qr-t' }, h('b', null, `${fin ? 'Final refresher' : 'Refresher'}: ${name}`), h('span', null, done ? (it.recorded != null ? `Done, ${it.recorded}%` : 'Done') : `${it.minutes || 10} min to keep a course you finished fresh: its key points, a client, three questions`));
+  const what = h('span', { class: 'qr-t' }, h('b', null, `${fin ? 'Final refresher' : 'Refresher'}: ${name}`), h('span', null, done ? (score && it.recorded != null ? `Done, ${it.recorded}%` : 'Done') : `${it.minutes || 10} min to keep a course you finished fresh: its key points, a client, three questions`));
   return h('li', { class: `lg-row is-quick ${done ? 'is-done' : ''}` }, h('span', { class: 'qr-ic', 'aria-hidden': 'true' }, done ? '✓' : '↻'), what,
     !done && href ? h('a', { class: 'qr-go', href, on: { click: () => onStep(it) } }, 'Start the refresher', h('span', { class: 'sr' }, ` of ${name}`)) : h('span'));
 }
@@ -50,6 +51,8 @@ function event(it, shortOf) {
 // ------------------------------------------------------------------ Your 12 weeks
 // A phase rail on top, then the weeks as a readable list (left) and the selected week's steps (right).
 // This week is open by default. On a phone the week opens under its row.
+// Admin only (the 12 weeks at a glance on the admin Programme page): it shows step scores, so never use it on a
+// trainee page; trainees see scores on My Results only.
 export function weeksCard({ items, week, weeks = 12, phases, levels = [], modules = [], hrefFor = () => null, onStep = () => {}, title = 'Your 12 weeks', pace = null }) {
   const shortOf = (s) => levels.find((l) => l.scenario === s)?.short || null;
   const modTitle = (k) => modules.find((m) => m.key === k)?.title || null;
@@ -97,7 +100,7 @@ export function weeksCard({ items, week, weeks = 12, phases, levels = [], module
       its.length ? h('ul', { class: 'wk-steps' }, courseGroups(its).map((g) => {
         // One all-in-one course: its steps in order, one button that opens the next step to take.
         const left = g.items.filter((i) => !i.done), done = !left.length, nextIt = left[0] || g.items[0], href = hrefFor(nextIt);
-        if (isQuick(g)) return quickRow(g, done, href, onStep);
+        if (isQuick(g)) return quickRow(g, done, href, onStep, { score: true });
         const mins2 = g.items.reduce((t, i) => t + (i.minutes || 0), 0);
         return h('li', { class: `wk-course ${done ? 'done' : ''}` },
           h('span', { class: `wk-tk ${done ? 'on' : ''}`, 'aria-label': done ? 'Done' : 'Not done yet' }, done ? tick(12) : null),
@@ -297,43 +300,9 @@ function courseBtn(g, { href, onClick, strong, size = 'sm' }) {
   return h('a', { class: `btn ${size} ${started ? 'continue' : strong ? 'primary' : ''}`, href, on: { click: onClick } }, courseLabel(started));
 }
 
-/** One week's courses, made for reading at a glance. Each course is one row: where it stands (icon), its name, its steps
- * in order as a small track (done, next, to do, with scores), what is next and roughly how long it takes, and one button. */
-const SICON = {
-  done: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="11" fill="var(--band-ready,#2E9E6B)"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  started: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="var(--started-ring,var(--band-developing,#E2AE2C))" stroke-width="2"/><path d="M12 2a10 10 0 0 1 0 20z" fill="var(--started-fill,var(--band-developing-2,#F8C63F))"/></svg>',
-  todo: '<svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#fff" stroke="var(--band-todo,#A9B6C1)" stroke-width="2" stroke-dasharray="3 3"/></svg>',
-};
-const STATE_TXT = { done: 'Done', started: 'In progress', todo: 'Not started' };
-export function courseList(its, { hrefFor = () => null, onStep = () => {}, strong = false } = {}) {
-  // One main action per week: the course in progress (amber Continue), otherwise the first one to do. The others keep
-  // an outline button.
-  const groups = courseGroups(its), open = groups.filter((g) => g.items.some((i) => !i.done));
-  const lead = open.find((g) => isStarted(g.items)) || open[0];
-  return h('ul', { class: 'cl-list' }, groups.map((g) => {
-    const left = g.items.filter((i) => !i.done), done = !left.length, nextIt = left[0] || g.items[0], href = hrefFor(nextIt);
-    const state = done ? 'done' : isStarted(g.items) ? 'started' : 'todo';
-    const isCourse = !!g.items[0].module && COURSE_KINDS.has(g.items[0].kind);
-    const minsLeft = left.reduce((t, i) => t + (i.minutes || 0), 0);
-    const meta = done ? null : !isCourse ? `About ${mins(minsLeft)}` : `${state === 'started' ? 'Next' : 'Starts with'}: ${STEP[nextIt.kind] || 'Learn'}. About ${mins(minsLeft)}${state === 'started' ? ' left' : ''}`;
-    return h('li', { class: `cl-course is-${state}`, 'data-mod': isCourse ? g.items[0].module : null },
-      h('span', { class: 'cl-ic', role: 'img', 'aria-label': STATE_TXT[state] }, svg(SICON[state])),
-      h('div', { class: 'cl-main' },
-        h('div', { class: 'cl-title' }, href ? h('a', { href, on: { click: () => onStep(nextIt) } }, g.title) : g.title, isCourse ? null : h('span', { class: `chip ${KIND_CHIP[g.items[0].kind] || 'grey'}` }, KIND[g.items[0].kind] || 'Step')),
-        g.items.length > 1 ? h('ol', { class: 'cl-track', 'aria-label': 'Steps of this course' }, g.items.map((i) => {
-          const st = i.done ? 'on' : i === nextIt ? 'next' : '';
-          return h('li', { class: `cl-s ${st} ${i.recorded != null ? (i.below ? 'below' : 'pass') : ''}` },
-            h('span', { class: 'cl-bar', 'aria-hidden': 'true' }),
-            h('span', { class: 'cl-l' }, STEP[i.kind] || KIND[i.kind] || 'Step', i.recorded != null ? h('b', { class: 'cl-sc' }, ` ${i.recorded}%`) : null, h('span', { class: 'sr' }, i.done ? ', done' : i === nextIt ? ', next' : ', to do')));
-        })) : null,
-        meta ? h('div', { class: 'cl-meta' }, meta) : null),
-      h('div', { class: 'cl-act' }, done ? againBtn(isCourse, href) : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : null));
-  }));
-}
-
 /** A week's courses in My Courses, laid out like My Results per course so the two pages read the same way: the
- *  figure on the left (the course test score once taken, otherwise the steps done), the course and what is next, the
- *  steps as keys (a tick when done, the score when there is one, the next step outlined), and one button. */
+ *  figure on the left (the steps done: no scores here, they live on My Results), the course and what is next, the
+ *  steps as keys (a tick when done, the next step outlined), and one button. */
 const KEY_STEPS = [['lesson', 'Learn'], ['practice', 'Practice'], ['scenario', 'Decide'], ['explain', 'Explain it'], ['check', 'Prove it']];
 export function planRows(its, { hrefFor = () => null, onStep = () => {}, strong = false } = {}) {
   const groups = courseGroups(its), open = groups.filter((g) => g.items.some((i) => !i.done));
@@ -343,17 +312,16 @@ export function planRows(its, { hrefFor = () => null, onStep = () => {}, strong 
     if (isQuick(g)) return quickRow(g, done, href, onStep);
     const isCourse = !!g.items[0].module && COURSE_KINDS.has(g.items[0].kind);
     const started = isStarted(g.items), minsLeft = left.reduce((t, i) => t + (i.minutes || 0), 0);
-    const test = g.items.find((i) => i.kind === 'check' || i.kind === 'review');
-    const sc = test?.recorded ?? null, tone = sc == null ? 'todo' : test.below ? 'below' : 'pass';
+    // My Courses shows progress only (steps done), never a score: results live on My Results (Nils, 6 Dec 2026).
+    const tone = done ? 'pass' : 'todo';
     const nDone = g.items.filter((i) => i.done).length;
-    const fig = sc != null ? h('div', { class: 'lg-score' }, h('b', null, `${sc}`, h('small', null, '%')), h('span', null, isCourse ? 'Course test' : 'Score'))
-      : h('div', { class: 'lg-score' }, h('b', null, `${nDone}`, h('small', null, `/${g.items.length}`)), h('span', null, g.items.length > 1 ? 'Steps done' : (KIND[g.items[0].kind] || 'Step')));
+    const fig = h('div', { class: 'lg-score' }, h('b', null, `${nDone}`, h('small', null, `/${g.items.length}`)), h('span', null, g.items.length > 1 ? 'Steps done' : (KIND[g.items[0].kind] || 'Step')));
     const meta = done ? (isCourse ? 'Course complete' : 'Done') : isCourse ? `${started ? 'Next' : 'Starts with'}: ${STEP[nextIt.kind] || 'Learn'}. About ${mins(minsLeft)}${started ? ' left' : ''}` : `About ${mins(minsLeft)}`;
     const keys = isCourse ? h('ol', { class: 'keys', 'aria-label': 'Steps of this course' }, KEY_STEPS.map(([k, l]) => {
       const it = g.items.find((i) => i.kind === k);
       if (!it) return h('li', { class: 'key none', 'aria-hidden': 'true' });
-      const v = it.recorded, cls = v != null ? (it.below ? 'below' : 'pass') : it.done ? 'pass k-done' : it === nextIt ? 'next' : 'off';
-      return h('li', { class: `key ${cls}` }, h('span', { class: 'key-l' }, l), h('span', { class: 'key-cap' }, v != null ? `${v}` : it.done ? 'Done' : '–'));
+      const cls = it.done ? 'pass k-done' : it === nextIt ? 'next' : 'off';
+      return h('li', { class: `key ${cls}` }, h('span', { class: 'key-l' }, l), h('span', { class: 'key-cap' }, it.done ? 'Done' : '–'));
     })) : h('span', { class: 'pl-nokeys' });
     return h('li', { class: `lg-row ${tone} is-${done ? 'done' : started ? 'started' : 'todo'}`, 'data-mod': isCourse ? g.items[0].module : null },
       fig,
@@ -414,29 +382,6 @@ export function monthPlan({ items, week, phases, levels = [], modules = [], href
   return h('section', { class: 'card month-plan plan-weeks' }, h('div', { class: 'sec-head' }, h('h2', null, 'My Program'), h('p', { class: 'sub' }, 'Pick a month to see it week by week. Each course is all-in-one: learn, practice, decide, explain and prove.')), tabs, body);
 }
 
-/** Home: this week only. The week's steps (and anything left from earlier weeks), the KUDO Trainer\'s session if one is
- *  planned, and a way to the whole Program. */
-export function thisWeekCard({ items, week, weeks = 12, hrefFor = () => null, onStep = () => {} }) {
-  const late = items.filter((i) => mine(i) && !i.done && i.week && i.week < week);
-  const now = items.filter((i) => mine(i) && i.week === week);
-  const trainer = items.filter((i) => !mine(i) && i.week === week);
-  const left = now.filter((i) => !i.done), minsLeft = left.reduce((t, i) => t + (i.minutes || 0), 0);
-  // KUDOG's line carries no number (the time left sits next to the week, in plain type).
-  const note = !now.length && !late.length ? 'A lighter week: nothing planned. Catch your breath or get ahead in My Courses.'
-    : !left.length && !late.length ? 'Everything for this week is done. Good dog! I mean, good job.'
-      : late.length ? "Let's start with what is left from earlier, then this week's courses."
-        : 'At your own pace, one course at a time. I\'m right here.';
-  const total = minsLeft + late.reduce((t, i) => t + (i.minutes || 0), 0);
-  return h('section', { class: 'card tw-card' },
-    h('div', { class: 'tw-head' }, h('div', { class: 'tw-tt' }, h('h2', null, 'This week\'s courses'), h('span', { class: 'tw-wk' }, `Week ${week} of ${weeks}${total ? `, about ${mins(total)} of work` : ''}`)),
-      h('a', { class: 'tw-all', href: '#training' }, 'Your whole Program')),
-    kudogNote(note),
-    // The same rows as My Courses (month-plan styles them), so a course looks the same on both pages.
-    late.length ? h('div', { class: 'tw-sec month-plan' }, h('h3', null, 'Left from earlier weeks'), planRows(late, { hrefFor, onStep, strong: true })) : null,
-    now.length ? h('div', { class: 'tw-sec month-plan' }, late.length ? h('h3', null, 'Planned this week') : null, planRows(now, { hrefFor, onStep, strong: !late.length })) : null,
-    trainer.length ? h('ul', { class: 'tw-trainer' }, trainer.map((it) => h('li', null, h('b', null, it.title), h('span', null, it.done ? 'Done' : (/KUDO Trainer/.test(it.title) ? 'They book the time with you.' : 'With your KUDO Trainer, who books the time with you.'))))) : null);
-}
-
 /** Home: My Readiness as one figure, pointing to My Progress for the detail. */
 export function readinessGlance({ start, now, levels = [] }) {
   const tg = levels.length ? Math.round(levels.reduce((t, l) => t + (l.target || 0), 0) / levels.length) : null;
@@ -466,7 +411,6 @@ export function weekRecapCard(api) {
     const runs = ev.filter((e) => e.type === 'sandbox').length;
     const minutes = (d.visits || []).filter((v) => { const t = new Date(v.start); return t >= lastMon && t < thisMon; }).reduce((t, v) => t + (v.minutes || 0), 0);
     if (!steps && !tests.length && !cards && !runs) return; // nothing to recap: no card, no guilt
-    const avg = tests.length ? Math.round(tests.reduce((t, e) => t + Number(e.score), 0) / tests.length) : null;
     const line = cards ? 'A new card in your collection, too. Proud of you!' : tests.length ? 'Tests done and dusted. Here is your week, in short.' : 'Steady work last week. Here is what you did.';
     const fig = (n, l) => h('div', { class: 'wr-fig' }, h('b', null, n), h('span', null, l));
     const close = h('button', { type: 'button', class: 'wr-x', 'aria-label': 'Put last week\'s recap away', on: { click: () => { try { localStorage.setItem(key, '1'); } catch { /* ignore */ } card.remove(); } } }, '×');
@@ -476,7 +420,7 @@ export function weekRecapCard(api) {
       kudogNote(line),
       h('div', { class: 'wr-figs' },
         steps ? fig(String(steps), steps === 1 ? 'course step done' : 'course steps done') : null,
-        tests.length ? fig(`${avg}%`, tests.length === 1 ? 'on your test' : `average on ${tests.length} tests`) : null,
+        tests.length ? fig(String(tests.length), tests.length === 1 ? 'test taken' : 'tests taken') : null, // the scores are on My Results
         runs ? fig(String(runs), runs === 1 ? 'sandbox exercise' : 'sandbox exercises') : null,
         cards ? fig(String(cards), cards === 1 ? 'card earned' : 'cards earned') : null,
         minutes ? fig(mins(minutes), 'in the Academy') : null));
