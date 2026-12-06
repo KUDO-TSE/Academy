@@ -3,6 +3,25 @@
 Read this first, then `docs/HISTORY.md` (who's who, what was decided and why, confirmed product facts), `README.md` (how everything works, section by section) and `PENDING.md` (what's left). The live
 to-do list is the **Launch** page in the Academy (admins); "Copy the updates for Claude" there gives you what changed.
 
+## How every Academy request is handled (Nils, 6 Dec 2026)
+This is the workflow for every request about the Academy, big or small.
+1. **Skills first.** Before starting, check every available skill and pick the ones that help reach the goal
+   (for example frontend-design and canvas-design for visuals, anti-ai-slop-writing for copy, security-audit for
+   security, dataviz for charts, agent-browser or the browser skills for checks). Use them.
+2. **Call the review team.** Send the work to every reviewer whose field it touches, as separate review agents:
+   - Head of Design: visual approval against the Academy identity (warm, KUDOG, Pixar-like), accessibility.
+   - Director of Production: storytelling, continuity and consistency of content, gameplay, trainee retention,
+     written identity (the writing style rules below).
+   - Head of Engineering: the most optimized and efficient code, tests, no dead code.
+   - Head of Infosec: data protection and security compliance.
+   - Head of Technical Content: anything about how KUDO works (product facts, real screen labels, the "Facts"
+     rule below).
+3. **Claude is the reviewer of the team.** Each reviewer answers ACCEPT or DECLINE with blockers and improvements.
+   Claude accepts or declines their findings, applies the fixes, and sends the work back with clear guidance until
+   every relevant reviewer accepts.
+4. **Nils only sees the final version:** shipped, deployed, checked, with a short summary of what the reviews
+   changed.
+
 ## The project
 - KUDO Academy at academy.kudo.ai: internal training for KUDO teams. Client-facing team from 17 Dec 2026 (all-hands
   reveal; the launch team's 12 weeks start on 17 Dec, each trainee seeing their Program once it's approved); the other departments in Q1 2027 (Launch page, Extended access).
