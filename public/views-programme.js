@@ -2,7 +2,7 @@ import { h, api, toast, fmtDate, svg, tipI, metaRow, mark, firstName } from './u
 import { monthPlan, isStarted, courseLabel, COURSE_KINDS, weekRecapCard, homeHub } from './home.js';
 import { SCENARIOS as SANDBOXES } from './sandbox.js';
 import { storyPlayer, bookPlayer } from './story.js';
-import { recapBanner, revealRecap } from './recap.js';
+import { recapBanner, showRecap } from './recap.js';
 import { checkForm, resultView, walkthroughCard, explainCard, feedbackCard, kudogNote, scoreRing } from './assess-ui.js';
 import { wallTeaser } from './wall.js';
 import { cheer, kudogConfirm } from './kudog.js';
@@ -386,6 +386,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   const focusOn = !admin && m.key !== 'baseline';
   let items = planItems;
   const mineOf = () => items.filter((i) => i.module === m.key);
+  // The course has a recap only when it's in the trainee's Program with steps of their own (the server's rule).
+  const hasRecap = () => items.some((i) => i.module === m.key && i.owner === 'you' && COURSE_KINDS.has(i.kind));
   const mine = mineOf();
   // The reason this course is in the plan. Step-by-step instructions (practise, decide, explain, prove it) already sit in their step cards.
   const HOWTO = new Set(['practice', 'scenario', 'explain']);
@@ -468,20 +470,55 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       nb.box.hidden = false;
       nb.box.replaceChildren(nx
         ? h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, `${STEP_NAME[after]}: done.`), ` Next is step ${num(nx)}, ${STEP_NAME[nx]}.`), h('button', { type: 'button', class: 'btn primary sm', on: { click: closeFocus } }, 'Back to the course page'))
-        : h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, 'Every step is done.'), ' KUDOG has your course recap.'), h('button', { type: 'button', class: 'btn primary sm', on: { click: () => finishModule(true) } }, 'See my recap')));
+        : hasRecap() ? h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, 'Every step is done.'), ' KUDOG has your course recap.'), h('button', { type: 'button', class: 'btn primary sm', on: { click: () => finishModule(true) } }, 'See my recap'))
+          : h('div', { class: 'row spread' }, h('span', null, mark(true), ' ', h('b', null, 'Every step is done.')), h('button', { type: 'button', class: 'btn primary sm', on: { click: closeFocus } }, 'Back to the course page')));
     }
   };
   // The module is finished: KUDOG's recap opens by itself; closing it moves the trainee on.
   let finishing = false, stayHere = false;
+  let poke = null; // set while KUDOG waits for the last result: a click on "See my recap" asks again at once
   const finishModule = async (asked) => {
-    if (finishing) return; finishing = true;
+    if (finishing) { if (asked) poke?.(); return; }
+    if (!hasRecap()) { closeFocus(); return; } // a course outside the Program (the 15 situations from About): no recap exists
+    finishing = true;
     closeFocus();
     const here = location.hash;
     wasComplete = true; // from now on in this visit, a step taken again is practice and ends on the course page
     stayHere = false;
-    const shown = await revealRecap(() => { setTimeout(() => { if (!stayHere && location.hash === here) location.hash = `#${document.body.dataset.me === '1' ? 'me-' : ''}training`; }, 0); });
+    const onClose = () => { setTimeout(() => { if (!stayHere && location.hash === here) location.hash = `#${document.body.dataset.me === '1' ? 'me-' : ''}training`; }, 0); };
+    // This course's own recap (not "any pending one"): 'open' when it opened, 'seen' when it was seen before, null while
+    // the server doesn't call the course complete yet (an answer still being read by the AI review, a few seconds).
+    const tryOwn = async () => {
+      if (document.querySelector('.kd-modal, .reveal, .nr-ov, .tour-layer, .fm:not([hidden])')) return 'busy'; // never over another window or a step: wait
+      const r = (await api('GET', `/api/me/modules/${m.key}/recap`).catch(() => null))?.recap;
+      if (!r?.complete) return null;
+      if (r.shown && !asked) return 'seen';
+      if (r.shown) { showRecap(r, { markSeen: false }); return 'open'; } // asked again: show it, and stay on the page
+      showRecap(r, { onClose });
+      return 'open';
+    };
+    let got = await tryOwn();
+    // Another window open (a new card, the tour): wait for it quietly; KUDOG only speaks when an answer is really being read.
+    for (let i = 0; i < 24 && got === 'busy' && page.isConnected && location.hash === here; i += 1) { await new Promise((r) => setTimeout(r, 1250)); got = await tryOwn(); }
+    // Not complete yet: KUDOG says so and keeps asking for a little while, then the window opens by itself. The same
+    // for a click on "See my recap": a click during the wait asks again at once (poke).
+    const waited = got === null;
+    if (waited) {
+      recapBox.replaceChildren(kudogNote('You did every step! I\'m reading your last answer, and your recap opens in a moment.'));
+      recapBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      for (let i = 0; i < 12 && (got === null || got === 'busy') && page.isConnected && location.hash === here; i += 1) {
+        await new Promise((r) => { poke = r; setTimeout(r, 2500); });
+        poke = null;
+        if (page.isConnected && location.hash === here) got = await tryOwn();
+      }
+    }
+    const shown = got === 'open';
     finishing = false;
-    if (!shown && asked) { recapBox.replaceChildren(recapBanner(m.key)); recapBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    // The note never stays once the window has opened: the course-complete line takes its place. If the answer is
+    // still being read after the wait, KUDOG says so rather than going quiet.
+    if (!page.isConnected) return;
+    if (waited && got === null) recapBox.replaceChildren(kudogNote('Still reading your last answer. Come back to this page in a minute and your recap will be here!'), recapBanner(m.key));
+    else if (waited || !shown) { recapBox.replaceChildren(recapBanner(m.key)); if (!shown && asked) recapBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   };
   // Refresh the step states in place (no page reload, no jump to the top).
   const refresh = async ({ advanceFrom } = {}) => {
@@ -527,14 +564,14 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       if (allDone() && wasComplete) {
         // A retake on a finished course: practice, back to the course page.
         foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: closeFocus } }, 'Back to the course page'));
-      } else if (allDone()) {
+      } else if (allDone() && hasRecap()) {
         foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: () => finishModule(true) } }, 'See my recap'));
         // KUDOG opens the recap by himself once the trainee has scrolled through the answers.
         const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); setTimeout(() => finishModule(false), 1200); } });
         setTimeout(() => io.observe(foot), 1500); // after the scroll to the result has settled
       } else {
         // Back to the course page, which offers the next step (see paintCover).
-        if (nx) foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: closeFocus } }, 'Back to the course page'));
+        if (nx || allDone()) foot.append(h('button', { type: 'button', class: 'btn primary', on: { click: closeFocus } }, 'Back to the course page'));
       }
       if (!nx && !allDone()) foot.append(h('a', { class: 'btn', href: '#training' }, 'Back to My Courses'));
     } }));
@@ -621,7 +658,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     // The last page of Learn: Next also ticks Learn off (the same as "I have worked through the lesson").
     if (k === 'lesson' && lessonOpen()) { markLesson(); return; }
     // The end of a step: back to the course page, which offers the next one (or the recap when the course just got done).
-    if (allDone() && !wasComplete) finishModule(true);
+    if (allDone() && !wasComplete && hasRecap()) finishModule(true);
     else closeFocus();
   };
   const paintFocus = () => {
@@ -639,7 +676,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     fm.start.hidden = atStart();
     const label = st && st.i < st.N - 1 ? 'Next'
       : k === 'lesson' && lessonOpen() ? 'Done'
-        : allDone() && !wasComplete ? 'See my recap' : 'Back to the course page';
+        : allDone() && !wasComplete && hasRecap() ? 'See my recap' : 'Back to the course page';
     fm.nextLabel.textContent = label;
     fm.next.classList.toggle('is-end', !(st && st.i < st.N - 1));
   };
