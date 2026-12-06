@@ -237,8 +237,7 @@ export function programmeView(data, { readOnly = false, banner = null, part = 'h
         // Your three focus areas: what they are and why, and where they sit in the Program. No scores here: the
         // results live on Home and My Progress; this page is about the Program.
         st.kind && st.kind !== 'program' ? null : h('section', { class: 'card focus-card fc-plan' }, h('h2', null, 'My focus areas'),
-          h('p', { class: 'sub' }, plan.focusPinned ? 'Chosen with your KUDO Trainer.' : 'Picked from your initial assessment, your clients and your team\'s priorities.', ' They come first in your Program, with extra practice and spaced reviews.'),
-          kudogNote(plan.focusPinned ? 'Your KUDO Trainer and I picked these. They come first, with extra practice:' : 'I picked these for you. They come first, with extra practice:'),
+          kudogNote(plan.focusPinned ? 'Your KUDO Trainer and I picked these. They come first in your Program, with extra practice and refreshers:' : 'I picked these from your initial assessment, your clients and your team\'s priorities. They come first in your Program, with extra practice and refreshers:'),
           plan.focus.length ? h('ol', { class: 'fc-list' }, plan.focus.map((s2, k) => {
             const l = st.levels.find((x) => x.scenario === s2) || { short: s2 };
             const mod = st.items.find((i) => i.scenario === s2 && COURSE_KINDS.has(i.kind) && i.week);
@@ -732,7 +731,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     // hand-over side by side. The admin preview keeps its stacked layout.
     ...(baseline ? [] : (() => {
       const objectives = m.noLesson ? null : h('div', { class: 'card cp-obj' }, h('h2', null, 'What you\'ll be able to do'), h('ol', { class: 'obj' }, m.objectives.map((o) => h('li', null, o))));
-      const resources = m.noLesson ? null : h('div', { class: 'card' }, h('h2', null, 'Resources to go deeper'), h('p', { class: 'sub' }, 'Videos, the CM Onboarding Guide and the Help Center'),
+      const resources = m.noLesson ? null : h('div', { class: 'card' }, h('h2', null, 'Resources to go deeper'),
         m.learn.map((r) => h('a', { class: 'res', href: r.url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'chip res-k' }, { video: 'Video', guide: 'Guide', article: 'Help Center' }[r.type]), h('span', null, r.title, r.note ? h('span', { class: 'muted small' }, `, ${r.note}`) : null))));
       const handover = m.noLesson || !m.escalate?.length ? null : h('div', { class: 'card' }, h('h2', null, 'When to hand over to Technical Support'), h('ul', { class: 'esc' }, m.escalate.map((e) => h('li', null, e))));
       if (admin) return [h('div', { class: 'grid g-8-4' }, h('div', { class: 'stack' }, lessonCard, practiceCard), h('div', { class: 'stack' }, objectives, resources, handover))];

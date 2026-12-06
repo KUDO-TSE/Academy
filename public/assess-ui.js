@@ -520,7 +520,7 @@ export async function challengeView() {
     const r = info.run, st = info.standing || {}, rank = st.place?.rank ?? 1, of = st.place?.of ?? Math.max(1, (st.rows || []).length);
     kudogSays({ title: 'Congratulations!', mood: rank <= 3 ? 'excited' : 'happy',
       say: [rank === 1 ? 'Top of the board! Woof!' : rank <= 3 ? 'You\'re on the podium!' : 'Well played, good human!',
-        `Your place can still change until ${closes} (Paris time), when the results are final. Come back on ${next} for the next challenge.`],
+        `Your place can still change until ${closes} (Paris time). Next challenge on ${next}!`],
       body: h('div', { class: 'wc-figs wc-congrats' }, fig('Your score', `${Math.round(r.correct)} of ${r.total}`), fig('Your time', clock(r.seconds)), fig('Your place right now', `${ord(rank)} of ${of}`, 'hl')),
       actions: (close) => [h('button', { class: 'btn continue', on: { click: close } }, 'See the standing')] });
   };
@@ -555,9 +555,9 @@ export async function challengeView() {
   if (c.doneThisWeek) showDone(c);
   else if (!c.open) {
     run.className = 'card wc-run wc-done';
-    run.replaceChildren(h('h2', null, 'This week\'s challenge'), countdown('Next week\'s challenge starts in', c.standing.nextOpensAt),
+    run.replaceChildren(...[h('h2', null, 'This week\'s challenge'), countdown('Next week\'s challenge starts in', c.standing.nextOpensAt),
       kudogNote(`This week's challenge is closed: the results are final. The next one opens on ${next}.`),
-      quickLearns ? h('p', { class: 'wc-hint' }, 'Meanwhile, a few Quick Learns:') : null, quickLearns);
+      quickLearns].filter(Boolean));
   } else {
     // One clear order: the title and the time left, what it is, three facts, then the button. KUDOG says one line.
     const players = c.standing?.rows?.length || 0;

@@ -1106,7 +1106,6 @@ body.warm .wc-fig span{font-size:13.5px;font-weight:700;color:var(--coat-ink);wh
 body.warm .wc-fig b{font-size:24px;font-weight:900;color:var(--ink);letter-spacing:-.02em;line-height:1.15}
 body.warm .wc-fig.hl b{color:var(--coat-ink)}
 body.warm .wc-go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px}
-body.warm .wc-hint{font-size:13.5px;color:var(--ink-3)}
 body.warm .wc-runhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 body.warm .wc-clock{display:grid;justify-items:end;background:var(--coat-tint);border-radius:14px;padding:6px 14px}
 body.warm .wc-clock span{font-size:12px;font-weight:700;color:var(--coat-ink)}
@@ -3155,7 +3154,7 @@ body.warm .cr-name small{display:block;font-size:12.5px;font-weight:600;color:va
 body.warm .cr-val{font-family:var(--round);font-weight:900;font-size:15px;color:var(--ink-2);white-space:nowrap}
 body.warm .cr-steps li.is-low .cr-val{color:#9A4F12}
 body.warm .cr-next{display:flex;gap:8px;align-items:baseline;margin:14px 0 0;font-size:15px}
-body.warm .cr-next span{font-size:13px;font-weight:800;color:var(--ink-3)}
+body.warm .cr-next span{font-size:13px;font-weight:800;color:var(--ink-3);white-space:nowrap}
 @media (max-width:560px){body.warm .cr-steps{grid-template-columns:minmax(0,1fr)}body.warm .cr-hero{flex-direction:column;align-items:flex-start}}
 /* Brag: the message as the team will see it, then your own line. */
 body.warm .brag{display:grid;gap:10px;text-align:left}
@@ -4402,7 +4401,7 @@ body.warm .hof-scene .hof-say.pop{animation:hof-pop .28s cubic-bezier(.2,.9,.3,1
   body.warm .wc-run.wc-done>.cd{grid-column:1;grid-row:2;margin:0;align-self:start}
   body.warm .wc-run.wc-done>.kd-note{grid-column:2;grid-row:1;margin:0}
   body.warm .wc-run.wc-done>.wc-figs{grid-column:2;grid-row:2;margin:0}
-  body.warm .wc-run.wc-done>.wc-hint{grid-column:2;grid-row:2;margin:0}
+  body.warm .wc-run.wc-done>.kd-note+.kd-link{grid-row:2;align-self:start}
   body.warm .wc-run.wc-done>.kd-link{grid-column:2;grid-row:3;margin:0}
   body.warm .wc-run.wc-done>details{grid-column:1 / -1;margin-top:14px}
   body.warm .wc-run.wc-done>.wc-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #F0E3D2;border-radius:16px;background:#FFFCF8;align-self:stretch}
@@ -4534,3 +4533,8 @@ body.warm .tw2-modal .tw-note{background:#FBF6EF}
 @media (max-width:760px){body.warm .tw2 .tw2-board{padding-left:0}body.warm .tw2 .tw2-notes{padding-left:12px!important}body.warm .tw2 .tw2-kd{display:none}body.warm .tw2 .tw2-notes{grid-template-columns:repeat(2,minmax(0,1fr));padding:18px 12px 20px}body.warm .tw2 .tw2-boardcard{padding:10px}}
 /* KUDOG's windows on a phone: a smaller KUDOG, so his bubble gets the width */
 @media (max-width:560px){body.warm .kd-says{gap:8px}body.warm .kd-says .kd-live{width:84px!important;height:84px!important;flex:none}body.warm .kd-says .kd-bubble{flex:1;min-width:0}}
+/* KUDOG's windows (course complete, challenge congratulations): his bubble in his own hand, warm ink on cream */
+body.warm .kd-says .kd-bubble.kd-hand{background:#FFF3E4;border-radius:18px;padding:14px 18px;font-family:var(--hand);font-size:23px;line-height:1.25;font-weight:600;color:var(--coat-ink);align-self:center}
+body.warm .kd-says .kd-bubble.kd-hand::before{border-right-color:#FFF3E4}
+body.warm .kd-says .kd-bubble.kd-hand p{margin:0 0 4px}body.warm .kd-says .kd-bubble.kd-hand p:last-child{margin:0}
+@media (max-width:560px){body.warm .kd-says .kd-bubble.kd-hand{font-size:20px;padding:12px 14px}}

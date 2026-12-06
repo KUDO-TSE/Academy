@@ -289,7 +289,9 @@ export const kudogFace = () => h('i', { class: 'kd-face', 'aria-hidden': 'true',
  *  body: extra content under the bubble. actions(close): buttons. Returns close(). */
 export function kudogSays({ title, say, mood = 'happy', body = null, actions = null, wide = false, onClose } = {}) {
   const dog = kudogPuppet({ size: 96 });
-  const bubble = h('div', { class: 'kd-bubble' }, h('b', { class: 'kd-name' }, 'KUDOG'), ...(Array.isArray(say) ? say : [say]).map((p) => (typeof p === 'string' ? h('p', null, p) : p)));
+  // KUDOG speaks in his own hand (the Academy rule: handwriting means KUDOG is talking), so no name label is shown;
+  // screen readers still hear who says it.
+  const bubble = h('div', { class: 'kd-bubble kd-hand' }, h('span', { class: 'sr' }, 'KUDOG says: '), ...(Array.isArray(say) ? say : [say]).map((p) => (typeof p === 'string' ? h('p', null, p) : p)));
   const close = modal(title, h('div', null, h('div', { class: 'kd-says' }, dog.el, bubble), body), { actions, cls: `kd-modal ${wide ? 'wide' : ''}`, onClose: () => { dog.stop(); onClose?.(); } });
   dog.start(); setTimeout(() => dog.mood(mood), 250);
   return Object.assign(close, { dog });

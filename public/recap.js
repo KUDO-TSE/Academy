@@ -53,14 +53,12 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
       r.next ? h('a', { class: 'btn primary', href: `#${href(r.next.module ? `module-${r.next.module}` : 'training')}`, on: { click: close } }, 'Keep going') : h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going')];
   } else if (r.verdict === 'support') {
     mood = 'concerned';
-    const parts = [];
-    if (r.overall < r.pass) parts.push(`under the ${r.pass}% mark`);
-    if (r.initial != null && r.overall < r.initial) parts.push(`a little under the ${r.initial}% you started with on ${r.scenario}`);
-    say = [`You completed ${r.title}, and that deserves a tail wag.`, `Your course score is ${r.overall}%, ${parts.join(', and ')}. That happens to everyone: now we know exactly where to train, and I'll be right here with you.`];
+    // His bubble stays short (it's in his hand); the score and what it means sit in the panel below.
+    say = [`You finished ${r.title}, and that deserves a tail wag!`, 'Now we know exactly where to train, and I\'ll be right here with you.'];
     actions = (close) => [h('button', { type: 'button', class: 'btn', on: { click: close } }, 'Later'), h('a', { class: 'btn primary', href: `#${href(`module-${r.key}`)}`, on: { click: close } }, 'Train on it now')];
   } else {
     mood = 'happy';
-    say = [`You completed every step of ${r.title}. Nicely done!`];
+    say = [`You finished every step of ${r.title}. Nicely done!`];
     actions = (close) => [h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going')];
   }
   const body = h('div', null, scoreTable(r), r.verdict === 'support' ? trainingPlan(r) : r.next ? h('p', { class: 'cr-next' }, h('span', null, 'Next up'), h('b', null, r.next.title)) : null);
