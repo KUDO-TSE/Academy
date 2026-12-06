@@ -7,7 +7,7 @@ import { kudogFilm, kudogQuips } from './kudog.js';
 
 const tick = (s = 14) => svg(`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`);
 export const weeksLabel = (p) => (p.weeks[0] === p.weeks[1] ? `Week ${p.weeks[0]}` : `Weeks ${p.weeks[0]} to ${p.weeks[1]}`);
-export const mins = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`);
+export const mins = (m) => (m < 60 ? `${m}\u00a0min` : `${Math.floor(m / 60)}\u00a0h${m % 60 ? `\u00a0${m % 60}` : ''}`);
 const KIND = { scenario: 'Decide', explain: 'Explain it', survey: 'Survey', lesson: 'Lesson', practice: 'Practice', check: 'Prove it', review: 'Refresher', baseline: 'Baseline', missed: 'Revisit', teach: 'Teach-back', pair: 'Pairing', one_to_one: 'With your KUDO Trainer', milestone: 'Milestone', about: 'About you' };
 const KIND_CHIP = { lesson: 'blue', practice: 'amber', check: 'green', review: 'green', scenario: 'grey', explain: 'grey', baseline: 'green' };
 const mine = (i) => (i.owner || 'you') === 'you';
@@ -288,7 +288,7 @@ export const isStarted = (its) => its.some((i) => i.done) && its.some((i) => !i.
 export const courseLabel = (started) => (started ? 'Continue the course' : 'Take the course');
 // A finished course: one quiet way back in to practice it again (the course page then shows a recap card per step).
 // Other finished items just say Done.
-function againBtn(g, isCourse, href) {
+function againBtn(isCourse, href) {
   if (!isCourse || !href) return h('span', { class: 'cl-done' }, 'Done');
   return h('a', { class: 'btn sm again', href, on: { click: () => { try { sessionStorage.removeItem('academy.focusStep'); } catch { /* not kept */ } } } }, 'Practice it again');
 }
@@ -327,7 +327,7 @@ export function courseList(its, { hrefFor = () => null, onStep = () => {}, stron
             h('span', { class: 'cl-l' }, STEP[i.kind] || KIND[i.kind] || 'Step', i.recorded != null ? h('b', { class: 'cl-sc' }, ` ${i.recorded}%`) : null, h('span', { class: 'sr' }, i.done ? ', done' : i === nextIt ? ', next' : ', to do')));
         })) : null,
         meta ? h('div', { class: 'cl-meta' }, meta) : null),
-      h('div', { class: 'cl-act' }, done ? againBtn(g, isCourse, href) : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : null));
+      h('div', { class: 'cl-act' }, done ? againBtn(isCourse, href) : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : null));
   }));
 }
 
@@ -360,7 +360,7 @@ export function planRows(its, { hrefFor = () => null, onStep = () => {}, strong 
       h('div', { class: 'lg-t' }, href ? h('a', { href, on: { click: () => onStep(nextIt) } }, h('b', null, g.title)) : h('b', null, g.title),
         h('span', { class: `lg-meta ${started && !done ? 'is-next' : ''}` }, meta)),
       keys,
-      done ? againBtn(g, isCourse, href) : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : h('span'));
+      done ? againBtn(isCourse, href) : href ? courseBtn(g, { href, onClick: () => onStep(nextIt), strong: strong && g === lead }) : h('span'));
   }));
 }
 

@@ -68,33 +68,33 @@ export function wallView() {
   const remove = (p, close) => async () => {
     const ok = await kudogConfirm({ title: 'Remove this post?', text: `${p.who}'s post about ${p.card.title} leaves the Team wall for everyone. The card stays in their binder, and they can't post it again.`, yes: 'Remove it', no: 'Keep it' });
     if (!ok) return;
-    try { await api('DELETE', `/api/me/wall/${p.id}`); w.posts = w.posts.filter((x) => x !== p); close(); draw(); } catch { /* left as is */ }
+    try { await api('DELETE', `/api/me/wall/${p.id}`); w.posts = w.posts.filter((x) => x !== p); draw(); close(); (notes.querySelector('.tw2-note') || document.querySelector('#main'))?.focus(); } catch { /* left as is */ }
   };
   // A post in full, in a window: the card, who and when, KUDOG's line, the trainee's own words, the Paw five.
   const open = (p) => {
     let close = () => {};
     const body = h('div', { class: 'tw2-full' },
       h('div', { class: 'tw2-dh' }, h('div', { class: 'tw2-dcard', 'aria-hidden': 'true' }, cardArt(p.card, { size: 112 })),
-        h('div', null, h('span', { class: 'tw2-k' }, ago(p.at)), h('h3', null, p.mine ? 'You' : p.who), h('p', { class: 'tw2-what' }, `shared ${p.card.title}`))),
+        h('div', null, h('span', { class: 'tw2-k' }, ago(p.at)), h('h3', null, p.mine ? 'You' : p.who), h('p', { class: 'tw2-what' }, 'shared this card'))),
       kudogNote(p.text),
-      p.note ? h('p', { class: 'tw-note' }, h('span', { class: 'tw-q', 'aria-hidden': 'true' }, '“'), p.note) : null,
+      p.note ? h('p', { class: 'tw-note' }, h('span', { class: 'tw-q', 'aria-hidden': 'true' }, '“'), p.note, h('span', { class: 'tw-q', 'aria-hidden': 'true' }, '”')) : null,
       h('div', { class: 'tw-acts' }, pawButton(p, { onChange: draw }), w.canRemove ? h('button', { type: 'button', class: 'tw-rm', on: { click: () => remove(p, close)() } }, 'Remove') : null));
-    close = modal(p.card.title, body, { cls: 'tw2-modal' });
+    // The board may redraw while the window is open (a paw, a removal): focus goes back to the same note when it's still there.
+    close = modal(p.card.title, body, { cls: 'tw2-modal', onClose: () => notes.querySelector(`[data-id="${p.id}"]`)?.focus() });
   };
-  const note = (p, cls, i) => h('button', { type: 'button', class: `tw2-note ${cls}${p.mine ? ' mine' : ''}`, 'aria-label': `${p.mine ? 'You' : p.who} shared ${p.card.title}, ${ago(p.at)}. Open the post.`, on: { click: () => open(p) } },
+  const note = (p, cls, i) => h('button', { type: 'button', 'data-id': p.id, class: `tw2-note ${cls}${p.mine ? ' mine' : ''}`, 'aria-label': `${p.mine ? 'You' : p.who} shared ${p.card.title}, ${ago(p.at)}. Open the post.`, on: { click: () => open(p) } },
     h('i', { class: i % 3 === 1 ? 'tw2-tape' : 'tw2-pin', 'aria-hidden': 'true' }), h('span', { class: 'tw2-art', 'aria-hidden': 'true' }, cardArt(p.card, { size: 60 })),
     h('b', null, p.mine ? 'You' : p.who), h('span', { class: 'tw2-t' }, p.card.title), p.paws ? h('span', { class: 'tw2-paws', 'aria-hidden': 'true' }, pawIcon(), String(p.paws)) : null);
-  const drawBoard = () => {
+  const draw = () => {
     const { over, grid } = onBoard(w.posts);
-    if (!grid.length) { notes.replaceChildren(h('p', { class: 'tw2-empty' }, 'Nothing on the board yet. Earn a card, tap Brag about it, and I\'ll pin it up here!')); return; }
+    if (!grid.length) { notes.replaceChildren(h('p', { class: 'tw2-empty' }, 'Nothing on the board yet. Be the first!')); return; }
     // Newest first in reading order: the notes pinned over the others (o0, the newest, lies on top), then the grid.
     notes.replaceChildren(...over.map((p, i) => note(p, `is-over o${i}`, i + 1)), ...grid.map((p, i) => note(p, `s${i}`, i)));
   };
-  function draw() { drawBoard(); }
 
   (async () => {
     try {
-      const [wall, news] = await Promise.all([api('GET', '/api/me/wall?limit=60'), api('GET', '/api/me/wall/news')]);
+      const [wall, news] = await Promise.all([api('GET', `/api/me/wall?limit=${BOARD_GRID + BOARD_OVER}`), api('GET', '/api/me/wall/news')]);
       w = wall;
       const intro = news.paws.length ? kudogNote(pawLine(news.paws)) : kudogNote('Earn a card, open it in My Collection and tap Brag about it. I\'ll pin it on the board!');
       intro.classList.add('tw-intro'); head.firstChild.append(intro);

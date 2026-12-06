@@ -49,7 +49,7 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
   if (r.verdict === 'great') {
     mood = 'excited';
     say = [`Woof woof! You finished ${r.title}. That's a proper KUDO expert move. Proud of you!`];
-    actions = (close) => [h('a', { class: 'btn', href: `#${href(`module-${r.key}`)}`, on: { click: close } }, 'See the course'),
+    actions = (close) => [h('a', { class: 'btn', href: `#${href(`module-${r.key}`)}`, on: { click: toCourse(r.key, null, close) } }, 'See the course'),
       r.next ? h('a', { class: 'btn primary', href: `#${href(r.next.module ? `module-${r.next.module}` : 'training')}`, on: { click: close } }, 'Keep going') : h('button', { type: 'button', class: 'btn primary', on: { click: close } }, 'Keep going')];
   } else if (r.verdict === 'support') {
     mood = 'concerned';
@@ -57,8 +57,7 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
     say = [`You finished ${r.title}, and that deserves a tail wag!`, 'Now we know exactly where to train, and I\'ll be right here with you.'];
     // Train on it now opens the course on the step with the lowest result (the sandbox is part of Practice).
     const weakest = (() => { const low = r.tasks.filter((t) => t.score != null && t.score < r.pass).sort((a, b) => a.score - b.score)[0]; return low ? (low.kind === 'sandbox' ? 'practice' : low.kind) : null; })();
-    const train = (close) => () => { try { if (weakest) sessionStorage.setItem('academy.focusStep', weakest); } catch { /* not kept */ } close(); };
-    actions = (close) => [h('button', { type: 'button', class: 'btn', on: { click: close } }, 'Later'), h('a', { class: 'btn primary', href: `#${href(`module-${r.key}`)}`, on: { click: train(close) } }, 'Train on it now')];
+    actions = (close) => [h('button', { type: 'button', class: 'btn', on: { click: close } }, 'Later'), h('a', { class: 'btn primary', href: `#${href(`module-${r.key}`)}`, on: { click: toCourse(r.key, weakest, close) } }, 'Train on it now')];
   } else {
     mood = 'happy';
     say = [`You finished every step of ${r.title}. Nicely done!`];
@@ -71,6 +70,21 @@ export function showRecap(r, { onClose, markSeen = true } = {}) {
 
 /** After each trainee page: show the next completed module whose recap has not been seen. Resolves true if one opened. */
 let checking = false;
+// A link from the recap to the course. From another page it navigates (the course page reads the step from
+// sessionStorage). On the course page itself the hash doesn't change, so the page is told directly to stay and
+// select the step (else closing the recap would move the trainee on to My Courses).
+function toCourse(key, step, close) {
+  return (e) => {
+    if (location.hash.slice(1).split('~')[0] === href(`module-${key}`)) {
+      e.preventDefault();
+      dispatchEvent(new CustomEvent('academy:stay-on-course', { detail: step }));
+    } else {
+      try { if (step) sessionStorage.setItem('academy.focusStep', step); } catch { /* not kept */ }
+    }
+    close();
+  };
+}
+
 export async function revealRecap(onClose) {
   // Never over the guided tour: it shows when the tour ends.
   if (checking || document.querySelector('.kd-modal, .reveal, .nr-ov, .tour-layer')) return false;

@@ -70,7 +70,7 @@ export function toast(msg, bad = false) {
 // Dialog: focus moves in, Tab stays inside, Escape or a click outside closes it, focus returns to the opener.
 export function modal(title, bodyEl, { actions, cls = '', onClose } = {}) {
   const opener = document.activeElement;
-  const close = () => { if (!ov.isConnected) return; ov.remove(); onClose?.(); document.removeEventListener('keydown', onKey, true); if (opener?.isConnected && opener.offsetParent !== null) opener.focus(); else document.querySelector('.acct-btn, #main')?.focus(); };
+  const close = () => { if (!ov.isConnected) return; ov.remove(); onClose?.(); document.removeEventListener('keydown', onKey, true); if (opener?.isConnected && opener.offsetParent !== null) opener.focus(); else if (!ov.contains(document.activeElement) && document.activeElement !== document.body) { /* onClose placed focus */ } else document.querySelector('.acct-btn, #main')?.focus(); };
   const focusables = () => [...ov.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null);
   const onKey = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }

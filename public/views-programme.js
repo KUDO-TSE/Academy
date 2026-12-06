@@ -117,8 +117,10 @@ function warmUp() {
 
 const NUM_WORD = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
 // Depth and time, said in words on the course page (no code to decode).
-const DEPTH_WORDS = { setup: 'You\'ll set this up yourself, live part included.', handover: 'You\'ll plan and set it up. Technical Support runs the live part.', know: 'You\'ll explain it to clients. You won\'t run it.' };
-const timeWords = (n) => { if (!n) return ''; if (n <= 30) return 'half an hour'; if (n < 55) return `${Math.round(n / 5) * 5} minutes`; if (n <= 65) return 'an hour'; if (n <= 80) return 'an hour and 15 minutes'; if (n <= 100) return 'an hour and a half'; const half = Math.round(n / 30), hrs = Math.floor(half / 2); return `${NUM_WORD[hrs] || hrs}${half % 2 ? ' and a half' : ''} hours`; };
+const DEPTH_WORDS = { setup: 'Yours to set up, live part included.', handover: 'You plan and set it up. Technical Support runs the live part.' };
+// No depth line for 'know' courses: they're the core track courses (essentials, concepts, field, security, client
+// sessions), where "explain it to clients" doesn't fit or contradicts the lead (Technical Content review, 6 Dec).
+const timeWords = (n) => { if (!n) return ''; if (n < 35) return 'half an hour'; if (n < 55) return `${Math.round(n / 5) * 5} minutes`; if (n <= 65) return 'an hour'; if (n <= 80) return 'an hour and 15 minutes'; if (n <= 110) return 'an hour and a half'; const half = Math.round(n / 30), hrs = Math.floor(half / 2); return `${NUM_WORD[hrs] || hrs}${half % 2 ? ' and a half' : ''} hours`; };
 /** Why this course is in the Program, said by KUDOG: the reasons in his words, two at most, never a score. Reads the
  *  saved wording ("In your Program because …"), so plans approved earlier read the same. */
 function kudogWhy(why = '') {
@@ -130,7 +132,7 @@ function kudogWhy(why = '') {
   const mq = r.match(/missed (\d+) questions? on it/); if (mq) { const n = +mq[1]; out.push(`${NUM_WORD[n] || n} question${n > 1 ? 's' : ''} on it slipped by at your initial assessment`); }
   if (r.includes('rated yourself')) out.push('it was trickier than you expected');
   if (r.includes('Tier 1')) out.push('it\'s a top priority for your team');
-  if (!out.length && /scored \d+%|estimate is/.test(r)) out.push('it was one of your gaps at your initial assessment');
+  if (!out.length && /scored \d+%|estimate is/.test(r)) return 'I picked this one to close a gap from your initial assessment. Let\'s fix that!';
   if (!out.length) return 'I picked this one to make sure it sticks!';
   return `I picked this one because ${out.slice(0, 2).join(', and ')}${mq && out.length === 1 ? '. Let\'s fix that!' : '!'}`;
 }
@@ -363,10 +365,10 @@ const STATE_CHIP = { done: ['green', 'Done'], next: ['blue', 'Up next'], todo: [
 // Once the course is complete: what going back over each step does, on its recap card.
 const STEP_AGAIN = {
   lesson: 'Read the story or the key points again, at your own pace.',
-  practice: 'Run the sandbox and the quick recall again. Only your first run counted: from now on it\'s practice.',
+  // practice: built per course in practiceAgain() (sandbox, sandbox and quick recall, or a practice task).
   scenario: 'Replay the client situation and try the path an expert would take.',
   explain: 'Record your explanation again, the way you would to a client.',
-  check: 'Take the test again as practice, with new questions. Your first score stays.',
+  check: 'Take the test again as practice, with new questions.',
 };
 // What each step asks, in one line, on the course page before the step opens in focus mode.
 const STEP_DESC = {
@@ -411,6 +413,8 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   // Was the course already complete when the page opened? Then a step taken again ends on the course page, never on
   // the course-complete moment a second time.
   let wasComplete = null;
+  // What Practice holds on this course, said plainly on its recap card.
+  const practiceAgain = () => (SANDBOX_FOR[m.key] ? (sbxReplaces(m.key) ? 'Run the sandbox again.' : 'Run the sandbox and the quick recall again.') : 'Do the practice task again.');
   const stateOf = (k) => (doneOf(k) ? 'done' : isLater(k) ? 'later' : nextOpen() === k ? 'next' : 'todo');
   // Up next follows the plan's own order (some plans say: try the practice first), then any step the plan does not list.
   const nextOpen = () => mineOf().find((i) => kinds.includes(i.kind) && !i.done && !isLater(i.kind))?.kind || kinds.find((k) => !itemOf(k) && !doneOf(k) && !isLater(k));
@@ -431,7 +435,9 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   };
   // Select a step on the course page, without opening it: the cover card shows it, with its Start button.
   const selectStep = (k) => { if (!steps[k]?.card) return; showStep(k); cover?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
-  const goTo = (k, { flash = true } = {}) => { const c = steps[k]?.card; if (!c) return; showStep(k);
+  // Decided once, when the step opens: a first attempt never shows the practice line, even after it's saved.
+  let practiceOf = null;
+  const goTo = (k, { flash = true } = {}) => { const c = steps[k]?.card; if (!c) return; practiceOf = doneOf(k) ? k : null; showStep(k);
     // Trainees take every step in focus mode, from its top.
     if (focusOn) { openFocus(); fm.body.scrollTop = 0; return; }
     const top = !admin && !baseline ? tracker : c; top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
@@ -466,12 +472,14 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     }
   };
   // The module is finished: KUDOG's recap opens by itself; closing it moves the trainee on.
-  let finishing = false;
+  let finishing = false, stayHere = false;
   const finishModule = async (asked) => {
     if (finishing) return; finishing = true;
     closeFocus();
     const here = location.hash;
-    const shown = await revealRecap(() => { setTimeout(() => { if (location.hash === here) location.hash = `#${document.body.dataset.me === '1' ? 'me-' : ''}training`; }, 0); });
+    wasComplete = true; // from now on in this visit, a step taken again is practice and ends on the course page
+    stayHere = false;
+    const shown = await revealRecap(() => { setTimeout(() => { if (!stayHere && location.hash === here) location.hash = `#${document.body.dataset.me === '1' ? 'me-' : ''}training`; }, 0); });
     finishing = false;
     if (!shown && asked) { recapBox.replaceChildren(recapBanner(m.key)); recapBox.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   };
@@ -623,7 +631,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       return h('li', null, h('button', { type: 'button', class: `fm-step ${s2}${kk === k ? ' on' : ''}`, 'aria-current': kk === k ? 'step' : null, on: { click: () => goTo(kk, { flash: false }) } },
         h('span', { class: 'fm-dot', 'aria-hidden': 'true' }, s2 === 'done' ? check() : String(num(kk))), h('span', { class: 'fm-n' }, STEP_NAME[kk]), h('span', { class: 'sr' }, `, ${STATE_CHIP[s2][1]}`))); }));
     fm.body.classList.toggle('is-book', k === 'lesson');
-    const again = doneOf(k);
+    const again = practiceOf === k;
     practiceNote.hidden = !again;
     practiceNote.textContent = again ? (k === 'lesson' ? 'Going back over it: read at your own pace.' : 'Practice run: your first result stays.') : '';
     fm.where.textContent = st ? `${STEP_NAME[k]}, page ${st.i + 1} of ${st.N}` : `Step ${idx + 1} of ${kinds.length}: ${STEP_NAME[k]}`;
@@ -730,11 +738,11 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       const it = itemOf(k), score = it?.recorded ?? it?.best ?? null;
       const result = k === 'lesson' ? 'You worked through the lesson.' : score != null ? (it?.below ? `Your score: ${score}%, under the mark. This one is worth another go!` : `Your score: ${score}%. Your first attempt is the one that counts.`) : 'Done.';
       cover.replaceChildren(
-        h('span', { class: 'fm-cover-k' }, `Course complete · Step ${n} of ${kinds.length}`),
+        h('span', { class: 'fm-cover-k' }, `Step ${n} of ${kinds.length}`),
         h('h2', { class: 'fm-cover-done' }, h('span', { class: 'fm-cover-tick', 'aria-hidden': 'true' }, check()), `${STEP_NAME[k]}: done`),
         h('p', { class: 'fm-cover-res' }, result),
-        h('p', { class: 'fm-cover-p' }, STEP_AGAIN[k]),
-        h('div', { class: 'fm-cover-act' }, h('button', { type: 'button', class: 'btn primary fm-cover-go', on: { click: () => goTo(k, { flash: false }) } }, 'Practice it again', ARROW(1))),
+        h('p', { class: 'fm-cover-p' }, k === 'practice' ? practiceAgain() : STEP_AGAIN[k]),
+        h('div', { class: 'fm-cover-act' }, h('button', { type: 'button', class: 'btn primary fm-cover-go', on: { click: () => goTo(k, { flash: false }) } }, k === 'lesson' ? 'Read it again' : 'Practice it again', ARROW(1))),
         h('p', { class: 'fm-cover-tip' }, h('img', { src: '/kudog-face.webp', alt: '' }), h('span', null, 'Pick any step above to see how it went. Going back over it is how it sticks!')));
       return;
     }
@@ -749,6 +757,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
     ].filter(Boolean));
   }
 
+  const planLine = [DEPTH_WORDS[m.depth], m.minutes ? `Plan about ${timeWords(m.minutes)}.` : null, m.delivery && m.delivery !== 'both' ? `This one covers ${m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation'} only.` : null].filter(Boolean).join(' ');
   const page = h('div', { class: 'page lesson' },
     h('a', { href: admin ? '#curriculum' : '#training', class: 'muted back-link' }, admin ? 'Back to Curriculum' : 'Back to My Courses'),
     h('div', { class: 'page-head', style: 'margin-top:8px' }, h('div', null,
@@ -756,7 +765,7 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
       // time in words, then KUDOG saying why it's in your Program.
       firstWk && !admin ? h('span', { class: 'ph-eyebrow' }, `Week ${firstWk.week} · Month ${firstWk.phase ?? Math.ceil(firstWk.week / 4)}`) : null,
       h('h1', null, m.title), h('p', { class: 'ph-lead' }, m.lead || m.summary),
-      m.depth || m.minutes ? h('p', { class: 'ph-plan' }, [DEPTH_WORDS[m.depth], m.minutes ? `Plan about ${timeWords(m.minutes)}.` : null, m.delivery && m.delivery !== 'both' ? `This one covers ${m.delivery === 'ai' ? 'AI Translation' : 'Human Interpretation'} only.` : null].filter(Boolean).join(' ')) : null,
+      planLine ? h('p', { class: 'ph-plan' }, planLine) : null,
       reviewKey ? kudogNote('Refresher time! Try to remember it first, then check. Passing here finishes your review.') : why && !admin ? kudogNote(kudogWhy(why)) : null)),
     admin || baseline ? null : tracker,
     admin || baseline ? null : h('div', null, recapBox, recapBanner(m.key)),
@@ -796,6 +805,10 @@ export function moduleView(m, { mode = 'trainee', planItems = [], onDone } = {})
   }
   if (!admin && !baseline) {
     let want = null; try { want = sessionStorage.getItem('academy.focusStep'); sessionStorage.removeItem('academy.focusStep'); } catch { /* none */ }
+    if (!['lesson', 'practice', 'scenario', 'explain', 'check', 'sandbox'].includes(want)) want = null;
+    // A recap opened on this page (after finishing, or from its banner) asks to stay here and pick a step.
+    const onStay = (e) => { if (!page.isConnected) { removeEventListener('academy:stay-on-course', onStay); return; } stayHere = true; const k = e.detail === 'sandbox' ? 'practice' : e.detail; if (k && steps[k]) selectStep(k); };
+    addEventListener('academy:stay-on-course', onStay);
     if (want === 'practice' || want === 'sandbox') { refresh({ advanceFrom: undefined }); }
     // Opening a course lands on its course page, the step selected: Start opens it in focus mode.
     if (want && steps[want === 'sandbox' ? 'practice' : want]) showStep(want === 'sandbox' ? 'practice' : want);
